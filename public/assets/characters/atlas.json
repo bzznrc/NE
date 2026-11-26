@@ -1,0 +1,66 @@
+{
+  "frameWidth": 352,
+  "frameHeight": 512,
+  "columns": 10,
+  "rows": 1,
+  "logicalFrame": [
+    176,
+    256
+  ],
+  "density": 2,
+  "footPivot": [
+    176,
+    492
+  ],
+  "idle": 0,
+  "walk": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "seated": 9,
+  "seatedArt": {
+    "method": "complete-body illustration",
+    "seatContact": [
+      88,
+      186
+    ]
+  },
+  "sourceFacing": "right",
+  "leftFacing": "render-time mirror",
+  "walkDistancePerFrame": 3,
+  "characters": [
+    "nur",
+    "enrico"
+  ],
+  "ambientActors": 0,
+  "rig": {
+    "nur": {
+      "independentLegs": 2,
+      "perFrameScale": false,
+      "wholeLegHipPivot": true,
+      "maxAngleDegrees": 2,
+      "rigHeight": 208,
+      "footPivot": [
+        88,
+        246
+      ]
+    },
+    "enrico": {
+      "independentLegs": 2,
+      "perFrameScale": false,
+      "wholeLegHipPivot": true,
+      "maxAngleDegrees": 2,
+      "rigHeight": 222,
+      "footPivot": [
+        88,
+        246
+      ]
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "tool": "built-in imagegen",
+  "date": "2026-11-25",
+  "personalPhotosUsed": false,
+  "externalPaidApiUsed": false,
+  "references": [
+    "art-source/characters/nur-master.png",
+    "art-source/characters/enrico-master.png",
+    "public/assets/final-places/amsterdam-home.png",
+    "pre-pass isolated guest/canoe artwork (composition/identity only)"
+  ],
+  "productionPrompts": {
+    "wardrobe.png": "Identity-preserve transparent four-column, two-row wardrobe sheet. Nur above Enrico, side profile facing right, neutral standing, identical body registration. Familiar glasses, hair, beard and proportions. Warm fine illustrated game shading matching Amsterdam. Casual tank/checked shirt and trousers; city long teal cardigan/camel blazer; sports technical T-shirts, running shorts and trainers, Enrico baseball cap; navy shorty wetsuits with teal/ochre panels and water shoes. No scenery, text, equipment or shadows. High actual detail and clean alpha.",
+    "guests.png": "Style-transfer identity-preserve transparent sheet with Yugo and a separate Natsumi/Naru composition, matching the wardrobe family. Yugo has short black hair, a cream T-shirt, restrained smile and beer at chest height. Natsumi has dark shoulder-length hair and cream blouse, gently offering food to toddler Naru in a yellow bib. Isolated waist-up figures; no furniture/background, exaggerated open mouths or scaled-adult child anatomy.",
+    "water.png": "Identity-preserve two transparent full-body poses matching the wardrobe faces and wetsuits. Nur faces right, gently crouched and balanced on a cream/teal surfboard with arms out. Enrico faces left in a windsurf stance, both arms left gripping an imaginary boom at chest height, knees bent and feet wide; no board, sail or boom in his body asset. Coherent hands/feet and recognizable glasses, fine warm shading; no water, scenery, shadows or text.",
+    "canoe.png": "Identity-preserve entire maroon Canadian canoe in side profile facing right, Nur seated rear left and Enrico front right, matching wetsuits and orange life jackets. Familiar faces/hair/glasses/beard. Both have empty paddling grips with upper hand back/left and lower hand forward/right; no paddles, which are separate props. Two seated occupants only, detailed warm illustration, clean transparency, no water/wakes/scenery/shadows/text.",
+    "seated.png": "Complete full-body seated poses, four outfits per protagonist in a4x2 sheet. Anatomically connected shoulders/elbows/hands/hips/knees/ankles; relaxed hands on thighs, natural right-facing90-degree sitting. Preserve existing illustrated identity and clothing. No chair/table/scene, cutout assembly, extra limbs, text or cast shadows. Exact prompt/reference record: seated-production.json.",
+    "walking-source.png": "Existing8wardrobe identities/outfits in a natural stance with two fully visible unoccluded legs and complete shoes, hands clear of bare thighs. Preserve whole connected heads/necks and natural garment hems. Built-in precise follow-up removes posterior hair protruding from Enrico sports cap; no face/head pasting. Exact prompts: walking-production.json."
+  },
+  "files": {
+    "canoe.png": {
+      "sha256": "009c85c002007d5a9c4f087e8c93c5e828830a65f5ec04e4f7277ee8b8d0892f"
+    },
+    "guests.png": {
+      "sha256": "7e7547841a4d9e71ae6ad4c3ced7c85e1611e3be996f6619f56e27566550fda0"
+    },
+    "wardrobe.png": {
+      "sha256": "7f8714168e530db74d94957b3337707a0650c7cb6a4d35bd6a1bd55766e73293"
+    },
+    "water.png": {
+      "sha256": "44305ce18a9c6df116d020df42ff428913d7863be55746d2e576177ce8995405"
+    },
+    "nur-climb-rear.png": {
+      "sha256": "bd36f210051741db4a71c724c00cdf88d5dc0a2056661158a85d0f4a837d99d8"
+    },
+    "enrico-climb-rear.png": {
+      "sha256": "2aed1e14042952d3703ea47e9f8447ae2471c8533d0fbfa02455f80b53a92d20"
+    },
+    "seated.png": {
+      "sha256": "17c8d34056d7a49ba33d7550c836c98d23d8c26ffde03fbbff745991f2d6e72a"
+    },
+    "walking-source.png": {
+      "sha256": "0b7c88f9b64996b605fde3de91d2811cb517cce953f1267bac8326ae5dd42a0a"
+    }
+  },
+  "compiler": "scripts/build-cast.py",
+  "registration": {
+    "logicalCell": [
+      176,
+      256
+    ],
+    "rasterCell": [
+      352,
+      512
+    ],
+    "logicalFootPivot": [
+      88,
+      246
+    ],
+    "relativeHeights": {
+      "nur": 208,
+      "enrico": 222
+    }
+  },
+  "preparation": "Transparent-edge matte removal and complete-body registration. Walking separates two uninterrupted original source legs below natural garment/hand contours; no thigh-shin splice, copied foot or fixed thigh strip. Dedicated whole-body drawings are registered for seating and rear climbing; no head patches or rotated seated limbs.",
+  "prompt_note": "Production briefs normalized for readability; retained original generated sheets are the offline source of truth.",
+  "climbing": "Dedicated complete rear-view pose sheets; climbing.json registers whole frames with one uniform source scale and translated pelvis pins. No walking parts or copied side faces. Exact built-in generation/edit prompts are in climbing-production.json.",
+  "seating": "Dedicated complete body drawings. seated.json authors source rows and seat contacts; one uniform scale per person preserves head/body proportions and the existing logical chair contact88,186. No rotated walking legs or copied hand fragments."
+}

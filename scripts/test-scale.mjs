@@ -1,0 +1,65 @@
+﻿import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {bundle} from './build-portable.mjs';
+const {sceneList,scenes}=vm.runInNewContext(bundle('src/content/scenes.ts'));
+const {calibrationHeight,validateCalibration}=vm.runInNewContext(bundle('src/systems/SceneScale.ts'));
+const {Game}=vm.runInNewContext(bundle('src/core/Game.ts'));
+const {Navigation}=vm.runInNewContext(bundle('src/systems/Navigation.ts'));
+const {activityForScene}=vm.runInNewContext(bundle('src/activities/settings.ts'));
+const results=[];
+function test(name,run){try{run();results.push({name,pass:true});console.log('PASS '+name);}catch(error){results.push({name,pass:false,error:String(error)});console.error('FAIL '+name+' '+error);}}
+for(const {location,companion} of sceneList){
+  test(`${location.id}: one valid, continuous, bounded human-height profile`,()=>{
+    const calibration=location.calibration;
+    validateCalibration(calibration);
+    assert.ok(calibration.far.adultHeight>=40&&calibration.near.adultHeight<=480);
+    let previous=0;
+    for(let y=0;y<941;y++){
+      const height=calibrationHeight(y,calibration);
+      assert.ok(height>=previous&&Number.isFinite(height));previous=height;
+    }
+    assert.equal(calibrationHeight(-1000,calibration),calibration.far.adultHeight);
+    assert.equal(calibrationHeight(2000,calibration),calibration.near.adultHeight);
+    assert.equal(location.depth,undefined,'no second curve can drift from the calibration');
+  });
+  test(`${location.id}: two inspectable anchors and actual-art reference rationale`,()=>{
+    assert.ok(location.calibration.reference.length>60);
+    for(const anchor of [location.calibration.far,location.calibration.near]){
+      assert.ok(Number.isFinite(anchor.x)&&anchor.label.length>5);
+      assert.equal(calibrationHeight(anchor.feetY,location.calibration),anchor.adultHeight);
+    }
+    assert.equal(location.calibration.guides,undefined,'F4 reads the authored anchors directly');
+  });
+  test(`${location.id}: both arrivals and existing scene exits remain valid`,()=>{
+    const nav=new Navigation(location.walkArea,location.obstacles,location.width,location.height);
+    assert.ok(nav.walkable(location.spawn));
+    if(companion)assert.ok(nav.walkable(location.companionSpawn));
+    for(const interaction of location.interactions)if(interaction.target)assert.ok(scenes[interaction.target]);
+  });
+}
+for(const [id,actorFeet,paintedFeet,paintedHeight] of [
+  ['modena-2019',695,645,155],
+  ['amsterdam-canal',800,700,213],
+  ['tenerife-coast',755,680,110],
+])test(`${id}: closer actor exceeds the measured painted adult`,()=>{
+  assert.ok(actorFeet>paintedFeet);
+  assert.ok(calibrationHeight(actorFeet,scenes[id].location.calibration)>paintedHeight);
+});
+test('Long Walk adult has natural stature beside the measured bench seat',()=>assert.ok(calibrationHeight(790,scenes['windsor-long-walk'].location.calibration)>=215));
+test('Tokyo near adult is large enough beside the approximately180px bar stools',()=>assert.ok(calibrationHeight(865,scenes['tokyo-night'].location.calibration)>=300));
+test('Vonder adult fits the large nearby counter and sofa',()=>assert.ok(calibrationHeight(770,scenes['vonder-apartment'].location.calibration)>=375));
+test('F4 toggles inspection without changing story or saved progress',()=>{
+  const game=new Game();const before=JSON.stringify(game.progress);
+  game.keyDown('f4');assert.equal(game.state.scaleGuide,true);
+  game.keyDown('f4');assert.equal(game.state.scaleGuide,false);
+  assert.equal(before,JSON.stringify(game.progress));
+});
+test('Castle remains London exploration with one optional shared timing activity',()=>{
+  const scene=scenes['castle-top-rope'];assert.equal(scene.location.title,'London');
+  assert.ok(scene.location.interactions.every(interaction=>['inspect','travel'].includes(interaction.action)));
+  assert.equal(activityForScene['castle-top-rope'],'climb');
+});
+fs.mkdirSync('tests/results',{recursive:true});
+fs.writeFileSync('tests/results/scale-report.json',JSON.stringify({total:results.length,passed:results.filter(result=>result.pass).length,results},null,2));
+if(results.some(result=>!result.pass))process.exitCode=1;

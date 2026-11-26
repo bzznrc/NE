@@ -1,0 +1,4 @@
+{
+  "method": "Built-in image_gen. Whole-pose redraw or transparent-alpha correction, no face/limb compositing.",
+  "prompt": "Change ONLY the background of this three-pose Yugo sprite sheet. Remove EVERY bit of white/off-white paper background and all ground/drop shadows; output genuinely transparent RGBA alpha around the exact existing character silhouettes. Keep all three complete drawings, every face/hairstyle/creamTshirt/hand/beer mug/expression and framing IDENTICAL. Do not redraw body, recolor shirt or add anything. No white matte, no checkerboard, no text. Need transparent game sprites; cloth stays opaque."
+}

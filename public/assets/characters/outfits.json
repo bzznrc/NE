@@ -1,0 +1,21 @@
+{
+  "presets": [
+    "everyday",
+    "city",
+    "active",
+    "water"
+  ],
+  "density": 2,
+  "method": "complete source heads/bodies; intact walking legs; whole-body seated illustrations",
+  "frameWidth": 352,
+  "frameHeight": 512,
+  "logicalFrame": [
+    176,
+    256
+  ],
+  "pivot": [
+    88,
+    246
+  ],
+  "activityArtStatus": "refined unified illustrated cast"
+}

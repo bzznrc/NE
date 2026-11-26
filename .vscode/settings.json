@@ -1,0 +1,20 @@
+{
+  "files.exclude": {
+    "**/.tools": true,
+    "**/node_modules": true,
+    "dist": true,
+    "tests/results": true,
+    "preview/PLAY.html": true
+  },
+  "search.exclude": {
+    "**/.tools": true,
+    "**/node_modules": true,
+    "dist/**": true,
+    "tests/results/**": true,
+    "preview/PLAY.html": true
+  },
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "package.json": "package-lock.json, tsconfig.json, vite.config.ts"
+  }
+}

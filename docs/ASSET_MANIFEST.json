@@ -1,0 +1,304 @@
+{
+  "version": "0.9.0",
+  "pass": "yingruo-appearance-correction",
+  "personal_photographs_bundled": false,
+  "character_raster_density": 2,
+  "scripted_character_sheets": "Native source density normalized by definePoseSheet; no per-frame fitting or body fragments.",
+  "assets": [
+    {
+      "file": "public/assets/characters/atlas.json",
+      "bytes": 1061,
+      "sha256": "ceb4cbf3b85ae584165ff9681229fbe5903a3a60c804053b9aa781ee22718073"
+    },
+    {
+      "file": "public/assets/characters/climbing.json",
+      "bytes": 1651,
+      "sha256": "83cd553d26bf9f2cf6a7b6a544614b6d5f2832010ef8f3f17c865973066923e3"
+    },
+    {
+      "file": "public/assets/characters/enrico-active.png",
+      "bytes": 363622,
+      "sha256": "8aee36426903b70813dcbcaf6440ea38644e2f494f29e1e94e3552edf260ab40"
+    },
+    {
+      "file": "public/assets/characters/enrico-city.png",
+      "bytes": 370802,
+      "sha256": "1068d75fa02c793c7b891e5afc7ca9475d33b1c9bef749d1a9f20b7c975fc7a4"
+    },
+    {
+      "file": "public/assets/characters/enrico-climb-rear.png",
+      "bytes": 760594,
+      "sha256": "4af4d7c2e757dc6d62182bb833a3fea665b6cdce5a9b7b1f2c9a8aec6536259b"
+    },
+    {
+      "file": "public/assets/characters/enrico-water.png",
+      "bytes": 355458,
+      "sha256": "03d99e48f95969c0cc4d911864d6ba928224ae765fd85212b0e9fbde379df6e1"
+    },
+    {
+      "file": "public/assets/characters/enrico.png",
+      "bytes": 378687,
+      "sha256": "f44ecac0f1c95c0551d3ab7be90a1061203f45815e4a772c065a905cf57e65c0"
+    },
+    {
+      "file": "public/assets/characters/meal-enrico.png",
+      "bytes": 1246408,
+      "sha256": "7d608d0dd7e2c644ecf76ec90eee098795d08c18fc569fcb60a2c2534a638f8d"
+    },
+    {
+      "file": "public/assets/characters/meal-family.png",
+      "bytes": 1854574,
+      "sha256": "d20483fd8ddca8b53cb93c902008a2295e2f941f36c5d3c61041de3221a2190a"
+    },
+    {
+      "file": "public/assets/characters/meal-nur.png",
+      "bytes": 1267761,
+      "sha256": "e386a43fb5010d0c4642026799df84ec62062ea4e99cad4728aa5d5a268c4331"
+    },
+    {
+      "file": "public/assets/characters/meal-yugo.png",
+      "bytes": 1478435,
+      "sha256": "48532569d1c07bbe2d35292f7f9240d8d3dcfb7793d034d33507341a985438ce"
+    },
+    {
+      "file": "public/assets/characters/nur-active.png",
+      "bytes": 346224,
+      "sha256": "fb36741aa515b3fc95102e0d26ee45fc82ea80addd819825a9095bfc15f80337"
+    },
+    {
+      "file": "public/assets/characters/nur-city.png",
+      "bytes": 320713,
+      "sha256": "d31c891d9e643611972248479b3dae72fe165d62cea2a64d98a04bae200b0d20"
+    },
+    {
+      "file": "public/assets/characters/nur-climb-rear.png",
+      "bytes": 705523,
+      "sha256": "5b6648887d6899713b12638a80415f06a1f47aa3b23def06325e5bd7ca08050f"
+    },
+    {
+      "file": "public/assets/characters/nur-water.png",
+      "bytes": 316560,
+      "sha256": "b730d403b456340963c44e4337e44875b9eb77ff534e8648eebb699c140ce82a"
+    },
+    {
+      "file": "public/assets/characters/nur.png",
+      "bytes": 330556,
+      "sha256": "2a3fbc70934e2d11d45869bbb56be7d92a22b783c2f2bf4d10b9cc81831f5904"
+    },
+    {
+      "file": "public/assets/characters/outfits.json",
+      "bytes": 388,
+      "sha256": "d3e8ec93ab44764e753b8e0fff102a5d2c03307c3a262357ac342fa2bbcef161"
+    },
+    {
+      "file": "public/assets/characters/placement.png",
+      "bytes": 1127301,
+      "sha256": "5a98a6392c1a90e6435817d05d8e76f8de81651f61dfaddcb92148b38ea4ca5b"
+    },
+    {
+      "file": "public/assets/characters/supporting-flora.png",
+      "bytes": 1450708,
+      "sha256": "af671916c06f3a72380f81a78e8131276dbd941a3adc35be99ebaea8fd5f07e3"
+    },
+    {
+      "file": "public/assets/characters/supporting-friso.png",
+      "bytes": 823583,
+      "sha256": "8c9f697a47c10bd3e46fcbbba7a63cced1fb976d41af0a6a53dcda309320922a"
+    },
+    {
+      "file": "public/assets/characters/supporting-namrata.png",
+      "bytes": 967247,
+      "sha256": "3a229c75e8d335e9e1b7fcc3eb58ea397e3f0b63e6d738de0acc861e29ad67b6"
+    },
+    {
+      "file": "public/assets/characters/supporting-yingruo.png",
+      "bytes": 915355,
+      "sha256": "586e9677ff9afe46f65f8dbcf9e5e3675615b811d800f073bc4c67f4835d8c46"
+    },
+    {
+      "file": "public/assets/final-places/amsterdam-canal.png",
+      "bytes": 2415413,
+      "sha256": "57d3c2ef3fa00cc5ff7802b3f657e73df7a3576e8d43fddaa2378c4e1a690462"
+    },
+    {
+      "file": "public/assets/final-places/amsterdam-home.png",
+      "bytes": 1990598,
+      "sha256": "efab3a4f2796341cd6332f3916aab4c3716c24c59baf98d033074a24e8e9978f"
+    },
+    {
+      "file": "public/assets/final-places/enrico-windsurf.png",
+      "bytes": 384181,
+      "sha256": "65896acaff8d22510b875489382b81a60b80fb556170f4513659bff46f8b88df"
+    },
+    {
+      "file": "public/assets/final-places/nur-surf.png",
+      "bytes": 501911,
+      "sha256": "62a515c1dbab95c48d4ae67d168587c12d4867b11fcba04a6ed4d14f2a77b941"
+    },
+    {
+      "file": "public/assets/final-places/tenerife-beach.png",
+      "bytes": 2133638,
+      "sha256": "3636253c466b840b6728ae8a292ea2473b0f412406b337c0b790c1e5a2b98774"
+    },
+    {
+      "file": "public/assets/japan/canoe.png",
+      "bytes": 1438208,
+      "sha256": "ce5161ed224c92a338442c4968e98cfe7ca751556d1209184d99f798f5dd0bc9"
+    },
+    {
+      "file": "public/assets/japan/naru-portrait.png",
+      "bytes": 309272,
+      "sha256": "2840c03e84aba6f4c20291c3c2538d2b649d86fd8baefedf9fe5863bfce7bb43"
+    },
+    {
+      "file": "public/assets/japan/natsumi-naru.png",
+      "bytes": 1032723,
+      "sha256": "4b2a92edcf7405208c8971752cce66cc303ab84224013e012aa64fef1656288c"
+    },
+    {
+      "file": "public/assets/japan/natsumi-portrait.png",
+      "bytes": 419811,
+      "sha256": "0d0ebbbf4aa796e0917f77ff74b11fb5373e8a404cf61c087d97818c5ae2dd63"
+    },
+    {
+      "file": "public/assets/japan/osaka-sushi.png",
+      "bytes": 1628891,
+      "sha256": "cdf0319aea774347ec2518c101cdf1319aa09f3e8de0ea09d9a95d76ce3008f3"
+    },
+    {
+      "file": "public/assets/japan/paddle.png",
+      "bytes": 421,
+      "sha256": "73301ea178c7b6efc1f33728fa1aac53bb72d028d263affac262c193da2b394d"
+    },
+    {
+      "file": "public/assets/japan/sushi-table-front.png",
+      "bytes": 1850788,
+      "sha256": "1fbac1f07ee84decc16bc5b933cd4e4710ebb51ef713344c7ba18383249de00e"
+    },
+    {
+      "file": "public/assets/japan/tokyo-night.png",
+      "bytes": 2407212,
+      "sha256": "c1f1aee7d4aadb2931152388a4065b117898ea3425eb8b3a0460b4352cacb13a"
+    },
+    {
+      "file": "public/assets/japan/toya-farm.png",
+      "bytes": 2620043,
+      "sha256": "5df9c0b93b8d2c6fae5edb16e977e582c03268b20ad3efd38ed4b4ce48a697c3"
+    },
+    {
+      "file": "public/assets/japan/toya-lake.png",
+      "bytes": 2209201,
+      "sha256": "65f089762220cdd9c4958e43ec769d188e125d618ca890034a3d401cc9123182"
+    },
+    {
+      "file": "public/assets/japan/yugo-portrait.png",
+      "bytes": 282485,
+      "sha256": "ab3f65be3780132cd2476728e747a20fc156c4e5f1b2b7507fb16dd1a53b9143"
+    },
+    {
+      "file": "public/assets/japan/yugo-seated.png",
+      "bytes": 792089,
+      "sha256": "d586c59e31860e7bde88ed6c5df932c32719af15bbec049a8787dc23fc066314"
+    },
+    {
+      "file": "public/assets/memories/modena-placeholder.png",
+      "bytes": 879761,
+      "sha256": "d0a872845836396d0e6f2eb22972229243bb1eea73f98d7b521e8cb9de4b03dc"
+    },
+    {
+      "file": "public/assets/modena/bollard-front.png",
+      "bytes": 21128,
+      "sha256": "ab97cf7eb196f5a1c11c05d84355bf5452a5014cef60fea6f0bfc327df35cb0f"
+    },
+    {
+      "file": "public/assets/modena/chair-right.png",
+      "bytes": 17160,
+      "sha256": "86ae5ed83f7b85457cb8b20d3bf0bbcd11801e3e57986255d6a79feebed71845"
+    },
+    {
+      "file": "public/assets/modena/chair.png",
+      "bytes": 17138,
+      "sha256": "16ed0b5d36fe78857e264f979ffb3a7f13134e9168ccf426c068938820da8145"
+    },
+    {
+      "file": "public/assets/modena/foreground-flowers.png",
+      "bytes": 102970,
+      "sha256": "2890b4f263de83e0c9008152e1d3fc07a11eaf09c817f9105a06b3dfb22f584c"
+    },
+    {
+      "file": "public/assets/modena/pomposa-backdrop.png",
+      "bytes": 2501293,
+      "sha256": "153d0067cb952d7ace076ceed2a66518b8307db3d7301f8f1ab0d9e3af0275c1"
+    },
+    {
+      "file": "public/assets/modena/table.png",
+      "bytes": 58567,
+      "sha256": "f2689cc805f262e1b65c9ace72544c9334442345f3954a09288ee5c711ea1731"
+    },
+    {
+      "file": "public/assets/modena/terrace-foreground.png",
+      "bytes": 198009,
+      "sha256": "7e41714b0011c82b6b0a971359b3f7da4ecc1d11ba59242c40f591b5ed167f88"
+    },
+    {
+      "file": "public/assets/places/castle-garden.png",
+      "bytes": 3029771,
+      "sha256": "59cc2920849000def770a9583bbc60dccb8a67904c77911bc5212092ac357958"
+    },
+    {
+      "file": "public/assets/places/castle-interior.png",
+      "bytes": 978086,
+      "sha256": "eab96f3a72ca13b5e90e487f5b09493d8431963a44fe029494df33fd7c7b5cc3"
+    },
+    {
+      "file": "public/assets/places/long-walk.png",
+      "bytes": 1047694,
+      "sha256": "af08c8c7f8a8fd4f909d9f44a7d4fd96332d5010acaa71854468fa498d64e1d4"
+    },
+    {
+      "file": "public/assets/places/olympic-way.png",
+      "bytes": 999600,
+      "sha256": "7541955acc69116e88e99a9eeec39f93b3a4b63b5df959d98dcaaa8e8f36f3af"
+    },
+    {
+      "file": "public/assets/places/turin-home.png",
+      "bytes": 2498305,
+      "sha256": "177b344befcf99eebeaf7d3c9e8bae427ce75f909532ce0eddfecf1c6768672e"
+    },
+    {
+      "file": "public/assets/places/turin-square.png",
+      "bytes": 1006179,
+      "sha256": "b914d1ef7e64ed30c8b9f66ae37a9530cc039c2ebc56ba6585ec6570cfefe783"
+    },
+    {
+      "file": "public/assets/places/vonder-apartment.png",
+      "bytes": 865628,
+      "sha256": "7b34b6dc0ab41bec18943c3de56a7543c1ce1e23ab6ba97d3a610dfb4107a3b8"
+    },
+    {
+      "file": "public/assets/places/vonder-common.png",
+      "bytes": 998503,
+      "sha256": "479f3ae86e6cda3acdca8b19df7313c2fb49cbe8ae7bf68b029bd228bab5b6ec"
+    },
+    {
+      "file": "public/assets/places/windsor-town.png",
+      "bytes": 1074361,
+      "sha256": "a02036bc7ab5e72e873ae46ac804a5e611f3f52a868b272cc6d3e746b2ca39c1"
+    },
+    {
+      "file": "public/assets/ui/enrico-portrait.png",
+      "bytes": 39365,
+      "sha256": "61d2599457e734e54f47b97f039084b245f75f3777299058cca025f90722950a"
+    },
+    {
+      "file": "public/assets/ui/nur-portrait.png",
+      "bytes": 38465,
+      "sha256": "9f9637322636ef33a2708f041c4ef39a7098e48a1196729160f45025443d7b39"
+    },
+    {
+      "file": "public/assets/ui/panel.png",
+      "bytes": 31071,
+      "sha256": "24ac570458852f868688f608ef3b286289a0f6a2ae1db024c646336a55163a5b"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "NE — Edge",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://127.0.0.1:5173/",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "NE: dev server",
+      "postDebugTask": "NE: stop dev server",
+      "userDataDir": "${workspaceFolder}/.tools/edge-debug",
+      "sourceMaps": true
+    }
+  ]
+}

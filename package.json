@@ -1,0 +1,50 @@
+{
+  "name": "ne",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "typecheck:core": "npm run typecheck",
+    "build:portable": "node scripts/build-portable.mjs",
+    "test": "node scripts/test-core.mjs",
+    "test:browser": "node tests/review_polish.mjs",
+    "test:art": "python scripts/test-art.py",
+    "test:scale": "node scripts/test-scale.mjs",
+    "art:characters": "python scripts/build-cast.py",
+    "art:places": "python scripts/build-environments.py",
+    "test:japan": "node scripts/test-japan.mjs",
+    "test:final-places": "node scripts/test-final-places.mjs",
+    "dev:stop": "node scripts/dev-server.mjs --stop",
+    "test:timing": "node scripts/test-timing.mjs",
+    "test:save": "node scripts/test-save.mjs",
+    "test:script-source": "node scripts/test-script-source.mjs",
+    "test:script-playback": "node scripts/test-script-playback.mjs",
+    "test:supporting": "node scripts/test-supporting.mjs",
+    "test:browser:script": "node tests/review_script.mjs",
+    "test:browser:events": "node tests/review_events.mjs",
+    "test:journey": "node scripts/test-journey.mjs",
+    "test:contact-scale": "node scripts/test-contact-scale.mjs",
+    "test:appearance": "python scripts/test-appearance.py",
+    "art:outfits": "python scripts/build-cast.py",
+    "art:contact-sheet": "python scripts/review-character-family.py",
+    "test:browser:journey": "node tests/review_journey.mjs",
+    "test:browser:activities": "node tests/review_activities.mjs",
+    "test:browser:climbing": "node tests/review_climbing.mjs",
+    "test:browser:anatomy": "node tests/review_anatomy.mjs",
+    "test:browser:scale": "node tests/review_scale_polish.mjs",
+    "check": "npm run test:script-source && npm run test:script-playback && npm run test:supporting && npm run typecheck && npm test && npm run test:scale && npm run test:contact-scale && npm run test:save && npm run test:journey && npm run test:japan && npm run test:final-places && npm run test:timing && npm run test:art && npm run test:appearance"
+  },
+  "dependencies": {
+    "phaser": "4.2.1"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "yaml": "2.9.1"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "method": "Built-in image_gen. Whole-pose redraw or transparent-alpha correction, no face/limb compositing.",
+  "prompt": "Edit this three-column Natsumi+Naru sprite sheet with TWO precise changes: (1) Remove all white/off-white paper background and all shadows, output GENUINE transparent RGBA alpha outside the exact character silhouettes, no white/checkerboard. (2) In FIRST COLUMN ONLY give Natsumi and Naru an IDLE RESTING pose: remove spoon/food, motherhands resting naturally togethernear lap/tableedge, toddler mouthclosed and smallhands onbib/lap, calm affectionate listening. Keep complete attached anatomy; no duplicate hands. Columns2(phoneuse) and3(childreaching,motherhelping) should remain as theyare. Preserve exactfaces/hairstyles/bodyproportions/creamblouse/childyellowbearbib/viewpointandseatedregistrationineverycolumn. No addedperson/prop/furniture/text/scene."
+}

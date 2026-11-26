@@ -1,0 +1,162 @@
+"""Identity, distinct clothing and registration checks for the refined cast."""
+from pathlib import Path
+from PIL import Image, ImageChops, ImageDraw
+import numpy as np
+import json
+import re
+import math
+
+ROOT = Path(__file__).resolve().parents[1]
+checks = []
+metadata = json.loads((ROOT / 'public/assets/characters/atlas.json').read_text())
+density = metadata.get('density', 1)
+width, height = metadata['frameWidth'], metadata['frameHeight']
+
+
+def check(name, value):
+    checks.append({'name': name, 'pass': bool(value)})
+    print(('PASS ' if value else 'FAIL ') + name)
+
+
+def frame(image, index):
+    return image.crop((index * width, 0, (index + 1) * width, height))
+
+
+def changed_pixels(a, b):
+    channels = ImageChops.difference(a, b).split()
+    difference = channels[0]
+    for channel in channels[1:]:
+        difference = ImageChops.lighter(difference, channel)
+    return sum(difference.histogram()[1:])
+
+
+def warm_skin_near(image, point, radius):
+    x, y = point
+    return any((lambda pixel: pixel[3] > 192 and pixel[0] > pixel[1] > pixel[2])(
+        image.getpixel((px, py)))
+        for py in range(max(0, y - radius), min(image.height, y + radius + 1))
+        for px in range(max(0, x - radius), min(image.width, x + radius + 1)))
+
+
+for who in ['nur', 'enrico']:
+    original = Image.open(ROOT / f'public/assets/characters/{who}.png').convert('RGBA')
+    original_idle = frame(original, 0)
+    head_end = 100 if who == 'nur' else 87
+    for outfit in ['city', 'active', 'water']:
+        image = Image.open(ROOT / f'public/assets/characters/{who}-{outfit}.png').convert('RGBA')
+        frames = [frame(image, index) for index in range(10)]
+        check(f'{who}/{outfit}: common dense atlas dimensions', image.size == original.size == (3520, 512))
+        check(f'{who}/{outfit}: all poses keep transparent cell margins', all(
+            (lambda box: box and box[0] > 0 and box[1] > 0 and box[2] < width and box[3] < height)(pose.getchannel('A').getbbox())
+            for pose in frames))
+        check(f'{who}/{outfit}: feet retain the shared standing ground pivot', all(
+            abs(pose.getchannel('A').getbbox()[3] / density - 246) <= 2 for pose in frames[:9]))
+        # Each head belongs to its complete source drawing. Pasting an old face
+        # or neck onto a different body introduced visible horizontal seams.
+        # Stable pixels within the gait are testable; likeness across outfits
+        # is reviewed on the native contact sheet, not certified by this check.
+        head_box = (0, 0, width, head_end * density)
+        own_head = frames[0].crop(head_box)
+        check(f'{who}/{outfit}: complete source face and glasses stay stable throughout walking', all(
+            pose.crop(head_box).tobytes() == own_head.tobytes() for pose in frames[1:9]))
+        check(f'{who}/{outfit}: independently illustrated garments change substantial pixels',
+              changed_pixels(frames[0], original_idle) > width * height * .025)
+        check(f'{who}/{outfit}: clothing has a distinct silhouette, not a whole-image tint',
+              changed_pixels(frames[0].getchannel('A').convert('RGBA'), original_idle.getchannel('A').convert('RGBA'))
+              > width * height * .005)
+    rear = Image.open(ROOT / f'public/assets/characters/{who}-climb-rear.png').convert('RGBA')
+    rear_frames = [rear.crop((index % 4 * width, index // 4 * height,
+                             (index % 4 + 1) * width, (index // 4 + 1) * height)) for index in range(8)]
+    check(f'{who}: dedicated complete rear-view climbing frames use the dense registered cell',
+          rear.size == (width * 4, height * 2) and all(
+              pose.getchannel('A').getbbox() for pose in rear_frames))
+    check(f'{who}: rear climbing uses distinct finished drawings rather than a walking pose',
+          all(changed_pixels(pose, original_idle) > width * height * .15 for pose in rear_frames))
+    # The rear-view head is a finished drawing with its own identity silhouette;
+    # copying a side-facing canonical face here would break the camera viewpoint.
+    check(f'{who}: rear climbing heads stay attached to opaque neck/shoulder silhouettes', all(
+        pose.getchannel('A').getpixel((88 * density, 94 * density)) > 192
+        and pose.getchannel('A').getpixel((88 * density, 122 * density)) > 192
+        for pose in rear_frames))
+
+cap = Image.open(ROOT / 'public/assets/characters/enrico-active.png').convert('RGBA')
+check('Enrico walking cap: navy rear edge stays intact with clear space behind it, without uncapped curls', all(
+    all((lambda pixel: pixel[3] > 192 and max(pixel[:3]) < 130 and pixel[2] >= pixel[0])(
+        frame(cap, index).getpixel((x * density, y * density)))
+        for x, y in [(55, 55), (58, 60), (70, 35)])
+    and all(frame(cap, index).getpixel((x * density, y * density))[3] == 0
+            for x, y in [(48, 60), (52, 65)])
+    for index in range(9)))
+
+# Seated cells are finished whole-body illustrations. A disconnected lower leg
+# or a floating skin chip cannot pass just because a table hides it in one scene.
+seated_config = json.loads((ROOT / 'art-source/characters/refined/seated.json').read_text())
+check('Whole-body seating preserves the existing chair-contact contract',
+      seated_config['logicalFrame'] == [176, 256]
+      and seated_config['seatContact'] == [88, 186]
+      and seated_config['referenceAdultHeight'] == 208)
+for who in ['nur', 'enrico']:
+    for outfit in ['everyday', 'city', 'active', 'water']:
+        name = who if outfit == 'everyday' else f'{who}-{outfit}'
+        seated = frame(Image.open(ROOT / f'public/assets/characters/{name}.png').convert('RGBA'), 9)
+        alpha = np.array(seated.getchannel('A')) > 128
+        ys, xs = np.where(alpha)
+        seed = np.argmin((xs - 88 * density) ** 2 + (ys - 178 * density) ** 2)
+        connected = Image.fromarray((alpha * 255).astype('uint8')).copy()
+        ImageDraw.floodfill(connected, (int(xs[seed]), int(ys[seed])), 128)
+        connected_fraction = np.count_nonzero(np.array(connected) == 128) / np.count_nonzero(alpha)
+        check(f'{who}/{outfit}: seated torso, hands and both lower legs form one connected body',
+              connected_fraction > .999)
+        bounds = seated.getchannel('A').getbbox()
+        check(f'{who}/{outfit}: seated soles and crown fit the cell with an opaque chair contact',
+              bounds and bounds[0] > 2 and bounds[1] > 2
+              and bounds[2] < width - 2 and bounds[3] < height - 2
+              and alpha[178 * density:186 * density, 83 * density:93 * density].mean() > .8)
+seated_cap = frame(cap, 9)
+cap_pixel = seated_cap.getpixel((80 * density, 47 * density))
+check('Enrico seated sports: complete head retains its own opaque navy cap crown',
+      cap_pixel[3] > 192 and max(cap_pixel[:3]) < 140 and cap_pixel[2] >= cap_pixel[0])
+rear_cap = Image.open(ROOT / 'public/assets/characters/enrico-climb-rear.png').convert('RGBA')
+check('Enrico rear cap: every complete pose keeps a navy crown without copied uncapped hair', all(
+    (lambda pixel: pixel[3] > 192 and max(pixel[:3]) - min(pixel[:3]) < 55)(
+        rear_cap.getpixel(((index % 4 * width) + 88 * density,
+                           (index // 4 * height) + 74 * density))) for index in range(8)))
+
+# Grip coordinates are supplied by the same typed pose data as the renderer;
+# a companion contact test checks their world transformation and actual boom path.
+source = (ROOT / 'src/actors/CharacterAppearance.ts').read_text(encoding='utf-8')
+wind = Image.open(ROOT / 'public/assets/final-places/enrico-windsurf.png').convert('RGBA')
+pose_match = re.search(r'enricoWind\s*:\s*\{.*?width\s*:\s*([\d.]+)\s*,\s*height\s*:\s*([\d.]+)', source, re.DOTALL)
+logical_width, logical_height = map(float, pose_match.groups()) if pose_match else (wind.width, wind.height)
+pixel_scale = (wind.width / logical_width, wind.height / logical_height)
+radius = math.ceil(2 * max(pixel_scale))
+grips = []
+for name in ['frontGrip', 'rearGrip']:
+    match = re.search(rf'{name}\s*:\s*\{{\s*x\s*:\s*([\d.]+)\s*,\s*y\s*:\s*([\d.]+)', source)
+    if match:
+        grips.append(tuple(round(float(value) * scale) for value, scale in zip(match.groups(), pixel_scale)))
+check('Windsurf declares both measured hand contacts inside its source artwork',
+      len(grips) == 2 and all(0 <= x < wind.width and 0 <= y < wind.height for x, y in grips))
+check('Windsurf hand contacts meet visible warm skin pixels', len(grips) == 2 and all(
+    warm_skin_near(wind, point, radius) for point in grips))
+
+canoe = Image.open(ROOT / 'public/assets/japan/canoe.png').convert('RGBA')
+canoe_match = re.search(r'CANOE_POSE\s*=\s*\{\s*width\s*:\s*([\d.]+)\s*,\s*pivotX\s*:\s*([\d.]+)\s*,\s*pivotY\s*:\s*([\d.]+)\s*,\s*grips\s*:\s*\[([^\]]+)', source)
+canoe_grips = []
+if canoe_match:
+    logical_width, pivot_x, pivot_y = map(float, canoe_match.groups()[:3])
+    canoe_scale = canoe.width / logical_width
+    canoe_grips = [tuple(round((float(value) + pivot) * canoe_scale)
+                        for value, pivot in zip(match, [pivot_x, pivot_y]))
+                   for match in re.findall(r'\{x:([\d.-]+),y:([\d.-]+)\}', canoe_match.group(4))]
+check('Canoe replacement has detailed art for both occupants and craft',
+      canoe.width >= 1000 and canoe.height >= 400)
+check('Both canoe paddle pivots register with the occupants upper hands',
+      len(canoe_grips) == 2 and all(warm_skin_near(canoe, point, math.ceil(2 * canoe_scale)) for point in canoe_grips))
+(ROOT / 'tests/results').mkdir(parents=True, exist_ok=True)
+(ROOT / 'tests/results/appearance-report.json').write_text(json.dumps({
+    'total': len(checks), 'passed': sum(check['pass'] for check in checks), 'checks': checks,
+    'limits': 'Distinct garment shape and canonical face checks require contact-sheet and runtime visual review of anatomy, footwear, guests and activity grips.'
+}, indent=2))
+if not all(check['pass'] for check in checks):
+    raise SystemExit(1)

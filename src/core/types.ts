@@ -1,0 +1,255 @@
+export interface Point {
+    x: number;
+    y: number;
+}
+export interface Rect extends Point {
+    w: number;
+    h: number;
+}
+export type Direction = 'left' | 'right';
+export type ActorPose = 'idle' | 'walk' | 'sit';
+export type Stage = 'arrive' | 'take-seat' | 'seating' | 'conversation' | 'together' | 'leaving' | 'complete' | 'exploring';
+export type Mode = 'world' | 'dialogue' | 'ending' | 'journey';
+export interface Actor extends Point {
+    readonly id: 'nur' | 'enrico';
+    direction: Direction;
+    pose: ActorPose;
+    path: Point[];
+    calibration?: import('../systems/SceneScale').SceneCalibration;
+    walkDistance: number;
+    moving: boolean;
+    speed: number;
+}
+export interface DialogueLine {
+    speaker: string;
+    text: string;
+    delivery?: string;
+}
+export type MealPhase = 'idle' | 'phone-pass' | 'phone-use' | 'care' | 'eat' | 'drink' | 'look';
+export interface ScriptBeatStaging {
+    cue?: string;
+    actor?: string;
+    meal?: MealPhase;
+    duration_ms?: number;
+}
+export interface ScriptDialogueBeat extends DialogueLine { type: 'dialogue'; stage?: ScriptBeatStaging }
+export interface ScriptDirectionBeat {
+    type: 'direction';
+    text: string;
+    optional?: boolean;
+    action?: string;
+    action_options?: Record<string, string | number | boolean>;
+}
+export type ScriptBeat = ScriptDialogueBeat | ScriptDirectionBeat;
+export interface ScriptSection {
+    id: string;
+    title: string;
+    optional: boolean;
+    interactions: string[];
+    memory_ids: string[];
+    beats: ScriptBeat[];
+}
+export interface RuntimeScript {
+    id: string;
+    runtime_id: string;
+    number: number;
+    title: string;
+    sections: ScriptSection[];
+}
+export interface ScriptAct { id: string; title: string; scenes: RuntimeScript[] }
+export interface ScriptDocument {
+    schema: string;
+    title: string;
+    script: string;
+    description: string;
+    source_note: string;
+    fields: Record<string, string>;
+    acts: ScriptAct[];
+    editorial_notes: string[];
+}
+export interface DirectionRecord {
+    sectionId: string;
+    beatIndex: number;
+    text: string;
+    action: string;
+    status: 'enacted' | 'preserved-gap';
+    detail?: string;
+}
+export interface ScriptAction { kind: string; label: string }
+export interface ScriptPresentation {
+    beers: boolean;
+    phone: boolean;
+    icecream: boolean;
+    boxes: boolean;
+    photo: boolean;
+    keepsakes: number;
+    scriptedPaddling: boolean;
+    meal: { phase: MealPhase; elapsedMs: number; durationMs: number; speaker: string };
+    placement: {
+        phase: 'idle' | 'approach' | 'placing';
+        kind: 'keepsake' | 'photo';
+        actor: Actor['id'];
+        index: number;
+        elapsedMs: number;
+        durationMs: number;
+        from: Point;
+        to: Point;
+    };
+    boxesUnpacked: number;
+    bags: boolean;
+    bagsProgress: number;
+}
+export interface DialogueSequence {
+    id: string;
+    title: string;
+    optional: boolean;
+    beats: ScriptBeat[];
+    lines: DialogueLine[];
+}
+export interface Interactable {
+    id: string;
+    label: string;
+    position: Point;
+    radius: number;
+    hit: Rect;
+    action: string;
+    target?: string;
+    sequence?: string;
+    memoryId?: string;
+    marker?: Point;
+    markerKind?: 'activity';
+}
+export interface Prop {
+    id: string;
+    asset: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    depth: number;
+}
+export interface Memory {
+    id: string;
+    title: string;
+    subtitle: string;
+    caption: string;
+    asset: string;
+    placeholder: boolean;
+}
+export interface LocationDefinition {
+    calibration?: import('../systems/SceneScale').SceneCalibration;
+    lightPoints?: number[][];
+    id: string;
+    worldId: string;
+    title: string;
+    subtitle: string;
+    date: string;
+    width: number;
+    height: number;
+    background: string;
+    walkArea: Point[];
+    obstacles: Rect[];
+    props: Prop[];
+    interactions: Interactable[];
+    spawn: Point;
+    companionSpawn: Point;
+    seats: {
+        nur: Point;
+        enrico: Point;
+    };
+    stand: {
+        nur: Point;
+        enrico: Point;
+    };
+    exit: Point;
+}
+export interface SceneProgress {
+    completedConversation: boolean;
+    observations: string[];
+    player?: Point;
+    /** Additive schema6 section completion; absent older saves replay the new script. */
+    scriptSections?: string[];
+}
+export interface SaveData {
+    version: 6;
+    sceneId: string;
+    visited: string[];
+    memories: string[];
+    scenes: Record<string, SceneProgress>;
+    /** Optional additive schema6 field; old saves keep all existing progress. */
+    activityBests?: Partial<Record<import('../activities/TimingController').ActivityKind, number>>;
+}
+export interface StoryScript {
+    load?(g: import('./Game').Game): void;
+    currentLine?(g: import('./Game').Game): DialogueLine | undefined;
+    begin?(g: import('./Game').Game, id: string): void;
+    advance?(g: import('./Game').Game): void;
+    scriptAction?(g: import('./Game').Game): ScriptAction | null;
+    snapshot?(g: import('./Game').Game): unknown;
+    synchronizeClock?(g: import('./Game').Game): void;
+    update?(g: import('./Game').Game, dt: number): boolean;
+    navigate?(g: import('./Game').Game, point: Point, interactionId?: string): boolean;
+    action?(g: import('./Game').Game): boolean;
+    enabled(g: import('./Game').Game, id: string): boolean;
+    interact(g: import('./Game').Game, id: string): void;
+    dialogueEnded(g: import('./Game').Game, sequence: string): void;
+}
+export interface SceneContent {
+    script: RuntimeScript;
+    activity?: 'seated-meal' | 'canoe' | 'coast';
+    coast?: {
+        waterArea: Point[];
+        surfSpawn: Point;
+        windSpawn: Point;
+        shoreReturn: Point;
+        companionReturn: Point;
+    };
+    location: LocationDefinition;
+    protagonist: 'nur' | 'enrico';
+    companion: boolean;
+    introduction: string;
+    objective: string;
+    dialogues: Record<string, DialogueSequence>;
+    memories: Memory[];
+    observations: Record<string, boolean>;
+    story: StoryScript;
+    nextScene?: string;
+    phase: string;
+    previewNote?: string;
+}
+export type SceneDefinition = Omit<SceneContent, 'story' | 'dialogues' | 'script' | 'introduction' | 'objective' | 'phase'>;
+export interface ActivityState {
+    care: number;
+    nextCare: number;
+    bees: number;
+    beeTriggered: boolean;
+}
+export interface GameState {
+    mode: Mode;
+    stage: Stage;
+    player: Actor;
+    companion: Actor;
+    elapsed: number;
+    sequence: string;
+    lineIndex: number;
+    revealed: number;
+    nearest: Interactable | null;
+    target: Point | null;
+    observations: Set<string>;
+    debug: boolean;
+    scaleGuide: boolean;
+}
+export type Assets = Record<string, HTMLImageElement>;
+export type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+export const inRect = (p: Point, r: Rect) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+export interface BoardRider extends Point {
+    direction: Direction;
+    moving: boolean;
+}
+export interface CoastState {
+    phase: 'beach' | 'surf' | 'windsurf';
+    surf: BoardRider;
+    wind: BoardRider;
+    elapsed: number;
+}

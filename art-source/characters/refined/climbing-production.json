@@ -1,0 +1,32 @@
+{
+  "tool": "built-in imagegen",
+  "date": "2026-11-25",
+  "purpose": "Dedicated complete-body rear-view climbing animations for Nur and Enrico",
+  "personalPhotosUsed": false,
+  "externalPaidApiUsed": false,
+  "references": [
+    "art-source/characters/refined/wardrobe.png",
+    "Nur rear-view sheet as family/layout reference for Enrico"
+  ],
+  "prompts": {
+    "nurInitial": "Use case: illustration-story. Production game sprite sheet, NEW artwork using attached wardrobe sheet only as identity/outfit/style reference (Nur is top row, sports is column3). Create exactly EIGHT complete FULL-BODY poses of NUR climbing a vertical wall viewed STRICTLY FROM BEHIND, square shoulders/back visible, no side/front face. Transparent background, NO wall, holds, rope, harness, props, text, grid lines, cast shadows or other people. Layout EXACTLY4 equal columns and2 equal rows, eight isolated complete figures in row-major animation order. Each figure has plenty of clear transparent margin, centered at the same pelvis coordinate in its cell and same body scale, all silhouettes entirely inside their own cell. High resolution landscape sheet2048x1024 preferred. Warm finely outlined shaded illustrated game artwork matching reference detail, not vector icon, not 3D, not low-res pixel blocks. Nur: dark brown tied-back bun, warm skin, coral fitted short-sleeve technical T-shirt, charcoal athletic shorts with pale narrow piping, snug dark climbing shoes with teal details, no cap. Familiar identity; glasses temples only if visible from back. Adult anatomy, about5heads tall, coherent torso/pelvis, TWO attached arms, TWO attached legs, two hands and two feet, natural connected shoulder/elbow/hip/knee/ankle joints. Body faces wall with hips close, soles toward viewer at slight angle, knees bent outward naturally; hand palms face the unseen wall, backs of hands toward viewer. A natural controlled climbing cycle with no twisting or contortion: frame1 loaded rest with both hands raised near head and both feet braced; frame2 left hand reaches higher while right arm and both feet support; frame3 left hand planted higher, body drawn upward, right knee raised; frame4 right foot braced higher, hips rise under left hand; frame5 right hand reaches higher while left arm/feet support; frame6 right hand planted higher, body drawn upward, left knee raised; frame7 left foot braced higher, hips rise under right hand; frame8 balanced loaded rest matching frame1 for a loop. Keep SAME head, SAME shirt/shorts/shoes, SAME limb thickness/lengths and SAME pelvis registration across all8. No detached or overlapping duplicated limbs. All8 figures drawn as finished unified bodies, no assembly parts.",
+    "nurFinalEdit": "Use case: identity-preserve. Edit image1 (Nur's8pose rearclimbing sheet). Image2 (Enrico) is SUPPORT for clear right-arm action and clean transparency only. Preserve Nur's identity, darkbun/coraltechnicalTshirt/charcoalshorts/tealclimbingshoes, allunified wholebodies/backview/adultanatomy. Keep exact4columns×2rows8poses,samebody/headscale and generouscellmargins. TWO changes only: (1) remove ALL background/coloredmatte/speckles to genuine clearemptyalpha0; character interiors fullyopaque, cleanedges; no shadows/halos. (2) bottomrow frames5and6 MUST show RIGHT HAND extended UP abovehead by roughlyoneheadheight, LEFT hand LOWER nearhead forsupport, like bottomrowfirsttwoframes of Enrico. Bottomrowframe7keepsrighthandhigherandleftkneeraised;frame8loadedrestmatchingframe1. Toprowleftreachframesremainunchanged. Full rearview, backs of hands visiblepalmswall. Exactlytwoattachedarms/twoattachedlegsperpose, connectedrealisticjoints,noextra/ghostlimbs. NOholds,wall,rope,labels,grid,text or otherpeople. All8poses remainfinished completebodydrawings, notcomponentparts.",
+    "enrico": "Use case: illustration-story. Production game sprite sheet. Image1 wardrobe is identity/outfit reference: Enrico is BOTTOM row sports COLUMN3. Image2 Nur rear-climbing sheet is exact STYLE/ANATOMY/SHEET-LAYOUT reference, do NOT draw Nur. Create exactly EIGHT complete FULL-BODY poses of ENRICO climbing a vertical wall viewed STRICTLY FROM BEHIND, square shoulders/back visible, no side/front face. Genuine transparent background, NO wall, holds, rope, harness, props, text, grid lines, cast shadows or other people. Layout EXACTLY4 equal columns and2 equal rows,8 isolated complete figures in row-major order, clear margins inside every cell, same pelvis center in everycell and same head/body scale in all8. Wide2048x1024 preferred. Match Nur's sheet refined warm finely outlined shaded game illustration, adult connected anatomy about5heads tall, smooth fully drawn bodies. Enrico: fair skin, navy baseball cap correctly viewed FROM THE BACK with no blond hair protruding through/under rear silhouette, olive technical sports T-shirt with subtle pale seam detail, charcoal athletic shorts with narrow pale piping, snug dark climbing shoes with muted ochre details. His build is slightly taller/broader than Nur, not muscular superhero. Glasses temples only if seen at ears. TWO attached arms and TWO attached legs, exactly two hands/two feet, natural shoulder/elbow/hip/knee/ankle joints. Body faces unseen wall, hipsclose, palms facewall/backs ofhandsvisible, knees naturallybentoutward, shoe soles angle towardviewer. Controlled8-pose climb cycle:1 balanced loadedrest bothhandsraisednearhead bothfeetbraced;2 LEFT handreaches visiblyHIGHER, rightarmandbothfeetsupport;3 lefthandplantedhigher,bodydrawnup,rightkneeup;4 rightfootbraceshigher,hipsunderlefthand;5 RIGHT handreachesvisiblyHIGHER,leftarmandfeet support;6 righthandplantedhigher,bodydrawnup,leftkneeup;7 leftfootbraceshigher,hipsunderrighthand;8 balancedloadedrestmatchingframe1forloop. Keep headsize, shirt/shorts/shoes, limbsandpelvisalignmentconsistent acrossall8. Eachposeafinished unifiedfigure, noassemblage/cutoutparts, nofloatingorduplicatedlimbs."
+  },
+  "outputs": {
+    "nur": {
+      "source": "art-source/characters/refined/nur-climb-rear.png",
+      "generatedFile": "exec-32f26e2b-ced3-4f8c-8bf5-1ae29dc30c43.png"
+    },
+    "enrico": {
+      "source": "art-source/characters/refined/enrico-climb-rear.png",
+      "generatedFile": "exec-4c117e3d-7bfa-4eaa-8fa2-1c7c43387185.png"
+    }
+  },
+  "invariants": [
+    "Rear view only",
+    "Whole-body frames; no runtime limb assembly, IK, part rotation or crossfading",
+    "No authored holds or live rope",
+    "One uniform source scale per character sheet; shared wall-plane scale at runtime"
+  ]
+}

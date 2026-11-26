@@ -1,0 +1,173 @@
+﻿import type { Game } from '../core/Game';
+import type { Actor, Assets, Rect } from '../core/types';
+import { spriteFrame, actorScale } from '../actors/Actor';
+import { drawCharacter, outfitForScene, type Protagonist } from '../actors/CharacterAppearance';
+import { calibrationHeight } from '../systems/SceneScale';
+import { JapanStage } from './JapanStage';
+import { CoastStage } from './CoastStage';
+import { ActivityStage } from './ActivityStage';
+import { ScriptStage } from './ScriptStage';
+import { SupportingStage } from './SupportingStage';
+import { drawPlacementCharacter } from '../actors/PlacementAppearance';
+import { Interface } from '../ui/Interface';
+import { interfaceTokens as theme } from '../ui/tokens';
+import { scaleReviewActors } from '../platform/scaleReview';
+
+/** One layered scene renderer for both hosts. Content, actors and all interface
+ * state remain independent of the background illustrations. */
+export class SceneRenderer {
+  private readonly japan: JapanStage;
+  private readonly coast: CoastStage;
+  private readonly activity: ActivityStage;
+  private readonly script: ScriptStage;
+  private readonly supporting: SupportingStage;
+  private readonly ui: Interface;
+
+  constructor(readonly ctx: CanvasRenderingContext2D, readonly assets: Assets, readonly game: Game) {
+    this.japan = new JapanStage(ctx, assets, game);
+    this.coast = new CoastStage(ctx, assets, game);
+    this.activity = new ActivityStage(ctx, assets, game);
+    this.script = new ScriptStage(ctx, assets, game);
+    this.supporting = new SupportingStage(ctx, assets, game);
+    this.ui = new Interface(ctx, assets, game);
+  }
+
+  render(): void {
+    const c = this.ctx, g = this.game, state = g.state, location = g.location;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = 1;
+    c.imageSmoothingEnabled = false;
+    c.clearRect(0, 0, location.width, location.height);
+    c.save();
+    if (this.activity.activeClimbing) this.activity.applyCamera();
+    c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
+    const staged = g.content.activity === 'seated-meal' || g.content.activity === 'canoe' || this.coast.active;
+    if (staged) {
+      this.japan.render();
+      this.coast.render();
+    } else if (!this.activity.activeClimbing) {
+      const actors = this.supporting.hideOrdinaryActors ? [] : (scaleReviewActors(g) ?? g.actors);
+      for (const actor of actors) this.shadow(actor);
+      const layers = location.props.map(prop => ({
+        depth: prop.depth,
+        draw: () => c.drawImage(this.assets[prop.asset], prop.x, prop.y, prop.w, prop.h),
+      }));
+      layers.push(...this.script.layers());
+      layers.push(...this.supporting.layers());
+      for (const actor of [...actors].reverse()) layers.push({ depth: actor.y, draw: () => this.actor(actor) });
+      layers.sort((a, b) => a.depth - b.depth).forEach(layer => layer.draw());
+      this.japan.addHeldItems();
+    }
+    this.activity.world();
+    this.lighting();
+    c.restore();
+    if (state.mode === 'world' && !staged && !g.timing && !scaleReviewActors(g) && !['seating', 'leaving'].includes(state.stage)) {
+      if (state.target) {
+        c.strokeStyle = '#ffe3a1'; c.lineWidth = 2;
+        c.beginPath(); c.ellipse(state.target.x, state.target.y, 10, 4, 0, 0, Math.PI * 2); c.stroke();
+      }
+      if (state.nearest) this.ui.prompt();
+    }
+    this.ui.markers();
+    this.ui.hud();
+    if (g.content.activity && state.mode === 'world' && !g.timing) {
+      this.japan.controls();
+    }
+    this.activity.hud();
+    if (state.mode === 'dialogue') {
+      this.ui.dialogue();
+      if (g.line?.delivery === 'via translator') this.japan.translator(g.line);
+    }
+    if (state.mode === 'ending') this.ui.ending();
+    if (state.mode === 'journey') this.ui.journey();
+    if (state.debug && !this.activity.activeClimbing) this.debug();
+    if (state.scaleGuide && state.mode === 'world' && !this.coast.active && !this.activity.activeClimbing) this.scaleStudy();
+    if (!this.activity.activeClimbing) this.supporting.debug();
+    if (g.fade > 0) {
+      c.fillStyle = `rgba(32,23,30,${g.fade})`;
+      c.fillRect(0, 0, location.width, location.height);
+    }
+  }
+
+  private shadow(actor: Actor): void {
+    const c = this.ctx, scale = actorScale(actor);
+    c.save(); c.fillStyle = 'rgba(39,24,40,.32)';
+    c.beginPath(); c.ellipse(actor.x, actor.y + 2, 23 * scale, 7 * scale, 0, 0, Math.PI * 2); c.fill(); c.restore();
+  }
+
+  private actor(actor: Actor): void {
+    if (drawPlacementCharacter(this.ctx, this.assets, actor, this.game.scriptPresentation.placement)) return;
+    drawCharacter(this.ctx, this.assets, {
+      who: actor.id as Protagonist,
+      outfit: outfitForScene(this.game.location.id),
+      frame: spriteFrame(actor).col,
+      x: actor.x, y: actor.y,
+      scale: actorScale(actor),
+      direction: actor.direction,
+    });
+  }
+
+  private lighting(): void {
+    const c = this.ctx;
+    c.save(); c.globalCompositeOperation = 'screen';
+    for (const [x, y, radius] of this.game.location.lightPoints ?? []) {
+      const glow = c.createRadialGradient(x, y, 0, x, y, radius);
+      glow.addColorStop(0, 'rgba(255,185,95,.045)'); glow.addColorStop(1, 'rgba(255,160,70,0)');
+      c.fillStyle = glow; c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    }
+    c.restore();
+  }
+
+  private scaleStudy(): void {
+    const g = this.game, c = this.ctx, calibration = g.location.calibration;
+    if (!calibration) return;
+    c.save();
+    for (const guide of [calibration.far, calibration.near]) {
+      if (guide.x === undefined) continue;
+      const actual = calibrationHeight(guide.feetY, calibration) * (g.state.player.id === 'enrico' ? 222 / 208 : 1);
+      const ghost: Actor = { ...g.state.player, x: guide.x, y: guide.feetY, pose: 'idle', moving: false, direction: 'right' };
+      c.globalAlpha = .45; this.actor(ghost); c.globalAlpha = 1;
+      c.strokeStyle = '#9fe7d8'; c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(guide.x + 58, guide.feetY); c.lineTo(guide.x + 58, guide.feetY - actual);
+      c.moveTo(guide.x + 47, guide.feetY); c.lineTo(guide.x + 69, guide.feetY);
+      c.moveTo(guide.x + 47, guide.feetY - actual); c.lineTo(guide.x + 69, guide.feetY - actual);
+      c.stroke();
+      this.panel({ x: guide.x - 105, y: guide.feetY + 12, w: 275, h: 52 });
+      this.text(`${guide.label}: ${Math.round(actual)} px`, guide.x + 32, guide.feetY + 45, 19, 'center');
+    }
+    this.panel({ x: 410, y: 242, w: 870, h: 76 });
+    this.text('F4 · human scale / floor contact', 845, 273, 26, 'center');
+    this.text('Two authored references · stable body proportions, speed and stride', 845, 302, 21, 'center');
+    c.restore();
+  }
+
+  private debug(): void {
+    const c = this.ctx, g = this.game, location = g.location;
+    c.save(); c.lineWidth = 2; c.strokeStyle = '#6cebd4'; c.beginPath();
+    location.walkArea.forEach((point, index) => index ? c.lineTo(point.x, point.y) : c.moveTo(point.x, point.y));
+    c.closePath(); c.stroke();
+    c.strokeStyle = '#ff8f86';
+    for (const obstacle of location.obstacles) c.strokeRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
+    for (const interaction of g.activeInteractions) {
+      c.beginPath(); c.arc(interaction.position.x, interaction.position.y, interaction.radius, 0, Math.PI * 2); c.stroke();
+    }
+    for (const actor of g.actors) {
+      c.strokeStyle = '#e4b78c'; c.beginPath(); c.arc(actor.x, actor.y, 5, 0, Math.PI * 2); c.stroke();
+    }
+    this.panel({ x: 400, y: 242, w: 873, h: 43 });
+    this.text(`F3 · ${g.state.stage} · ${Math.round(g.state.player.x)}, ${Math.round(g.state.player.y)} · feet collisions`, 836, 272, 21, 'center');
+    c.restore();
+  }
+
+  private panel(rect: Rect): void {
+    const c = this.ctx;
+    c.fillStyle = theme.panel; c.strokeStyle = theme.border; c.lineWidth = 1.5;
+    c.beginPath(); c.roundRect(rect.x, rect.y, rect.w, rect.h, theme.radius); c.fill(); c.stroke();
+  }
+
+  private text(label: string, x: number, y: number, size: number, align: CanvasTextAlign): void {
+    const c = this.ctx;
+    c.font = `${size}px ${theme.font}`; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillStyle = theme.ink; c.fillText(label, x, y);
+  }
+}
