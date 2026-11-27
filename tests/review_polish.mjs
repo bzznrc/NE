@@ -35,6 +35,12 @@ async function visit(index) {
   await waitScene(scenes[index]);
 }
 async function screenshot(name) { await page.screenshot({ path: `${output}/${name}.jpg`, type: 'jpeg', quality: 86 }); }
+async function clickSection(section) {
+  const point = (await state()).interactions.find(item => item.sequence === section)?.marker;
+  if (!point) throw Error(`No visible entry for ${section}`);
+  const bounds = await page.locator('canvas').boundingBox();
+  await page.mouse.click(bounds.x + point.x * bounds.width / 1672, bounds.y + point.y * bounds.height / 941);
+}
 async function beginRecording() {
   await page.evaluate(() => {
     const chunks = [], canvas = document.querySelector('canvas');
@@ -64,13 +70,13 @@ try {
   // Keep the motion clip continuous through seating; verify the last safe walking
   // position after a second short move/reload once the clip is saved below.
   // Real hotspot navigation, staged seating, reward and transition.
-  await page.mouse.click(967, 650);
+  await clickSection('greet');
   await page.waitForFunction(() => window.__NE__.snapshot().sequence === 'greet', null, { timeout: 15000 });
   await finishDialogue();
   record('Both characters use seated poses after walking to chairs', (await state()).player.pose === 'sit' && (await state()).companion.pose === 'sit');
   await screenshot('02-modena-seated');
   await page.waitForTimeout(700); await endRecording();
-  await page.mouse.click(1020, 660);
+  await clickSection('greet');
   await page.waitForFunction(() => window.__NE__.snapshot().sequence === 'greet', null, { timeout: 15000 });
   await finishDialogue();
   record('Greeting replay remains seated and cannot duplicate its source reward', (await state()).mode === 'world' && (await state()).memories.length === 1);
@@ -80,7 +86,7 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => window.__NE__.snapshot().stage === 'together');
   record('Closing Journey preserves the source seated state', (await state()).player.pose === 'sit' && (await state()).companion.pose === 'sit');
-  await page.mouse.click(1300, 780);
+  await clickSection('depart');
   await page.waitForFunction(() => window.__NE__.snapshot().sequence === 'depart', null, { timeout: 15000 });
   await finishDialogue();
   record('Normal story departure reaches the existing chapter ending', (await state()).mode === 'ending');

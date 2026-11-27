@@ -8,6 +8,7 @@ import { setUiViewport } from '../ui/tokens';
 import { spriteFrame } from '../actors/Actor';
 import { supportingAnimationActive, supportingFrame } from '../actors/SupportingCharacters';
 import { installScaleReview, scaleReviewActors } from './scaleReview';
+import { visibleInteractions, interactionMarkerKind } from '../ui/Interface';
 
 export const VIEW = { width: 1672, height: 941 } as const;
 
@@ -87,7 +88,10 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   const input = new InputController(game, inputCanvas);
   const removeReview = installScaleReview(game);
   const rendering = { painted: 0, skipped: 0 };
-  const diagnostics = { snapshot: () => ({ ...game.snapshot(), rendering: { ...rendering } }), version };
+  const diagnostics = { snapshot: () => ({ ...game.snapshot(),
+    interactions: visibleInteractions(game).map(action => ({ id: action.id, sequence: action.sequence,
+      marker: { ...action.marker! }, hit: { ...action.hit }, kind: interactionMarkerKind(game, action) })),
+    rendering: { ...rendering } }), version };
   let previous = '', disposed = false;
   game.onAnnounce = announce;
   game.onScreenshot = () => screenshot(surface);

@@ -1,0 +1,204 @@
+{
+  "date": "2026-11-26",
+  "tool": "built-in image_gen",
+  "brief": [
+    "docs/LIKENESS_PASS.md",
+    "docs/ART_REFINEMENT.md"
+  ],
+  "useCase": "identity-preserve",
+  "inputs": [
+    "public/assets/characters/supporting-namrata.png"
+  ],
+  "prompt": "Use case: identity-preserve. Asset type: NE complete transparent three-pose pixel character sheet. The attached image is the EXACT EDIT TARGET. Preserve its original2172x724 canvas and all three full-body drawings in the same order and pixel-coordinate registration. Apply only the requested appearance edit to each whole figure; keep bodies, pose silhouettes below the head, clothing, harness, expressions, hand/foot/pelvis/harness contacts and their exact coordinates unchanged. Keep the restrained story-game pixel-art aesthetic: deliberate stepped contours, modest eyes, warm dark outline, broad flat2-3 value clusters, no glossy/animoji rendering. All bodies remain connected complete illustrations, no separate patches or fragments. Preserve actual transparent background. No text, shadow, ground, scenery, extra people or props. Remove the red climbing helmet AND every chin/side helmet strap from ALL THREE poses. Reveal natural DARK CURLY hair above her existing dark curly tied-back hair, same woman with the SAME ROUND GLASSES, navy zip-neck top, dark trousers and harness. No headwear or leftover helmet buckle/strap. The user states Namrata is Indian and requests a SLIGHTLY BROWNER skin tone: deepen her existing complexion by one modest natural warm brown palette step, consistently on face, ears, neck, hands and exposed wrists. Keep natural colour, not orange/red; add no other ethnic markers or accessories. Preserve exact expressions and belay-hand/gesture contacts.",
+  "selectedOutput": "art-source/characters/likeness/supporting-namrata.png",
+  "generation": "Generated images are saved to C:\\Users\\UHVZ\\.codex\\generated_images\\01a218e1-5138-7631-813a-56d2e2c1521d as C:\\Users\\UHVZ\\.codex\\generated_images\\01a218e1-5138-7631-813a-56d2e2c1521d\\exec-7ecf1a35-32f3-45b5-a748-919133672660.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+  "registration": {
+    "canvas": [
+      2172,
+      724
+    ],
+    "uprightReferencePixels": 720,
+    "frames": [
+      {
+        "frame": 0,
+        "solidBounds": [
+          297,
+          7,
+          586,
+          719
+        ],
+        "selectedCrop": [
+          294,
+          4,
+          611,
+          724
+        ],
+        "sourceDelta": [
+          0,
+          0
+        ],
+        "opaquePixelsOutsideCrop": 0,
+        "bodyBelowY310AlphaIoU": 0.9842,
+        "pins": [
+          {
+            "pin": [
+              484,
+              710
+            ],
+            "nearestSolidDistance": 4
+          },
+          {
+            "pin": [
+              512,
+              417
+            ],
+            "nearestSolidDistance": 0
+          },
+          {
+            "pin": [
+              563,
+              356
+            ],
+            "nearestSolidDistance": 0
+          },
+          {
+            "pin": [
+              455,
+              462
+            ],
+            "nearestSolidDistance": 0
+          }
+        ]
+      },
+      {
+        "frame": 1,
+        "solidBounds": [
+          930,
+          7,
+          1220,
+          719
+        ],
+        "selectedCrop": [
+          929,
+          4,
+          1241,
+          724
+        ],
+        "sourceDelta": [
+          13,
+          0
+        ],
+        "opaquePixelsOutsideCrop": 0,
+        "bodyBelowY310AlphaIoU": 0.8236,
+        "pins": [
+          {
+            "pin": [
+              1119,
+              711
+            ],
+            "nearestSolidDistance": 5
+          },
+          {
+            "pin": [
+              1146,
+              418
+            ],
+            "nearestSolidDistance": 0
+          },
+          {
+            "pin": [
+              1198,
+              356
+            ],
+            "nearestSolidDistance": 0
+          },
+          {
+            "pin": [
+              1091,
+              463
+            ],
+            "nearestSolidDistance": 0
+          }
+        ]
+      },
+      {
+        "frame": 2,
+        "solidBounds": [
+          1563,
+          7,
+          1916,
+          719
+        ],
+        "selectedCrop": [
+          1557,
+          4,
+          1924,
+          724
+        ],
+        "sourceDelta": [
+          30,
+          0
+        ],
+        "opaquePixelsOutsideCrop": 0,
+        "bodyBelowY310AlphaIoU": 0.6746,
+        "pins": [
+          {
+            "pin": [
+              1753,
+              710
+            ],
+            "nearestSolidDistance": 3.162
+          },
+          {
+            "pin": [
+              1779,
+              419
+            ],
+            "nearestSolidDistance": 0
+          },
+          {
+            "pin": [
+              1877,
+              327
+            ],
+            "nearestSolidDistance": 0
+          },
+          {
+            "pin": [
+              1726,
+              462
+            ],
+            "nearestSolidDistance": 0
+          }
+        ]
+      }
+    ],
+    "measuredRigidShifts": [
+      {
+        "frame": 0,
+        "belowHeadBestAlphaIoU": 0.9842,
+        "newSourceDelta": [
+          0,
+          0
+        ]
+      },
+      {
+        "frame": 1,
+        "belowHeadBestAlphaIoU": 0.9826,
+        "newSourceDelta": [
+          13,
+          0
+        ]
+      },
+      {
+        "frame": 2,
+        "belowHeadBestAlphaIoU": 0.9742,
+        "newSourceDelta": [
+          30,
+          0
+        ]
+      }
+    ],
+    "worldContacts": "Every x pin translated by the same measured source-column offset; source crop follows it. Relative contact geometry, source scale, world contacts and actor positions are unchanged. Third Yingruo/Namrata crops expand left for the new natural hair silhouette. No per-frame scaling."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "source": "seated.png",
+  "columns": 4,
+  "logicalFrame": [176, 256],
+  "density": 2,
+  "seatContact": [88, 186],
+  "baseSourceScale": 0.9,
+  "referenceAdultHeight": 208,
+  "method": "One complete illustrated body; uniform scale per person and authored seat contact translation. No limb rotation, cut-joint assembly or per-outfit body fitting.",
+  "characters": {
+    "nur": {
+      "sourceRows": [0, 451],
+      "seatPins": {
+        "everyday": [276, 323],
+        "city": [208, 328],
+        "active": [152, 325],
+        "water": [94, 326]
+      }
+    },
+    "enrico": {
+      "sourceRows": [451, 887],
+      "seatPins": {
+        "everyday": [260, 313],
+        "city": [194, 309],
+        "active": [138, 313],
+        "water": [100, 313]
+      }
+    }
+  }
+}

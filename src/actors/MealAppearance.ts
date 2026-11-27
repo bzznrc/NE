@@ -8,10 +8,11 @@ type MealActor = 'nur' | 'enrico' | 'yugo' | 'family';
 type Presentation = Pick<ScriptPresentation, 'meal' | 'phone'>;
 
 function frames(columns: number, pelvis: readonly (readonly [number, number])[],
-  tool?: { column: number; point: readonly [number, number] }): RawFrame[] {
+  tool?: { column: number; point: readonly [number, number] },
+  edges?: readonly number[]): RawFrame[] {
   const width = 2172 / columns;
   return pelvis.map(([x, y], column) => ({
-    crop: [column * width, 0, (column + 1) * width, 724],
+    crop: [edges?.[column] ?? column * width, 0, edges?.[column + 1] ?? (column + 1) * width, 724],
     pins: { pelvis: [x, y], ...(tool?.column === column ? { tool: tool.point } : {}) },
   }));
 }
@@ -21,7 +22,7 @@ function frames(columns: number, pelvis: readonly (readonly [number, number])[],
 const art: Record<MealActor, SupportingArt> = {
   nur: definePoseSheet('mealNur', 'right', 750, frames(4,
     [[244, 570], [787, 570], [1330, 570], [1867, 570]],
-    { column: 3, point: [2102, 393] })),
+    { column: 3, point: [2033, 424] }, [0, 543, 1075, 1580, 2172])),
   enrico: definePoseSheet('mealEnrico', 'right', 850, frames(3,
     [[370, 625], [1050, 625], [1772, 625]])),
   yugo: definePoseSheet('mealYugo', 'right', 1100, frames(3,
@@ -60,14 +61,25 @@ export function mealPhone(presentation: Presentation) {
   const passing = meal.phase === 'phone-pass';
   const progress = passing ? Math.min(1, meal.elapsedMs / Math.max(1, meal.durationMs)) : 1;
   const transfer = Math.max(0, Math.min(1, (progress - .16) / .68));
-  const eased = transfer * transfer * (3 - 2 * transfer);
+  const ease = (value: number) => {
+    const t = Math.max(0, Math.min(1, value));
+    return t * t * (3 - 2 * t);
+  };
+  // A short lower/slide/lift on the clear near edge of the existing tabletop.
+  // Whole held poses and their measured endpoints retain the source timing.
+  const lower = ease(transfer / .18), slide = ease((transfer - .18) / .64);
+  const lift = ease((transfer - .82) / .18), tableY = 674;
+  const onTable = transfer >= .18 && transfer <= .82;
+  const contact = transfer < .18 ? lower : transfer > .82 ? 1 - lift : 1;
   const visible = presentation.phone;
   return { visible, passing, progress, from, to,
     heldBy: !visible ? null : passing && progress < .16 ? 'nur' : passing && progress < .84 ? null : 'natsumi',
     moving: visible && passing && progress >= .16 && progress < .84,
-    position: { x: from.x + (to.x - from.x) * eased,
-      y: from.y + (to.y - from.y) * eased + Math.sin(transfer * Math.PI) * 21 },
-    rotation: eased * Math.PI / 2,
+    onTable, contact, tableY,
+    position: { x: from.x + (to.x - from.x) * slide,
+      y: transfer < .18 ? from.y + (tableY - from.y) * lower
+        : transfer > .82 ? tableY + (to.y - tableY) * lift : tableY },
+    rotation: lift * Math.PI / 2,
   };
 }
 
@@ -92,7 +104,7 @@ export function drawMealCharacter(c: CanvasRenderingContext2D, assets: Assets,
   const frame = sheet.frames[mealFrame(who, presentation)], origin = frame.pins.pelvis!;
   const seat = MEAL_SEATS[who], size = scale(who);
   c.save(); c.translate(seat.x, seat.y); c.scale(size, size);
-  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.imageSmoothingEnabled = false;
   c.drawImage(image, frame.source.x, frame.source.y, frame.source.w, frame.source.h,
     -origin.x, -origin.y, frame.width, frame.height); c.restore();
 }
@@ -100,6 +112,9 @@ export function drawMealCharacter(c: CanvasRenderingContext2D, assets: Assets,
 export function drawMealPhone(c: CanvasRenderingContext2D, presentation: Presentation): void {
   const phone = mealPhone(presentation);
   if (!phone.moving) return;
+  c.save(); c.fillStyle = 'rgba(39,25,18,.22)';
+  c.globalAlpha = phone.contact; c.shadowColor = 'rgba(39,25,18,.22)'; c.shadowBlur = 4;
+  c.beginPath(); c.ellipse(phone.position.x, phone.tableY + 2, 25, 4, 0, 0, Math.PI * 2); c.fill(); c.restore();
   c.save(); c.translate(phone.position.x, phone.position.y); c.rotate(phone.rotation);
   c.fillStyle = '#292a2d'; c.strokeStyle = '#aeaaa1'; c.lineWidth = 1;
   c.beginPath(); c.roundRect(-23, -11, 46, 22, 4); c.fill(); c.stroke();

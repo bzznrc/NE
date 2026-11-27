@@ -39,9 +39,45 @@ page.on('response', response => { if (response.status() >= 400) errors.push(`${r
 const snapshot = () => page.evaluate(() => window.__NE__.snapshot());
 function check(name, condition) { checks.push({ name, pass: !!condition }); assert.ok(condition, name); }
 
-async function screenshot(name) {
-  await page.screenshot({ path: `${output}/${name}.png` });
-  frames.push({ name, snapshot: await snapshot() });
+async function screenshot(name, expectedJudgment) {
+  // PNG compression / browser screenshot transfer can exceed a 700ms cue.
+  // Copy the actual painted canvas cheaply, then use the real Journey pause
+  // while exporting that frozen review copy. Never modify the game clock.
+  if (expectedJudgment) await page.waitForFunction(judgment =>
+    window.__activityPaint.some(text => text.text === judgment), expectedJudgment);
+  const captured = await page.evaluate(() => {
+    const canvas = document.querySelector('canvas');
+    const copy = document.createElement('canvas');
+    copy.width = canvas.width; copy.height = canvas.height;
+    copy.getContext('2d').drawImage(canvas, 0, 0);
+    window.__activityStill = copy;
+    const state = window.__NE__.snapshot();
+    const recorder = window.__activityCapture?.recorder;
+    const recording = recorder?.state === 'recording';
+    if (recording) recorder.pause();
+    return { state, pause: state.mode === 'world' && state.timing?.phase === 'running', recording };
+  });
+  let pausedTime;
+  if (captured.pause) {
+    await page.keyboard.press('j');
+    await page.waitForFunction(() => window.__NE__.snapshot().mode === 'journey' && window.__NE__.snapshot().timing.paused);
+    pausedTime = (await snapshot()).timing.elapsedMs;
+  }
+  try {
+    const encoded = await page.evaluate(() => window.__activityStill.toDataURL('image/png').split(',')[1]);
+    await fs.writeFile(`${output}/${name}.png`, Buffer.from(encoded, 'base64'));
+    frames.push({ name, snapshot: captured.state, method: 'Actual painted canvas copied before real Journey pause; PNG exported while paused.' });
+    if (captured.pause) assert.equal((await snapshot()).timing.elapsedMs, pausedTime, `${name}: PNG inspection keeps the clock frozen`);
+  } finally {
+    if (captured.pause) {
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => window.__NE__.snapshot().mode === 'world'
+        && window.__activityPaint.some(text => text.text === 'Score'));
+    }
+    if (captured.recording) await page.evaluate(() => {
+      if (window.__activityCapture.recorder.state === 'paused') window.__activityCapture.recorder.resume();
+    });
+  }
 }
 
 async function visit(index, id) {
@@ -185,7 +221,7 @@ async function exercise(kind) {
   check(`${kind}: a central timestamp key receives Great and high points`, great.lastJudgment === 'Great' && great.score - great.scoreBefore >= 800);
   const greatPoints = great.score - great.scoreBefore;
   await page.waitForTimeout(140);
-  await screenshot(`${kind}-great-motion`);
+  await screenshot(`${kind}-great-motion`, 'Great');
   const moved = (await snapshot()).activityContact;
   check(`${kind}: judgment visibly moves the same shared contact`, Math.hypot(moved.x - start.x, moved.y - start.y) > 1);
   await checkScoreHud(kind);
@@ -202,7 +238,7 @@ async function exercise(kind) {
     const progress = afterEarly.timing.progress;
     const wrong = await cue(0, true);
     check(`${kind}: wrong direction reduces score and hesitates without lost progress`, wrong.lastJudgment === 'Miss' && wrong.score < wrong.scoreBefore && wrong.progress === progress);
-    await screenshot(`${kind}-miss-hesitation`);
+    await screenshot(`${kind}-miss-hesitation`, 'Miss');
   }
   for (let index = 0; correct.size < 4 && index < 12; index++) {
     const result = await cue();
@@ -252,9 +288,9 @@ try {
   await page.keyboard.press('t'); await exercise('canoe');
   await page.keyboard.press('x'); check('Canoe exit restores optional scene interactions', !(await snapshot()).timing);
   await visit(16, 'tenerife-coast');
-  const entry = (await snapshot()).script.interactions.find(item => item.sectionId === 'water-intro' && item.enabled);
+  const entry = (await snapshot()).interactions.find(item => item.sequence === 'water-intro');
   assert.ok(entry, 'The master water introduction has an available real interaction');
-  const point = entry.marker ?? { x: entry.hit.x + entry.hit.w / 2, y: entry.hit.y + entry.hit.h / 2 };
+  const point = entry.marker;
   const bounds = await page.locator('canvas').boundingBox();
   await page.mouse.click(bounds.x + point.x / 1672 * bounds.width, bounds.y + point.y / 941 * bounds.height);
   await page.waitForFunction(() => window.__NE__.snapshot().script.currentSectionId === 'water-intro', null, { timeout: 15000 });
@@ -280,7 +316,7 @@ try {
   await fs.writeFile(`${output}/report.json`, JSON.stringify({
     url: baseUrl,
     mode: smoke ? `four directions, score/Best and visible motion in ${portable ? 'portable' : 'developer'} host` : 'full four-way timing, score/Best, persistence and fresh motion evidence',
-    method: `${portable ? 'Exact generated portable file at its Windows file origin' : 'Actual Vite/Phaser localhost entry'} in installed Microsoft Edge. Real keyboard/pointer input; scheduling reads public snapshots. Full runs record actual canvas motion and inspect actual Score/Best paint calls. Real Journey pause protects the activity clock during media export/decoding; native hidden-tab behavior is reported only as observed state.`,
+    method: `${portable ? 'Exact generated portable file at its Windows file origin' : 'Actual Vite/Phaser localhost entry'} in installed Microsoft Edge. Real keyboard/pointer input; scheduling reads public snapshots. Full runs record actual canvas motion and inspect actual Score/Best paint calls. Stills copy actual painted canvas pixels before real Journey pause; PNG compression/export and video decoding occur while paused. The recorder pauses during still inspection. No clock or game state is directly changed; native hidden-tab behavior is reported only as observed state.`,
     checks, passed: checks.filter(check => check.pass).length, total: checks.length, errors, fatal, frames, focusEvidence,
   }, null, 2));
   await browser.close();

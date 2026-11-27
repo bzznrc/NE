@@ -215,16 +215,12 @@ async function runSection(page, scene, section, { collect = true, capture = fals
   assert.ok(metadata?.enabled, `${scene.runtime_id}/${section.id}: authored section is available`);
   assert.equal(metadata.title, section.title);
   assert.equal(metadata.optional, section.optional);
-  const entry = before.script.interactions.find(item => item.sectionId === section.id && item.enabled);
+  const entry = before.interactions.find(item => item.sequence === section.id);
   assert.ok(entry && section.interactions.includes(entry.id), `${scene.runtime_id}/${section.id}: real mapped entry exists`);
   const expected = section.beats.flatMap((beat, index) => beat.type === 'dialogue' ? [{ ...beat, index }] : []);
   const spoken = [], observed = new Set();
-  // The visible white ring is the user's intended target. A broad hit rectangle
-  // can overlap a nearby travel rectangle, whose own marker is closer to its
-  // centre; clicking that arbitrary centre would test a different control.
-  const marker = entry.marker && { ...entry.marker };
-  if (marker && ['osaka-sushi', 'toya-lake'].includes(scene.runtime_id)) marker.y -= 28;
-  await clickLogical(page, marker ? { ...marker, w: 0, h: 0 } : entry.hit);
+  // Read-only diagnostics report the exact drawn marker after UI layout.
+  await clickLogical(page, { ...entry.marker, w: 0, h: 0 });
   await page.waitForFunction(({ sectionId, sceneId }) => {
     const snapshot = window.__NE__?.snapshot();
     return snapshot && (snapshot.script?.currentSectionId === sectionId || snapshot.scene !== sceneId);

@@ -1,4 +1,4 @@
-﻿"""Compose actual host scale evidence. Does not edit any runtime artwork."""
+"""Compose actual host scale evidence. Does not edit any runtime artwork."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 import json, os
@@ -44,6 +44,10 @@ for scene in ORDER:
     if left:mirrored.append((scene,left))
 compose(primary,6,'ACTUAL PHASER RUNTIME / natural-scale review / 17 settings','Nur far / middle / near, then Enrico. Fixed Osaka seating; whole-craft Toya. Posed inspections, not traversal proof.','all-17-calibration-sheet.jpg','calibration-scenes')
 compose(mirrored,4,'MIRRORED SILHOUETTE REVIEW / actual runtime','Nur far / near, Enrico far / near. Inspect contact pivots and clearance, not invented walking angles.','mirrored-scale-sheet.jpg','mirrored-scenes')
+
+if os.environ.get('NE_SCALE_CURRENT_ONLY') == '1':
+    print('Composed current 17-scene and mirrored review sheets; historical comparison not requested.')
+    raise SystemExit(0)
 
 old=ROOT/'tests/results/polish-scale'
 changed=['modena-2019','windsor-town','windsor-long-walk','wembley-olympic-way','vonder-apartment','vonder-common','tokyo-night','amsterdam-canal','amsterdam-apartment']

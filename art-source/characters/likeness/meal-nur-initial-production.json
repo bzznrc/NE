@@ -1,0 +1,13 @@
+{
+  "tool": "built-in image_gen",
+  "brief": "docs/LIKENESS_PASS.md",
+  "source": "art-source/characters/likeness/meal-nur.png",
+  "poseReference": "art-source/characters/supporting/meal-nur-pixel.png",
+  "styleAnchor": "art-source/characters/likeness/walking-source.png",
+  "photoReferences": [
+    "1685022866705.jpg"
+  ],
+  "photosBundled": false,
+  "prompt": "Use case: identity-preserve. Asset type: complete transparent NE pixel character pose sheet. Image1 is the exact existing pose/canvas target; image2 is the NEW chosen identity/wardrobe/style anchor. Other images are personal face/hair/glasses reference photos only. Keep SAME restrained warm story-game pixel art as image2: quiet small eyes, deliberate stepped contours, broad 2-3 flat shade clusters, dark warm outlines. No photographic/animoji gloss, detailed strands, texture patterns, face patch, body-part assembly or airbrush. Redraw WHOLE CONNECTED figures while preserving EXACT source canvas2172x724, pose sequence, hand/foot/pelvis/object contact positions, silhouette registration and transparent separation; no per-frame scaling, no added people, no text/background/shadows. All four Nur seated upper-body poses match top-left figure of image2 and Nur photo3: loose gently wavy DARK shoulder-length hair, parted like the photo but ending at shoulders, no bun/pony/long hair; thin champagne/warm metal rounded-square glasses like photo3. Retain black tank/dark cropped trousers, warm skin. Rest / chopsticks food / drinking clear glass / ONE phone extended. Preserve the EXACT chopstick/glass/phone coordinates and palms, just edit her likeness/hair/glasses. Hair stays behind raised arm and never hides food/phone.",
+  "generation": "Generated images are saved to C:\\Users\\UHVZ\\.codex\\generated_images\\01a218df-2060-7d10-b637-0f8a9f68e4a0 as C:\\Users\\UHVZ\\.codex\\generated_images\\01a218df-2060-7d10-b637-0f8a9f68e4a0\\exec-4988591c-8142-49d3-adee-d7d12c5bed8e.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+}

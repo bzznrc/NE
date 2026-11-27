@@ -149,7 +149,7 @@ if (process.argv.includes('--verify-import')) {
   test('One-time import preserves all source content except NE metadata, the authorized birthday year and photograph-last staging order', () => {
     assert.deepEqual(project(document), before);
   });
-  test('One-time import keeps location/navigation/catalog content except authorized date and Castle event targets', () => {
+  test('One-time import keeps location/catalog content outside authorized date, Castle targets and Amsterdam navigation', () => {
     const beforeLayout = JSON.parse(fs.readFileSync('.tools/script-layout-before.json', 'utf8'));
     const common = beforeLayout.find(scene => scene.location.id === 'vonder-common');
     common.location.date = 'January 2025';
@@ -165,6 +165,17 @@ if (process.argv.includes('--verify-import')) {
     const { sceneList } = runtime();
     const comparable = scene => {
       const location = normalize(scene.location);
+      // The current user explicitly opened Amsterdam's foreground promenade.
+      // Its measured geometry has its own navigation/contact regressions; this
+      // historical source audit still compares every label, ID, link and caption.
+      if (location.id === 'amsterdam-canal') {
+        delete location.walkArea; delete location.spawn; delete location.companionSpawn;
+        for (const interaction of location.interactions) {
+          if (interaction.id === 'canal' || interaction.id === 'bicycles') {
+            delete interaction.position; delete interaction.marker; delete interaction.hit;
+          }
+        }
+      }
       for (const interaction of location.interactions) {
         delete interaction.sequence;
         // The original generic Toya control contradicted the master's wasp.
@@ -184,7 +195,7 @@ if (process.argv.includes('--verify-import')) {
   fs.writeFileSync('tests/results/script-integration/source-preservation.json', JSON.stringify({
     originalSha256: scriptSourceHash(original), finalSha256: loaded.sourceHash,
     method: 'Parsed complete original document compared recursively after removing technical bindings/actions/staging metadata. Only NE title/schema branding, the author-approved birthday2025 date and photograph-last direction order are applied to the baseline; all spoken content and all other authored fields remain exact.',
-    authorizedChanges: ['NE document title/header and ne/dialogue-script/v1 technical namespace.', 'Birthday section January2026 toJanuary2025 and corresponding location/memory chronology metadata.', 'Amsterdam remaining-keepsakes direction before photograph placement so the photograph completes the sequence.', 'Castle ropes/group/progress inspect targets rebound to staged wall actors and safe existing-floor approach points; one small Namrata foot-space obstacle is added. All travel links, walking polygon and other collision geometry stay exact.'],
+    authorizedChanges: ['NE document title/header and ne/dialogue-script/v1 technical namespace.', 'Birthday section January2026 toJanuary2025 and corresponding location/memory chronology metadata.', 'Amsterdam remaining-keepsakes direction before photograph placement so the photograph completes the sequence.', 'Castle ropes/group/progress inspect targets rebound to staged wall actors and safe existing-floor approach points; one small Namrata foot-space obstacle is added. All travel links stay exact. The current art-refinement request additionally opens Amsterdam foreground walkArea/spawns and canal/bicycles approach/marker geometry; all labels, stable IDs, links and memory copy stay exact.'],
     counts: { scenes: scriptedScenes.length, sections: sections.length,
       dialogue: beats.filter(beat => beat.type === 'dialogue').length,
       directions: beats.filter(beat => beat.type === 'direction').length },

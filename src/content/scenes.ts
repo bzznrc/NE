@@ -28,6 +28,7 @@ for(const scene of sceneList){
 export const scenes=Object.fromEntries(sceneList.map(scene=>[scene.location.id,scene]));
 export const memories=sceneList.flatMap(s=>s.memories);
 export const assets:Record<string,string>={...modenaAssets,...japanAssets,...appearanceAssets,...supportingArtAssets,...mealAssets,...placementAssets,
+ castleHallCloseup:'assets/places/castle-closeup.png',
  amsterdamCanal:'assets/final-places/amsterdam-canal.png',amsterdamHome:'assets/final-places/amsterdam-home.png',tenerifeBeach:'assets/final-places/tenerife-beach.png',nurSurf:'assets/final-places/nur-surf.png',enricoWind:'assets/final-places/enrico-windsurf.png',
  windsorTown:'assets/places/windsor-town.png',longWalk:'assets/places/long-walk.png',
  turinSquare:'assets/places/turin-square.png',turinHome:'assets/places/turin-home.png',olympicWay:'assets/places/olympic-way.png',vonderHome:'assets/places/vonder-apartment.png',vonderCommon:'assets/places/vonder-common.png',castleGarden:'assets/places/castle-garden.png',castleHall:'assets/places/castle-interior.png'};

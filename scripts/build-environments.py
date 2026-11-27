@@ -1,5 +1,6 @@
 """Deterministically split the retained art sheet. No AI or network calls."""
 from pathlib import Path
+import shutil
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
 source=ROOT/'art-source/environments/places-master.png'
@@ -29,3 +30,12 @@ for name,box in {
 for name,source in [('turin-home','turin-glass-table-v07.png'),('castle-garden','castle-garden-v07.png')]:
  Image.open(ROOT/'art-source/environments'/source).convert('RGB').resize((1672,941),Image.Resampling.NEAREST).save(ROOT/'public/assets/places'/f'{name}.png',optimize=True)
 print('Built six clean v0.7 plates, including the replacement Turin interior.')
+# Current Castle pair shares one registered central illustration. The full hall
+# source includes a downsample of the dedicated native-resolution close-up at
+# (411,330,880,495). Copy these final authored sources intact; never regenerate a
+# different wall for the activity camera or restore the old floating rope loops.
+for name, source in [('castle-interior', 'castle-interior-registered-v1.png'),
+                     ('castle-closeup', 'castle-closeup-v1.png')]:
+ shutil.copyfile(ROOT/'art-source/environments'/source,
+                 ROOT/'public/assets/places'/f'{name}.png')
+print('Copied the registered Castle hall and native-resolution close-up.')

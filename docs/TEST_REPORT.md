@@ -1,3 +1,154 @@
+# NE likeness revision — 26 November 2026
+
+The current appearance authority is [LIKENESS_PASS.md](LIKENESS_PASS.md),
+written before production, with the restrained pixel style from
+[ART_REFINEMENT.md](ART_REFINEMENT.md). Exact built-in imagegen prompts and
+versioned sources are indexed in [LIKENESS_SOURCES.md](LIKENESS_SOURCES.md).
+
+All 19 loaded protagonist rasters now derive from the likeness family: eight
+outfit atlases with complete seated cells, two portraits, two meals, shared
+reaching poses, both rear climbs, canoe, surf/windsurf and Enrico's arrival.
+Nur has loose shoulder-length waves and warm metal glasses; Enrico has tapered
+sides, a medium swept top and dark panto glasses. His Oxford is light blue,
+jacket/shoes navy and trousers brown. Nur's office layer is a short tailored
+blazer. Both sports shirts are plain grey and both water suits black/grey.
+The three supporting climbers are helmet/strap-free; Namrata has a modest warmer
+brown complexion. The eight unchanged guest/Friso outputs remain byte-identical.
+
+The single compiler preflights all selected sources before writing, preserves
+logical cells/pivots/adult heights and uses measured complete-pose contacts.
+Review corrected a seated crown boundary, one rear sole margin, shorter blazer
+leg masks and reaching crop/palm pins. No face patches, body stretching or
+whole-image runtime recolours were introduced. An Osaka phone transfer found
+during motion review now lowers, slides flat on the clear table edge with a
+contact shadow, then lifts into the existing complete recipient pose.
+
+| Check/evidence | Result |
+| --- | --- |
+| Final npm run check | Typecheck and 572 unit/art checks passed; art148 and appearance75 are included. |
+| Final build and build:portable | Passed; portable is 68,856,441 bytes (65.67 MiB). Existing bundle-size advisory remains. |
+| Walking/seating in both hosts | 25/25 each, fresh actual canvas recordings plus all-outfit posed inspections. |
+| Four scripted rooms | 96/96 localhost, 97/97 portable; fresh Castle, Turin, Osaka and Amsterdam recordings. |
+| Both rear climbing bodies | 52/52 per host with fresh motion recordings. |
+| All four activities | 118/118 per host, including score/Best continuity and fresh motion clips. |
+| All-17 portable source traversal | 100/100: exact speech/directions, smaller-window text fit, optionality and save continuity. |
+| Portable exploration | 7/7: Amsterdam traversal/companion clearance, fixed arrows, clear points and Toya return. |
+| Final Osaka phone contact | 14/14 localhost, 15/15 final portable, with new actual transfer captures/recordings. |
+| Final production4173 | Served module and selected artwork bytes match the final local build; no missing routes/errors. |
+
+The full frozen-cast browser pass preceded only the Osaka phone's table-path
+adjustment. That change touches no raster, scale, story wording/timing, save,
+activity or exploration path. Final full check/builds, focused Osaka routes in
+both hosts and production-byte verification cover it. Earlier full traversal
+reports identify their preceding cast-build artifact; all use byte-identical
+final character/environment PNGs and the exact same master source.
+
+All thirteen selected source sheets, complete outfit/seated/gait contacts and
+decoded actual-motion filmstrips were visually inspected. Counts do not
+establish aesthetic quality or final likeness approval. The final palm correction
+and the initial shell treatment of Vite's existing advisory are recorded honestly
+in the [evidence index](../tests/results/likeness/README.md).
+
+[Validation and fingerprints](../tests/results/likeness/validation.json).
+Master SHA256 remains
+cd38632a42efe740fca9cacd469251cb61455784c3618735b3d370c575c8486f:
+17 settings, 25 source sections, 18 memories and schema 6 continuity.
+Final portable SHA256:
+b12374e45c9c2372c899df13ad6e6f85cf250fd77829ac9305497fea10a6553f.
+
+Approved environments, Castle normal/close-up registration, travel and UI remain
+unchanged. Original reference photographs are not bundled. Unnamed Graduates
+and Yingruo's unnamed belayer remain invisible pending references/art; Friso
+remains the authorised placeholder. Other preserved staging/audio/chronology
+and unwritten-message gaps remain in [SCRIPT_INTEGRATION.md](SCRIPT_INTEGRATION.md).
+
+All owned review browsers are closed; the managed development and verified
+preview servers were stopped. HTTP checks confirm no response on 5173/4173.
+Run npm run dev or open preview/PLAY.html to review.
+
+Everything below records the preceding refinement builds.
+
+---
+
+# NE art refinement — 26 November 2026
+
+The current pass follows [the design brief](ART_REFINEMENT.md), written before
+art production. All live drawings now use quieter pixel faces, broad material
+values and deliberate stepped contours, one step toward To the Moon's restraint.
+Nur/Enrico retain four distinct outfits, complete seats, portraits, eight-pose
+rear climbs, canoe/water poses and registered reaches. Enrico also has a complete
+carry/lower/release/return sequence. Supporting roles have only their scene poses.
+
+Amsterdam now has a usable foreground promenade and continuous companion
+clearance. Larger literal travel arrows occupy fixed screen-edge lanes. Points
+are separated, outlined for contrast, and have no tooltips. Marks and pointer
+dispatch share one layout. A 46-scenario audit across all 17 settings found no
+unique enabled action without a visible mark; two same-action aliases remain.
+
+The Castle wall has paired floor-reaching ropes through top clips. A dedicated
+native-resolution crop supplies the 1.9x activity view, and its inverse downsample
+is part of the normal hall: both views reproduce the same source pixels.
+The friends' independent live ropes now meet measured painted top clips.
+Their separate harness/hand/foot contacts and source timing are preserved.
+
+| Final check or evidence | Result |
+| --- | --- |
+| npm run check | Typecheck and 557 unit/art checks passed, including opaque-helmet preservation and actual arrow dispatch. |
+| npm run build / build:portable | Passed. Portable is 68,448,055 bytes (65.28 MiB); existing bundle-size advisory remains. |
+| Exact portable all-17 source traversal | 100/100: 25 sections, 99 spoken beats, 46 directions, source text fit, optionality, recovery and save continuity. |
+| Final four-activity routes | 118/118 on localhost and 118/118 on exact portable; fresh motion clips for all four activities. |
+| Final Castle scripted friends | 40/40 localhost, 41/41 exact portable after helmet and top-clip repairs. |
+| Final portable exploration | 7/7, including Amsterdam traversal/companion clearance, 640px UI and real Toya left-arrow return to Osaka. |
+| All-17 localhost scale review | 169 fresh runtime images, 18/18 checks; five primary and four mirrored review pages inspected. These are posed inspections. |
+| Production preview4173 | Served JavaScript and selected new artwork match final local bytes; one canvas, working travel mark, no errors/missing routes. |
+
+[Validation and fingerprints](../tests/results/art-refinement/validation.json),
+[evidence index](../tests/results/art-refinement/README.md),
+[cast review](../tests/results/cast/current-cast-contact.png),
+[all outfit gaits/seats](../tests/results/cast/all-outfit-gaits.png),
+[whole supporting poses](../tests/results/cast/scripted-character-contact.png),
+[all-17 runtime view](../tests/results/art-refinement/scale/developer/all-17-calibration-sheet.jpg).
+
+Earlier in this same pass, walking/seating anatomy passed 25/25 per host and the
+complete four-room event routes passed 96/96 and 97/97. Their protagonist,
+Turin, Osaka and Amsterdam drawings/rendering remain unchanged; the final Castle
+routes supersede their earlier helmet/rope views. Earlier UI 16/16 per host
+preceded only the Toya visibility fix, which the final exploration and all-17
+routes cover. Both rear climbing 52/52 runs and a full 40-cue ascent used the
+unchanged final wall/body assets. Individual records state their artifact scope.
+
+All outfits, seats, scripted pose rows and actual recording filmstrips were
+visually inspected. Review found and fixed red material incorrectly erased by
+transparent-edge cleanup. An additional regression preserves every opaque source
+pixel. Browser screenshot capture also consumed the next 700ms cue in the old
+review harness; the harness now copies actual painted pixels and exports while
+real Journey pauses gameplay. The recorder pauses during still inspection.
+No clock, score or game state is directly changed. Failed/interrupted attempts
+remain separately preserved. Test counts do not establish aesthetic quality or
+final likeness approval.
+
+The master SHA256 stays
+cd38632a42efe740fca9cacd469251cb61455784c3618735b3d370c575c8486f.
+All 17 settings, 18 memories and schema 6 continuity remain. The exact final
+portable SHA256 is
+7bb697e820addf5d947ae438e68e88b18b133e121a6de2b3c515c0a10d3002a0.
+Built-in imagegen sources and exact prompts are indexed in
+[ART_REFINEMENT_SOURCES.md](ART_REFINEMENT_SOURCES.md). Earlier source art and
+personal references remain intact; original photographs are not bundled.
+
+Unidentified Graduates and Yingruo's unnamed belayer still await references/art
+and remain invisible. Friso remains the authorised placeholder. Other preserved
+staging/audio/chronology gaps and the unwritten personal message remain in
+[SCRIPT_INTEGRATION.md](SCRIPT_INTEGRATION.md).
+
+All owned review browsers are closed. The owned verification servers were
+stopped; actual HTTP checks confirm no response on 5173/4173 and the managed
+state file is absent. Run npm run dev or open preview/PLAY.html to review.
+
+Everything below is historical evidence from earlier passes.
+
+---
+
 # NE identity and save continuity — 26 November 2026
 
 The current pass renames the product to **NE**, its complete name, through one

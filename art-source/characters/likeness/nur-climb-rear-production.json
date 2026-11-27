@@ -1,0 +1,10 @@
+{
+  "tool": "built-in imagegen",
+  "date": "2026-11-26",
+  "brief": "docs/LIKENESS_PASS.md",
+  "editTarget": "art-source/characters/pixel/nur-climb-rear.png",
+  "identityAnchor": "art-source/characters/likeness/walking-source.png",
+  "prompt": "Use case: identity-preserve whole-pose edit. Production transparent pixel-art sprite source for NE. Image1 is the EXACT POSE/LAYOUT edit target; Image2 is the NEW IDENTITY, HAIR, GLASSES and CLOTHING anchor and supersedes the old appearance. Apply image2 identity/palette while keeping image1's canvas dimensions, grid layout, full-body pose order, all body/head/hand/pelvis/foot positions and contact geometry precisely unchanged. Do not fit, stretch, scale or assemble fragments. Preserve restrained warm pixel art with deliberate stepped edges, compact 2-3 shade values, modest quiet eyes, broad hair masses and simple faces; no glossy/animoji detail, no airbrush or text. Genuine transparent alpha, no scenery/shadows, no extra props. Target is Nur's8complete REAR VIEW climbing poses in4x2sheet. Replace the bun in EVERY pose with loose gently wavy shoulder-length dark hair seen from behind, same centre/slight off-centre part and hair shape as image2, NO bun/ponytail. Hair rests around shoulders/upper back while hands and elbows remain exactly at old contacts. Plain neutral grey technical T-shirt, existing dark shorts and grey/dark trainers, no coral top or teal shoes. Preserve source body/head positions and all8distinct complete anatomy poses and pelvis locations. No face added to rear view; no rope, wall, holds or equipment.",
+  "method": "Complete connected source figure edits; no face/limb patches or per-pose fitting.",
+  "personalPhotographsBundled": false
+}

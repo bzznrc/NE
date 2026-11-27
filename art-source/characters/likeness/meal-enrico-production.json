@@ -1,0 +1,13 @@
+{
+  "tool": "built-in image_gen",
+  "brief": "docs/LIKENESS_PASS.md",
+  "source": "art-source/characters/likeness/meal-enrico.png",
+  "poseReference": "art-source/characters/supporting/meal-enrico-pixel.png",
+  "styleAnchor": "art-source/characters/likeness/walking-source.png",
+  "photoReferences": [
+    "EB_25 (1).JPG"
+  ],
+  "photosBundled": false,
+  "prompt": "Use case: identity-preserve. Asset type: complete transparent NE pixel character pose sheet. Image1 is the exact existing pose/canvas target; image2 is the NEW chosen identity/wardrobe/style anchor. Other images are personal face/hair/glasses reference photos only. Keep SAME restrained warm story-game pixel art as image2: quiet small eyes, deliberate stepped contours, broad 2-3 flat shade clusters, dark warm outlines. No photographic/animoji gloss, detailed strands, texture patterns, face patch, body-part assembly or airbrush. Redraw WHOLE CONNECTED figures while preserving EXACT source canvas2172x724, pose sequence, hand/foot/pelvis/object contact positions, silhouette registration and transparent separation; no per-frame scaling, no added people, no text/background/shadows. All three Enrico seated upper-body poses match bottom-left figure of image2 and Enrico photo3: natural dark blond/light brown hair with SHORT TAPERED SIDES and MEDIUM wavy TOP/FRONT swept up/front; short beard; DARK ROUNDED PANTO/tortoise glasses with curved bridge from photo3, not rectangular boxes. Replace checked shirt with PLAIN LIGHT BLUE OXFORD button-down, brown chino trousers where visible. No checked pattern/jeans. Rest / beer raised / chopsticks food, preserve EXACT fists, mug/chopsticks and pelvis registration.",
+  "generation": "Generated images are saved to C:\\Users\\UHVZ\\.codex\\generated_images\\01a218df-2060-7d10-b637-0f8a9f68e4a0 as C:\\Users\\UHVZ\\.codex\\generated_images\\01a218df-2060-7d10-b637-0f8a9f68e4a0\\exec-65b3a59e-2abf-460c-b725-c9cff106a7ed.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+}

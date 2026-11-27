@@ -161,9 +161,9 @@ try {
     check('Normal Modena revisit keeps Nur protagonist', (await state()).player.id === 'nur');
     await startRecording();
     await page.keyboard.down('d'); await page.waitForTimeout(450); await page.keyboard.up('d');
-    const greeting = (await state()).script.interactions.find(item => item.sectionId === 'greet' && item.enabled);
+    const greeting = (await state()).interactions.find(item => item.sequence === 'greet');
     assert.ok(greeting, 'The master greeting has an available real interaction');
-    const point = greeting.marker ?? { x: greeting.hit.x + greeting.hit.w / 2, y: greeting.hit.y + greeting.hit.h / 2 };
+    const point = greeting.marker;
     const bounds = await page.locator('canvas').boundingBox();
     await page.mouse.click(bounds.x + point.x / 1672 * bounds.width, bounds.y + point.y / 941 * bounds.height);
     await page.waitForFunction(() => window.__NE__.snapshot().script.currentSectionId === 'greet', null, { timeout: 15000 });

@@ -1,5 +1,16 @@
 # Art direction
 
+Latest hair, glasses, wardrobe and helmet direction:
+[LIKENESS_PASS.md](LIKENESS_PASS.md), with versioned sources and exact prompts in
+[LIKENESS_SOURCES.md](LIKENESS_SOURCES.md).
+
+Current refinement direction: [ART_REFINEMENT.md](ART_REFINEMENT.md). The cast
+now uses restrained warm pixel clusters and quiet faces; that brief supersedes
+older higher-detail illustration guidance below. Environment composition stays
+approved, with the explicitly requested Castle rope correction and same-source
+native-resolution close-up. Travel arrows sit at fixed screen edges; point labels
+are removed and nearby points are separated.
+
 Keep the approved warm detailed illustrated pixel scenery, amber light and
 readable silhouettes. Backgrounds, actors, props, equipment and live UI remain
 separate. No screenshot-equality target, baked text, moving scenery rectangles,
@@ -7,9 +18,9 @@ painted protagonist on the water or personal-original redistribution.
 
 The live interface is minimal and unboxed: a large centered title, one subtitle
 and one quiet Journey link. Remove date/objective cards, permanent control legends,
-large bottom prompts/toasts, decorative panels and settings. A small E/action label
-appears only near a usable interaction. Ordinary points use larger open white rings;
-travel uses literal < and > marks, while activities use a circle with a central dot.
+large bottom prompts/toasts, decorative panels and settings. Ordinary points use open white rings with a dark contrast keyline;
+nearby labels and tooltips are removed. Travel uses larger literal < and > marks
+at fixed left/right screen edges; activities use a circle with a central dot.
 All marks share their actual pointer targets; blank art contains no retired buttons.
 
 Journey uses one calm full-screen surface, unboxed grouped rows/thumbnails and a
@@ -33,8 +44,8 @@ squash/stretch, duplicated hands or scenery contamination. Distance drives gait.
 Four independently illustrated clothing presets per protagonist have distinct shapes:
 casual, smart city, technical sportswear with shorts/trainers (Enrico has a cap),
 and shorty wetsuits. Faces, body dimensions and registration remain canonical.
-The cast is now genuinely redrawn at higher detail, including seated guests and
-water poses. Runtime raster cells are 352x512, normalized to the same 176x256 logical
+The cast is redrawn in the shared restrained pixel style, including seated guests
+and water poses. Runtime raster cells are 352x512, normalized to the same 176x256 logical
 cell and pivot; do not enlarge world actors when increasing asset resolution.
 See CHARACTER_STYLE.md for the concise specification and contact-sheet workflow.
 

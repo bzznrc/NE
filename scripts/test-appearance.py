@@ -5,8 +5,12 @@ import numpy as np
 import json
 import re
 import math
+import importlib.util
 
 ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('cast_compiler', ROOT / 'scripts/build-cast.py')
+compiler = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(compiler)
 checks = []
 metadata = json.loads((ROOT / 'public/assets/characters/atlas.json').read_text())
 density = metadata.get('density', 1)
@@ -36,6 +40,37 @@ def warm_skin_near(image, point, radius):
         image.getpixel((px, py)))
         for py in range(max(0, y - radius), min(image.height, y + radius + 1))
         for px in range(max(0, x - radius), min(image.width, x + radius + 1)))
+
+
+def garment_fraction(image, box, predicate):
+    """Broad authored cloth region, excluding transparent cells and margins."""
+    pixels = np.asarray(image.crop(tuple(round(value * density) for value in box))).astype(float)
+    colors = pixels[pixels[:, :, 3] > 192, :3]
+    return float(predicate(colors).mean()) if len(colors) else 0
+
+
+if compiler.SOURCE_FAMILY == 'likeness':
+    idle = {(who, outfit): frame(Image.open(ROOT / 'public/assets/characters' /
+        (f'{who}.png' if outfit == 'everyday' else f'{who}-{outfit}.png')).convert('RGBA'), 0)
+        for who in compiler.HEIGHT for outfit in compiler.OUTFITS}
+    cool = lambda rgb: (rgb[:, 2] >= rgb[:, 0]) & (rgb[:, 1] >= rgb[:, 0])
+    neutral = lambda rgb: rgb.max(axis=1) - rgb.min(axis=1) < 35
+    muted_cool = lambda rgb: neutral(rgb) & (rgb[:, 2] >= rgb[:, 0] - 8) & (rgb[:, 1] <= rgb[:, 2] + 8)
+    brown = lambda rgb: (rgb[:, 0] > rgb[:, 1] + 10) & (rgb[:, 1] > rgb[:, 2] + 5)
+    check('Enrico everyday: Oxford cloth is predominantly light blue',
+          garment_fraction(idle['enrico', 'everyday'], (65, 120, 100, 155),
+              lambda rgb: cool(rgb) & (rgb.mean(axis=1) > 110)) > .75)
+    for outfit in ['everyday', 'city']:
+        check(f'Enrico/{outfit}: chinos retain the coordinated warm brown cloth',
+              garment_fraction(idle['enrico', outfit], (62, 185, 102, 210), brown) > .8)
+    for who in compiler.HEIGHT:
+        check(f'{who}: city jacket has cool blue-grey/navy cloth rather than the former warm/teal palette',
+              garment_fraction(idle[who, 'city'], (62, 125, 78, 158), muted_cool) > .75)
+        check(f'{who}: sport top uses broad neutral grey values',
+              garment_fraction(idle[who, 'active'], (65, 130, 104, 160), neutral) > .75)
+        check(f'{who}: waterwear uses coordinated charcoal and grey cloth',
+              garment_fraction(idle[who, 'water'], (65, 130, 105, 165),
+                  lambda rgb: neutral(rgb) & (rgb.max(axis=1) < 110)) > .65)
 
 
 for who in ['nur', 'enrico']:
@@ -83,14 +118,14 @@ cap = Image.open(ROOT / 'public/assets/characters/enrico-active.png').convert('R
 check('Enrico walking cap: navy rear edge stays intact with clear space behind it, without uncapped curls', all(
     all((lambda pixel: pixel[3] > 192 and max(pixel[:3]) < 130 and pixel[2] >= pixel[0])(
         frame(cap, index).getpixel((x * density, y * density)))
-        for x, y in [(55, 55), (58, 60), (70, 35)])
+        for x, y in [(55, 50), (58, 45), (70, 35)])
     and all(frame(cap, index).getpixel((x * density, y * density))[3] == 0
-            for x, y in [(48, 60), (52, 65)])
+            for x, y in [(40, 60), (40, 65)])
     for index in range(9)))
 
 # Seated cells are finished whole-body illustrations. A disconnected lower leg
 # or a floating skin chip cannot pass just because a table hides it in one scene.
-seated_config = json.loads((ROOT / 'art-source/characters/refined/seated.json').read_text())
+seated_config = json.loads((compiler.SOURCE / 'seated.json').read_text())
 check('Whole-body seating preserves the existing chair-contact contract',
       seated_config['logicalFrame'] == [176, 256]
       and seated_config['seatContact'] == [88, 186]

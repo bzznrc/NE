@@ -1,0 +1,13 @@
+{
+  "tool": "built-in image_gen",
+  "direction": "docs/ART_REFINEMENT.md",
+  "useCase": "style-transfer",
+  "inputs": [
+    "art-source/characters/supporting/meal-yugo.png",
+    "art-source/characters/pixel/walking-source.png"
+  ],
+  "prompt": "Use case: style-transfer. Asset type: NE transparent complete character pose sheet. Image1 is exact identity/pose/layout edit target; image2 is STYLE reference ONLY. Redraw image1 in same warm restrained story-game pixel style as image2, one step toward To the Moon: deliberate stepped contours, flat compact colour clusters, modest small simple eyes/mouths, grouped hair, warm dark outline and 2-3 material shades. Remove glossy animoji modelling and fine textures; genuine whole-pose redraw, not pixelating old painting. Preserve EXACT all canvas silhouette/contact positions, counts/order, poses, existing adult/child proportions, clothes and identity. Complete connected drawings, intact hands, empty transparent spacing. No text, background, cast shadows, checkerboard or extra people. Keep 2172x724 layout. Three Japanese adult Yugo seated meal poses in cream T-shirt: holding beer, lifting beer, looking/gesturing. Retain three full upper-body drawings with quiet face.",
+  "selectedOutput": "art-source/characters/supporting/meal-yugo-pixel.png",
+  "generation": "Generated images are saved to C:\\Users\\UHVZ\\.codex\\generated_images\\01a218df-2060-7d10-b637-0f8a9f68e4a0 as C:\\Users\\UHVZ\\.codex\\generated_images\\01a218df-2060-7d10-b637-0f8a9f68e4a0\\exec-925b069b-f55f-445e-bc36-32587e0761b2.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+  "preparation": "Existing build-cast.py prepares source alpha without changing retained pixels; originals remain intact."
+}

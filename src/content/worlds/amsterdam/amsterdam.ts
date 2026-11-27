@@ -2,20 +2,20 @@ import type {SceneDefinition} from '../../../core/types';
 import {baseLocation,observe,portal} from '../../sceneHelpers';
 
 const street=baseLocation('amsterdam-canal','amsterdam','Amsterdam','A street by the water','Our next beginning','amsterdamCanal');
-// Silhouette-safe lane between the painted visitor on the left and the couple
-// by the tree. Feet-only access to the old upper/right polygon let a live head
-// cover the couple's lower bodies. The corrected adult size needs a slimmer
-// single-file lane; its center retains navigation-grid nodes at x550.
-street.walkArea=[{x:538,y:925},{x:538,y:802},{x:544,y:781},{x:554,y:781},{x:560,y:802},{x:560,y:925}];
+// The clear foreground paving is a promenade, not a single-file corridor.
+// At its right/rear edge the actors remain in front of the painted visitors'
+// lower legs, never their faces. Bollards, flowers and bicycles stay protected.
+street.walkArea=[{x:474,y:936},{x:474,y:860},{x:498,y:817},{x:515,y:780},
+ {x:550,y:780},{x:556,y:850},{x:598,y:875},{x:635,y:890},
+ {x:738,y:890},{x:780,y:903},{x:780,y:936}];
 street.obstacles=[];
-street.spawn={x:546,y:892};street.companionSpawn={x:550,y:816};
+street.spawn={x:535,y:900};street.companionSpawn={x:696,y:910};
 street.interactions=[
- observe('canal','A city to get to know',552,805,'amsterdam-first-walk'),
- observe('bicycles','Different streets, the same us',565,864),
+ {...observe('canal','A city to get to know',546,817,'amsterdam-first-walk'),marker:{x:1110,y:620}},
+ {...observe('bicycles','Different streets, the same us',702,909),marker:{x:1280,y:750}},
  portal('home','Home: our apartment',540,892,'amsterdam-apartment'),
  portal('coast','Travel preview: Tenerife',568,916,'tenerife-coast')];
-// Keep the narrow pavement clear. The distant crowd, canal rail and bicycles
-// are scenery; there is no false walk-behind behaviour through their pixels.
+// Canal rail and bicycles are scenery, outside the reachable paving.
 export const amsterdamCanal:SceneDefinition={location:street,protagonist:'nur',companion:true,
  memories:[{id:'amsterdam-first-walk',title:'One more beginning',subtitle:'Amsterdam / A first walk',caption:'A setting for what comes next. Illustration placeholder; not a claim about an event that has already happened.',asset:'amsterdamCanal',placeholder:true}],
  observations:{canal:true,bicycles:true}};

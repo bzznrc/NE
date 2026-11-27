@@ -1,4 +1,4 @@
-"""Compile the illustrated cast from one registered, high-detail source family.
+"""Compile the restrained pixel cast from one registered source family.
 
 The source sheets are kept intact. Extraction removes only the generation matte
 outside each silhouette; each complete drawing keeps its own connected head/body.
@@ -8,18 +8,59 @@ use dedicated whole-body drawings. No per-frame fitting, head pasting or recolou
 from pathlib import Path
 import json
 import hashlib
-import shutil
 import numpy as np
 from PIL import Image, ImageDraw, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'art-source/characters/refined'
+CHARACTER_SOURCE = ROOT / 'art-source/characters'
+# An explicit selection, changed only after the complete chosen family is ready.
+# Never fall back silently to a previous face/outfit for one missing pose.
+SOURCE_FAMILY = 'likeness'
+SOURCE = CHARACTER_SOURCE / SOURCE_FAMILY
+GUEST_SOURCE = CHARACTER_SOURCE / 'pixel/guests.png'
+SCRIPTED_SOURCES = {
+    'supporting-yingruo.png': 'likeness/supporting-yingruo.png',
+    'supporting-namrata.png': 'likeness/supporting-namrata.png',
+    'supporting-friso.png': 'supporting/friso-pixel.png',
+    'supporting-flora.png': 'likeness/supporting-flora.png',
+    'meal-nur.png': 'likeness/meal-nur.png',
+    'meal-enrico.png': 'likeness/meal-enrico.png',
+    'meal-yugo.png': 'supporting/meal-yugo-pixel.png',
+    'meal-family.png': 'supporting/meal-family-pixel.png',
+    'placement.png': 'likeness/placement.png',
+}
 OUT = ROOT / 'public/assets/characters'
 REVIEW = ROOT / 'tests/results/cast'
 W, H, D = 176, 256, 2
 PIVOT = (88, 246)
 OUTFITS = ['everyday', 'city', 'active', 'water']
 HEIGHT = {'nur': 208, 'enrico': 222}
+PORTRAIT_BOTTOM = {'nur': 124, 'enrico': 102} if SOURCE_FAMILY == 'likeness' else {'nur': 100, 'enrico': 87}
+
+
+def preflight_sources():
+    """Resolve every selected source before the compiler writes any output."""
+    required = [SOURCE / name for name in [
+        'walking-source.png', 'seated.json', 'climbing.json', 'water.png',
+        'canoe.png', 'enrico-arrival.png',
+    ]]
+    required += [GUEST_SOURCE, *(CHARACTER_SOURCE / path for path in SCRIPTED_SOURCES.values())]
+    missing = [path for path in required if not path.is_file()]
+    if missing:
+        raise ValueError('Incomplete selected cast source family: ' + ', '.join(str(path) for path in missing))
+    seated = json.loads((SOURCE / 'seated.json').read_text())
+    climbing = json.loads((SOURCE / 'climbing.json').read_text())
+    required += [SOURCE / seated['source']]
+    required += [SOURCE / climbing['characters'][who]['file'] for who in HEIGHT]
+    missing = [path for path in required if not path.is_file()]
+    if missing:
+        raise ValueError('Incomplete selected cast pose sources: ' + ', '.join(str(path) for path in missing))
+    selected = tuple(dict.fromkeys(required))
+    for path in selected:
+        if path.suffix == '.png':
+            with Image.open(path) as image:
+                image.verify()
+    return selected
 
 
 
@@ -42,9 +83,29 @@ def silhouette(image, crop=True):
     ImageDraw.floodfill(interior, (0, 0), 128)
     keep = np.array(interior) != 128
     pixels[:, :, 3][~keep] = 0
+    # The original hole-fill could retain generation matte inside an enclosed
+    # leg/arm gap even though the matte was excluded from its connectivity mask.
+    pixels[:, :, 3][matte] = 0
     pixels[:, :, :3][pixels[:, :, 3] == 0] = 0
     result = Image.fromarray(pixels)
     return result.crop(result.getbbox()) if crop else result
+
+
+def prepare_sheet(image):
+    """Clean transparent-edge matte without changing retained artwork pixels.
+
+    Unlike silhouette(), this keeps every complete pose on a multi-figure sheet.
+    It never extracts body fragments or changes an opaque subject's colours.
+    """
+    pixels = np.array(image.convert('RGBA'))
+    rgb = pixels[:, :, :3].astype(float)
+    matte = ((rgb[:, :, 0] > 180) & (rgb[:, :, 1] < 65)
+             & (rgb[:, :, 2] < 65) & (rgb[:, :, 0] > rgb[:, :, 1] * 3))
+    # Saturated red can be real helmet/clothing colour. Only transparent
+    # fringe may be removed by colour; every opaque source pixel stays exact.
+    discard = (pixels[:, :, 3] < 64) | (matte & (pixels[:, :, 3] < 192))
+    pixels[discard] = 0
+    return Image.fromarray(pixels)
 
 
 def region(image, box):
@@ -85,7 +146,7 @@ def wardrobe():
             # Drawn hair can cross a nominal sheet column into empty padding.
             # Connected-subject extraction removes neighbouring fragments;
             # cropping at the grid line itself cut Nur's water-outfit bun flat.
-            margin = 16
+            margin = 24 if SOURCE_FAMILY == 'likeness' else 16
             complete = region(sheet, (max(0, column * sheet.width / 4 - margin), row * sheet.height / 2,
                                      min(sheet.width, (column + 1) * sheet.width / 4 + margin),
                                      (row + 1) * sheet.height / 2))
@@ -99,7 +160,9 @@ def wardrobe():
 # Each natural hem stays with the body while its own complete source leg moves.
 WALKING_HEMS = {
     'nur': {
-        'everyday': [(0, 176), (176, 176)],
+        # The trouser pelvis stays over the two hip roots. A straight cut at
+        # Y176 opened a tiny transparent crotch slit when the legs separated.
+        'everyday': [(0, 176), (80, 176), (83, 188), (87, 189), (92, 176), (176, 176)],
         'city': [(0, 195), (79, 195), (82, 193), (83, 176),
                  (99, 176), (100, 193), (110, 193), (176, 193)],
         'active': [(0, 176), (68, 176), (70, 173.5), (74, 173.5),
@@ -125,18 +188,16 @@ WALKING_HEMS = {
 # and shoes. It never cuts a hidden foot out of an overlapping source pose.
 LEG_DIVIDERS = {
     'nur': {
-        'everyday': [(86, 170), (86, 184), (84, 195), (82, 205), (83, 219), (87, 230), (87, 256)],
-        'city': [(84, 170), (83, 194), (82, 205), (84, 220), (87, 230), (87, 256)],
-        'active': [(86, 170), (86, 186), (84, 196), (82, 206), (84, 219), (87, 230), (87, 256)],
-        'water': [(86, 170), (86, 189), (84, 200), (82, 210), (85, 224), (87, 230), (87, 256)],
+        'everyday': [(86, 170), (85, 188), (84, 195), (82, 205), (82, 225), (84, 230), (86, 235), (88, 240), (88, 256)],
+        'city': [(84, 170), (83, 197), (82, 205), (82, 225), (83, 230), (85.5, 235), (87, 240), (87, 256)],
+        'active': [(86, 170), (86, 190), (85, 195), (83, 200), (82, 225), (83, 230), (86, 235), (88, 240), (88, 256)],
+        'water': [(86, 170), (86, 190), (85, 195), (83, 200), (82, 225), (83, 230), (86, 235), (87, 240), (87, 256)],
     },
     'enrico': {
-        'everyday': [(82, 170), (82, 190), (80, 205), (82, 220), (87, 230), (87, 256)],
-        'city': [(83, 170), (83, 180), (82, 195), (81, 205), (83, 220), (87, 230), (87, 256)],
-        'active': [(83, 170), (83, 184), (82, 193), (80, 205), (83, 220), (87, 230),
-                   (85.5, 234.5), (85.5, 237.5), (88, 240), (88, 256)],
-        'water': [(84, 170), (84, 188), (81, 205), (83, 220), (85, 230),
-                  (84.5, 234), (84.5, 237.5), (87, 240), (88, 256)],
+        'everyday': [(82, 170), (82, 190), (80, 195), (79, 205), (80, 225), (82, 230), (85, 235), (85.5, 240), (85.5, 256)],
+        'city': [(83, 170), (83, 190), (81.5, 195), (80, 205), (81, 225), (83, 230), (85.5, 235), (86, 240), (86, 256)],
+        'active': [(83, 170), (83, 190), (82, 195), (80, 200), (79, 205), (81, 225), (81.5, 230), (84.75, 235), (85.5, 240), (85.5, 256)],
+        'water': [(83, 170), (83, 185), (82, 190), (81.5, 195), (79, 200), (78.5, 205), (80, 225), (81, 230), (84.25, 235), (85.25, 240), (85.25, 256)],
     },
 }
 
@@ -150,10 +211,20 @@ WALKING_HIPS = {
     'enrico': {'everyday': [(72, 176), (92, 176)], 'city': [(73, 176), (93, 176)],
                'active': [(73, 182), (93, 182)], 'water': [(74, 184), (94, 184)]},
 }
-MAX_WALK_ANGLE_DEGREES = 2
+MAX_WALK_ANGLE_DEGREES = 12
 # Native cloth underlap hides rotation resampling at this trouser root. The
 # original fixed upper layer still ends at its real hem; no skin strip is added.
-WALKING_ROOT_UNDERLAP = {('nur', 'everyday'): 2}
+WALKING_ROOT_UNDERLAP = {('nur', 'everyday'): 9, ('enrico', 'active'): 5}
+
+if SOURCE_FAMILY == 'likeness':
+    # Measured on the newly registered whole drawings. The short blazer ends
+    # above the crotch; the former Y195 cardigan cut would freeze thigh fabric.
+    WALKING_HEMS['nur']['city'] = [(0, 176), (80, 176), (83, 191),
+                                   (87, 191), (92, 176), (176, 176)]
+    LEG_DIVIDERS['enrico']['everyday'] = [(82, 170), (82, 190), (81.5, 195),
+        (80, 205), (80, 225), (82, 230), (85, 235), (86.5, 240), (86.5, 256)]
+    WALKING_ROOT_UNDERLAP.update({('nur', 'city'): 9,
+        ('enrico', 'everyday'): 7, ('enrico', 'city'): 7})
 
 
 def walking_masks(who, outfit):
@@ -208,10 +279,15 @@ def compile_atlas(master, who, outfit):
         frame = Image.new('RGBA', master.size)
         near_hip, far_hip = WALKING_HIPS[who][outfit]
         angle = step / 2.5 * MAX_WALK_ANGLE_DEGREES
-        frame.alpha_composite(far.rotate(-angle, Image.Resampling.BICUBIC,
-                                         center=tuple(value * D for value in far_hip)))
-        frame.alpha_composite(near.rotate(angle, Image.Resampling.BICUBIC,
-                                          center=tuple(value * D for value in near_hip)))
+        for leg, hip, swing in [(far, far_hip, -angle), (near, near_hip, angle)]:
+            rotated = leg.rotate(swing, Image.Resampling.BICUBIC,
+                                 center=tuple(value * D for value in hip))
+            # A rotated complete shoe must not tip beneath the fixed floor.
+            # Translate that whole intact leg upward by its tiny sole overshoot;
+            # its source cloth root remains underneath the fixed pelvis layer.
+            bottom = rotated.getchannel('A').getbbox()[3]
+            floor_offset = min(0, PIVOT[1] * D - bottom)
+            frame.alpha_composite(rotated, (0, floor_offset))
         frame.alpha_composite(walking_upper)
         frames.append(frame)
     # Dedicated complete seated drawings use the same atlas cell contract.
@@ -315,7 +391,8 @@ def contact_sheet(masters):
 
 
 def supporting_cast():
-    guests = Image.open(SOURCE / 'guests.png').convert('RGBA')
+    # These identities were not part of the protagonist likeness revision.
+    guests = Image.open(GUEST_SOURCE).convert('RGBA')
     yugo = region(guests, (0, 0, guests.width * .46, guests.height))
     family = region(guests, (guests.width * .48, 0, guests.width, guests.height))
     yugo.save(ROOT / 'public/assets/japan/yugo-seated.png', optimize=True)
@@ -344,22 +421,13 @@ def scripted_character_assets():
     No heads, hands or other body fragments are cut, stretched or recoloured.
     Source photographs are references only and never copied into public assets.
     """
-    source = ROOT / 'art-source/characters/supporting'
-    for origin, destination in [
-        ('yingruo-v3.png', 'supporting-yingruo.png'),
-        ('namrata-v2.png', 'supporting-namrata.png'),
-        ('friso-placeholder-v3.png', 'supporting-friso.png'),
-        ('flora.png', 'supporting-flora.png'),
-        ('meal-nur.png', 'meal-nur.png'),
-        ('meal-enrico.png', 'meal-enrico.png'),
-        ('meal-yugo.png', 'meal-yugo.png'),
-        ('meal-family.png', 'meal-family.png'),
-        ('placement.png', 'placement.png'),
-    ]:
-        shutil.copyfile(source / origin, OUT / destination)
+    for destination, origin in SCRIPTED_SOURCES.items():
+        prepare_sheet(Image.open(CHARACTER_SOURCE / origin)).save(OUT / destination, optimize=True)
+    prepare_sheet(Image.open(SOURCE / 'enrico-arrival.png')).save(OUT / 'enrico-arrival.png', optimize=True)
 
 
 def main():
+    selected_sources = preflight_sources()
     OUT.mkdir(parents=True, exist_ok=True)
     REVIEW.mkdir(parents=True, exist_ok=True)
     masters = wardrobe()
@@ -367,7 +435,7 @@ def main():
         name = who if outfit == 'everyday' else f'{who}-{outfit}'
         compile_atlas(master, who, outfit).save(OUT / f'{name}.png', optimize=True)
         if outfit == 'everyday':
-            head = master.crop((0, 0, W * D, (100 if who == 'nur' else 87) * D))
+            head = master.crop((0, 0, W * D, PORTRAIT_BOTTOM[who] * D))
             head.crop(head.getbbox()).save(ROOT / f'public/assets/ui/{who}-portrait.png')
     contact_sheet(masters)
     rear_climb_assets()
@@ -378,7 +446,8 @@ def main():
                 'idle': 0, 'walk': list(range(1, 9)), 'seated': 9,
                 'seatedArt': {'method': 'complete-body illustration', 'seatContact': [88, 186]},
                 'sourceFacing': 'right', 'leftFacing': 'render-time mirror',
-                'walkDistancePerFrame': 3, 'characters': list(HEIGHT), 'ambientActors': 0,
+                'walkDistancePerFrame': 7, 'characters': list(HEIGHT), 'ambientActors': 0,
+                'sourceFamily': SOURCE_FAMILY,
                 'rig': {who: {'independentLegs': 2, 'perFrameScale': False,
                              'wholeLegHipPivot': True, 'maxAngleDegrees': MAX_WALK_ANGLE_DEGREES,
                              'rigHeight': height,
@@ -387,10 +456,14 @@ def main():
     (OUT / 'outfits.json').write_text(json.dumps({'presets': OUTFITS, 'density': D,
         'method': 'complete source heads/bodies; intact walking legs; whole-body seated illustrations',
         'frameWidth': W * D, 'frameHeight': H * D, 'logicalFrame': [W, H],
-        'pivot': [88, 246], 'activityArtStatus': 'refined unified illustrated cast'}, indent=2))
+        'pivot': [88, 246], 'activityArtStatus': 'photo-referenced restrained pixel cast'}, indent=2))
     (ROOT / 'docs/ASSET_MANIFEST.json').write_text(json.dumps({
-        'version': '0.9.0', 'pass': 'registered-cast-and-scripted-events', 'personal_photographs_bundled': False,
+        'version': '0.9.0', 'pass': 'likeness-and-palette', 'personal_photographs_bundled': False,
         'character_raster_density': D,
+        'character_source_family': SOURCE_FAMILY,
+        'character_sources': [{'file': path.relative_to(ROOT).as_posix(),
+                              'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+                             for path in selected_sources],
         'assets': [{'file': path.relative_to(ROOT).as_posix(), 'bytes': path.stat().st_size,
                     'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
                    for path in sorted((ROOT / 'public/assets').rglob('*')) if path.is_file()],

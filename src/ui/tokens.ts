@@ -28,13 +28,15 @@ export type MarkerKind = 'circle' | 'activity' | '<' | '>';
 /** One visible language for observations, optional activities and travel. */
 export function uiMarker(c: CanvasRenderingContext2D, point: Point, kind: MarkerKind, selected = false): void {
   if (kind === '<' || kind === '>') {
-    uiText(c, kind, point.x, point.y + uiSize(32) * .31, 32, '#ffffff', 'center', false, true);
+    uiText(c, kind, point.x, point.y + uiSize(64) * .31, 64, '#ffffff', 'center', false, true);
     return;
   }
   const radius = selected ? 12 : 10;
   c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 4;
   c.strokeStyle = '#ffffff'; c.lineWidth = 2;
-  c.beginPath(); c.arc(point.x, point.y, radius, 0, Math.PI * 2); c.stroke();
+  c.beginPath(); c.arc(point.x, point.y, radius, 0, Math.PI * 2);
+  c.strokeStyle = 'rgba(26,24,27,.8)'; c.lineWidth = 6; c.stroke();
+  c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.stroke();
   if (kind === 'activity') {
     c.fillStyle = '#ffffff';
     c.beginPath(); c.arc(point.x, point.y, 3.5, 0, Math.PI * 2); c.fill();

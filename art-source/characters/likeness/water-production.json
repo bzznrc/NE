@@ -1,0 +1,10 @@
+{
+  "tool": "built-in imagegen",
+  "date": "2026-11-26",
+  "brief": "docs/LIKENESS_PASS.md",
+  "editTarget": "art-source/characters/pixel/water.png",
+  "identityAnchor": "art-source/characters/likeness/walking-source.png",
+  "prompt": "Use case: identity-preserve complete-pose edit. Transparent production pixel-art sprite source for NE. Image1 is EXACT POSE/LAYOUT edit target; image2 is NEW identity, hair, glasses and wardrobe anchor. Keep image1 canvas dimensions/layout, every original complete body's head, hands, feet, pelvis and equipment contacts at exactly the same source coordinates. Match restrained warm pixel style of image2: deliberate stepped edges, broad2-3shade material values, quiet modest eyes, grouped hair; no glossy/animoji detail, airbrush or fine texture. Genuine transparent alpha background, no shadows/scenery/text. Change whole coherent drawings, never pasted face/limb patches. Nur always loose gently wavy shoulder-length dark hair, centre/slight off-centre part, NO bun/ponytail, larger thin champagne/metal rounded-square glasses like image2. Enrico short tapered sides/back and medium wavy top/front, short beard, dark rounded panto/tortoise glasses like image2. Target has2separate complete water poses. LeftNurright-facing, gently crouched balanced on existing cream/TEAL surfboard, arms extended; rightEnricoleft-facing in wide crouched windsurf stance with both fists gripping imaginary boom toleft. Change both shorty wetsuits to BLACK/CHARCOAL/GREY with subtle grey seams; all old teal/ochre panels gone from CLOTHING only, darkwater shoes. Preserve original cream/teal surfboard colour/design unchanged; Enrico still has NO board/sail/boom in his body drawing. Keep exact feet, palm/fist contacts and complete connected anatomy. Newloosehair mustnotobscureNur's extended arms.",
+  "method": "Complete connected source figure edits; no face/limb patches or per-pose fitting.",
+  "personalPhotographsBundled": false
+}

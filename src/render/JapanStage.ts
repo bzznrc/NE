@@ -3,7 +3,7 @@ import type {Game} from '../core/Game';
 import {actorScale} from '../actors/Actor';
 import {CANOE_POSE} from '../actors/CharacterAppearance';
 import {activityContactScale} from '../content/scaleProfiles';
-import {uiText,uiWrap,uiLines,uiLink} from '../ui/tokens';
+import {uiText,uiWrap,uiLines} from '../ui/tokens';
 import {scaleReviewActors} from '../platform/scaleReview';
 import {drawMealCharacter,drawMealPhone} from '../actors/MealAppearance';
 
@@ -18,7 +18,7 @@ export class JapanStage {
  }
  private meal():void {
   const c=this.c,g=this.g;
-  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.save();c.imageSmoothingEnabled=false;
   // Registered complete poses keep all five identities and their chair contacts.
   for(const who of ['nur','enrico','yugo','family'] as const){
    drawMealCharacter(c,this.assets,who,g.scriptPresentation);
@@ -34,7 +34,7 @@ export class JapanStage {
   const moving=p.moving,flow=timing?.kind==='canoe'?timing.flow:0;
   const stroke=timing?.kind==='canoe'?timing.stroke:0;
   c.save();c.translate(p.x,p.y);c.scale(p.direction==='left'?-k:k,k);
-  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.imageSmoothingEnabled=false;
   const ripple=Math.sin(g.state.elapsed*1.5)*1.5;
   // Water contacts and wake stay on the water rather than travelling as opaque pixels.
   c.strokeStyle='rgba(230,249,255,.55)';c.lineWidth=2;
@@ -71,20 +71,6 @@ export class JapanStage {
    c.fillStyle='rgba(246,252,255,.82)';for(const ox of [-3,3]){c.beginPath();c.ellipse(bx+ox,by-5,3,5,ox*.15,0,Math.PI*2);c.fill();}
   }
   c.restore();
- }
- controls():void {
-  const g=this.g,c=this.c;
-  if(g.content.activity==='seated-meal'){
-   const names:Record<string,string>={sushi:'Toast',translate:'Pass the phone',naru:'Naru',toya:'Continue'};
-   for(const action of g.activeInteractions)uiLink(c,action.hit,names[action.id]??action.label,true,false,22);
-  }else if(g.content.activity==='canoe'){
-   const names:Record<string,string>={farm:'Ashore',view:'The view',bees:'Replay scene'};
-   for(const action of g.activeInteractions){
-    if(!names[action.id])continue;
-    const anchor=action.marker??action.position;
-    uiText(c,names[action.id],anchor.x,anchor.y+7,20,undefined,'center',false,true);
-   }
-  }
  }
  translator(line:DialogueLine):void {
   const c=this.c;

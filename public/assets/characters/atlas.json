@@ -33,18 +33,19 @@
   },
   "sourceFacing": "right",
   "leftFacing": "render-time mirror",
-  "walkDistancePerFrame": 3,
+  "walkDistancePerFrame": 7,
   "characters": [
     "nur",
     "enrico"
   ],
   "ambientActors": 0,
+  "sourceFamily": "likeness",
   "rig": {
     "nur": {
       "independentLegs": 2,
       "perFrameScale": false,
       "wholeLegHipPivot": true,
-      "maxAngleDegrees": 2,
+      "maxAngleDegrees": 12,
       "rigHeight": 208,
       "footPivot": [
         88,
@@ -55,7 +56,7 @@
       "independentLegs": 2,
       "perFrameScale": false,
       "wholeLegHipPivot": true,
-      "maxAngleDegrees": 2,
+      "maxAngleDegrees": 12,
       "rigHeight": 222,
       "footPivot": [
         88,

@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-26",
+  "brief": "docs/ART_REFINEMENT.md",
+  "tool": "Built-in image_gen, identity-preserve edit using current pixel walking sheet",
+  "reference": "art-source/characters/pixel/walking-source.png",
+  "source": "art-source/characters/pixel/enrico-arrival.png",
+  "sourceSize": [
+    1942,
+    809
+  ],
+  "prompt": "Use case: identity-preserve.\nAsset type: transparent full-body pixel-art animation sheet for NE, Enrico placing travel bags down.\nReference image is IDENTITY/STYLE ONLY. Use ONLY the fair-haired bearded man at bottom left: blue/white checked shirt with sleeves rolled to elbows, dark blue jeans, brown shoes, fine brown round glasses, short fair wavy hair. Do NOT include Nur, sports clothing or extra outfits. He is an adult man with simple modest eyes, compact hair clusters and quiet expression, pixel story-game style one notch toward To the Moon. Deliberate stepped contours, broad 2-3 shade clusters, no glossy 3D/animoji skin, no airbrushed gradients or individual hair strands.\nDraw FOUR complete side-view bodies of the SAME man facing RIGHT, in one horizontal row, evenly spaced columns on a fully transparent 2160x900 canvas. All four have identical scale; both planted shoes remain at the same bottom baseline, with unchanged positions relative to column center. Every pose is a whole coherent new drawing including head/neck/torso/arms/legs/shoes; no disconnected parts or pasted head patches.\nPose1: standing upright, front hand closed at his side as if gripping a suitcase handle, other arm relaxed.\nPose2: bend knees modestly and hinge torso forward while lowering that SAME closed front hand toward the shin; feet fixed.\nPose3: lower crouch with straight connected forearm, front hand open/releasing a handle about one short bag-height above floor. Feet fixed.\nPose4: standing upright again, same stance and original head position as pose1, both hands relaxed/open, looking at where the bags were lowered.\nNO bags or luggage in the sheet: those are independent game props attached to the measured closed hand and then remain on the floor. NO shadows, ground, text, labels, extra objects or duplicated fingers. Generous transparent margins around each complete figure; never crop hair or shoes. The purpose is a credible held carry, lower, release and return sequence at fixed feet.",
+  "registration": {
+    "adultPixels": 638,
+    "canonicalHeight": 222,
+    "columns": 4,
+    "feet": [
+      [
+        294,
+        724
+      ],
+      [
+        730,
+        724
+      ],
+      [
+        1170,
+        724
+      ],
+      [
+        1662,
+        724
+      ]
+    ],
+    "hand": [
+      [
+        229,
+        491
+      ],
+      [
+        725,
+        534
+      ],
+      [
+        1218,
+        625
+      ],
+      [
+        1599,
+        491
+      ]
+    ],
+    "crop": [
+      [
+        160,
+        70,
+        410,
+        740
+      ],
+      [
+        600,
+        110,
+        900,
+        740
+      ],
+      [
+        1025,
+        185,
+        1370,
+        740
+      ],
+      [
+        1520,
+        70,
+        1780,
+        740
+      ]
+    ],
+    "timing": "Existing900ms bagsProgress; frame thresholds0/.24/.48/.8, no independent clock",
+    "prop": "Two independent bag handles held at same measured hand. Release position uses pose2 contact; body returns upright while bags remain exactly at that floor registration."
+  }
+}

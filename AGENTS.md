@@ -1,5 +1,11 @@
 # NE — current handoff
 
+Current appearance brief: `docs/LIKENESS_PASS.md`; shared pixel style:
+`docs/ART_REFINEMENT.md`. The one `scripts/build-cast.py` selects
+`art-source/characters/likeness/`, retaining the preceding pixel sources for
+unchanged guests, Friso and family meals. Exact prompts: `docs/LIKENESS_SOURCES.md`.
+See `docs/TEST_REPORT.md` for current verification scope.
+
 Read README.md, docs/LOCATIONS.md, docs/ART_DIRECTION.md, docs/SCENE_SCALE.md,
 docs/STORY_BIBLE.md, docs/POLISH_PASS.md and docs/TEST_REPORT.md first.
 Latest explicit user direction supersedes historical notes in docs/HISTORY.md.
@@ -99,7 +105,8 @@ multiply human height or collision sizes by raster density.
 
 scripts/build-cast.py is the ONE character compiler: distinct illustrated outfits,
 whole illustrated faces/bodies, intact walking legs, complete seated/rear climbing frames, guests, portraits
-and water/canoe art. Sources/provenance are in art-source/characters/refined.
+and water/canoe art. Selected sources/prompts are indexed in docs/LIKENESS_SOURCES.md;
+earlier refined and pixel sources remain provenance.
 Do not restore old recolour builders. All four outfits must differ in garment shape;
 Enrico sports clothes are a technical T-shirt, shorts, trainers and baseball cap.
 Mirrored side walking only; keep identity, transparent margins and equipment grips.
@@ -160,5 +167,6 @@ npm run dev: strict loopback 5173, preview 4173. F5 selects **NE — Edge** and 
 and readiness task. Stop only the managed server you own, never a random listener.
 Run npm run check, build, build:portable and actual localhost/portable browser
 routes. Inspect fresh images AND recordings, including all outfits/seating/sports.
-Current sprite evidence: tests/results/anatomy-review; earlier climbing-rear/activities-v2/cast/scale reports are
-historical. Never present a test count as proof of aesthetic quality.
+Current cast/motion evidence: tests/results/likeness, with exact artifact scope in
+docs/TEST_REPORT.md. Earlier art-refinement/anatomy/climbing/activity/scale reports
+remain historical. Never present a test count as proof of aesthetic quality.

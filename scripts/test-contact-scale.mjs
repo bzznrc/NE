@@ -12,7 +12,7 @@ const {scenes}=vm.runInNewContext(bundle('src/content/scenes.ts'));
 const {Navigation}=vm.runInNewContext(bundle('src/systems/Navigation.ts'));
 const {ACTIVITY_POSES,windBoomContacts}=vm.runInNewContext(bundle('src/actors/CharacterAppearance.ts'));
 const {CoastStage}=vm.runInNewContext(bundle('src/render/CoastStage.ts'));
-const {ActivityStage,CLIMB_VIEW}=vm.runInNewContext(bundle('src/render/ActivityStage.ts'));
+const {ActivityStage,CLIMB_VIEW,CLIMB_WALL}=vm.runInNewContext(bundle('src/render/ActivityStage.ts'));
 const results=[];
 const test=(name,run)=>{try{run();results.push({name,pass:true});console.log('PASS '+name);}catch(error){results.push({name,pass:false,error:String(error)});console.error('FAIL '+name+' '+error);}};
 
@@ -56,12 +56,18 @@ test('Rear climbing keeps person height, aspect and pivot without any mirroring'
 });
 
 test('Missing elevated plane fails explicitly',()=>assert.throws(()=>activityContactScale('tokyo-night','board',600)));
-test('Canal lane excludes the observed painted-couple overlap and keeps both arrivals safe',()=>{
+test('Canal promenade opens foreground exploration while protecting the near crowd and furniture',()=>{
  const location=scenes['amsterdam-canal'].location;
  const nav=new Navigation(location.walkArea,location.obstacles,location.width,location.height);
  assert.equal(nav.walkable({x:672,y:745}),false);
  assert.equal(nav.walkable({x:572,y:812}),false,'mirrored hair must not cover the painted coat');
- assert.ok(nav.nodes.length>0,'single-file lane retains actual pathfinding nodes');
+ assert.ok(nav.nodes.length>=40,'foreground paving has a useful two-dimensional navigation graph');
+ assert.ok(Math.max(...nav.nodes.map(point=>point.x))-Math.min(...nav.nodes.map(point=>point.x))>=264,'walk around across the promenade');
+ for(const point of [{x:520,y:810},{x:500,y:910},{x:744,y:916}]){
+  assert.ok(nav.walkable(point),JSON.stringify(point));
+  assert.ok(nav.path(location.spawn,point).length,'all parts join the arrival');
+ }
+ for(const point of [{x:420,y:870},{x:820,y:915},{x:1000,y:865},{x:675,y:810}])assert.equal(nav.walkable(point),false,'bollards, bicycles and near crowd remain protected');
  assert.equal(nav.walkable(location.spawn),true);
  assert.equal(nav.walkable(location.companionSpawn),true);
 });
@@ -138,10 +144,10 @@ test('The climbing stage draws only one complete actor without live holds or lim
  }
 });
 
-test('Climbing camera magnifies the calibrated wall uniformly and tracks the same contact',()=>{
- for(const who of ['nur','enrico']){
+test('Climbing camera holds the registered wall while both calibrated bodies visibly ascend',()=>{
+ for(const who of ['nur','enrico'])for(const progress of [0,.6,1]){
   const context=climbDrawContext(),image={width:1408,height:1024};
-  const contact={...routePoint('climb',.6),progress:.6};
+  const contact={...routePoint('climb',progress),progress};
   const game={timing:{settings:{kind:'climb'}},state:{mode:'world',player:{id:who}},
    activityContact:contact,location:{id:'castle-top-rope'}};
   const stage=new ActivityStage(context,{[`${who}-climb-rear`]:image},game);
@@ -149,9 +155,27 @@ test('Climbing camera magnifies the calibrated wall uniformly and tracks the sam
   const draw=context.draws[0],bodyScale=activityContactScale('castle-top-rope','wall',contact.y)*(who==='enrico'?222/208:1);
   close(draw.matrix[0],CLIMB_VIEW.zoom*bodyScale,'camera and body uniform scale x');
   close(draw.matrix[3],CLIMB_VIEW.zoom*bodyScale,'camera and body uniform scale y');
-  close(draw.matrix[4],CLIMB_VIEW.centerX+(contact.x-routePoint('climb',0).x)*CLIMB_VIEW.zoom,'camera contact x');
-  close(draw.matrix[5],CLIMB_VIEW.centerY+CLIMB_VIEW.lookAboveContact*bodyScale*CLIMB_VIEW.zoom,'camera contact y');
+  close(draw.matrix[4],CLIMB_VIEW.centerX+(contact.x-CLIMB_WALL.x-CLIMB_WALL.width/2)*CLIMB_VIEW.zoom,'camera contact x');
+  close(draw.matrix[5],CLIMB_VIEW.centerY+(contact.y-CLIMB_WALL.y-CLIMB_WALL.height/2)*CLIMB_VIEW.zoom,'camera contact y');
+  assert.ok(contact.y-246*bodyScale>CLIMB_WALL.y,'entire atlas stays below the top crop');
+  assert.ok(contact.y+10*bodyScale<CLIMB_WALL.y+CLIMB_WALL.height,'entire atlas stays above the bottom crop');
  }
+});
+
+test('Climbing paints the dedicated native-resolution wall at its registered crop',()=>{
+ const png=fs.readFileSync('public/assets/places/castle-closeup.png');
+ const context=climbDrawContext(),image={width:png.readUInt32BE(16),height:png.readUInt32BE(20)};
+ const game={timing:{settings:{kind:'climb'}},state:{mode:'world'},location:{id:'castle-top-rope'}};
+ const stage=new ActivityStage(context,{[CLIMB_WALL.asset]:image},game);
+ assert.equal(stage.background(),true);
+ assert.equal(context.draws.length,1);assert.equal(context.draws[0].image,image);
+ const [x,y,w,h]=context.draws[0].args;
+ assert.equal(x,CLIMB_WALL.x);assert.ok(Math.abs(y-CLIMB_WALL.y)<.2);
+ assert.equal(w,CLIMB_WALL.width);assert.ok(Math.abs(h-CLIMB_WALL.height)<.3);
+ assert.ok(image.width/w>=CLIMB_VIEW.zoom,'native horizontal pixels cover the zoom');
+ assert.ok(image.height+1>=Math.round(h*CLIMB_VIEW.zoom),'at most one vertical pixel of aspect-ratio rounding');
+ game.state.mode='journey';assert.equal(stage.background(),false,'Journey returns to the ordinary full hall');
+ assert.equal(context.depth,0);
 });
 
 fs.writeFileSync('tests/results/contact-scale-report.json',JSON.stringify({total:results.length,passed:results.filter(r=>r.pass).length,results},null,2));

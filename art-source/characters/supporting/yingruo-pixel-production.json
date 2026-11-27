@@ -1,0 +1,12 @@
+{
+  "tool": "built-in image_gen",
+  "direction": "docs/ART_REFINEMENT.md",
+  "useCase": "style-transfer",
+  "inputs": [
+    "art-source/characters/supporting/yingruo-v3.png"
+  ],
+  "prompt": "Use case: style-transfer. Asset type: NE complete transparent character pose sheet. Apply docs/ART_REFINEMENT.md direction: restrained warm story-game pixel art a step toward To the Moon; deliberate stepped pixel contours, compact flat colour clusters, dark warm outlines, two or three broad values per material; small modest eyes and simple mouths, grouped hair. Remove glossy sculpted/animoji face shading and fabric microtexture. Redraw the WHOLE figures in that aesthetic, not a mosaic/pixel filter on the old illustration. Preserve adult identity, outfit shapes/colours, EXACT pose silhouette/contact geometry, expressions, number/order of figures, full canvas composition and generous transparent separation. All figures complete connected drawings with intact hands/feet. No text/background/shadows/checkerboard, no new people, no body-part patches. Keep same aspect ratio and 2172x724 coordinate registration as input. Yingruo is a WOMAN with BLACK hair, NO facial hair, red helmet, pale grey long-sleeve top, dark trousers, harness. Three bent-knee suspended poses; preserve the held rope/grip contacts and expression sequence.",
+  "selectedOutput": "art-source/characters/supporting/yingruo-pixel.png",
+  "generation": "Generated images are saved to C:\\Users\\UHVZ\\.codex\\generated_images\\01a218df-2060-7d10-b637-0f8a9f68e4a0 as C:\\Users\\UHVZ\\.codex\\generated_images\\01a218df-2060-7d10-b637-0f8a9f68e4a0\\exec-ae7ab60e-117a-4a55-b4c2-d964de7f3725.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+  "preparation": "Existing build-cast.py prepares source alpha without changing retained pixels; originals remain intact."
+}

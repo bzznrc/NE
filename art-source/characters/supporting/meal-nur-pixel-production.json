@@ -1,0 +1,13 @@
+{
+  "tool": "built-in image_gen",
+  "direction": "docs/ART_REFINEMENT.md",
+  "useCase": "style-transfer",
+  "inputs": [
+    "art-source/characters/supporting/meal-nur.png",
+    "art-source/characters/pixel/walking-source.png"
+  ],
+  "prompt": "Use case: style-transfer. Asset type: NE transparent complete character pose sheet. Image 1 is exact geometry/identity edit target; image 2 is STYLE reference only. Redraw image1 in the SAME warm restrained pixel art as image2 (To the Moon-like quiet abstraction): deliberate stepped contours and broad flat colour clusters, modest small eyes/simple mouths, grouped hair, warm dark outline, 2-3 material shades. Remove glossy animoji modelling and fine textures; genuine whole-pose redraw, no pixel filter. Preserve EXACT canvas, all pose bounding/contact geometry and silhouette positions, number/order of figures, outfit identity and recognisable hair/glasses/complexion. Complete connected bodies, intact hands, empty transparent separation; no background, text, shadows or new people. Keep original 2172x724 coordinate layout. Nur has dark tied hair, round glasses, black sleeveless top/dark cropped trousers. Four complete upper seated poses: rest, chopsticks, drinking clear glass, phone held out. Keep one phone only in last pose.",
+  "selectedOutput": "art-source/characters/supporting/meal-nur-pixel.png",
+  "generation": "Generated images are saved to C:\\Users\\UHVZ\\.codex\\generated_images\\01a218df-2060-7d10-b637-0f8a9f68e4a0 as C:\\Users\\UHVZ\\.codex\\generated_images\\01a218df-2060-7d10-b637-0f8a9f68e4a0\\exec-ba1d4b1f-486e-40e1-83fb-54dbfe88d8d0.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+  "preparation": "Existing build-cast.py prepares source alpha without changing retained pixels; originals remain intact."
+}

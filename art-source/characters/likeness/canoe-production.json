@@ -1,0 +1,10 @@
+{
+  "tool": "built-in imagegen",
+  "date": "2026-11-26",
+  "brief": "docs/LIKENESS_PASS.md",
+  "editTarget": "art-source/characters/pixel/canoe.png",
+  "identityAnchor": "art-source/characters/likeness/walking-source.png",
+  "prompt": "Use case: identity-preserve complete-pose edit. Transparent production pixel-art sprite source for NE. Image1 is EXACT POSE/LAYOUT edit target; image2 is NEW identity, hair, glasses and wardrobe anchor. Keep image1 canvas dimensions/layout, every original complete body's head, hands, feet, pelvis and equipment contacts at exactly the same source coordinates. Match restrained warm pixel style of image2: deliberate stepped edges, broad2-3shade material values, quiet modest eyes, grouped hair; no glossy/animoji detail, airbrush or fine texture. Genuine transparent alpha background, no shadows/scenery/text. Change whole coherent drawings, never pasted face/limb patches. Nur always loose gently wavy shoulder-length dark hair, centre/slight off-centre part, NO bun/ponytail, larger thin champagne/metal rounded-square glasses like image2. Enrico short tapered sides/back and medium wavy top/front, short beard, dark rounded panto/tortoise glasses like image2. Target is one complete maroon Canadian canoe with Nur rearleft and Enrico frontright,2seated occupants. Both now black/charcoal shorty wetsuits with subtle grey seams/panels, NO teal/ochre suit colours. Retain orange lifejackets, all straps, exact empty paddling grip positions, source geometry and maroon hull/wood trim. No paddles, water or extra equipment. Hair/glasses exactly newanchor. Keep every fist and waterline registration unchanged.",
+  "method": "Complete connected source figure edits; no face/limb patches or per-pose fitting.",
+  "personalPhotographsBundled": false
+}

@@ -2,6 +2,7 @@ import type { Direction, Point } from '../core/types';
 import { activityContactScale } from '../content/scaleProfiles';
 import { REFERENCE_BODY_HEIGHT, type ContactPlane } from '../systems/SceneScale';
 import { supportingArt } from './supportingArt';
+import { arrivalSnapshot } from './ArrivalAppearance';
 
 export type SupportingCharacterId = 'yingruo' | 'flora' | 'namrata' | 'friso'
   | 'yingruo-belayer' | 'graduate-1' | 'graduate-2' | 'graduate-3'
@@ -58,28 +59,28 @@ export const supportingCharacters: Record<SupportingCharacterId, SupportingChara
   yingruo: {
     id: 'yingruo', name: 'Yingruo', adultHeight: 232, referenceStatus: 'provided',
     referenceNote: 'Yingruo is a tall woman with black hair, as explicitly corrected by the user on 26 November 2026. No moustache or facial hair.',
-    visualSpecification: 'art-source/characters/supporting/yingruo-v3-production.json',
+    visualSpecification: 'art-source/characters/likeness/supporting-yingruo-production.json',
     artStatus: 'reference-draft', art: supportingArt.yingruo,
     poses: { idle: [0], hanging: [0, 2], gesturing: [1] },
   },
   namrata: {
     id: 'namrata', name: 'Namrata', adultHeight: 208, referenceStatus: 'provided',
     referenceNote: 'User-identified Namrata in the two photographs supplied 26 November 2026.',
-    visualSpecification: 'art-source/characters/supporting/namrata-v2-production.json',
+    visualSpecification: 'art-source/characters/likeness/supporting-namrata-production.json',
     artStatus: 'reference-draft', art: supportingArt.namrata,
     poses: { idle: [0], belaying: [0, 1], gesturing: [2] },
   },
   friso: {
     id: 'friso', name: 'Friso', adultHeight: 232, referenceStatus: 'description-only',
     referenceNote: 'Explicitly authorised placeholder: tall, slim, curly-haired man from Rome. Final likeness awaits a photograph.',
-    visualSpecification: 'art-source/characters/supporting/friso-v3-production.json',
+    visualSpecification: 'art-source/characters/supporting/friso-pixel-production.json',
     artStatus: 'placeholder', art: supportingArt.friso,
     poses: { idle: [0], cooking: [1], gesturing: [2] },
   },
   flora: {
     ...pending('flora', 'Flora'), referenceStatus: 'provided', artStatus: 'reference-draft',
     referenceNote: 'User identified Flora as the short blonde-haired person at top right of the star photograph and kneeling in the centre of the climbing group photograph.',
-    visualSpecification: 'art-source/characters/supporting/flora-production.json',
+    visualSpecification: 'art-source/characters/likeness/supporting-flora-production.json',
     art: supportingArt.flora, poses: { idle: [0], squatting: [0], gesturing: [2] },
   },
   'yingruo-belayer': pending('yingruo-belayer', 'Yingruo’s belayer'),
@@ -90,21 +91,21 @@ export const supportingCharacters: Record<SupportingCharacterId, SupportingChara
     ...pending('yugo', 'Yugo'), adultHeight: 222,
     referenceStatus: 'existing-approved-art', artStatus: 'reference-draft',
     referenceNote: 'Established game artwork supplies the identity reference. New complete MealAppearance poses are integrated drafts for visual review.',
-    visualSpecification: 'art-source/characters/supporting/meal-yugo-alpha-production.json',
+    visualSpecification: 'art-source/characters/supporting/meal-yugo-pixel-production.json',
     poses: { seated: [0] },
   },
   natsumi: {
     ...pending('natsumi', 'Natsumi'),
     referenceStatus: 'existing-approved-art', artStatus: 'reference-draft',
     referenceNote: 'Established mother/child game artwork supplies the reference. New coordinated MealAppearance poses are integrated drafts for visual review.',
-    visualSpecification: 'art-source/characters/supporting/meal-family-alpha-production.json',
+    visualSpecification: 'art-source/characters/supporting/meal-family-pixel-production.json',
     poses: { seated: [0], gesturing: [0] },
   },
   naru: {
     ...pending('naru', 'Naru'), adultHeight: 94,
     referenceStatus: 'existing-approved-art', artStatus: 'reference-draft',
     referenceNote: 'Established child artwork supplies the reference. The new shared MealAppearance high-chair poses are drafts, never a scaled adult.',
-    visualSpecification: 'art-source/characters/supporting/meal-family-alpha-production.json',
+    visualSpecification: 'art-source/characters/supporting/meal-family-pixel-production.json',
     poses: { seated: [0] },
   },
 };
@@ -167,6 +168,10 @@ function actor(id: SupportingCharacterId, x: number, y: number, pose: Supporting
   plane: ContactPlane = 'floor', contact: SupportingActor['contact'] = 'feet', facing: Direction = 'right'): SupportingActor {
   return { id, position: { x, y }, pose, plane, contact, facing, expression: 'neutral', elapsedMs: 0, gestureMs: 0, visible: true };
 }
+/** Measured centres of the painted blue/green top clips in the registered hall.
+ * Live strands share those existing clips; harness/hand/floor contacts stay put. */
+export const CASTLE_TOP_CLIPS = { yingruo: { x: 898, y: 206 }, flora: { x: 1162, y: 226 } } as const;
+
 export function createSupportingPresentation(sceneId: string): SupportingPresentation {
   const state: SupportingPresentation = { sceneId, actors: [], ropes: [], holds: [], tableSeated: false,
     arrivalVisible: false, bagsProgress: 0, bags: false, stove: 'idle', elapsedMs: 0, cueElapsedMs: 0, lastCue: '', lastActorId: null, speaker: null, revision: 0 };
@@ -178,8 +183,8 @@ export function createSupportingPresentation(sceneId: string): SupportingPresent
       actor('namrata', 1268, 820, 'belaying', 'floor', 'feet', 'left'),
       actor('yingruo-belayer', 985, 794, 'belaying', 'floor', 'feet', 'left')];
     state.ropes = [
-      { id: 'yingruo-rope', climber: 'yingruo', belayer: 'yingruo-belayer', anchor: { x: 960, y: 200 }, tension: .45 },
-      { id: 'flora-rope', climber: 'flora', belayer: 'namrata', anchor: { x: 1260, y: 238 }, tension: .85 },
+      { id: 'yingruo-rope', climber: 'yingruo', belayer: 'yingruo-belayer', anchor: { ...CASTLE_TOP_CLIPS.yingruo }, tension: .45 },
+      { id: 'flora-rope', climber: 'flora', belayer: 'namrata', anchor: { ...CASTLE_TOP_CLIPS.flora }, tension: .85 },
     ];
     const flora = state.actors.find(actor => actor.id === 'flora')!;
     const art = supportingCharacters.flora.art;
@@ -288,8 +293,7 @@ export function supportingCueStatus(state: SupportingPresentation, cue: string):
     carbonara: ['friso', 'graduate-1', 'graduate-2', 'graduate-3'],
     stir: ['friso'], 'eggs-off-heat': ['friso'], dinner: ['graduate-1', 'graduate-2', 'graduate-3'],
   };
-  if (cue === 'arrival-bags' || cue === 'bags-down') return { status: 'preserved-gap',
-    detail: 'Enrico and independent bags are staged in the existing apartment; a dedicated whole-body carrying/putting-down illustration remains pending.' };
+  if (cue === 'arrival-bags' || cue === 'bags-down') return { status: 'enacted' };
   const actorCues = ['shout', 'advise', 'react'];
   if (!Object.hasOwn(affected, cue) && !actorCues.includes(cue) && cue !== 'section-end') return { status: 'preserved-gap',
     detail: `Unsupported supporting-character cue: ${cue}. Its source beat is retained.` };
@@ -332,6 +336,7 @@ export function supportingSnapshot(state: SupportingPresentation) {
   return { sceneId: state.sceneId, lastCue: state.lastCue, lastActorId: state.lastActorId, elapsedMs: state.elapsedMs, cueElapsedMs: state.cueElapsedMs,
     tableSeated: state.tableSeated, arrivalVisible: state.arrivalVisible, bagsProgress: state.bagsProgress,
     bags: state.bags, stove: state.stove, speaker: state.speaker, revision: state.revision,
+    arrival: state.sceneId === 'turin-apartment' ? arrivalSnapshot(state) : undefined,
     actors: state.actors.map(actor => {
       const definition = supportingCharacters[actor.id];
       const source = supportingFrame(actor);

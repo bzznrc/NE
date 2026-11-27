@@ -5,7 +5,7 @@ import { contactScale, type SceneCalibration } from '../systems/SceneScale';
 export const CHARACTER_ART = {
   width: 176, height: 256, pivotX: 88, pivotY: 246,
   idle: 0, firstWalk: 1, walkFrames: 8, seated: 9,
-  distancePerFrame: 3,
+  distancePerFrame: 7,
 } as const;
 
 export function createActor(id: Actor['id'], point: Point): Actor {

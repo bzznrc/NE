@@ -1,6 +1,6 @@
 import type { Game } from '../core/Game';
 import type { Assets, Rect, Interactable, Point } from '../core/types';
-import { distance, inRect } from '../core/types';
+import { distance } from '../core/types';
 import { actorScale } from '../actors/Actor';
 import { scenes } from '../content/scenes';
 import { journeyStops, journeyStop, journeyUnlocked } from '../content/journey';
@@ -40,20 +40,6 @@ const contentHeight = journeyRows(0).at(-1)!.rect.y + 90 - JOURNEY_UI.roster.y;
 export const clampJourneyScroll = (scroll: number) => Math.max(0, Math.min(contentHeight - JOURNEY_UI.roster.h, scroll));
 
 let measureContext: CanvasRenderingContext2D | null = null;
-export function interactionPrompt(game: Game): (Rect & { label: string }) | null {
-  const actor = game.state.player;
-  const staged = game.content.activity === 'seated-meal' || game.content.activity === 'canoe' || game.coast.phase !== 'beach';
-  if (game.state.mode !== 'world' || staged || !game.state.nearest || game.timing || actor.moving
-    || ['seating', 'leaving'].includes(game.state.stage) || scaleReviewActors(game)) return null;
-  measureContext ??= document.createElement('canvas').getContext('2d');
-  if (!measureContext) return null;
-  const label = 'E \u00b7 ' + uiEllipsis(measureContext, game.state.nearest.label, 366, 19);
-  measureContext.font = uiFont(19);
-  const width = measureContext.measureText(label).width + 20;
-  const height = actorScale(actor) * (actor.id === 'enrico' ? 222 : 208);
-  const x = Math.max(width / 2 + 18, Math.min(1654 - width / 2, actor.x));
-  return { x: x - width / 2, y: Math.max(160, actor.y - height - 51), w: width, h: 42, label };
-}
 
 function memoryLayout(c: CanvasRenderingContext2D, game: Game) {
   const scene = scenes[game.journey.selectedSceneId], memory = scene.memories[game.journey.memoryIndex];
@@ -73,24 +59,59 @@ export function clampMemoryScroll(game: Game, scroll: number): number {
   return Math.max(0, Math.min(Math.max(0, bottom - 786), scroll));
 }
 
-/** The same visible actions supply markers and pointer input. */
-export function visibleInteractions(game: Game): Interactable[] {
-  const seen = new Set<string>();
-  return game.activeInteractions.filter(action => {
-    if (game.content.activity === 'canoe' && action.id === 'dinner') return false;
-    const point = interactionMarker(game, action);
-    const key = `${action.sequence ?? action.id}:${point.x}:${point.y}`;
-    if (seen.has(key)) return false;
-    seen.add(key); return true;
-  });
-}
-export function interactionMarker(game: Game, action: Interactable): Point {
+export const TRAVEL_MARKERS = { left: 64, right: 1608, y: 500, spacing: 112, hitRadius: 44 } as const;
+export const POINT_MARKERS = { spacing: 94, hitRadius: 27 } as const;
+
+function authoredMarker(game: Game, action: Interactable): Point {
   if (action.id === 'enrico') {
     const actor = game.state.companion;
     return { x: actor.x, y: actor.y - 222 * actorScale(actor) - 24 };
   }
   const anchor = action.marker ?? { x: action.hit.x + action.hit.w / 2, y: action.hit.y + action.hit.h / 2 };
   return { x: anchor.x, y: anchor.y - (game.content.activity === 'canoe' || game.content.activity === 'seated-meal' ? 28 : 0) };
+}
+
+/** Resolve the visible position and its hit area together. Travel always lives
+ * at the screen edges; scene approach positions remain actual floor contacts.
+ * Ordinary points keep their authored anchors unless a neighbour crowds them. */
+export function visibleInteractions(game: Game): Interactable[] {
+  const seen = new Set<string>();
+  const actions = game.activeInteractions.filter(action => {
+    const point = authoredMarker(game, action);
+    const key = `${action.sequence ?? action.id}:${point.x}:${point.y}`;
+    if (seen.has(key)) return false;
+    seen.add(key); return true;
+  });
+  const counts = { '<': 0, '>': 0 };
+  const placed: Point[] = [];
+  return actions.map(action => {
+    const kind = interactionMarkerKind(game, action);
+    let marker: Point;
+    if (kind === '<' || kind === '>') {
+      marker = { x: kind === '<' ? TRAVEL_MARKERS.left : TRAVEL_MARKERS.right,
+        y: TRAVEL_MARKERS.y + counts[kind]++ * TRAVEL_MARKERS.spacing };
+    } else {
+      const anchor = authoredMarker(game, action);
+      marker = { x: Math.max(140, Math.min(1532, anchor.x)), y: Math.max(200, Math.min(840, anchor.y)) };
+      // Deterministic radial slots preserve the original object association and
+      // keep short clusters legible without an oscillating force layout.
+      if (placed.some(point => distance(point, marker) < POINT_MARKERS.spacing)) {
+        search: for (const radius of [POINT_MARKERS.spacing, POINT_MARKERS.spacing * 2]) {
+          for (const angle of [0, Math.PI, -Math.PI / 2, Math.PI / 2, -Math.PI / 4, -3 * Math.PI / 4, Math.PI / 4, 3 * Math.PI / 4]) {
+            const candidate = { x: anchor.x + Math.cos(angle) * radius, y: anchor.y + Math.sin(angle) * radius };
+            if (candidate.x < 140 || candidate.x > 1532 || candidate.y < 200 || candidate.y > 840) continue;
+            if (placed.every(point => distance(point, candidate) >= POINT_MARKERS.spacing - .01)) { marker = candidate; break search; }
+          }
+        }
+      }
+      placed.push(marker);
+    }
+    const radius = kind === '<' || kind === '>' ? TRAVEL_MARKERS.hitRadius : POINT_MARKERS.hitRadius;
+    return { ...action, marker, hit: { x: marker.x - radius, y: marker.y - radius, w: radius * 2, h: radius * 2 } };
+  });
+}
+export function interactionMarker(game: Game, action: Interactable): Point {
+  return visibleInteractions(game).find(candidate => candidate.id === action.id)?.marker ?? authoredMarker(game, action);
 }
 
 export function interactionMarkerKind(game: Game, action: Interactable): MarkerKind {
@@ -109,8 +130,10 @@ export function interactionMarkerKind(game: Game, action: Interactable): MarkerK
 export function interactionAt(game: Game, point: Point): Interactable | undefined {
   let closest: Interactable | undefined, closestDistance = Infinity;
   for (const action of visibleInteractions(game)) {
-    const markerDistance = distance(point, interactionMarker(game, action));
-    if ((inRect(point, action.hit) || markerDistance <= 20) && markerDistance < closestDistance) {
+    const markerDistance = distance(point, action.marker!);
+    const kind = interactionMarkerKind(game, action);
+    const radius = kind === '<' || kind === '>' ? TRAVEL_MARKERS.hitRadius : POINT_MARKERS.hitRadius;
+    if (markerDistance <= radius && markerDistance < closestDistance) {
       closest = action; closestDistance = markerDistance;
     }
   }
@@ -137,11 +160,6 @@ export class Interface {
     for (const action of visibleInteractions(g)) {
       uiMarker(c, interactionMarker(g, action), interactionMarkerKind(g, action), g.state.nearest?.id === action.id);
     }
-  }
-
-  prompt(): void {
-    const rect = interactionPrompt(this.g);
-    if (rect) uiText(this.c, rect.label, rect.x + rect.w / 2, rect.y + 28, 19, theme.ink, 'center', false, true);
   }
 
   dialogue(): void {

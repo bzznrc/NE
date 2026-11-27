@@ -37,6 +37,20 @@ const context = await browser.newContext({ viewport: { width: 1672, height: 941 
 await context.addInitScript(() => {
   window.__eventPaint = { texts: [], images: [], lines: [], rectangles: [] };
   window.__placementPaintSamples = [];
+  window.__arrivalPaintSamples = [];
+  let arrivalSampleQueued = false;
+  const sampleArrivalPaint = () => {
+    if (arrivalSampleQueued) return;
+    arrivalSampleQueued = true;
+    queueMicrotask(() => {
+      arrivalSampleQueued = false;
+      const supporting = window.__NE__?.snapshot().supporting;
+      if (!supporting?.arrivalVisible || !supporting.arrival) return;
+      window.__arrivalPaintSamples.push({ arrival: supporting.arrival,
+        images: window.__eventPaint.images.slice() });
+      if (window.__arrivalPaintSamples.length > 1024) window.__arrivalPaintSamples.shift();
+    });
+  };
   let placementSampleQueued = false;
   const samplePlacementPaint = () => {
     if (placementSampleQueued) return;
@@ -81,6 +95,7 @@ await context.addInitScript(() => {
       window.__eventPaint.images.push({ asset: names.get(image), width: image.width, height: image.height, args,
         transform: { a: m.a, b: m.b, c: m.c, d: m.d, e: m.e, f: m.f } });
       if (/placement/i.test(names.get(image))) samplePlacementPaint();
+      if (/arrival/i.test(names.get(image))) sampleArrivalPaint();
     }
     return draw.call(this, image, ...args);
   };
@@ -185,11 +200,9 @@ async function recordEnd(page, name) {
 }
 async function beginSection(page, sceneId, sectionId) {
   const before = await state(page);
-  const interaction = before.script.interactions.find(item => item.sectionId === sectionId && item.enabled);
+  const interaction = before.interactions.find(item => item.sequence === sectionId);
   assert.ok(interaction, `${sceneId}/${sectionId} has an available mapped interaction`);
-  const target = interaction.marker ?? { x: interaction.hit.x + interaction.hit.w / 2, y: interaction.hit.y + interaction.hit.h / 2 };
-  // Fixed seated action text occupies the marker; use the same live hit region.
-  await clickPoint(page, sceneId === 'osaka-sushi' ? { x: target.x, y: target.y - 28 } : target);
+  await clickPoint(page, interaction.marker);
   await page.waitForFunction(({ sceneId, sectionId }) => {
     const snapshot = window.__NE__?.snapshot();
     return snapshot && (snapshot.scene !== sceneId || snapshot.script.currentSectionId === sectionId);
@@ -448,6 +461,19 @@ async function turinEvent(page) {
     check('Turin: arrival bags stay inside the existing apartment', snapshot.scene === 'turin-apartment' && snapshot.scriptPresentation.bags);
     await screenshot(current, 'turin-arrival-bags');
   } });
+  const arrivalSamples = await page.evaluate(() => window.__arrivalPaintSamples);
+  const arrivalBodies = sample => sample.images.filter(image => /^(enrico-arrival\.png|arrivalEnrico)$/.test(image.asset));
+  check('Turin: four whole carrying/lowering/releasing/return poses are actually painted',
+    new Set(arrivalSamples.map(sample => sample.arrival.frame)).size === 4);
+  check('Turin: arrival paints exactly one complete visitor and no duplicate walking Enrico',
+    arrivalSamples.length > 0 && arrivalSamples.every(sample => arrivalBodies(sample).length === 1
+      && arrivalBodies(sample)[0].args.length === 8
+      && !sample.images.some(image => /^(enrico\.png|enrico)$/.test(image.asset))));
+  check('Turin: painted bags stay on the measured hand until release and rest on the floor',
+    arrivalSamples.every(({ arrival }) => arrival.released
+      ? Math.abs(arrival.bagBottom-arrival.floorY) < .001
+      : Math.hypot(arrival.bagGrip.x-arrival.hand.x,arrival.bagGrip.y-arrival.hand.y) < .001));
+  observations.push({ scene: 'turin-apartment', arrivalSamples });
   await recordEnd(page, 'turin-carbonara-and-arrival');
   const final = await state(page);
   check('Turin: dinner and arrival complete with one unchanged memory', final.script.completedSectionIds.includes('dinner') && final.script.completedSectionIds.includes('visit')

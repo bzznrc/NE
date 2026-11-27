@@ -1,0 +1,14 @@
+{
+  "tool": "built-in image_gen",
+  "brief": "docs/LIKENESS_PASS.md",
+  "source": "art-source/characters/likeness/placement.png",
+  "poseReference": "art-source/characters/supporting/placement-pixel.png",
+  "styleAnchor": "art-source/characters/likeness/walking-source.png",
+  "photoReferences": [
+    "1685022866705.jpg",
+    "EB_25 (1).JPG"
+  ],
+  "photosBundled": false,
+  "prompt": "Use case: identity-preserve. Asset type: complete transparent NE pixel character pose sheet. Image1 is the exact existing pose/canvas target; image2 is the NEW chosen identity/wardrobe/style anchor. Other images are personal face/hair/glasses reference photos only. Keep SAME restrained warm story-game pixel art as image2: quiet small eyes, deliberate stepped contours, broad 2-3 flat shade clusters, dark warm outlines. No photographic/animoji gloss, detailed strands, texture patterns, face patch, body-part assembly or airbrush. Redraw WHOLE CONNECTED figures while preserving EXACT source canvas2172x724, pose sequence, hand/foot/pelvis/object contact positions, silhouette registration and transparent separation; no per-frame scaling, no added people, no text/background/shadows. Four complete bodies: Nur relaxed reach, Nur deeper reach, Enrico relaxed reach, Enrico deeper reach. Match image2 faces/designs. Nur photo3: LOOSE gently wavy SHOULDER LENGTH dark hair ending at shoulders, no bun/pony, thin warm metal rounded-square glasses; black tank/dark cropped trousers/sandals. Enrico photo4: short tapered sides, medium natural dark blond/light brown wavy TOP/FRONT, short beard, dark rounded panto/tortoise glasses; PLAIN LIGHT BLUE OXFORD with rolled sleeves, BROWN CHINOS and NAVY SHOES. No shirt checks or jeans. Keep all FOUR grounded shoe pairs, both empty reaching palms, pelvis/body poses EXACTLY registered as image1; no added objects. Hair remains shoulder-length as torso bends, not long hanging hair.",
+  "generation": "Generated images are saved to C:\\Users\\UHVZ\\.codex\\generated_images\\01a218df-2060-7d10-b637-0f8a9f68e4a0 as C:\\Users\\UHVZ\\.codex\\generated_images\\01a218df-2060-7d10-b637-0f8a9f68e4a0\\exec-0cae3903-77c9-4de0-ba11-0a24300940f6.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+}

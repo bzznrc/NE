@@ -24,19 +24,19 @@ export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>
   // The hanging pose has bent knees: its upright equivalent includes the
   // extended leg length, rather than treating the shorter visible box as height.
   yingruo: definePoseSheet('supportingYingruo', 'left', 800, [
-    { crop: [218, 26, 575, 724], pins: { harness: [404, 427], guideHand: [389, 341], brakeHand: [459, 440], pelvis: [416, 480], head: [427, 183], feet: [302, 710] } },
-    { crop: [898, 27, 1248, 722], pins: { harness: [1080, 426], guideHand: [1065, 342], brakeHand: [1135, 440], pelvis: [1093, 490], head: [1107, 182], feet: [982, 712] } },
-    { crop: [1626, 18, 1906, 717], pins: { harness: [1723, 424], guideHand: [1700, 334], brakeHand: [1791, 441], pelvis: [1741, 484], head: [1742, 166], feet: [1758, 705] } },
+    { crop: [217, 26, 574, 724], pins: { harness: [403, 427], guideHand: [388, 341], brakeHand: [458, 440], pelvis: [415, 480], head: [426, 183], feet: [301, 710] } },
+    { crop: [894, 22, 1249, 724], pins: { harness: [1081, 426], guideHand: [1066, 342], brakeHand: [1136, 440], pelvis: [1094, 490], head: [1108, 182], feet: [983, 712] } },
+    { crop: [1640, 18, 1924, 717], pins: { harness: [1741, 424], guideHand: [1718, 334], brakeHand: [1809, 441], pelvis: [1759, 484], head: [1760, 166], feet: [1776, 705] } },
   ]),
   namrata: definePoseSheet('supportingNamrata', 'right', 720, [
-    { crop: [310, 4, 611, 722], pins: { feet: [484, 710], harness: [512, 417], guideHand: [563, 356], brakeHand: [455, 462], head: [461, 172], pelvis: [480, 474] } },
-    { crop: [926, 4, 1228, 723], pins: { feet: [1106, 711], harness: [1133, 418], guideHand: [1185, 356], brakeHand: [1078, 463], head: [1082, 170], pelvis: [1103, 474] } },
-    { crop: [1542, 4, 1890, 722], pins: { feet: [1723, 710], harness: [1749, 419], gestureHand: [1847, 327], brakeHand: [1696, 462], head: [1700, 172], pelvis: [1719, 476] } },
+    { crop: [294, 4, 611, 724], pins: { feet: [484, 710], harness: [512, 417], guideHand: [563, 356], brakeHand: [455, 462], head: [461, 172], pelvis: [480, 474] } },
+    { crop: [929, 4, 1241, 724], pins: { feet: [1119, 711], harness: [1146, 418], guideHand: [1198, 356], brakeHand: [1091, 463], head: [1095, 170], pelvis: [1116, 474] } },
+    { crop: [1557, 4, 1924, 724], pins: { feet: [1753, 710], harness: [1779, 419], gestureHand: [1877, 327], brakeHand: [1726, 462], head: [1730, 172], pelvis: [1749, 476] } },
   ]),
   flora: definePoseSheet('supportingFlora', 'right', 850, [
     { crop: [168, 9, 617, 720], pins: { harness: [400, 450], pelvis: [409, 540], head: [389, 154], feet: [383, 691], leftHand: [212, 242], rightHand: [557, 110], leftFoot: [280, 684], rightFoot: [484, 691] } },
-    { crop: [818, 10, 1295, 719], pins: { harness: [1081, 448], pelvis: [1089, 538], head: [1050, 174], feet: [1058, 688], leftHand: [864, 241], rightHand: [1210, 110], leftFoot: [962, 683], rightFoot: [1155, 689] } },
-    { crop: [1515, 13, 2004, 719], pins: { harness: [1786, 448], pelvis: [1794, 538], head: [1758, 174], feet: [1765, 688], leftHand: [1558, 243], rightHand: [1914, 111], leftFoot: [1665, 685], rightFoot: [1866, 689] } },
+    { crop: [820, 10, 1297, 719], pins: { harness: [1083, 448], pelvis: [1091, 538], head: [1052, 174], feet: [1060, 688], leftHand: [866, 241], rightHand: [1212, 110], leftFoot: [964, 683], rightFoot: [1157, 689] } },
+    { crop: [1522, 13, 2011, 719], pins: { harness: [1793, 448], pelvis: [1801, 538], head: [1765, 174], feet: [1772, 688], leftHand: [1565, 243], rightHand: [1921, 111], leftFoot: [1672, 685], rightFoot: [1873, 689] } },
   ]),
   friso: definePoseSheet('supportingFriso', 'left', 705, [
     { crop: [173, 4, 501, 721], pins: { feet: [397, 710], pelvis: [403, 504], tool: [207, 340], guideHand: [280, 359], head: [389, 161] } },
@@ -46,6 +46,7 @@ export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>
 };
 
 export const supportingArtAssets: Record<string, string> = {
+  arrivalEnrico: 'assets/characters/enrico-arrival.png',
   supportingYingruo: 'assets/characters/supporting-yingruo.png',
   supportingNamrata: 'assets/characters/supporting-namrata.png',
   supportingFriso: 'assets/characters/supporting-friso.png',

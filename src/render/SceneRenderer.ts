@@ -40,7 +40,7 @@ export class SceneRenderer {
     c.clearRect(0, 0, location.width, location.height);
     c.save();
     if (this.activity.activeClimbing) this.activity.applyCamera();
-    c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
+    if (!this.activity.background()) c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
     const staged = g.content.activity === 'seated-meal' || g.content.activity === 'canoe' || this.coast.active;
     if (staged) {
       this.japan.render();
@@ -66,13 +66,9 @@ export class SceneRenderer {
         c.strokeStyle = '#ffe3a1'; c.lineWidth = 2;
         c.beginPath(); c.ellipse(state.target.x, state.target.y, 10, 4, 0, 0, Math.PI * 2); c.stroke();
       }
-      if (state.nearest) this.ui.prompt();
     }
     this.ui.markers();
     this.ui.hud();
-    if (g.content.activity && state.mode === 'world' && !g.timing) {
-      this.japan.controls();
-    }
     this.activity.hud();
     if (state.mode === 'dialogue') {
       this.ui.dialogue();

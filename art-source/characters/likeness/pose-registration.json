@@ -1,0 +1,33 @@
+{
+  "brief": "docs/LIKENESS_PASS.md",
+  "units": "Source raster pixels; logical cell and calibrated adult sizes are unchanged.",
+  "method": "Complete source figures, one uniform scale per sheet, translated authored contacts. No per-frame fitting or face/limb patches.",
+  "seated": {
+    "canvas": [1774, 887],
+    "rowBoundary": 448,
+    "reason": "Whole-body component measurement finds Enrico hair crowns at source Y449/450. The former Y451 boundary clipped their top two pixels.",
+    "enricoSeatPinYOffset": 3,
+    "effect": "Adding three to source-relative seat pins offsets the three-pixel earlier crop origin and preserves every absolute chair contact.",
+    "logicalSeatContact": [88, 186],
+    "baseSourceScale": 0.9,
+    "referenceAdultHeight": 208
+  },
+  "rearClimbing": {
+    "canvasPerPerson": [1774, 887],
+    "logicalPelvis": [88, 166],
+    "standingEquivalentSourceHeight": 456,
+    "enricoFrame3Pelvis": [239, 246],
+    "reason": "Two-pixel source pin correction preserves the complete sole with three raster pixels of margin in its 352x512 output cell.",
+    "otherPins": "Unchanged from the preceding pixel source registrations."
+  },
+  "waterAndArrivalContacts": {
+    "canoeLogicalUpperGrips": [[-62, -101], [96, -100]],
+    "canoeLogicalWidth": 500,
+    "canoeLogicalPivot": [250, 160],
+    "windsurfLogicalFrontGrip": [6.5, 39],
+    "windsurfLogicalRearGrip": [23, 45.5],
+    "arrivalSourceToolPins": [[229, 491], [725, 534], [1218, 625], [1599, 491]],
+    "verification": "Every existing grip is directly on opaque warm skin in the selected complete source image; no typed contact changes were needed."
+  },
+  "evidence": "tests/results/likeness/source-contacts/report.json and the corresponding annotated source grids."
+}

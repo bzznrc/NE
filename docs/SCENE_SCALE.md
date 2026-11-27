@@ -1,4 +1,11 @@
-﻿# Human scale: one calibration, measured against the illustration
+# Human scale: one calibration, measured against the illustration
+
+Current navigation/camera refinements are documented in
+[ART_REFINEMENT.md](ART_REFINEMENT.md), [UI/exploration notes](ART_REFINEMENT_UI.md)
+and [Castle notes](ART_REFINEMENT_CASTLE.md). Amsterdam now has a connected
+foreground promenade; the historical six-pixel lane below is superseded.
+The Castle camera is fixed over a dedicated native-resolution registered crop
+of the same corrected wall. World/contact/identity scale calculations stay the same.
 
 `src/systems/SceneScale.ts` is the only scale calculation. Each scene supplies
 one `SceneCalibration` in `src/content/scaleProfiles.ts`. Floor, seated and water
@@ -80,15 +87,15 @@ farther people can still occur; zero overlap with every distant painted pixel
 would be an incorrect and unusable restriction.
 
 The larger Modena actors use a 15 px lower arrival to preserve comfortable crowd
-clearance. The canal's old reachable point (572,812) put the enlarged mirrored
-head into the nearby painted couple. Its protected route now follows the clear
-single-file gap between the nearby backpacked adult/couple and foreground
-bollards. The 22 px raw lane plus Navigation's 8 px boundary margin on each side
-leaves about 6 px of valid foot-centre width and five graph nodes. This narrowness
-is intentional: up/down travel and all existing observations/exits remain
-reachable. Do not widen it without reviewing both full silhouettes. Saved
-positions outside the lane fall back to the safe arrival, preserving memories
-and visits. No new occlusion layer or background retouch was invented.
+clearance. Amsterdam now uses the broad clear foreground paving, connected to a
+rear approach between painted visitors. Its forty-node graph spans 286px
+horizontally and 132px vertically. Both full silhouettes and mirrored facings were
+reviewed. The unsafe near-couple point (572,812) remains excluded; foreground
+actors can naturally occlude more distant lower legs without covering faces.
+Flowers, bollards, bicycles, railings and water remain protected. Saved positions
+outside the polygon fall back to the safe arrival, preserving memories and visits.
+The follower continuously steps into available space at the promenade boundary.
+No background retouch or new occlusion layer was needed.
 
 ## Repeatable visual review and scene procedure
 
@@ -114,8 +121,8 @@ errors or missing assets. Each scene uses a fresh page with a test-only schema-6
 fixture installed before Game starts; pagehide cannot overwrite the next fixture.
 The `?review=scale` pose probe changes only renderer fixtures, never story actors,
 memories, visits or saves. Osaka is fixed seating; Toya captures one whole canoe.
-The canal sampler includes Navigation nodes because a coarse grid can miss its
-intentionally narrow route. Current tooling uses `NE_SCENE=scene-id` to refresh
+The canal sampler includes Navigation nodes as well as the coarse grid, including
+the broadened promenade and its rear approach. Current tooling uses `NE_SCENE=scene-id` to refresh
 one scene; the historical captures retain their original labels.
 
 `python scripts/compose-scale-review.py` makes primary, mirrored and before/after
@@ -151,8 +158,9 @@ plane calibration and actor relative heights remain unchanged.
 
 ## Climbing close-up
 
-The activity camera magnifies the whole central wall presentation by 1.9x and
-tracks the body vertically. This render transform leaves the wall-plane 190px
+The activity camera magnifies a dedicated central wall crop by 1.9x and remains
+fixed while the complete body visibly ascends. The crop has native screen detail;
+its exact inverse downsample is part of the normal hall artwork. This render transform leaves the wall-plane 190px
 reference, canonical 208/222 logical heights, simulation contacts and saved player
 position unchanged. Score/cues/Journey render outside this transform. The body's
 154px ascent and rear-view animation advance from the same successful cue progress.

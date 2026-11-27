@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-26",
+  "workflow": "Built-in image_gen image editing; deterministic crop/composition for registration. No API/CLI mode.",
+  "brief": "docs/ART_REFINEMENT.md",
+  "inputs": {
+    "hall": "Original runtime castle-interior.png compiled from london-plates-v07.png, unchanged original sheet retained.",
+    "closeup": "castle-closeup-edit-target.png, exact native crop of castle-interior-ropes-v1.png at [411,330,880,495]."
+  },
+  "selected": {
+    "ropeMaster": "castle-interior-ropes-v1.png",
+    "closeup": "castle-closeup-v1.png",
+    "registeredHall": "castle-interior-registered-v1.png"
+  },
+  "dimensions": {
+    "hall": [
+      1672,
+      941
+    ],
+    "closeup": [
+      1672,
+      940
+    ],
+    "worldCrop": [
+      411,
+      330,
+      880,
+      495
+    ],
+    "zoom": 1.9
+  },
+  "registration": "The high-detail closeup is uniformly downsampled to the identical [411,330,880,495] rectangle of the rope-corrected hall using native HighQualityBicubic compilation. Both runtime views therefore share the same central picture. Outside that rectangle the rope-corrected master is preserved. Runtime vertical bleed is +/-0.132 world pixel for 941/1.9 rounding.",
+  "prompts": {
+    "ropeCorrection": "Use case: precise-object-edit.\nAsset type: high-resolution game environment master, same Castle climbing hall.\nInput image 1 is the EDIT TARGET. Preserve this exact picture, camera, wall geometry, panel edges, trusses, lighting, all colored holds, bench, cubby shelf and plants; do not redesign or recompose any of it. No characters or text.\nFix only the painted top-rope systems: every rope must pass through a visible anchor clip at the top of its wall route, with TWO clear descending strands, and BOTH loose ends must extend all the way down to touch the mat floor at the wall base. The current little U-shaped loops suspended halfway up the wall are wrong: remove those floating loops and continue the rope strands down to the mat. A rope cannot end or turn around in midair. Keep each rope route narrow, vertical and close to its existing position, in its existing rope color. For anchors above the image border, strands continue naturally out of frame at the top. Keep the wall clear and its existing holds in exactly their existing places.\nOutput the same complete landscape composition at approximately 3344x1882 or higher true resolution, aspect ratio identical to input 1672:941, with crisp coherent illustrated pixel-art detail. This master will also supply an exact registered close-up: do not invent a different wall, add holds, change perspective, crop or zoom. No blur, no UI, no watermarks.",
+    "closeup": "Use case: precise-object-edit.\nAsset type: dedicated native-resolution climbing wall close-up. This exact crop is the only edit target. Enlarge the exact picture faithfully to a 1672x941 landscape game asset while resolving crisp native detail. Keep EXACTLY the same crop/framing, same wall polygons, identical hold shapes and locations, identical ropes and floor grid intersections. Do not add anything, don't rearrange holds, don't reimagine the wall. No whole hall, ceiling, bench, shelves or people may appear: only this exact central wall/floor crop. Invariants: the blue two-strand rope is 55% across the image, pink strands 18% across, yellow strands35.5% across, red strands75.5%, green strands85.5%, orange97%; their floor ends sit along the wall base at ~83% of image height. Existing red cluster of holds remains at 47% across. The wall must look identical when this 1.9x close-up switches back to the matching hall picture. Refine edges and material definition gently without adding texture noise. Warm illustrated pixel-art environment, no added UI or text or watermark."
+  },
+  "discardedAttempts": {
+    "note": "Two requests for full 3344x1882 output still returned 1672x941; neither was used. A doubled edit canvas also returned 1672x941. The selected dedicated closeup supplies true pixel density over the smaller world area.",
+    "prompts": [
+      "Use case: precise-object-edit. Asset type: dedicated 2x-resolution Castle wall master for a 1.9x game camera.\nInput is the exact EDIT TARGET, already corrected. Perform a faithful 2X RESOLUTION REDRAW / SUPER RESOLUTION ONLY. OUTPUT DIMENSIONS MUST BE 3344 pixels wide by 1882 pixels tall, exactly twice the attached 1672x941 image. The complete image fills the doubled canvas with no borders. Preserve every coordinate proportionally: the same wall panel corners, holds, top clips, TWO strands per rope descending to the floor, trusses, bench and shelf. Every existing hold stays in exactly its source position. No added or removed holds or ropes, no changed perspective or geometry, no recropping. Restore crisp authored pixel-art edge and surface detail at 2x resolution rather than a blurry resize. This is the same exact scene at higher native resolution, not a variant. No text, people, UI or watermark.",
+      "Use case: precise-object-edit. Asset type: game wall environment master at native 3344x1882.\nInput is the EXACT EDIT TARGET at the correct final 3344x1882 dimensions. This is the already-correct Castle hall, doubled only to prepare its canvas. Preserve this exact canvas size, composition, geometry, all hold positions and rope positions. Refine the resolution of the existing image: turn doubled chunky source pixels into crisp coherent authored detail at THIS resolution. The same exact wall needs to remain registered at every coordinate. Do not recompose, change perspective, add/remove/move any wall holds, add new lighting or change the palette. Keep every top-rope as TWO separate strands passing through its existing top clip and extending to the floor. No floating U loops. The far right rope disappears naturally behind the shelf. The only change is restored crispness in line edges, rope strand texture, panel texture and existing hold shape detail. Keep warm illustrated pixel environment language; no blur or smooth plastic rendering. No people, UI, letters or watermark."
+    ]
+  },
+  "scriptedLiveRopeTopClips": {
+    "yingruo": [
+      898,
+      206
+    ],
+    "flora": [
+      1162,
+      226
+    ],
+    "measurement": "Measured painted clip centres; harness,hand,feet and fixed holds unchanged."
+  }
+}

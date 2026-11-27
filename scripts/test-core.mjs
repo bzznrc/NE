@@ -98,6 +98,20 @@ test('A companion steps aside continuously when approached at an interaction',()
  assert.ok(gap>80*actorScale(g.state.player),'both silhouettes need their own standing space');
  assert.ok(g.nav.walkable(g.state.companion));
 });
+test('A companion at the canal boundary yields continuously back into the open promenade',()=>{
+ const g=new Game(undefined,true);g.travel('amsterdam-canal');tick(g,1);
+ for(const point of [{x:500,y:910},{x:744,y:916},{x:530,y:810},{x:535,y:900}]){
+  g.navigate(point);
+  for(let frame=0;frame<300;frame++){
+   const before={x:g.state.companion.x,y:g.state.companion.y};g.tick(20);
+   assert.ok(Math.hypot(g.state.companion.x-before.x,g.state.companion.y-before.y)<8,'the companion walks without repositioning jumps');
+   assert.ok(g.nav.walkable(g.state.player)&&g.nav.walkable(g.state.companion));
+   assert.equal(g.state.player.id,'nur');assert.equal(g.state.companion.id,'enrico');
+  }
+  assert.ok(Math.hypot(g.state.player.x-point.x,g.state.player.y-point.y)<1,'the entire promenade remains reachable');
+  assert.ok(Math.hypot(g.state.player.x-g.state.companion.x,g.state.player.y-g.state.companion.y)>80*actorScale(g.state.player),'both silhouettes have settled standing room');
+ }
+});
 test('Restoring a saved player near the companion establishes free space before rendering',()=>{
  const store=mem(),g=new Game(store,true);g.travel('amsterdam-apartment');tick(g,1);
  g.navigate({x:1270,y:717},'kitchen');tick(g,3);finish(g);g.persist();
@@ -146,7 +160,7 @@ test('Idle and seated poses use registered static frames',()=>{const a=new Game(
 test('Gait measures distance actually travelled',()=>{const g=new Game();const a=g.state.player;g.keyDown('d');tick(g,.2);assert.ok(a.walkDistance>0);g.keyUp('d');tick(g,.1);const d=a.walkDistance;tick(g,1);assert.equal(a.walkDistance,d);assert.equal(spriteFrame(a).col,0);});
 test('Animation frame indices stay within one ten-cell row',()=>{const a=new Game().state.player;a.moving=true;a.pose='walk';for(let d=0;d<1000;d+=3.2){a.walkDistance=d;const f=spriteFrame(a);assert.ok(f.col>=1&&f.col<=8);assert.equal(f.row,0);}assert.equal(CHARACTER_ART.width,176);assert.equal(CHARACTER_ART.height,256);});
 test('Only two protagonists exist; no mismatched ambient walkers',()=>{const g=new Game();assert.equal(g.snapshot().actorCount,2);assert.equal(g.state.citizens,undefined);assert.ok(!Object.keys(assets).some(x=>x.startsWith('citizen')));});
-test('Animation uses one distance clock without obsolete actor counters',()=>{const actor=new Game().state.player;for(const key of ['atlas','frameTime','heightScale','seatScale','depth'])assert.equal(key in actor,false);actor.pose='walk';actor.moving=true;actor.walkDistance=3;assert.equal(spriteFrame(actor).col,2);});
+test('Animation uses one distance clock with readable held steps',()=>{const actor=new Game().state.player;for(const key of ['atlas','frameTime','heightScale','seatScale','depth'])assert.equal(key in actor,false);actor.pose='walk';actor.moving=true;actor.walkDistance=3;assert.equal(spriteFrame(actor).col,1);actor.walkDistance=7;assert.equal(spriteFrame(actor).col,2);actor.walkDistance=56;assert.equal(spriteFrame(actor).col,1);});
 
 test('No approved screenshot or old cutout is a runtime asset',()=>{for(const path of Object.values(assets))assert.ok(!/approved|cutout|explore\.png/.test(path));});
 

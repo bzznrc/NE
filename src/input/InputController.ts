@@ -1,7 +1,7 @@
 ﻿import type { Game } from '../core/Game';
 import { GAME_NAME } from '../core/identity';
 import { inRect, type Point } from '../core/types';
-import { LIVE_UI, JOURNEY_UI, journeyRows, clampJourneyScroll, clampMemoryScroll, interactionPrompt, interactionAt } from '../ui/Interface';
+import { LIVE_UI, JOURNEY_UI, journeyRows, clampJourneyScroll, clampMemoryScroll, interactionAt } from '../ui/Interface';
 import { activityActionAt } from '../render/ActivityStage';
 
 /** One explicit input context. A timing key never leaks into movement, and all
@@ -32,11 +32,10 @@ export class InputController {
     this.on(canvas, 'pointermove', (event: PointerEvent) => {
       const point = this.point(event);
       const menu = game.state.mode === 'journey';
-      const prompt = interactionPrompt(game);
       const interfaceHit = menu
         ? Object.values(JOURNEY_UI).some(rect => inRect(point, rect))
         : game.state.mode === 'ending' ? inRect(point, LIVE_UI.back) || inRect(point, LIVE_UI.continue)
-        : inRect(point, LIVE_UI.journey) || (!!game.scriptAction && inRect(point, LIVE_UI.scriptAction)) || (game.state.mode === 'dialogue' && inRect(point, LIVE_UI.dialogue)) || !!activityActionAt(game, point) || !!(prompt && inRect(point, prompt));
+        : inRect(point, LIVE_UI.journey) || (!!game.scriptAction && inRect(point, LIVE_UI.scriptAction)) || (game.state.mode === 'dialogue' && inRect(point, LIVE_UI.dialogue)) || !!activityActionAt(game, point);
       const hotspot = game.state.mode === 'world' && !game.timing && !!interactionAt(game, point);
       canvas.style.cursor = interfaceHit || hotspot ? 'pointer' : !menu && game.nav.walkable(point) ? 'crosshair' : 'default';
     });
@@ -95,8 +94,6 @@ export class InputController {
       return;
     }
     if (g.timing) return;
-    const prompt = interactionPrompt(g);
-    if (prompt && inRect(point, prompt)) { g.action(); return; }
     const hit = interactionAt(g, point);
     g.navigate(point, hit?.id);
   }

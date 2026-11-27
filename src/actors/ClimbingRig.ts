@@ -39,8 +39,7 @@ export function drawClimber(c: CanvasRenderingContext2D, assets: Assets, pose: C
   c.globalAlpha = 1;
   c.translate(pose.x, pose.y);
   c.scale(bodyScale, bodyScale);
-  c.imageSmoothingEnabled = true;
-  c.imageSmoothingQuality = 'high';
+  c.imageSmoothingEnabled = false;
   c.drawImage(image,
     frame % atlas.columns * sourceWidth, Math.floor(frame / atlas.columns) * sourceHeight,
     sourceWidth, sourceHeight,

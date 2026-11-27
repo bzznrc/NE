@@ -1,0 +1,15 @@
+{
+  "tool": "built-in imagegen",
+  "purpose": "Fine warm metal Nur glasses matching photo and shared identity anchor",
+  "prompt": "Edit the FIRST attached image, meal-nur.png, using the second image as the canonical pixel character identity sheet and third as Nur's authorised eyeglass reference. Keep its EXACT original 2172x724 transparent canvas, same complete poses at exactly the same source positions, all body silhouettes, hair, head shapes, faces, eyes, expressions, hands, fingers, held phone, all foot and palm contact locations, wardrobe, garments, source scale and warm restrained pixel style. ONLY change Nur's eyeglass rims in all FOUR female meal poses. Her current rims look too thick, dark and round. Give Nur thin delicate warm champagne/bronze METAL eyeglass rims, visibly finer and lighter than Enrico's dark chunky panto frames. Match the supplied photo's large gently rounded-square lenses: slightly wider than round, soft corners and a thin bridge; do not add lens glare. Small pixel eyes and facial expressions must remain readable and unchanged behind them. Thin warm muted metal outlines, NOT black plastic circles. No changes anywhere else. Keep full head/neck and complete original poses; never paste a head from a different frame, never reposition/repaint limbs or phone, never crop or rescale the artwork. Transparent PNG, crisp deliberate pixel clusters, no glossy/animoji detail.",
+  "references": [
+    "meal-nur-initial-source.png",
+    "walking-source.png",
+    "authorised Nur reference 1685022866705.jpg (outside repository)"
+  ],
+  "priorGeneration": "meal-nur-initial-production.json",
+  "selectedOutput": "meal-nur.png",
+  "transparentBackground": true,
+  "photosBundled": false,
+  "generatedPath": "C:/Users/UHVZ/.codex/generated_images/01a218df-2060-7d10-b637-0f8a9f68e4a0/exec-034c4ad8-0642-44ad-b295-48218f20fee2.png"
+}

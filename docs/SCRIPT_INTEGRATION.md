@@ -76,8 +76,9 @@ Neither adapter contains substitute speech.
   off heat. Nur and Enrico use their own complete seated drawings with near/far
   chair contacts and the existing glass-table foreground. Three Graduate seat,
   looking/reaction and depth bindings exist; their unreferenced faces are not
-  invented. Enrico's arrival uses an independent bag drop at fixed feet inside
-  this apartment. A dedicated carrying/putting-down body drawing remains pending.
+  invented. Enrico's arrival uses four complete carry/lower/release/return drawings
+  at fixed feet inside this apartment. Independent bag handles follow the measured
+  hand through the existing900ms cue and stay on the floor when his body rises.
 - **Osaka:** four registered complete seated/upper-body sheets preserve five
   distinct identities: Nur, Enrico, Yugo, Natsumi and Naru. Mother and child share
   a complete care drawing with child/high-chair proportions. Source metadata
@@ -133,7 +134,7 @@ belongs in TEST_REPORT.md.
 | Turin duration | The source says six months; older notes say roughly four. Source wording wins. No passage-of-time montage is authored. |
 | Windsor/Long Walk | Outdoor settings still lack the groceries/bedroom/bed, bench/book/running-shoe tableau and visible phone vibration. Exact conversations remain available. |
 | Other existing staging | Modena's parked-car context, Wembley arch lighting, separate console/controller objects, later Vonder return, Paul/Bianca interactions, Castle bag carrying and Tenerife beach equipment carrying remain partial/unavailable. No new backgrounds or dialogue fill these gaps. |
-| Castle/Turin art | Yingruo's unnamed belayer and the Graduates need references and dedicated art. Friso's placeholder does not establish his likeness. The existing arrival body does not claim a dedicated bag-carry/put-down pose. |
+| Castle/Turin art | Yingruo's unnamed belayer and the Graduates need references and dedicated art. Friso's placeholder does not establish his likeness. Turin's Enrico arrival now has four dedicated complete carrying/put-down/return poses. |
 | Osaka audio | The plate-reaching/care drawing is integrated; Naru's specified vocal noise has no audio asset. |
 | Amsterdam | The canal pointing pose, partly empty room plate and dedicated photograph-finding/holding pose remain gaps. Complete placement/reach poses are integrated. The final personal-message direction remains unwritten and nonspoken. |
 | Catalog metadata | All memory IDs/assets/titles/captions remain; only the birthday chronology subtitle changes to January2025. Toya's caption/internal bees ID still differs from the scripted wasp; its live control says Replay scene. Amsterdam/Tokyo/Turin/Castle retain stale editorial captions about unwritten content. These are flagged catalog notes, never alternate script authority. |

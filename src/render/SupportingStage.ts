@@ -2,6 +2,7 @@ import type { Assets, Point } from '../core/types';
 import type { Game } from '../core/Game';
 import { drawCharacter } from '../actors/CharacterAppearance';
 import { activityContactScale } from '../content/scaleProfiles';
+import { arrivalPose, drawArrivalCharacter, TURIN_ARRIVAL } from '../actors/ArrivalAppearance';
 import { supportingCharacters, supportingActorScale, supportingFrame, supportingMirror, supportingPin,
   TURIN_TABLE_CONTACTS, TURIN_PAN, turinTableFacing, type SupportingActor } from '../actors/SupportingCharacters';
 
@@ -58,7 +59,7 @@ export class SupportingStage {
     }
     c.translate(actor.position.x, actor.position.y);
     c.scale(scale * supportingMirror(actor), scale);
-    c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    c.imageSmoothingEnabled = false;
     c.drawImage(image, frame.source.x, frame.source.y, frame.source.w, frame.source.h,
       -origin.x, -origin.y, frame.width, frame.height);
     c.restore();
@@ -140,25 +141,27 @@ export class SupportingStage {
   }
 
   private arrivingEnrico(): void {
-    const x = 448, y = 837;
+    const { x, y } = TURIN_ARRIVAL;
     const scale = activityContactScale('turin-apartment', 'floor', y);
     this.c.save(); this.c.fillStyle = 'rgba(38,29,34,.22)'; this.c.beginPath();
     this.c.ellipse(x, y + 2, 26 * scale, 7 * scale, 0, 0, Math.PI * 2); this.c.fill(); this.c.restore();
-    drawCharacter(this.c, this.assets, { who: 'enrico', outfit: 'everyday', frame: 0,
-      x, y, scale, direction: 'right' });
+    drawArrivalCharacter(this.c, this.assets, this.game.supporting);
   }
 
   private bags(): void {
     const state = this.game.supporting, c = this.c;
-    const progress = state.arrivalVisible ? state.bagsProgress : 1;
-    const eased = progress * progress * (3 - 2 * progress);
-    const y = 781 + eased * 55;
-    c.save(); c.fillStyle = 'rgba(38,29,34,.18)'; c.beginPath(); c.ellipse(495, 839, 38, 9, 0, 0, Math.PI * 2); c.fill();
+    const { bagGrip, bagHeight, floorY } = arrivalPose(state);
+    const bagScale = bagHeight / 33;
+    c.save(); c.fillStyle = 'rgba(38,29,34,.18)'; c.beginPath(); c.ellipse(bagGrip.x + 13 * bagScale, floorY + 2, 30 * bagScale, 6 * bagScale, 0, 0, Math.PI * 2); c.fill();
+    c.translate(bagGrip.x, bagGrip.y); c.scale(bagScale, bagScale);
     c.fillStyle = '#786958'; c.strokeStyle = '#493f37'; c.lineWidth = 2;
-    c.beginPath(); c.roundRect(467, y - 47, 54, 46, 5); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(484, y - 47); c.lineTo(484, y - 56); c.lineTo(504, y - 56); c.lineTo(504, y - 47); c.stroke();
-    c.strokeStyle = '#b19d7c'; c.beginPath(); c.moveTo(478, y - 44); c.lineTo(478, y - 4); c.moveTo(510, y - 44); c.lineTo(510, y - 4); c.stroke();
-    c.fillStyle = '#496268'; c.beginPath(); c.roundRect(522, y - 31, 33, 30, 4); c.fill();
+    c.beginPath(); c.roundRect(-17, 6, 34, 27, 3); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-7, 6); c.lineTo(-7, 0); c.lineTo(7, 0); c.lineTo(7, 6); c.stroke();
+    c.strokeStyle = '#b19d7c'; c.beginPath(); c.moveTo(-10, 8); c.lineTo(-10, 31); c.moveTo(10, 8); c.lineTo(10, 31); c.stroke();
+    // Both handles share his measured closed hand, then remain at that exact
+    // release position while the complete body returns upright.
+    c.strokeStyle = '#344e55'; c.beginPath(); c.moveTo(1, 0); c.lineTo(19, 16); c.moveTo(7, 0); c.lineTo(33, 16); c.stroke();
+    c.fillStyle = '#496268'; c.beginPath(); c.roundRect(17, 15, 22, 18, 3); c.fill();
     c.restore();
   }
 

@@ -1,9 +1,10 @@
-"""Registered high-detail cast checks. Visual likeness still requires inspection."""
+"""Registered pixel cast checks. Visual likeness still requires inspection."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageChops, ImageFilter
 import hashlib
 import json
 import importlib.util
+import tempfile
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,6 +12,9 @@ checks = []
 metadata = json.loads((ROOT / 'public/assets/characters/atlas.json').read_text())
 density = metadata.get('density', 1)
 width, height = metadata['frameWidth'], metadata['frameHeight']
+spec = importlib.util.spec_from_file_location('cast_compiler', ROOT / 'scripts/build-cast.py')
+compiler = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(compiler)
 
 
 def check(name, value):
@@ -27,31 +31,52 @@ check('Cast stores real 2x pixels with unchanged logical cell size',
       and metadata.get('logicalFrame') == [176, 256])
 check('Metadata registers the ground pivot in raster pixels',
       metadata['footPivot'] == [88 * density, 246 * density])
-source = Image.open(ROOT / 'art-source/characters/refined/wardrobe.png')
-check('Eight-pose illustrated source has native detail for 2x bodies',
+source = Image.open(compiler.SOURCE / 'walking-source.png')
+check('Eight-pose selected source has full raster coverage for 2x bodies',
       source.width >= 1408 and source.height >= 832)
+check('The complete explicitly selected cast source family is present before compilation',
+      all(path.is_file() for path in compiler.preflight_sources()))
+selected_source = compiler.SOURCE
+try:
+    with tempfile.TemporaryDirectory(prefix='ne-cast-preflight-') as missing_family:
+        compiler.SOURCE = Path(missing_family)
+        try:
+            compiler.preflight_sources()
+            rejected_missing_family = False
+        except ValueError as error:
+            rejected_missing_family = 'Incomplete selected cast source family:' in str(error)
+finally:
+    compiler.SOURCE = selected_source
+check('An incomplete chosen family fails preflight instead of mixing in previous likenesses', rejected_missing_family)
 
 # A complete source body partitions into its garment/hand layer and two intact
 # original legs. Verify native pixels and the recombined idle: a new mask cannot
 # hide a seam with a copied thigh, a shifted shin or a static strip of bare skin.
-spec = importlib.util.spec_from_file_location('cast_compiler', ROOT / 'scripts/build-cast.py')
-compiler = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(compiler)
 masters = compiler.wardrobe()
-trouser_source = masters['nur', 'everyday'].getchannel('A')
-interior = np.array(trouser_source.filter(ImageFilter.MinFilter(5))) > 245
-root_band = np.zeros_like(interior)
-root_band[174 * density:179 * density, 55 * density:118 * density] = True
-root_pixels = interior & root_band
-nur_gait = Image.open(ROOT / 'public/assets/characters/nur.png').convert('RGBA')
-check('Nur trousers: native hip underlap prevents light alpha seams at both stride extremes',
-      np.count_nonzero(root_pixels) > 40 and all(
-          np.array(frame(nur_gait, index).getchannel('A'))[root_pixels].min() > 192
-          for index in [3, 7]))
-water_bun = Image.open(ROOT / 'public/assets/characters/nur-water.png').convert('RGBA')
-check('Nur water: rounded bun survives extraction across the nominal source column', all(
-    frame(water_bun, index).getpixel((37 * density, 60 * density))[3] > 192
-    for index in range(9)))
+for outfit in (['everyday', 'city'] if compiler.SOURCE_FAMILY == 'likeness' else ['everyday']):
+    trouser_source = masters['nur', outfit].getchannel('A')
+    interior = np.array(trouser_source.filter(ImageFilter.MinFilter(5))) > 245
+    root_band = np.zeros_like(interior)
+    root_band[174 * density:179 * density, 55 * density:118 * density] = True
+    root_pixels = interior & root_band
+    asset = 'nur.png' if outfit == 'everyday' else 'nur-city.png'
+    nur_gait = Image.open(ROOT / 'public/assets/characters' / asset).convert('RGBA')
+    check(f'Nur/{outfit}: native hip underlap prevents light alpha seams at both stride extremes',
+          np.count_nonzero(root_pixels) > 40 and all(
+              np.array(frame(nur_gait, index).getchannel('A'))[root_pixels].min() > 192
+              for index in [3, 7]))
+water_hair = Image.open(ROOT / 'public/assets/characters/nur-water.png').convert('RGBA')
+hair_box = (0, 0, width, compiler.PORTRAIT_BOTTOM['nur'] * density)
+check('Nur water: complete source hairstyle survives extraction unchanged through the gait', all(
+    frame(water_hair, index).crop(hair_box).tobytes()
+    == masters['nur', 'water'].crop(hair_box).tobytes() for index in range(9)))
+
+for who in compiler.HEIGHT:
+    head = masters[who, 'everyday'].crop((0, 0, width, compiler.PORTRAIT_BOTTOM[who] * density))
+    expected = head.crop(head.getbbox())
+    portrait = Image.open(ROOT / f'public/assets/ui/{who}-portrait.png').convert('RGBA')
+    check(f'{who}: portrait is the complete selected source head and neck, never a pasted face',
+          portrait.size == expected.size and portrait.tobytes() == expected.tobytes())
 
 
 def occupied_runs(alpha, y):
@@ -130,7 +155,7 @@ for who, adult_height in [('nur', 208), ('enrico', 222)]:
     rig = metadata['rig'][who]
     check(f'{who}: two independent original legs retain their dimensions throughout the gait',
           rig['independentLegs'] == 2 and not rig['perFrameScale']
-          and rig['wholeLegHipPivot'] and rig['maxAngleDegrees'] == 2
+          and rig['wholeLegHipPivot'] and 10 <= rig['maxAngleDegrees'] <= 15
           and rig['rigHeight'] == adult_height)
     climbing = Image.open(ROOT / f'public/assets/characters/{who}-climb-rear.png').convert('RGBA')
     climbing_metadata = json.loads((ROOT / 'public/assets/characters/climbing.json').read_text())
@@ -148,7 +173,8 @@ for who, adult_height in [('nur', 208), ('enrico', 222)]:
           and Image.open(compiler.SOURCE / f'{who}-climb-rear.png').height >= 850)
     check(f'{who}: one common body reference and uniform scale preserve pose anatomy',
           climbing_metadata['adultReference'] == 208
-          and climbing_metadata['sourceScale'] == 208 * density / 456
+          and climbing_metadata['standingEquivalentSourceHeight'] > 0
+          and climbing_metadata['sourceScale'] == 208 * density / climbing_metadata['standingEquivalentSourceHeight']
           and len(climbing_metadata['characters'][who]['pelvisPins']) == 8
           and climbing_metadata['mirroring'] is False)
     connected_bodies = []
@@ -194,25 +220,24 @@ for name, path in [
     check(f'{name}: subject is isolated against transparent pixels',
           sum(histogram[:32]) > image.width * image.height * .12 and histogram[255] > 0)
 
-for runtime, source in [
-    ('supporting-yingruo.png', 'yingruo-v3.png'),
-    ('supporting-namrata.png', 'namrata-v2.png'),
-    ('supporting-flora.png', 'flora.png'),
-    ('supporting-friso.png', 'friso-placeholder-v3.png'),
-    ('meal-nur.png', 'meal-nur.png'),
-    ('meal-enrico.png', 'meal-enrico.png'),
-    ('meal-yugo.png', 'meal-yugo.png'),
-    ('meal-family.png', 'meal-family.png'),
-    ('placement.png', 'placement.png'),
-]:
+for runtime, source in compiler.SCRIPTED_SOURCES.items():
     image_path = ROOT / 'public/assets/characters' / runtime
-    source_path = ROOT / 'art-source/characters/supporting' / source
+    source_path = compiler.CHARACTER_SOURCE / source
     image = Image.open(image_path).convert('RGBA')
     histogram = image.getchannel('A').histogram()
     check(f'{runtime}: complete pose sheet has genuine transparency, not a white background',
           sum(histogram[:32]) > image.width * image.height * .12 and histogram[255] > 0)
-    check(f'{runtime}: runtime sheet is an unchanged reproducible copy of complete source art',
-          image_path.read_bytes() == source_path.read_bytes())
+    original = np.array(Image.open(source_path).convert('RGBA'))
+    pixels = np.array(image)
+    retained = pixels[:, :, 3] > 0
+    opaque_source = original[:, :, 3] >= 192
+    check(f'{runtime}: opaque source colours are never erased',
+          np.array_equal(pixels[opaque_source], original[opaque_source]))
+    check(f'{runtime}: whole source composition and all retained drawing pixels stay exact',
+          image.size == Image.open(source_path).size
+          and np.array_equal(pixels[retained], original[retained]))
+    check(f'{runtime}: only documented transparent-edge preparation changes the source',
+          image.tobytes() == compiler.prepare_sheet(Image.open(source_path)).tobytes())
 
 check('Rejected ambient walker assets remain absent', not list((ROOT / 'public/assets/characters').glob('citizen*')))
 check('Approved Modena environment remains byte-identical',

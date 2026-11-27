@@ -45,7 +45,8 @@ Ordinary play honors earned progression. Open Journey and switch the small **Tes
 toggle on (or press T there) to visit all 17 places. It grants no memories/rewards,
 resets when the game reloads and can be switched off to restore normal locks.
 ?review=1 enables it on launch; ?review=scale adds labelled pose inspection.
-F3/F4 show developer bounds/references. Larger open white rings mark interactions; < and > mark travel.
+F3/F4 show developer bounds/references. Clear open white rings mark interactions; larger < and > marks sit at fixed screen edges.
+Point labels/tooltips are removed and nearby points are separated.
 Climbing, paddling and water activities use a ring with a central dot.
 There is no preferences/reduced-motion/reset menu. Existing schema 6 saves retain
 memories, observations and visits; the old optional setting is ignored safely.
@@ -100,6 +101,8 @@ including exact speech/directions, optional sections, saves and smaller layouts.
 rope/hand/prop contacts, source timing, safe interruption and completion.
 The focused rear-climbing review is npm run test:browser:climbing.
 Playwright uses installed Edge on Windows. Python/Pillow/NumPy support art checks.
+The current appearance/cast evidence belongs in `tests/results/likeness/`.
+The preceding visual refinement is retained in `tests/results/art-refinement/`.
 The preceding scripted-event pass's screenshots, recordings, all-scene source traversal and
 regression results are in `tests/results/scripted-events/`. Earlier anatomy,
 climbing, activity, cast and scale evidence remains in its historical folders.
@@ -120,7 +123,8 @@ Castle has dedicated Yingruo/Flora/Namrata reference-based poses; Turin has Fris
 requested cooking placeholder and registered dinner seats. Osaka has whole
 eating/drinking/phone/care poses. Amsterdam objects use complete reaching poses
 and the Modena photograph is the final placement. The birthday is January 2025.
-Unnamed Graduates, Yingruo's belayer and some carrying poses still need artwork.
+Unnamed Graduates and Yingruo's belayer still need references/artwork.
+Enrico's Turin arrival now uses complete carrying/lowering/release drawings.
 Yingruo is a woman with black hair; her corrected v3 sheet and fresh Castle evidence
 are recorded in `tests/results/yingruo-correction/`.
 
@@ -141,12 +145,16 @@ These exclusions change the view, not disk usage. Old handoffs are consolidated 
 docs/HISTORY.md; verified originals are in .tools/archive. About 563 MiB of disposable
 caches and byte-verified duplicate backups were removed; browser profiles/saves and personal references stay.
 
-Character source: art-source/characters/refined; one compiler: scripts/build-cast.py.
+Selected character source: art-source/characters/likeness; one compiler: scripts/build-cast.py.
+The current [appearance brief](docs/LIKENESS_PASS.md) and [source index](docs/LIKENESS_SOURCES.md)
+cover hair, glasses, clothing and helmet removal. The shared [art brief](docs/ART_REFINEMENT.md)
+defines the restrained pixel style, motion, navigation and Castle wall treatment.
+Earlier sources remain intact; unchanged guest/family/Friso art still uses its pixel sheets.
 walking-source.png exposes both complete legs/shoes for clean gait extraction;
-wardrobe.png remains an identity reference, without pasted head/face patches. seated.png supplies whole
+No pasted head/face patches are used. seated.png supplies whole
 seated bodies, with chair-contact pins in seated.json. No rotated walking legs
 are used for sitting.
-Runtime atlases contain actual 2x detail with unchanged logical scale and four distinct
+Runtime atlases contain registered 2x pixel artwork with unchanged logical scale and four distinct
 wardrobes. art:characters rebuilds the whole cast; art:contact-sheet makes review sheets.
 The developer and portable versions share exactly the same models and interaction UI.
 
@@ -160,5 +168,5 @@ not replace it. Existing memories/visits and schema 6 saves remain compatible.
 Climbing uses dedicated eight-pose rear-view sprites for both protagonists on the
 zoomed wall. Each frame is a complete illustrated body, without a live rope or
 authored route holds. Successful cues advance the pose and ascent together.
-Sources are refined/nur-climb-rear.png and enrico-climb-rear.png under
+Sources are pixel/nur-climb-rear.png and enrico-climb-rear.png under
 art-source/characters; scripts/build-cast.py registers their complete frames.

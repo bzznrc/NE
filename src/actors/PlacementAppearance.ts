@@ -7,12 +7,12 @@ import { definePoseSheet } from './supportingArt';
  * Feet and palms are measured, never inferred from the changing visible bounds. */
 const bodies = {
   nur: definePoseSheet('placementCast', 'left', 700, [
-    { crop: [190, 45, 470, 695], pins: { feet: [362, 686], tool: [260, 435], head: [288, 157] } },
-    { crop: [610, 90, 975, 695], pins: { feet: [862, 686], tool: [691, 465], head: [761, 207] } },
+    { crop: [185, 66, 473, 700], pins: { feet: [363, 690], tool: [225, 428], head: [288, 157] } },
+    { crop: [614, 106, 991, 700], pins: { feet: [878, 690], tool: [660, 461], head: [763, 207] } },
   ]),
   enrico: definePoseSheet('placementCast', 'left', 700, [
-    { crop: [1170, 55, 1468, 695], pins: { feet: [1357, 686], tool: [1255, 435], head: [1275, 158] } },
-    { crop: [1607, 105, 2001, 695], pins: { feet: [1888, 686], tool: [1702, 473], head: [1766, 212] } },
+    { crop: [1172, 57, 1493, 700], pins: { feet: [1376, 690], tool: [1233, 428], head: [1280, 158] } },
+    { crop: [1647, 110, 2051, 700], pins: { feet: [1933, 690], tool: [1699, 468], head: [1775, 212] } },
   ]),
 };
 type Placement = ScriptPresentation['placement'];
@@ -36,7 +36,7 @@ export function drawPlacementCharacter(c: CanvasRenderingContext2D, assets: Asse
   if (!image) return false;
   const feet = frame.pins.feet!;
   c.save(); c.translate(actor.x, actor.y); c.scale(scale, scale);
-  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.imageSmoothingEnabled = false;
   c.drawImage(image, frame.source.x, frame.source.y, frame.source.w, frame.source.h,
     -feet.x, -feet.y, frame.width, frame.height);
   c.restore(); return true;

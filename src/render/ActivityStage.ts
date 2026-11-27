@@ -1,11 +1,10 @@
 import type { Assets, Point, Rect } from '../core/types';
 import type { Game } from '../core/Game';
 import { inRect } from '../core/types';
-import { activityForScene, activityRoutes } from '../activities/settings';
+import { activityForScene } from '../activities/settings';
 import { climbingRoutePose } from '../activities/climbingRoute';
 import { interfaceTokens, uiText, uiLink, uiMarker } from '../ui/tokens';
 import { drawClimber } from '../actors/ClimbingRig';
-import { CHARACTERS } from '../actors/CharacterAppearance';
 import type { CueKey } from '../activities/TimingController';
 import { activityContactScale } from '../content/scaleProfiles';
 import { scaleReviewActors } from '../platform/scaleReview';
@@ -13,7 +12,11 @@ import { scaleReviewActors } from '../platform/scaleReview';
 export const CUE_GLYPHS: Record<CueKey, string> = {
   left: '\u2190', right: '\u2192', up: '\u2191', down: '\u2193',
 };
-export const CLIMB_VIEW = { zoom: 1.9, centerX: 836, centerY: 466, lookAboveContact: 100 } as const;
+/** A native-resolution crop of the same illustration used by the full hall.
+ * Its downsample is compiled into that hall at these exact world coordinates.
+ * A fixed camera makes the ascent readable against stationary wall contacts. */
+export const CLIMB_WALL = { asset: 'castleHallCloseup', x: 411, y: 330, width: 880, height: 495 } as const;
+export const CLIMB_VIEW = { zoom: 1.9, centerX: 836, centerY: 470.5 } as const;
 
 export type ActivityAction = 'start' | 'retry' | 'assist' | 'skip' | 'exit' | 'turn' | 'remember';
 export const ACTIVITY_UI = {
@@ -54,12 +57,24 @@ export class ActivityStage {
   applyCamera(): void {
     const contact = this.game.activityContact;
     if (!this.activeClimbing || !contact) return;
-    const who = this.climbingWho;
-    const bodyScale = activityContactScale(this.game.location.id, 'wall', contact.y) * CHARACTERS[who].adultHeight / CHARACTERS.nur.adultHeight;
     const c = this.c;
     c.translate(CLIMB_VIEW.centerX, CLIMB_VIEW.centerY);
     c.scale(CLIMB_VIEW.zoom, CLIMB_VIEW.zoom);
-    c.translate(-activityRoutes.climb[0].x, -contact.y + CLIMB_VIEW.lookAboveContact * bodyScale);
+    c.translate(-(CLIMB_WALL.x + CLIMB_WALL.width / 2), -(CLIMB_WALL.y + CLIMB_WALL.height / 2));
+  }
+
+  /** Retain native detail in a close-up instead of enlarging the full-hall PNG. */
+  background(): boolean {
+    if (!this.activeClimbing) return false;
+    const image = this.assets[CLIMB_WALL.asset];
+    if (!image) return false;
+    const c = this.c;
+    c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    // Subpixel vertical bleed covers the 941/1.9 rounding remainder.
+    const height = 941 / CLIMB_VIEW.zoom;
+    c.drawImage(image, CLIMB_WALL.x, CLIMB_WALL.y - (height - CLIMB_WALL.height) / 2, CLIMB_WALL.width, height);
+    c.restore();
+    return true;
   }
 
   world(): void {

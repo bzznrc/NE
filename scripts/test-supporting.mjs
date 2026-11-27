@@ -6,13 +6,15 @@ import { bundle } from './build-portable.mjs';
 const { supportingCharacters: cast, createSupportingPresentation: create, updateSupportingPresentation: update,
   cueSupporting: cue, setSupportingSpeaker: speaker, supportingSnapshot: snapshot,
   supportingFrame: frame, supportingActorScale: scale, supportingPin: pin,
-  supportingCueStatus: status, TURIN_PAN: pan, turinTableFacing: tableFacing } = vm.runInNewContext(bundle('src/actors/SupportingCharacters.ts'));
+  supportingCueStatus: status, TURIN_PAN: pan, turinTableFacing: tableFacing,
+  CASTLE_TOP_CLIPS: topClips } = vm.runInNewContext(bundle('src/actors/SupportingCharacters.ts'));
 const checks = [];
 function test(name, run) {
   try { run(); checks.push({ name, pass: true }); console.log('PASS', name); }
   catch (error) { checks.push({ name, pass: false, error: String(error) }); console.error('FAIL', name, error); }
 }
 const plain = value => JSON.parse(JSON.stringify(value));
+const { arrivalSnapshot, drawArrivalCharacter } = vm.runInNewContext(bundle('src/actors/ArrivalAppearance.ts'));
 
 test('Supporting identities are stable and never alias either protagonist', () => {
   assert.equal(new Set(Object.values(cast).map(character => character.id)).size, Object.keys(cast).length);
@@ -97,6 +99,16 @@ test('Rope endpoints follow harness and belayer hand pins through poses', () => 
   }
   assert.deepEqual(plain(state.holds), fixedHolds);
 });
+
+test('Live ropes use the measured painted top clips without moving the actors', () => {
+  const state=create('castle-top-rope');
+  assert.deepEqual(plain(state.ropes.map(rope=>rope.anchor)),[{x:898,y:206},{x:1162,y:226}]);
+  assert.deepEqual(plain(state.ropes[0].anchor),plain(topClips.yingruo));
+  assert.deepEqual(plain(state.ropes[1].anchor),plain(topClips.flora));
+  const actors=plain(state.actors.map(actor=>({id:actor.id,position:actor.position})));
+  assert.deepEqual(actors,[{id:'yingruo',position:{x:916,y:418}},{id:'flora',position:{x:1162,y:492}},
+    {id:'namrata',position:{x:1268,y:820}},{id:'yingruo-belayer',position:{x:985,y:794}}]);
+});
 test('Tightening is time-based and a paused update cannot charge the event', () => {
   const state = create('castle-top-rope'); cue(state, 'rope-tighten');
   update(state, .1); const first = state.ropes[0].tension;
@@ -145,6 +157,27 @@ test('Dinner, cooking and arrival are transient inside the same apartment', () =
   assert.equal(state.arrivalVisible, false); assert.equal(state.bags, true);
   assert.equal(status(state, 'carbonara').status, 'preserved-gap');
 });
+
+test('Arrival uses four complete registered bodies with held bags and a grounded release', () => {
+  const phases = [0, .3, .6, 1].map(bagsProgress => arrivalSnapshot({ arrivalVisible: true, bagsProgress }));
+  assert.deepEqual(phases.map(pose => pose.frame), [0, 1, 2, 3]);
+  for (const pose of phases) {
+    assert.deepEqual(plain(pose.feet), { x: 448, y: 837 });
+    assert.equal(pose.scale, phases[0].scale, 'one scale for all poses');
+    if (!pose.released) assert.deepEqual(plain(pose.bagGrip), plain(pose.hand), 'handle stays on its measured palm');
+  }
+  assert.ok(phases[0].bagBottom < phases[1].bagBottom && phases[1].bagBottom < phases[2].bagBottom, 'whole-body lowering carries the bags down');
+  assert.equal(phases[2].bagBottom, phases[2].floorY);
+  assert.equal(phases[3].bagBottom, phases[3].floorY);
+  assert.deepEqual(plain(phases[3].bagGrip), plain(phases[2].bagGrip), 'release stays put while body rises');
+  const image = { width: 1942, height: 809 }, draws = [], context = {
+    save(){},restore(){},translate(){},scale(){},drawImage(...args){draws.push(args);},
+  };
+  for (const bagsProgress of [0, .3, .6, 1]) assert.equal(drawArrivalCharacter(context, { arrivalEnrico: image }, { arrivalVisible: true, bagsProgress }), true);
+  assert.equal(draws.length, 4);assert.ok(draws.every(draw => draw[0] === image && draw.length === 9), 'one complete source region per frame');
+  const state=create('turin-apartment');
+  assert.equal(status(state,'arrival-bags').status,'enacted');assert.equal(status(state,'bags-down').status,'enacted');
+});
 test('Turin listeners face the actual speaker without moving their chair or floor contact', () => {
   const state = create('turin-apartment'); cue(state, 'carbonara');
   const contacts = plain(snapshot(state).protagonists.map(({ id, pelvis, floorContact, scale }) => ({ id, pelvis, floorContact, scale })));
@@ -163,7 +196,7 @@ test('Independent game sessions never share mutable event or character state', (
 test('Diagnostics cannot mutate live contact or rope state', () => {
   const state = create('castle-top-rope'), view = snapshot(state);
   view.actors[0].contact.x = -100; view.ropes[0].anchor.x = -100;
-  assert.equal(state.actors[0].position.x, 916); assert.equal(state.ropes[0].anchor.x, 960);
+  assert.equal(state.actors[0].position.x, 916); assert.equal(state.ropes[0].anchor.x, topClips.yingruo.x);
 });
 
 fs.mkdirSync('tests/results/scripted-events', { recursive: true });

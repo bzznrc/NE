@@ -44,6 +44,11 @@ async function click(x, y) {
   await page.mouse.click(rect.x + x * rect.width / 1672, rect.y + y * rect.height / 941);
 }
 async function shot(name) { await page.screenshot({ path: `${output}/${name}.png` }); }
+async function clickSection(id) {
+  const interaction = (await state()).interactions.find(item => item.sequence === id);
+  assert.ok(interaction, `Visible entry for ${id}`);
+  await click(interaction.marker.x, interaction.marker.y);
+}
 async function visit(index, id) {
   const before = await state();
   if (before.script.currentSectionId && before.mode !== 'journey') await finishScript(page);
@@ -110,7 +115,7 @@ try {
     assert.equal(after.reducedMotion, undefined); assert.equal(after.confirmingReset, undefined);
   });
   await check('Found and undiscovered memories stay inside one selected place detail', async () => {
-    await visit(16, 'tenerife-coast'); await click(577, 704);
+    await visit(16, 'tenerife-coast'); await clickSection('water-intro');
     await page.waitForFunction(() => window.__NE__.snapshot().sequence === 'water-intro');
     await finishScript(page);assert.equal((await state()).coast.phase, 'surf');
     await page.keyboard.press('x');await page.keyboard.press('m');
@@ -167,12 +172,14 @@ try {
     assert.deepEqual((await state()).memories, savedMemories);
     await shot('06-apartment-small');
   });
-  await check('Context action and completed-water memory use visible links; retired buttons do nothing', async () => {
+  await check('Point actions and completed-water memory use visible marks; retired buttons do nothing', async () => {
     await page.setViewportSize({ width: 1672, height: 941 }); await visit(16, 'tenerife-coast');
     const near = await state(); assert.ok(near.nearest);
-    const x = Math.max(210, Math.min(1462, near.player.x));
-    const y = Math.max(160, near.player.y - near.player.height - 51) + 21;
-    await click(x, y);
+    // The old E label above the actor is no longer a control.
+    await click(Math.max(210, Math.min(1462, near.player.x)), Math.max(160, near.player.y - near.player.height - 51) + 21);
+    await page.waitForTimeout(100);
+    assert.equal((await state()).sequence, '');
+    await clickSection('water-intro');
     await page.waitForFunction(() => window.__NE__.snapshot().sequence === 'water-intro');
     await finishScript(page);
     assert.equal((await state()).timing.phase, 'practice');
@@ -225,7 +232,7 @@ try {
   });
   await check('Small dialogue and phone retain exact source-language text and delivery within the screen', async () => {
     await page.setViewportSize({ width: 640, height: 720 });
-    await visit(11, 'osaka-sushi'); await click(526, 840);
+    await visit(11, 'osaka-sushi'); await clickSection('sushi');
     assert.equal((await state()).sequence, 'sushi');
     // The approved phone pass now owns a short visible animation before the
     // translator line; repeated advances must not skip or bypass that wait.

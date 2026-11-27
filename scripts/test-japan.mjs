@@ -3,7 +3,7 @@ import {finishSection as finish} from './test-story-helpers.mjs';
 const {Game}=vm.runInNewContext(bundle('src/core/Game.ts'));
 const {sceneList,assets}=vm.runInNewContext(bundle('src/content/scenes.ts'));
 const {JapanStage}=vm.runInNewContext(bundle('src/render/JapanStage.ts'));
-const {mealSnapshot,mealFrame}=vm.runInNewContext(bundle('src/actors/MealAppearance.ts'));
+const {mealSnapshot,mealFrame,drawMealPhone}=vm.runInNewContext(bundle('src/actors/MealAppearance.ts'));
 const tests=[];const check=(name,f)=>{try{f();tests.push({name,pass:true});console.log('PASS',name);}catch(e){tests.push({name,pass:false,error:String(e)});console.error('FAIL',name,e);}};
 function tick(g,n=1){for(let i=0;i<n*50;i++)g.tick(20);}
 function go(g,id){g.travel(id);tick(g);assert.equal(g.location.id,id);}
@@ -35,6 +35,34 @@ check('Phone translation uses exact source delivery and one attached handset thr
  assert.equal(g.scriptPresentation.meal.elapsedMs,g.scriptPresentation.meal.durationMs);
  phone=mealSnapshot(g.scriptPresentation).phone;assert.equal(phone.heldBy,'natsumi');
  assert.deepEqual(JSON.parse(JSON.stringify(phone.position)),JSON.parse(JSON.stringify(phone.to)));
+});
+check('Phone transfer slides flat on the clear tabletop with a contact shadow and one handset',()=>{
+ const presentation={phone:true,meal:{phase:'phone-pass',elapsedMs:0,durationMs:1600,speaker:'nur'}};
+ const start=mealSnapshot(presentation).phone;let previous=start.position;
+ for(let elapsedMs=0;elapsedMs<=1600;elapsedMs+=20){
+  presentation.meal.elapsedMs=elapsedMs;const phone=mealSnapshot(presentation).phone;
+  const count=Number(phone.moving)+Number(mealFrame('nur',presentation)===3)+Number(mealFrame('family',presentation)===1);
+  assert.equal(count,1,'held drawings and transfer prop never duplicate or lose the phone');
+  assert.ok(Math.hypot(phone.position.x-previous.x,phone.position.y-previous.y)<22,'lower/slide/lift stays continuous');
+  assert.ok(phone.position.x>=start.from.x&&phone.position.x<=start.to.x);
+  if(phone.progress>=.3&&phone.progress<=.7){
+   assert.equal(phone.onTable,true);assert.equal(phone.position.y,674);
+   assert.equal(phone.rotation,0,'the sliding handset never tilts above the sushi');
+   assert.equal(phone.contact,1);
+  }
+  previous=phone.position;
+ }
+ assert.deepEqual(JSON.parse(JSON.stringify(previous)),JSON.parse(JSON.stringify(start.to)));
+ presentation.meal.elapsedMs=800;
+ const shadows=[],shapes=[],rotations=[],context={
+  save(){},restore(){},translate(){},rotate(angle){rotations.push(angle);},
+  beginPath(){},ellipse(...args){shadows.push(args);},roundRect(...args){shapes.push(args);},
+  fill(){},stroke(){},fillRect(){},
+ };
+ drawMealPhone(context,presentation);
+ assert.equal(shadows.length,1);assert.equal(shadows[0][1],676);
+ assert.equal(shapes.length,1);assert.deepEqual(shapes[0].slice(0,4),[-23,-11,46,22]);
+ assert.deepEqual(rotations,[0]);
 });
 check('Dinner draws both protagonists and the complete guest family behind the table',()=>{
  const g=new Game(undefined,true);go(g,'osaka-sushi');

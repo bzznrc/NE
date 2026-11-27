@@ -1,4 +1,14 @@
-# One detailed illustrated cast
+# One restrained pixel cast
+
+Current specification: [ART_REFINEMENT.md](ART_REFINEMENT.md). This pass moves
+one step toward To the Moon's visual restraint: modest eyes, grouped hair,
+broad flat colour clusters and deliberate stepped edges, replacing the earlier
+glossy animoji-like detail. Sources are versioned in `art-source/characters/pixel/`
+and `art-source/characters/supporting/*-pixel.png`, with built-in imagegen prompts.
+The single compiler retains whole figures, registers contacts and removes only
+generation matte at transparent edges. Original refined sheets remain provenance.
+The previous specification below records identity/outfit/contact requirements;
+its requests for finer shaded illustration are superseded.
 
 Nur and Enrico retain the familiar glasses, hair, silhouettes and warm expression.
 Nur has dark tied-back hair and round dark rims. Enrico has short fair/wavy hair,

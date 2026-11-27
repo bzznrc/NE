@@ -97,6 +97,25 @@ for row, who in enumerate(['nur', 'enrico']):
         ImageDraw.Draw(gait).line((x, y + 246, x + width, y + 246), fill='#af7c62', width=1)
 gait.save(OUT / 'gait-registration-contact.png')
 
+# Every outfit needs the same motion review; everyday-only sheets concealed
+# shorts hems, cap edges and water-shoe fragments in earlier art passes.
+all_gaits = Image.new('RGB', (1800, 2570), '#f1eadf')
+ImageDraw.Draw(all_gaits).text((16, 12), 'ALL OUTFITS / idle, eight actual compiled steps, complete seated cell', fill='#453d37')
+for person, who in enumerate(['nur', 'enrico']):
+    for outfit_index, outfit in enumerate(['everyday', 'city', 'active', 'water']):
+        name = who if outfit == 'everyday' else f'{who}-{outfit}'
+        row = person * 4 + outfit_index
+        for index in range(10):
+            x, y = index * 179 + 5, row * 315 + 45
+            background = checker((176, 256))
+            image = pose(f'characters/{name}.png', index).resize((176, 256), Image.Resampling.NEAREST)
+            background.paste(image, (0, 0), image)
+            all_gaits.paste(background, (x, y))
+            draw = ImageDraw.Draw(all_gaits)
+            draw.text((x, y - 16), f'{who}/{outfit} {index}', fill='#453d37')
+            draw.line((x, y + 246, x + 176, y + 246), fill='#af7c62', width=1)
+all_gaits.save(OUT / 'all-outfit-gaits.png')
+
 # Review whole current event sheets as well as the protagonist/outfit family.
 # These are display copies only; the compiler preserves every source byte.
 event_names = ['supporting-yingruo', 'supporting-flora', 'supporting-namrata',

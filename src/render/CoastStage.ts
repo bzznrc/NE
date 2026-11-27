@@ -35,7 +35,7 @@ export class CoastStage {
   const trim=key==='left'?-1:key==='right'?1:key==='up'?.5:-.5;
   const lean=trim*impulse*(who==='nur'?.035:.022);
   c.save();c.translate(p.x,p.y);c.scale(k,k);
-  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.imageSmoothingEnabled=false;
   // Water contacts stay below the board and are not baked into either sprite.
   c.strokeStyle='rgba(239,253,255,.74)';c.lineWidth=2;
   for(let i=0;i<3;i++){

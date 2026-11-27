@@ -473,13 +473,17 @@ export class Game {
                 y: player.y + Math.sin(radians) * spacing * 1.25,
             });
         }).filter(point => distance(point, player) > separation + 4
-            && (point.x - companion.x) * (companion.x - player.x)
-                + (point.y - companion.y) * (companion.y - player.y) >= 0
             && this.nav.line(companion, point));
+        // At the end of a promenade there may be no room farther outward.
+        // Yield continuously toward the open side rather than remaining trapped
+        // against the boundary inside the player's silhouette.
+        const outward = candidates.filter(point => (point.x - companion.x) * (companion.x - player.x)
+            + (point.y - companion.y) * (companion.y - player.y) >= 0);
         // Prefer the shortest safe step aside. A narrow lane can offer less
         // room than the ideal gap; use its best reachable clearance instead.
-        const roomy = candidates.filter(point => distance(point, player) >= spacing);
-        const choices = roomy.length ? roomy : candidates;
+        const outwardRoomy = outward.filter(point => distance(point, player) >= spacing);
+        const roomy = outwardRoomy.length ? outwardRoomy : candidates.filter(point => distance(point, player) >= spacing);
+        const choices = roomy.length ? roomy : outward.length ? outward : candidates;
         choices.sort((a, b) => roomy.length ? distance(companion, a) - distance(companion, b)
             : distance(b, player) - distance(a, player));
         return choices[0];

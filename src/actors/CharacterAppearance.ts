@@ -5,15 +5,15 @@ export type Outfit = 'everyday' | 'city' | 'active' | 'water';
 
 /** Identity and physical dimensions are invariant across clothing and poses. */
 export const CHARACTERS = {
-  nur: { adultHeight: 208, hair: 'dark brown', glasses: 'round dark rims' },
-  enrico: { adultHeight: 222, hair: 'short fair/wavy', glasses: 'fine brown rims' },
+  nur: { adultHeight: 208, hair: 'loose shoulder-length dark waves with a centre part', glasses: 'thin warm metal rounded-square rims' },
+  enrico: { adultHeight: 222, hair: 'short tapered sides with a medium wavy top/front', glasses: 'dark rounded panto/tortoise rims' },
 } as const;
 
 export const OUTFITS: Record<Outfit, { label: string; description: string }> = {
-  everyday: { label: 'Everyday', description: 'Black tank and cropped trousers / blue checked shirt and jeans.' },
-  city: { label: 'City', description: 'Long teal cardigan / camel blazer, tailored trousers and closed shoes.' },
-  active: { label: 'Sports', description: 'Technical T-shirts, running shorts and trainers; Enrico wears a baseball cap.' },
-  water: { label: 'Water sports', description: 'Teal / ochre shorty wetsuits and water shoes; flotation is contextual.' },
+  everyday: { label: 'Everyday', description: 'Nur: black tank, dark cropped trousers and sandals. Enrico: plain light-blue Oxford, brown chinos and navy shoes.' },
+  city: { label: 'City', description: 'Nur: short tailored blue-grey blazer and light blouse. Enrico: navy jacket, light-blue Oxford, brown chinos and navy shoes.' },
+  active: { label: 'Sports', description: 'Plain grey technical tops, dark shorts and trainers; Enrico retains his navy baseball cap.' },
+  water: { label: 'Water sports', description: 'Coordinated black/charcoal shorty suits with grey panels and dark water shoes; flotation is contextual.' },
 };
 
 /** A continuous setting keeps one outfit. Tenerife only changes at water entry. */
@@ -62,7 +62,7 @@ export function windBoomContacts() {
 /** One uniformly projected craft; hand grips are in its logical draw space. */
 export const CANOE_POSE = {
  width:500,pivotX:250,pivotY:160,
- grips:[{x:-48,y:-105},{x:99,y:-103}],
+ grips:[{x:-62,y:-101},{x:96,y:-100}],
 } as const;
 
 export const appearanceAssets: Record<string, string> = {};
@@ -91,8 +91,7 @@ export function drawCharacter(c: CanvasRenderingContext2D, assets: Assets, p: Ch
   c.scale(p.direction === 'left' ? -p.scale : p.scale, p.scale);
   // Raster density is independent of the logical cell, pivot and human scale.
   const density = image.width / (176 * 10);
-  c.imageSmoothingEnabled = true;
-  c.imageSmoothingQuality = 'high';
+  c.imageSmoothingEnabled = false;
   c.drawImage(image, p.frame * 176 * density, 0, 176 * density, 256 * density, -88, -246, 176, 256);
   c.restore();
 }

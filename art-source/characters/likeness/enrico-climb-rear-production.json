@@ -1,0 +1,16 @@
+{
+  "tool": "built-in imagegen",
+  "purpose": "Final plain grey shirt correction; selected full rear sheet",
+  "prompt": "Minimal edit of the reference PNG, an 8-cell sprite sheet. Every silhouette, all eight poses, all limb locations, all finger outlines, all pixels outside the shirts MUST remain as in the original reference. In particular the left raised arm in the THIRD TOP ROW sprite must remain stretched vertically up, hand fully above the head, fingers touching the top edge, never bending toward the cap. Do not change any pose. Just make the T-shirts PLAIN GREY. On each of the eight shirt backs erase the pale curved stripes/shoulder arcs/piping and fill those tiny stripe areas with the immediately adjacent medium neutral grey shirt colour. This removes decoration, leaving a plain unpatterned medium grey sports T-shirt on every sprite. Subtle broad darker grey shape shading is fine; no white lines or contrasting seams on the shirt. Keep navy baseball caps, shorts and shorts' trim, shoes and skin unchanged. Keep exact original 1774x887 canvas and original transparent background. No new edge pixels or background speckles. Whole-body pixel art, same scale and contact points, no reposing or resizing.",
+  "reference": "enrico-climb-rear-striped-source.png",
+  "priorGeneration": "enrico-climb-rear-initial-production.json",
+  "selectedOutput": "enrico-climb-rear.png",
+  "transparentBackground": true,
+  "generatedPath": "C:/Users/UHVZ/.codex/generated_images/01a218df-2060-7d10-b637-0f8a9f68e4a0/exec-e94960f0-16a1-4639-bd1a-dc25d764476c.png",
+  "photosBundled": false,
+  "rejectedAttempt": {
+    "prompt": "Edit only the grey T-shirts in this complete 8-frame rear climbing sprite sheet. Preserve the EXACT canvas dimensions, transparent background, all eight complete full bodies, pose positions, source size and scale, pelvis and hand/foot contacts, baseball caps, head/neck hair, black shorts with their existing light trim, shoes, skin, outlines and pixel art style. The user requires a PLAIN neutral grey sports T-shirt WITHOUT ANY PATTERNS. Remove EVERY pale white/light curved stripe, piping, shoulder arc, diagonal panel seam and drawn decorative line on all eight grey shirt backs and sleeves. Each shirt should be simple solid medium neutral grey with only two broad subtle darker-grey silhouette/form shadows where necessary, no contrasting markings or trim. Keep the complete shirt shape and hem exactly in place. This is one exact layout-preserving whole-sheet edit, not a redraw of pose anatomy. Crisp warm restrained pixel clusters, not glossy illustration. Output transparent PNG.",
+    "generatedPath": "C:/Users/UHVZ/.codex/generated_images/01a218df-2060-7d10-b637-0f8a9f68e4a0/exec-4044e854-7fa5-4d26-9a05-3760a6855679.png",
+    "reason": "Moved the third pose's raised hand toward the cap; not selected."
+  }
+}
