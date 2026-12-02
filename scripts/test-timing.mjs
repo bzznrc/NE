@@ -3,341 +3,174 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { bundle } from './build-portable.mjs';
 
-const { TimingController, timingKey } = vm.runInNewContext(bundle('src/activities/TimingController.ts'));
-const { activitySettings, routePoint } = vm.runInNewContext(bundle('src/activities/settings.ts'));
-const { climbingRoutePose } = vm.runInNewContext(bundle('src/activities/climbingRoute.ts'));
+const { GameplayController } = vm.runInNewContext(bundle('src/activities/GameplayController.ts'));
 const { Game } = vm.runInNewContext(bundle('src/core/Game.ts'));
-const { Navigation } = vm.runInNewContext(bundle('src/systems/Navigation.ts'));
 const results = [];
 function test(name, run) {
   try { run(); results.push({ name, pass: true }); console.log('PASS', name); }
   catch (error) { results.push({ name, pass: false, error: String(error) }); console.error('FAIL', name, error); }
 }
-const create = () => { const timing = new TimingController(activitySettings.climb, 0); timing.start(0); return timing; };
-const firstAt = activitySettings.climb.cues[0].atMs;
-const secondAt = activitySettings.climb.cues[1].atMs;
-const {greatWindowMs: greatWindow, goodWindowMs: goodWindow} = activitySettings.climb;
+const create = kind => { const c = new GameplayController(kind, 0); c.start(0); return c; };
+function tick(c, seconds, step = 10) { for (let t = 0; t < seconds * 1000; t += step) c.update(c.snapshot().elapsedMs + step); }
+function tap(c, key) { c.pressKey(key, c.snapshot().elapsedMs); c.releaseKey(key); }
+function visit(id, storage) { const g = new Game(storage, true); g.travel(id); for (let i=0;i<50;i++)g.tick(20); return g; }
+function gameTick(g, seconds) { for(let i=0;i<seconds*50;i++)g.tick(20); }
 
-for (const [offset, judgment] of [[-goodWindow, 'Good'], [-greatWindow, 'Great'], [0, 'Great'], [greatWindow, 'Great'], [goodWindow, 'Good']]) {
-  test(`inclusive timing boundary ${offset}ms: ${judgment}`, () => {
-    const timing = create();
-    assert.equal(timing.press('left', firstAt + offset), judgment);
-    assert.equal(timing.cueIndex, 1);
-  });
-}
-test('outside the early window penalizes timing without consuming a cue', () => { const timing = create(); assert.equal(timing.press('left', firstAt-goodWindow-1), 'Miss'); assert.equal(timing.cueIndex, 0); assert.equal(timing.score,0); });
-test('late cue becomes one Miss and cannot score again', () => { const timing = create(); timing.update(firstAt+goodWindow+1); assert.equal(timing.cueIndex, 1); assert.equal(timing.lastJudgment, 'Miss'); assert.equal(timing.press('left', firstAt+goodWindow+10), 'Miss'); assert.equal(timing.cueIndex, 1); assert.equal(timing.score,0); });
-test('wrong key consumes at most the current cue', () => { const timing = create(); assert.equal(timing.press('right', 1700), 'Miss'); assert.equal(timing.cueIndex, 1); assert.equal(timing.progress, 0); });
-test('key repeat cannot start practice or score', () => { const timing = new TimingController(activitySettings.climb); assert.equal(timing.press('left', 0, true), null); assert.equal(timing.phase, 'practice'); timing.start(0); assert.equal(timing.press('left', 1700, true), null); assert.equal(timing.cueIndex, 0); });
-test('holding and duplicate presses cannot score another cue', () => { const timing = create(); timing.press('left', firstAt); assert.equal(timing.press('left', firstAt+1), null); timing.update(secondAt); assert.equal(timing.press('left', secondAt), null); assert.equal(timing.cueIndex, 1); assert.equal(timing.score,1000); });
-test('simultaneous alternate keys cannot consume two cues', () => { const timing = create(); timing.press('left', 1700); assert.equal(timing.press('right', 1700), null); assert.equal(timing.cueIndex, 1); });
-test('spam guard is shared between keys', () => { const timing = create(); timing.press('right', firstAt-goodWindow+10); timing.release('right'); assert.equal(timing.press('left', firstAt-goodWindow+50), null); assert.equal(timing.cueIndex, 1); });
-test('continuous alternating tapping never becomes automatic success', () => {
-  const timing = create();
-  for (let time = 100; time < 6000; time += 100) {
-    const key = time % 200 ? 'left' : 'right';
-    timing.press(key, time); timing.release(key);
-  }
-  assert.equal(timing.progress, 0);
-  assert.equal(timing.score, 0);
-});
-test('pause removes elapsed wall time and releases held input', () => { const timing = create(); timing.update(1600); timing.setPaused(true, 1600); timing.update(40000); assert.equal(timing.elapsedMs, 1600); timing.setPaused(false, 41000); assert.equal(timing.press('left', 41100), 'Great'); assert.equal(timing.elapsedMs, 1700); });
-test('out of order timestamp never rewinds the activity clock', () => { const timing = create(); timing.update(1400); timing.update(1200); assert.equal(timing.elapsedMs, 1400); timing.update(1700); assert.equal(timing.elapsedMs, 1700); });
-test('variable frame intervals produce the same timed result', () => {
-  for (const interval of [8, 16.67, 41, 100, 321]) {
-    const timing = create();
-    for (let time = 0; time < 1700; time += interval) timing.update(time);
-    assert.equal(timing.press('left', 1700), 'Great');
-    assert.equal(timing.progress, activitySettings.climb.greatImpulse);
+test('all five activities begin in a deliberate practice state', () => {
+  for (const kind of ['platformer','climb','canoe','surf','windsurf']) {
+    const c = new GameplayController(kind); c.update(10000);
+    assert.equal(c.phase,'practice'); assert.equal(c.progress,0);
+    c.pressKey('enter',10000); assert.equal(c.phase,'running'); assert.equal(c.elapsedMs,0);
   }
 });
-test('water timing quality awards different progress while climbing advances one whole move', () => {
-  for(const kind of ['climb','canoe','surf','windsurf']){
-    const great=new TimingController(activitySettings[kind]),good=new TimingController(activitySettings[kind]);
-    great.start(0);good.start(0);great.press('left',firstAt);assert.equal(good.press('left',firstAt+greatWindow+40),'Good');
-    if(kind==='climb'){assert.equal(great.progress,1/40);assert.equal(good.progress,1/40);}
-    else assert.ok(great.progress>good.progress);
-    assert.ok(great.flow>good.flow);assert.ok(great.score>good.score);
+test('WASD and arrow keys control two independent platformer players simultaneously', () => {
+  const c=create('platformer'), start=c.snapshot().platformer.players;
+  c.pressKey('d',0);c.pressKey('arrowleft',0);tick(c,.2);
+  const players=c.snapshot().platformer.players;
+  assert.ok(players[0].x>start[0].x);assert.ok(players[1].x<start[1].x);
+  tap(c,'w');assert.ok(c.snapshot().platformer.players[0].vy<0);
+  assert.equal(c.snapshot().platformer.players[1].vy,0);
+});
+test('a solo platformer jump cannot reach the first raised ledge', () => {
+  const c=create('platformer');tap(c,'w');
+  let highest=500;for(let i=0;i<100;i++){tick(c,.01);highest=Math.min(highest,c.snapshot().platformer.players[0].y);}
+  assert.ok(highest>385);assert.equal(c.snapshot().platformer.switch.active,false);
+});
+test('platformer players can jump on a partner and activate the actual lift', () => {
+  const c=create('platformer');
+  // Park Enrico under the ledge, then use his head as the first step.
+  c.pressKey('arrowright',0);tick(c,.37);c.releaseKey('arrowright');tick(c,.2);
+  c.pressKey('d',c.elapsedMs);tap(c,'w');tick(c,.62);c.releaseKey('d');tick(c,.08);
+  let players=c.snapshot().platformer.players;
+  assert.equal(players[0].standingOn,1,'Nur lands on Enrico');
+  c.pressKey('d',c.elapsedMs);tap(c,'w');tick(c,.73);c.releaseKey('d');tick(c,.16);
+  const state=c.snapshot().platformer;
+  assert.equal(state.switch.active,true,'a player actually reaches the switch');
+  tick(c,1.7);assert.equal(c.snapshot().platformer.lift,385);
+  c.pressKey('d',c.elapsedMs);tick(c,.3);c.releaseKey('d');tick(c,.15);
+  c.pressKey('d',c.elapsedMs);tap(c,'w');tick(c,1.35);c.releaseKey('d');tick(c,.15);
+  assert.equal(c.snapshot().platformer.players[0].atExit,true);assert.equal(c.phase,'running','both must reach the exit');
+  c.pressKey('arrowright',c.elapsedMs);tap(c,'arrowup');tick(c,.95);c.releaseKey('arrowright');tick(c,.15);
+  c.pressKey('arrowright',c.elapsedMs);tick(c,.15);c.releaseKey('arrowright');tick(c,.15);
+  c.pressKey('arrowright',c.elapsedMs);tap(c,'arrowup');tick(c,1.3);c.releaseKey('arrowright');tick(c,.15);
+  assert.equal(c.phase,'complete');assert.ok(c.snapshot().platformer.players.every(p=>p.atExit));assert.equal(c.assisted,false);
+});
+test('climbing moves only the selected hand or foot and makes real upward progress', () => {
+  const c=create('climb'),before=c.snapshot().climb.limbs;
+  tap(c,'arrowup');tick(c,.3);
+  const after=c.snapshot().climb.limbs;
+  assert.ok(after[0].y<before[0].y);assert.equal(after[1].hold,before[1].hold);
+  assert.equal(after[2].hold,before[2].hold);assert.equal(after[3].hold,before[3].hold);
+  assert.ok(c.progress>0);tap(c,'3');tap(c,'arrowup');tick(c,.3);
+  assert.ok(c.snapshot().climb.limbs[2].y<before[2].y);
+});
+test('four-limb climbing can be manually completed without an automatic route', () => {
+  const c=create('climb');
+  for(let round=0;round<6&&c.phase!=='complete';round++)for(const key of ['1','2','3','4']){
+    tap(c,key);tap(c,'arrowup');tick(c,.4);
+  }
+  assert.equal(c.phase,'complete');assert.equal(c.progress,1);assert.ok(c.score>0);assert.equal(c.assisted,false);
+});
+test('releasing two climbing supports causes a caught fall and quick retry', () => {
+  const c=create('climb');tap(c,' ');tap(c,'2');tap(c,' ');tick(c,1.5);
+  assert.equal(c.failed,true);assert.equal(c.snapshot().climb.falling,true);assert.ok(c.snapshot().climb.ropeTension>.9);
+  tick(c,1.5);assert.equal(c.failed,false);assert.equal(c.snapshot().climb.limbs.filter(p=>p.hold!==null).length,4);
+});
+test('pointer hold placement uses the same reach rules and selected limb', () => {
+  const c=create('climb'),s=c.snapshot().climb,target=s.holds.find(h=>h.id===25);
+  c.pointer(target);tick(c,.4);assert.equal(c.snapshot().climb.limbs[0].hold,target.id);
+  c.pointer(s.holds.at(-1));assert.equal(c.snapshot().climb.limbs[0].hold,target.id,'distant hold stays unreachable');
+});
+test('alternating A/L builds canoe momentum and animates each actual paddle', () => {
+  const c=create('canoe');tap(c,'a');tick(c,.2);tap(c,'l');tick(c,.2);
+  const s=c.snapshot();assert.ok(s.canoe.speed>.2);assert.ok(s.progress>0);assert.equal(s.canoe.streak,1);
+  assert.ok(s.canoe.strokes.enrico>0&&s.canoe.strokes.nur>0);
+});
+test('a repeated canoe press wobbles and loses momentum; the third capsizes', () => {
+  const c=create('canoe');tap(c,'a');const speed=c.snapshot().canoe.speed;tap(c,'a');
+  assert.ok(c.snapshot().canoe.speed<speed);assert.equal(c.snapshot().canoe.streak,2);assert.ok(Math.abs(c.snapshot().canoe.wobble)>.9);
+  tap(c,'a');assert.equal(c.failed,true);assert.equal(c.snapshot().canoe.capsized,true);
+  tick(c,1.5);assert.equal(c.failed,false);assert.equal(c.snapshot().canoe.lastPlayer,null);
+});
+test('holding a paddle or browser key repeat never supplies more strokes', () => {
+  const c=create('canoe');c.pressKey('a',0);const score=c.score;
+  for(let i=0;i<100;i++){c.pressKey('a',i*20,true);c.update(i*20);}
+  assert.equal(c.score,score);assert.equal(c.snapshot().canoe.streak,1);assert.ok(c.progress<.04);
+});
+test('coordinated manual paddling reaches the destination', () => {
+  const c=create('canoe');for(let i=0;i<160&&c.phase!=='complete';i++){tap(c,i%2?'l':'a');tick(c,.15);}
+  assert.equal(c.phase,'complete');assert.equal(c.assisted,false);assert.ok(c.score>0);
+});
+test('surfing steering changes physical balance and position; excessive leaning falls', () => {
+  const c=create('surf');c.pressKey('arrowright',0);c.pressKey('arrowdown',0);tick(c,.5);
+  assert.ok(c.snapshot().surf.balance>.3);assert.ok(c.snapshot().surf.position>.5);
+  tick(c,.7);assert.equal(c.failed,true);assert.equal(c.snapshot().surf.falling,true);
+});
+test('short corrective leans can complete a wave manually', () => {
+  const c=create('surf');
+  for(let i=0;i<2000&&c.phase!=='complete';i++){
+    const s=c.snapshot().surf;
+    for(const key of ['a','d','w','s'])c.releaseKey(key);
+    if(s.balance>.035)c.pressKey('a',c.elapsedMs);else if(s.balance<-.035)c.pressKey('d',c.elapsedMs);
+    if(s.position>s.wave+.025)c.pressKey('w',c.elapsedMs);else if(s.position<s.wave-.025)c.pressKey('s',c.elapsedMs);
+    tick(c,.02);assert.equal(c.failed,false);
+  }
+  assert.equal(c.phase,'complete');assert.ok(c.score>0);assert.equal(c.assisted,false);
+});
+test('windsurf sail trim and heading respond independently; poor trim slows the board', () => {
+  const good=create('windsurf'),bad=create('windsurf');
+  bad.pressKey('arrowup',0);tick(good,1);tick(bad,1);bad.releaseKey('arrowup');
+  assert.ok(bad.snapshot().windsurf.sail>good.snapshot().windsurf.sail);
+  assert.ok(bad.snapshot().windsurf.speed<good.snapshot().windsurf.speed);
+  const heading=good.snapshot().windsurf.heading;good.pressKey('arrowright',good.elapsedMs);tick(good,.3);
+  assert.ok(good.snapshot().windsurf.heading>heading);
+});
+test('manual sail trim and steering reach the windsurf buoy', () => {
+  const c=create('windsurf');
+  for(let i=0;i<2200&&c.phase!=='complete';i++){
+    const s=c.snapshot().windsurf;for(const key of ['a','d','w','s'])c.releaseKey(key);
+    if(s.heading>s.targetHeading+.015)c.pressKey('a',c.elapsedMs);else if(s.heading<s.targetHeading-.015)c.pressKey('d',c.elapsedMs);
+    if(s.sail>s.targetTrim+.015)c.pressKey('s',c.elapsedMs);else if(s.sail<s.targetTrim-.015)c.pressKey('w',c.elapsedMs);
+    tick(c,.02);assert.equal(c.failed,false);
+  }
+  assert.equal(c.phase,'complete');assert.equal(c.assisted,false);
+});
+test('oversteering or overtrim can capsize the windsurf board and retry', () => {
+  const c=create('windsurf');c.pressKey('arrowright',0);c.pressKey('arrowup',0);tick(c,2);
+  assert.equal(c.failed,true);assert.equal(c.snapshot().windsurf.falling,true);tick(c,1.5);assert.equal(c.failed,false);
+});
+test('Journey/focus pause freezes every simulation and clears held movement on resume', () => {
+  for(const kind of ['platformer','climb','canoe','surf','windsurf']){
+    const c=create(kind);c.pressKey(kind==='canoe'?'a':'arrowright',0);c.update(100);
+    c.setPaused(true,100);const before=JSON.stringify(c.snapshot());c.update(30000);
+    assert.equal(JSON.stringify(c.snapshot()),before,kind);c.setPaused(false,30000);c.update(30100);
+    assert.ok(c.elapsedMs<30000,kind);
   }
 });
-test('misses hesitate without reducing already earned progress', () => { const timing = create(); timing.press('left', 1700); const progress = timing.progress; timing.update(3900); assert.equal(timing.progress, progress); assert.equal(timing.combo, 0); });
-test('assist completes the same cue sequence without dexterity', () => { const timing = create(); timing.assist(0); timing.update(40000); assert.equal(timing.phase, 'complete'); assert.ok(timing.progress > .95); assert.equal(timing.assisted, true); });
-test('skip reaches a safe completed contact', () => { const timing = create(); timing.skip(500); assert.equal(timing.phase, 'complete'); assert.equal(timing.progress, 1); assert.equal(timing.assisted, true); });
-test('completion and skip release stroke/lean instead of freezing an impulse', () => {
-  const timing = create(); timing.press('left', 1700); assert.ok(timing.snapshot().stroke > 0);
-  timing.skip(1800); assert.equal(timing.snapshot().stroke, 0);
-  const assisted = create(); assisted.assist(0); assisted.update(40000); assert.equal(assisted.snapshot().stroke, 0);
+test('snapshot copies cannot mutate the live physical model',()=>{
+  const c=create('climb'),s=c.snapshot();s.climb.limbs[0].hold=null;s.climb.holds[0].x=100;
+  assert.notEqual(c.snapshot().climb.limbs[0].hold,null);assert.notEqual(c.snapshot().climb.holds[0].x,100);
 });
-test('even a perfect run retains visible progress for the final cue', () => {
-  const timing = create();
-  for (const cue of activitySettings.climb.cues) {
-    const previous = timing.progress;
-    assert.ok(previous < 1);
-    assert.equal(timing.press(cue.key, cue.atMs), 'Great'); timing.release(cue.key);
-    assert.ok(timing.progress > previous);
-  }
-  assert.ok(timing.progress > .99);
+test('Game routes raw A/L strokes, keeps identities, and does not award records on skip',()=>{
+  const g=visit('toya-lake');const ids=g.actors.map(p=>p.id).join(',');g.startActivity();
+  g.keyDown('a');g.keyUp('a');gameTick(g,.2);g.keyDown('l');g.keyUp('l');gameTick(g,.2);
+  assert.ok(g.timing.progress>0);assert.equal(g.keys.size,0);assert.equal(g.actors.map(p=>p.id).join(','),ids);
+  g.activityAction('skip');assert.equal(g.activityBest,0);g.activityAction('exit');assert.equal(g.timing,null);
 });
-test('each activity has one current cue and at most two lookahead cues', () => { for (const settings of Object.values(activitySettings)) { const timing = new TimingController(settings); timing.start(0); assert.equal(timing.snapshot().cues.length, 3); assert.ok(settings.cues.at(-1).atMs >= 20000); assert.ok(settings.cues.at(-1).atMs <= 40000); } });
-
-test('all four charts use frequent, mixed four-way cues over about30seconds',()=>{
-  for(const settings of Object.values(activitySettings)){
-    assert.equal(settings.cues.length,40);
-    assert.deepEqual([...new Set(settings.cues.slice(0,4).map(cue=>cue.key))],['left','up','right','down']);
-    for(let index=1;index<settings.cues.length;index++){
-      const interval=settings.cues[index].atMs-settings.cues[index-1].atMs;
-      assert.ok(interval>=600&&interval<=800);
-      assert.ok(interval>settings.goodWindowMs*2);
-    }
-  }
+test('manual completed canoe scores persist through schema6 reload with old memories',()=>{
+  const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
+  const g=visit('toya-lake',storage);g.progress.memories=['legacy-picture','unknown-stable-id'];g.startActivity();
+  for(let i=0;i<170&&g.timing.phase!=='complete';i++){g.keyDown(i%2?'l':'a');g.keyUp(i%2?'l':'a');gameTick(g,.16);}
+  assert.equal(g.timing.phase,'complete');assert.ok(g.activityBest>0);g.persist();
+  const restored=new Game(storage,true);assert.ok(restored.progress.activityBests.canoe>0);
+  assert.equal(Array.from(restored.progress.memories).join(','),'legacy-picture,unknown-stable-id');assert.equal(restored.progress.version,6);
+});
+test('Game Journey pauses immediately and resumes without held platformer movement',()=>{
+  const g=visit('vonder-apartment');g.startActivity('platformer');g.keyDown('d');gameTick(g,.1);g.openJourney();
+  const before=JSON.stringify(g.timing.snapshot());gameTick(g,10);assert.equal(JSON.stringify(g.timing.snapshot()),before);
+  g.closeJourney();gameTick(g,.5);assert.ok(g.timing.elapsedMs<1000);
 });
 
-test('each direction and WASD maps to the same explicit activity key',()=>{
-  for(const [direction,letter]of [['left','a'],['up','w'],['right','d'],['down','s']]){
-    assert.equal(timingKey('arrow'+direction),direction);assert.equal(timingKey(letter),direction);
-  }
-  assert.equal(timingKey('space'),null);
-});
-
-test('score is highest only at cue centre and decreases toward both window edges',()=>{
-  const scores=[];
-  for(const offset of [0,1,40,greatWindow,greatWindow+1,goodWindow]){
-    const early=create(),late=create();early.press('left',firstAt-offset);late.press('left',firstAt+offset);
-    assert.equal(early.score,late.score);scores.push(early.score);
-  }
-  assert.equal(scores[0],1000);assert.equal(scores[3],800);assert.equal(scores.at(-1),350);
-  for(let index=1;index<scores.length;index++)assert.ok(scores[index]<scores[index-1]);
-});
-
-test('wrong key, offbeat input and missed cue deduct small bounded score amounts',()=>{
-  const wrong=create();wrong.press('left',firstAt);wrong.release('left');
-  assert.equal(wrong.press('right',secondAt),'Miss');assert.equal(wrong.score,850);assert.equal(wrong.cueIndex,2);
-  const early=create();early.press('left',firstAt);early.release('left');
-  early.press('up',secondAt-goodWindow-1);assert.equal(early.score,940);assert.equal(early.cueIndex,1);
-  const missed=create();missed.press('left',firstAt);missed.update(secondAt+goodWindow+1);assert.equal(missed.score,900);
-  const empty=create();empty.press('right',firstAt);assert.equal(empty.score,0);
-});
-
-test('a wrong or offbeat press cancels the prior success pulse without changing earned progress',()=>{
-  for(const nextPressAt of [firstAt+200,secondAt-goodWindow+10]){
-    const timing=create();timing.press('left',firstAt);timing.release('left');
-    assert.ok(timing.snapshot().stroke>0);const progress=timing.progress;
-    assert.equal(timing.press('right',nextPressAt),'Miss');
-    assert.equal(timing.snapshot().stroke,0);assert.equal(timing.progress,progress);
-  }
-});
-
-test('repeats, held duplicates and invalid timestamps cannot change score',()=>{
-  const timing=create();assert.equal(timing.press('left',NaN),null);timing.press('left',firstAt);
-  assert.equal(timing.press('left',firstAt+1),null);assert.equal(timing.press('up',secondAt,true),null);
-  assert.equal(timing.score,1000);
-});
-
-test('all four directions can score exactly once while movement stays in its own context',()=>{
-  const timing=create();
-  for(const cue of activitySettings.climb.cues.slice(0,4)){
-    assert.equal(timing.press(cue.key,cue.atMs),'Great');timing.release(cue.key);
-  }
-  assert.equal(timing.score,4000);assert.equal(timing.cueIndex,4);
-});
-
-test('assist and skip freeze competitive scoring and mark the run ineligible',()=>{
-  for(const action of ['assist','skip']){
-    const timing=create();timing.press('left',firstAt);timing.release('left');
-    timing[action](firstAt+1);timing.update(40000);
-    assert.equal(timing.score,1000);assert.equal(timing.snapshot().bestEligible,false);
-  }
-});
-
-test('a perfect four-way run scores40000 without early completion',()=>{
-  const timing=create();
-  for(const cue of activitySettings.climb.cues){timing.press(cue.key,cue.atMs);timing.release(cue.key);}
-  assert.equal(timing.score,40000);assert.equal(timing.phase,'running');
-  timing.update(activitySettings.climb.cues.at(-1).atMs+goodWindow+650);
-  assert.equal(timing.phase,'complete');assert.equal(timing.snapshot().bestEligible,true);
-});
-
-test('climbing finishes each accepted illustrated move before the next cue',()=>{
-  for(const offset of [0,130]){
-    const game=visit('castle-top-rope');game.startActivity();game.keyDown('a');game.keyUp('a');
-    for(const cue of game.timing.settings.cues.slice(0,8)){
-      const settled=game.activityContact.progress;
-      game.tick(cue.atMs+offset-game.timing.elapsedMs);game.keyDown('arrow'+cue.key);game.keyUp('arrow'+cue.key);
-      const target=game.timing.progress;assert.ok(Math.abs(target-settled-1/40)<1e-9);
-      tick(game,.1);assert.ok(game.activityContact.progress>settled&&game.activityContact.progress<target);
-      tick(game,.3);assert.equal(game.activityContact.progress,target);
-      assert.ok(Math.abs(game.activityContact.progress*40-Math.round(game.activityContact.progress*40))<1e-9);
-    }
-  }
-});
-test('a successful climbing cue advances complete sprite beats and body ascent together', () => {
-  const game=visit('castle-top-rope');game.startActivity();game.keyDown('a');game.keyUp('a');
-  const first=game.timing.settings.cues[0],start={...game.activityContact};
-  game.tick(first.atMs-game.timing.elapsedMs);game.keyDown('arrow'+first.key);game.keyUp('arrow'+first.key);
-  assert.equal(climbingRoutePose(game.activityContact).frame,0,'no animation jump at input');
-  tick(game,.2);
-  assert.equal(climbingRoutePose(game.activityContact).frame,1,'complete in-between drawing');
-  assert.ok(game.activityContact.y<start.y,'the same progress moves the body upward');
-  tick(game,.2);
-  assert.equal(climbingRoutePose(game.activityContact).frame,2,'settled drawing after one cue');
-  const expected=routePoint('climb',1/40);
-  assert.equal(game.activityContact.x,expected.x);assert.equal(game.activityContact.y,expected.y);
-});
-
-test('misses and Journey pause do not advance a hidden climbing animation clock', () => {
-  const game=visit('castle-top-rope');game.startActivity();game.keyDown('a');game.keyUp('a');
-  const first=game.timing.settings.cues[0];
-  game.tick(first.atMs-game.timing.elapsedMs);game.keyDown('arrow'+first.key);game.keyUp('arrow'+first.key);tick(game,.4);
-  const settled={...game.activityContact},frame=climbingRoutePose(settled).frame;
-  const second=game.timing.settings.cues[1],wrong=second.key==='left'?'right':'left';
-  game.tick(second.atMs-game.timing.elapsedMs);game.keyDown('arrow'+wrong);game.keyUp('arrow'+wrong);tick(game,.2);
-  assert.equal(game.timing.lastJudgment,'Miss');
-  assert.deepEqual(JSON.parse(JSON.stringify(game.activityContact)),JSON.parse(JSON.stringify(settled)));
-  assert.equal(climbingRoutePose(game.activityContact).frame,frame);
-  game.keyDown('j');assert.equal(game.state.mode,'journey');
-  tick(game,3);
-  assert.equal(climbingRoutePose(game.activityContact).frame,frame);
-  assert.deepEqual(JSON.parse(JSON.stringify(game.activityContact)),JSON.parse(JSON.stringify(settled)));
-});
-
-function tick(game, seconds) { for (let index = 0; index < Math.round(seconds * 50); index++) game.tick(20); }
-function visit(sceneId, storage) { const game = new Game(storage,true); game.travel(sceneId); tick(game, 1); return game; }
-
-function competitiveGame(kind, storage) {
-  const game=visit(kind==='climb'?'castle-top-rope':kind==='canoe'?'toya-lake':'tenerife-coast',storage);
-  if(kind==='surf'||kind==='windsurf'){
-    game.activate('water');while(game.state.mode==='dialogue')game.advance();
-    if(kind==='windsurf')game.activate('next-turn');
-  }else game.startActivity();
-  return game;
-}
-
-function playPerfect(game) {
-  game.keyDown('a');game.keyUp('a');
-  for(const cue of game.timing.settings.cues){
-    game.tick(cue.atMs-game.timing.elapsedMs);
-    game.keyDown('arrow'+cue.key);game.keyUp('arrow'+cue.key);
-    assert.equal(game.keys.size,0,'timing arrows never leak into movement');
-  }
-}
-
-test('each activity records Best only after completing a manual run and retains it on retry',()=>{
-  for(const kind of ['climb','canoe','surf','windsurf']){
-    const game=competitiveGame(kind);playPerfect(game);
-    assert.equal(game.timing.score,40000);assert.equal(game.activityBest,0);
-    game.tick(1000);assert.equal(game.activityBest,40000);assert.equal(game.progress.activityBests[kind],40000);
-    game.activityAction('retry');assert.equal(game.timing.score,0);assert.equal(game.activityBest,40000);
-  }
-});
-
-test('Best survives exit and schema6 reload without granting unrelated activity records',()=>{
-  const map=new Map(),storage={getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value)};
-  const game=competitiveGame('canoe',storage);playPerfect(game);game.tick(1000);game.activityAction('exit');game.persist();
-  const resumed=new Game(storage,true);resumed.startActivity();assert.equal(resumed.activityBest,40000);
-  assert.deepEqual(Object.keys(resumed.progress.activityBests),['canoe']);
-  resumed.recordActivityBest('canoe',20);assert.equal(resumed.activityBest,40000);
-});
-
-test('assisted and skipped finishes never update Best even after manual points',()=>{
-  for(const kind of ['climb','canoe','surf','windsurf'])for(const action of ['assist','skip']){
-    const game=competitiveGame(kind);game.keyDown('a');game.keyUp('a');game.tick(1700);game.keyDown('a');game.keyUp('a');
-    assert.equal(game.timing.score,1000);game.activityAction(action);game.tick(40000);
-    assert.equal(game.timing.phase,'complete');assert.equal(game.activityBest,0);assert.equal(game.timing.score,1000);
-  }
-});
-test('climb success moves a wall contact while preserving the floor return and identity', () => {
-  const game = visit('castle-top-rope'); const floor = { x: game.state.player.x, y: game.state.player.y };
-  game.startActivity(); const startY = game.activityContact.y;
-  game.keyDown('a'); game.keyUp('a'); tick(game, 1.7); game.keyDown('a'); game.keyUp('a'); tick(game, .3);
-  assert.ok(game.activityContact.y < startY);
-  assert.equal(game.state.player.x, floor.x); assert.equal(game.state.player.y, floor.y);
-  assert.equal(game.state.player.id, 'nur');
-  game.activityAction('exit'); assert.equal(game.timing, null); assert.ok(game.nav.walkable(game.state.player));
-});
-test('retry resets only transient activity state and retains collected memories', () => {
-  const game = visit('toya-lake'); game.startActivity(); game.activityAction('skip');
-  assert.ok(game.progress.memories.includes('toya-water-memory'));
-  game.activityAction('retry'); assert.equal(game.timing.phase, 'practice'); assert.equal(game.timing.progress, 0);
-  assert.ok(game.progress.memories.includes('toya-water-memory'));
-});
-test('Journey pauses cue time and movement, then resumes without misses', () => {
-  const game = visit('toya-lake'); game.startActivity(); game.keyDown('a'); game.keyUp('a'); tick(game, 1);
-  game.openJourney(); tick(game, .1); const paused = game.timing.elapsedMs; const contact = JSON.stringify(game.activityContact);
-  tick(game, 10); assert.equal(game.timing.elapsedMs, paused); assert.equal(JSON.stringify(game.activityContact), contact);
-  game.closeJourney(); tick(game, .7); assert.equal(game.timing.lastJudgment, 'Good'); assert.equal(game.timing.cueIndex, 0);
-});
-test('opening Journey pauses immediately before a long next frame', () => {
-  const game = visit('castle-top-rope'); game.startActivity(); game.keyDown('a'); game.keyUp('a');
-  game.openJourney(); game.tick(2500);
-  assert.equal(game.timing.elapsedMs, 0); assert.equal(game.timing.cueIndex, 0);
-  assert.equal(game.timing.lastJudgment, 'Good'); assert.equal(game.timing.paused, true);
-  game.closeJourney(); game.tick(100);
-  assert.equal(game.timing.elapsedMs, 100); assert.equal(game.timing.cueIndex, 0);
-});
-test('menu event timestamps exclude all paused time before the next frame', () => {
-  const game = visit('toya-lake'); game.startActivity(); game.keyDown('a', false, 1100); game.keyUp('a');
-  game.keyDown('j', false, 1500); game.keyDown('Escape', false, 20000);
-  game.tick(16, 20100);
-  assert.equal(game.timing.elapsedMs, 500); assert.equal(game.timing.cueIndex, 0);
-});
-test('dialogue pauses immediately and resumes without charging a long frame', () => {
-  // The authored canoe sequence takes ownership of its craft and ends timing.
-  // Castle speech leaves the optional activity in place, so it tests suspension.
-  const game = visit('castle-top-rope'); game.startActivity(); game.keyDown('a'); game.keyUp('a');
-  game.beginDialogue('yingruo'); game.tick(10000);
-  assert.equal(game.timing.elapsedMs, 0); assert.equal(game.timing.cueIndex, 0);
-  for(let steps=0;game.state.mode==='dialogue'&&steps<100;steps++){
-    if(game.line)game.advance();else game.tick(20);
-  }
-  assert.equal(game.state.mode,'world');
-  if(game.state.mode==='journey')game.closeJourney();
-  game.tick(100); assert.equal(game.timing.elapsedMs, 100); assert.equal(game.timing.cueIndex, 0);
-});
-test('focus loss excludes hidden wall time, then restores timestamp input', () => {
-  const game = visit('castle-top-rope'); game.startActivity(); game.keyDown('a'); game.keyUp('a'); tick(game, 1);
-  game.focusLost(); game.tick(100, 50000); assert.equal(game.timing.elapsedMs, 1000);
-  game.focusGained(60000); game.keyDown('a', false, 60700); game.keyUp('a');
-  assert.equal(game.timing.lastJudgment, 'Great'); assert.equal(game.timing.cueIndex, 1);
-});
-test('skipping either sea turn completes safely and exit returns to sand as Nur', () => {
-  const game = visit('tenerife-coast'); game.activate('water');
-  while (game.state.mode === 'dialogue') game.advance();
-  for (const kind of ['surf', 'windsurf']) {
-    assert.equal(game.timing.settings.kind, kind); game.activityAction('skip');
-    assert.equal(game.timing.phase, 'complete'); assert.ok(game.progress.memories.includes('tenerife-sea-memory'));
-    if (kind === 'surf') game.activate('next-turn');
-  }
-  game.activityAction('exit'); assert.equal(game.coast.phase, 'beach'); assert.equal(game.timing, null);
-  assert.equal(game.state.player.id, 'nur'); assert.ok(game.nav.walkable(game.state.player));
-});
-test('inactive water rigs use safe authored contacts clear of both ride routes', () => {
-  const game = visit('tenerife-coast'); game.activate('water');
-  while(game.state.mode==='dialogue')game.advance();
-  const nav=new Navigation(game.content.coast.waterArea,[],1672,941);
-  for(const kind of ['surf','windsurf']){
-    if(kind==='windsurf')game.activate('next-turn');
-    const waiting=kind==='surf'?game.coast.wind:game.coast.surf;
-    assert.ok(nav.walkable(waiting));
-    for(let step=0;step<=100;step++){
-      const active=routePoint(kind,step/100);
-      assert.ok(Math.hypot(active.x-waiting.x,active.y-waiting.y)>120);
-    }
-    const parked=JSON.stringify(waiting);game.activityAction('assist');tick(game,30);
-    assert.equal(JSON.stringify(waiting),parked);
-  }
-});
-
-
-test('Pointer start enters practice and consumes its one practice cue without movement input', () => {
-  const game = visit('castle-top-rope'); game.activityAction('start');
-  assert.equal(game.timing.phase, 'practice');
-  game.activityAction('start'); assert.equal(game.timing.phase, 'running');
-  assert.equal(game.timing.cueIndex, 0); assert.equal(game.keys.size, 0);
-  game.activityAction('start'); assert.equal(game.timing.cueIndex, 0);
-  tick(game, 1.7); game.keyDown('a'); game.keyUp('a');
-  assert.equal(game.timing.lastJudgment, 'Great');
-});
-
-fs.mkdirSync('tests/results', { recursive: true });
-fs.writeFileSync('tests/results/timing-report.json', JSON.stringify({ total: results.length, passed: results.filter(result => result.pass).length, results }, null, 2));
-if (results.some(result => !result.pass)) process.exitCode = 1;
+fs.mkdirSync('tests/results',{recursive:true});
+fs.writeFileSync('tests/results/timing-report.json',JSON.stringify({total:results.length,passed:results.filter(r=>r.pass).length,results},null,2));
+if(results.some(r=>!r.pass))process.exitCode=1;

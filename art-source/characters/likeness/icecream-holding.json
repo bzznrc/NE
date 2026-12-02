@@ -1,0 +1,13 @@
+{
+  "source": "icecream-holding.png",
+  "output": "icecream-holding.png",
+  "sourceScale": 0.5,
+  "standingEquivalentSourceHeight": 928,
+  "runtimeReferenceHeight": 464,
+  "runtimeCell": [200, 512],
+  "frames": [
+    {"id": "nur", "crop": [320, 0, 720, 1024], "floorPin": [550, 1009]},
+    {"id": "enrico", "crop": [768, 0, 1168, 1024], "floorPin": [976, 1009]}
+  ],
+  "method": "Two complete static figures, cone and curled fingers included. One common scale and baseline; transient V2 direction only, no walking variants."
+}

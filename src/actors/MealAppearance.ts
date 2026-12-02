@@ -5,7 +5,7 @@ import type { RawFrame } from './supportingArt';
 import type { SupportingArt, SupportingFrame } from './SupportingCharacters';
 
 type MealActor = 'nur' | 'enrico' | 'yugo' | 'family';
-type Presentation = Pick<ScriptPresentation, 'meal' | 'phone'>;
+type Presentation = Pick<ScriptPresentation, 'meal' | 'phone' | 'sushiSteal'>;
 
 function frames(columns: number, pelvis: readonly (readonly [number, number])[],
   tool?: { column: number; point: readonly [number, number] },
@@ -31,6 +31,13 @@ const art: Record<MealActor, SupportingArt> = {
     [[275, 690], [999, 690], [1723, 690]],
     { column: 1, point: [1020, 422] })),
 };
+const stealArt = definePoseSheet('mealFamilySteal', 'right', 800, frames(3,
+  [[275, 690], [999, 690], [1723, 690]]));
+
+function stealing(presentation: Presentation): boolean {
+  const steal = presentation.sushiSteal;
+  return !!steal && steal.elapsedMs < steal.durationMs;
+}
 
 export const MEAL_SEATS: Record<MealActor, Point & { adultHeight: number }> = {
   // Nur sits beside Natsumi so the authored phone pass is a short shared-table
@@ -87,6 +94,7 @@ export function mealFrame(who: MealActor, presentation: Presentation): number {
   const meal = presentation.meal, phone = mealPhone(presentation);
   const active = meal.elapsedMs < meal.durationMs;
   if (who === 'family') {
+    if (stealing(presentation)) return Math.min(2, Math.floor(presentation.sushiSteal!.elapsedMs / 800));
     if (meal.phase === 'care' && active) return 2;
     return phone.heldBy === 'natsumi' ? 1 : 0;
   }
@@ -99,7 +107,7 @@ export function mealFrame(who: MealActor, presentation: Presentation): number {
 
 export function drawMealCharacter(c: CanvasRenderingContext2D, assets: Assets,
   who: MealActor, presentation: Presentation): void {
-  const sheet = art[who], image = assets[sheet.asset];
+  const sheet = who === 'family' && stealing(presentation) ? stealArt : art[who], image = assets[sheet.asset];
   if (!image) return;
   const frame = sheet.frames[mealFrame(who, presentation)], origin = frame.pins.pelvis!;
   const seat = MEAL_SEATS[who], size = scale(who);
@@ -124,17 +132,18 @@ export function drawMealPhone(c: CanvasRenderingContext2D, presentation: Present
 export function mealSnapshot(presentation: Presentation) {
   return { phone: mealPhone(presentation), actors: [
     ...(['nur', 'enrico', 'yugo', 'family'] as const).map(who => ({
-      id: who === 'family' ? 'natsumi' : who, asset: art[who].asset,
+      id: who === 'family' ? 'natsumi' : who, asset: who === 'family' && stealing(presentation) ? stealArt.asset : art[who].asset,
       frame: mealFrame(who, presentation), pelvis: { x: MEAL_SEATS[who].x, y: MEAL_SEATS[who].y },
       scale: scale(who), uprightEquivalentHeight: 208 * scale(who),
     })),
-    { id: 'naru', asset: 'mealFamily', sharesCompletePoseWith: 'natsumi',
+    { id: 'naru', asset: stealing(presentation) ? stealArt.asset : 'mealFamily', sharesCompletePoseWith: 'natsumi',
       frame: mealFrame('family', presentation), pelvis: { x: 1472, y: 662 },
       scale: scale('family'), uprightEquivalentHeight: 94 * scale('family') },
   ] };
 }
 
 export const mealAssets: Record<string, string> = {
+  mealFamilySteal: 'assets/characters/meal-family-steal.png',
   mealNur: 'assets/characters/meal-nur.png', mealEnrico: 'assets/characters/meal-enrico.png',
   mealYugo: 'assets/characters/meal-yugo.png', mealFamily: 'assets/characters/meal-family.png',
 };

@@ -1,4 +1,5 @@
 import type { Assets, Direction } from '../core/types';
+import { characterSourceRect } from './atlasLayout';
 
 export type Protagonist = 'nur' | 'enrico';
 export type Outfit = 'everyday' | 'city' | 'active' | 'water';
@@ -65,12 +66,20 @@ export const CANOE_POSE = {
  grips:[{x:-62,y:-101},{x:96,y:-100}],
 } as const;
 
+/** One complete authored capsize composition. At this common waterline both
+ * people float outside the overturned hull; no seated-body rotation is used. */
+export const CANOE_CAPSIZE_POSE = { asset: 'canoeCapsize', width: 500, pivotX: 250,
+  pivotY: 500 * 375 / 2172, sourceWidth: 2172, sourceHeight: 724 } as const;
+
 export const appearanceAssets: Record<string, string> = {};
+appearanceAssets.couchGaming = 'assets/characters/couch-gaming.png';
+appearanceAssets.icecreamHolding = 'assets/characters/icecream-holding.png';
+appearanceAssets.canoeCapsize = 'assets/characters/canoe-capsize.png';
+appearanceAssets.enricoReading = 'assets/characters/enrico-reading.png';
 for (const who of ['nur', 'enrico'] as const) {
-  for (const outfit of ['city', 'active', 'water'] as const) {
+  for (const outfit of ['city', 'active'] as const) {
     appearanceAssets[outfitAsset(who, outfit)] = `assets/characters/${who}-${outfit}.png`;
   }
-  appearanceAssets[`${who}-climb-rear`] = `assets/characters/${who}-climb-rear.png`;
 }
 
 export interface CharacterDraw {
@@ -85,13 +94,14 @@ export interface CharacterDraw {
 
 /** All ordinary poses keep the same transparent cell and ground registration. */
 export function drawCharacter(c: CanvasRenderingContext2D, assets: Assets, p: CharacterDraw): void {
-  const image = assets[outfitAsset(p.who, p.outfit)] ?? assets[p.who];
+  const key = outfitAsset(p.who, p.outfit), image = assets[key];
+  if (!image) throw new Error(`Missing registered character atlas: ${key}`);
+  const source = characterSourceRect(image, p.frame);
   c.save();
   c.translate(Math.round(p.x), Math.round(p.y));
   c.scale(p.direction === 'left' ? -p.scale : p.scale, p.scale);
   // Raster density is independent of the logical cell, pivot and human scale.
-  const density = image.width / (176 * 10);
   c.imageSmoothingEnabled = false;
-  c.drawImage(image, p.frame * 176 * density, 0, 176 * density, 256 * density, -88, -246, 176, 256);
+  c.drawImage(image, source.x, source.y, source.width, source.height, -88, -246, 176, 256);
   c.restore();
 }

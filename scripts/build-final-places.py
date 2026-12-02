@@ -3,6 +3,7 @@ All masking coordinates are in the canonical 1672x941 frame. The approved walkin
 atlases are unchanged. The inpaint removes painted actors, not whole scene features.
 """
 from pathlib import Path
+import shutil
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 import cv2
@@ -17,21 +18,10 @@ def save(im,name):
  im.convert('RGBA' if im.mode=='RGBA' else 'RGB').save(OUT/name,optimize=True)
 
 home=Image.open(SRC/'amsterdam-home-source.png').convert('RGB');save(home,'amsterdam-home.png')
-canal=Image.open(SRC/'amsterdam-canal-source.png').convert('RGB')
-# Precisely remove the foreground painted protagonist. A pavement patch is built
-# from real clear paving lower in the SAME generated plate, then gradient blended.
-mask=poly_mask(canal.size,[(558,512),(591,513),(617,530),(624,562),(611,575),(625,619),(627,654),(619,676),(626,717),(611,743),(629,782),(651,794),(660,817),(635,830),(602,824),(587,805),(579,785),(563,810),(545,826),(515,825),(498,806),(506,784),(520,765),(531,737),(539,707),(531,694),(520,687),(524,654),(533,624),(543,595),(553,583),(549,566),(551,543)])
-# A small clean stone floor strip is scaled in rows to follow the perspective.
-base=np.array(canal);patch=base.copy()
-texture=np.array(canal.crop((452,845,752,930)))
-for top,bot,scale in [(500,560,.64),(560,624,.70),(624,694,.77),(694,771,.85),(771,855,.96)]:
- t=cv2.resize(texture,(300,bot-top),interpolation=cv2.INTER_NEAREST)
- patch[top:bot,452:752]=t
-m=np.array(mask.filter(ImageFilter.MaxFilter(11)))
-# Feather preserves adjacent people, tree, bike and bollards.
-m=np.array(Image.fromarray(m).filter(ImageFilter.GaussianBlur(2))).astype(float)/255
-out=(base*(1-m[:,:,None])+patch*m[:,:,None]).astype('uint8')
-save(Image.fromarray(out),'amsterdam-canal.png')
+# The old person-shaped cloned-floor mask left a visible empty silhouette.
+# Built-in imagegen restored continuous perspective paving in a versioned full
+# source. Copy it intact; never run the historical clone polygon over this image.
+shutil.copyfile(SRC/'amsterdam-canal-repaired-v1.png',OUT/'amsterdam-canal.png')
 
 beach=Image.open(SRC/'tenerife-source.png').convert('RGB')
 # Keep only the surf rider and board, NOT a rectangle of the water behind them.
@@ -57,7 +47,8 @@ m=np.maximum(np.array(mask1),np.array(mask2));m=np.array(Image.fromarray(m).filt
 b=(b*(1-m[:,:,None])+source*m[:,:,None]).astype('uint8')
 save(Image.fromarray(b),'tenerife-beach.png')
 # Asset masks are retained for future deliberate touch-ups.
-mask.save(SRC/'canal-person-removal-mask.png');mask1.save(SRC/'surf-isolation-mask.png');mask2.save(SRC/'wind-removal-mask.png')
+# The earlier canal-person-removal-mask.png remains historical provenance only.
+mask1.save(SRC/'surf-isolation-mask.png');mask2.save(SRC/'wind-removal-mask.png')
 print('Prepared 3 scene plates and 2 transparent water actors.')
 # Tighten the water-actor matte by rejecting the blue water between limbs.
 def remove_water(im):

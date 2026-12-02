@@ -50,23 +50,26 @@ function visualState(game: Game): string {
   const support = game.supporting, presentation = game.scriptPresentation;
   const activeScriptMotion = presentation.meal.phase !== 'idle'
       && presentation.meal.elapsedMs < presentation.meal.durationMs
-    || presentation.placement.phase !== 'idle'
     || supportingAnimationActive(support);
   const animatedWorld = s.mode !== 'journey' && (game.content.activity === 'canoe'
     || game.coast.phase !== 'beach' || game.activity.care > 0);
   return [game.reviewMode, innerWidth, innerHeight, game.location.id, s.mode, s.stage, game.fade,
+    game.flowIndex, game.couchAfterGame, game.interlude?.beatIndex, game.interlude?.elapsedMs,
     ...actors.flatMap(actor => [actor.id, actor.x, actor.y, actor.direction, actor.pose, spriteFrame(actor).col]),
+    s.companion.x, s.companion.y, s.companion.direction, s.companion.pose, spriteFrame(s.companion).col,
     s.target?.x, s.target?.y, s.nearest?.id, s.debug, s.scaleGuide,
     s.sequence, s.lineIndex, Math.floor(s.revealed), s.observations.size, game.scriptRevision,
     support.revision, support.tableSeated, support.bags, support.bagsProgress,
     ...support.actors.flatMap(actor => [actor.id, actor.pose, actor.expression,
       actor.facing, supportingFrame(actor)?.column]),
-    presentation.boxesUnpacked, presentation.bagsProgress,
-    presentation.meal.phase, presentation.meal.speaker, presentation.placement.phase,
+    presentation.reading, presentation.icecream, presentation.bagsProgress,
+    presentation.readingPhase, presentation.readingElapsedMs,
+    presentation.timelapse?.frame, presentation.timelapse?.elapsedMs, presentation.sushiSteal?.elapsedMs,
+    presentation.meal.phase, presentation.meal.speaker,
     activeScriptMotion && s.mode !== 'journey' ? support.elapsedMs : 0,
-    presentation.meal.elapsedMs, presentation.placement.elapsedMs,
-    game.progress.memories.join(','), game.progress.visited.length,
-    menu.selectedSceneId, menu.memoryIndex, menu.scrollY, menu.memoryScrollY, menu.revealSelection,
+    presentation.meal.elapsedMs,
+    game.progress.visited.length,
+    menu.selectedSceneId, menu.scrollY, menu.revealSelection,
     timing?.settings.kind, timing?.phase, timing?.elapsedMs, timing?.progress, timing?.flow,
     timing?.lastJudgment, timing?.lastKey, timing?.assisted, timing?.paused,
     timing?.score, game.activityBest,
@@ -90,6 +93,7 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   const rendering = { painted: 0, skipped: 0 };
   const diagnostics = { snapshot: () => ({ ...game.snapshot(),
     interactions: visibleInteractions(game).map(action => ({ id: action.id, sequence: action.sequence,
+      action: action.action, target: action.target, enabled: action.enabled, position: { ...action.position },
       marker: { ...action.marker! }, hit: { ...action.hit }, kind: interactionMarkerKind(game, action) })),
     rendering: { ...rendering } }), version };
   let previous = '', disposed = false;

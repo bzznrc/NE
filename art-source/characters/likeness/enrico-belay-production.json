@@ -1,0 +1,9 @@
+{
+  "tool": "built-in image_gen",
+  "use_case": "identity-preserve",
+  "reference": "art-source/characters/likeness/walking-source.png",
+  "source": "enrico-belay.png",
+  "scope": "one complete connected Enrico sports/harness belaying pose; no original personal photograph bundled",
+  "prompt": "Use case: identity-preserve. Asset type: one complete transparent pixel-art character sprite for the existing NE game. Reference image: approved full cast/outfit sheet; use ONLY Enrico in the bottom row third column (grey technical T-shirt, charcoal shorts, navy baseball cap, dark trainers, short fair-brown hair, short brown beard, dark rounded glasses) as identity, body proportions, outfit and pixel-style reference. Create ONE NEW COMPLETE full-body Enrico belaying pose, three-quarter side view facing LEFT, looking upward toward a climber. Both feet firmly planted, knees slightly soft, realistic top-rope climbing harness over shorts. His LEFT guide hand is in front of his upper chest holding the upward rope strand; RIGHT brake hand is low at right hip controlling the downward brake rope, attached through his belay device at waist. Hands must be anatomically connected and clear. Include the harness and small belay device, but NO long rope; runtime will draw rope to measured hands. Match the reference restrained warm pixel clusters, dark outlines, modest highlights, exact same face, glasses, navy cap silhouette and grey sports clothes. No helmet. Whole uninterrupted head, neck, body, arms, legs, two shoes. One pose ONLY centered upright, transparent margins all around, genuinely transparent background. No text, grid, extra people, floor, shadow, scenery, marks, labels or watermarks. Preserve one complete connected silhouette. Need a tall portrait canvas with shoes visible and clear empty transparency around body.",
+  "registration": "src/actors/supportingArt.ts enricoBelayArt; compiler copies complete sheet without changing pose or proportions"
+}

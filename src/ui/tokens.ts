@@ -26,9 +26,13 @@ export function uiFont(size: number, display = false): string {
 export type MarkerKind = 'circle' | 'activity' | '<' | '>';
 
 /** One visible language for observations, optional activities and travel. */
-export function uiMarker(c: CanvasRenderingContext2D, point: Point, kind: MarkerKind, selected = false): void {
+export function uiMarker(c: CanvasRenderingContext2D, point: Point, kind: MarkerKind, selected = false, enabled = true): void {
   if (kind === '<' || kind === '>') {
-    uiText(c, kind, point.x, point.y + uiSize(64) * .31, 64, '#ffffff', 'center', false, true);
+    c.save(); c.font = uiFont(64); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.strokeStyle = 'rgba(24,22,25,.8)'; c.lineWidth = 4; c.lineJoin = 'round';
+    const y = point.y + uiSize(64) * .31;
+    c.strokeText(kind, point.x, y);
+    c.fillStyle = enabled ? '#ffffff' : '#bcb1a2'; c.fillText(kind, point.x, y); c.restore();
     return;
   }
   const radius = selected ? 12 : 10;

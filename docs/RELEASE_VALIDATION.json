@@ -1,191 +1,85 @@
 {
-  "name": "NE",
-  "name_is_acronym": false,
-  "version": "0.9.0",
-  "date": "2026-11-26",
-  "pass": "ne-identity-refactor",
-  "settings": 17,
-  "memories": 18,
-  "save_schema": 6,
-  "identity_module": "src/core/identity.ts",
-  "shared_host_template": "index.html",
-  "runtime_api": {
-    "diagnostics": "window.__NE__",
-    "embedded_assets": "window.NE_ASSETS",
-    "scale_review": "window.__NE_SCALE_REVIEW__",
-    "environment_prefix": "NE_"
+  "date": "2026-12-02",
+  "authority": {
+    "path": "src/content/story-script-v2.yaml",
+    "bytes": 41018,
+    "sha256": "96fd6cf46a6a8490f48dde152e68c5a70a2bb0a1d9fb757b36e12b9d6ffa9731"
   },
-  "save_keys": {
-    "canonical": "ne.v06",
-    "read_only_recovery": [
-      "no-expiration-date.v06",
-      "no-expiration-date.v04"
-    ],
-    "precedence": "Valid canonical, then valid old v6, then explicit v4 migration. Legacy data is not deleted."
-  },
-  "master_script": {
-    "file": "src/content/story-script.yaml",
-    "bytes": 33439,
-    "sha256": "cd38632a42efe740fca9cacd469251cb61455784c3618735b3d370c575c8486f",
-    "acts": 4,
-    "sections": 25,
-    "optional_sections": 3,
-    "spoken_beats": 99,
-    "direction_beats": 46,
-    "enacted_directions": 25,
-    "preserved_gap_directions": 21,
-    "preservation": "tests/results/ne-rename/preservation.json"
+  "scope": {
+    "settings": 17,
+    "visits": 18,
+    "storySections": 28,
+    "sceneLines": 80,
+    "interludeLines": 4,
+    "activityCompletionLines": 1,
+    "saveSchema": 6
   },
   "checks": {
-    "core-report.json": {
-      "passed": 71,
-      "total": 71
-    },
-    "scale-report.json": {
-      "passed": 59,
-      "total": 59
-    },
-    "contact-scale-report.json": {
-      "passed": 28,
-      "total": 28
-    },
-    "save-report.json": {
-      "passed": 27,
-      "total": 27
-    },
-    "journey-report.json": {
-      "passed": 11,
-      "total": 11
-    },
-    "japan-report.json": {
-      "passed": 26,
-      "total": 26
-    },
-    "final-places-report.json": {
-      "passed": 26,
-      "total": 26
-    },
-    "timing-report.json": {
-      "passed": 48,
-      "total": 48
-    },
-    "art-report.json": {
-      "passed": 125,
-      "total": 125
-    },
-    "appearance-report.json": {
-      "passed": 66,
-      "total": 66
-    },
-    "script-integration/playback-report.json": {
-      "passed": 20,
-      "total": 20
-    },
-    "scripted-events/supporting-report.json": {
-      "passed": 13,
-      "total": 13
-    },
-    "script-source-report.json (ordinary cases)": {
-      "passed": 13,
-      "total": 13
-    }
-  },
-  "unit_art_total": 533,
-  "typecheck_passed": true,
-  "one_time_import_audit": {
-    "passed": 15,
-    "total": 15,
-    "file": "tests/results/script-source-report.json"
-  },
-  "builds": {
-    "vite": {
-      "passed": true,
-      "log": "tests/results/ne-rename/build.log"
-    },
-    "portable": {
-      "passed": true,
-      "log": "tests/results/ne-rename/portable-build.log"
-    }
-  },
-  "browser": {
-    "developer": {
-      "file": "tests/results/ne-rename/developer/report.json",
-      "passed": 101,
-      "total": 101
-    },
-    "portable": {
-      "file": "tests/results/ne-rename/portable/report.json",
-      "passed": 100,
-      "total": 100
+    "package": {
+      "passed": 526,
+      "log": "tests/results/return-polish/check.log"
     },
     "production": {
-      "file": "tests/results/ne-rename/production/report.json",
-      "passed": 11,
-      "total": 11
+      "file": "dist/assets/index-CnMtrtV-.js",
+      "sha256": "e35f97bc403228f7306d768b1c00489b701c9af7ec67331341b0b5c87209ce62"
     },
-    "regression/polish": {
-      "file": "tests/results/ne-rename/regression/polish/report.json",
-      "passed": 46,
-      "total": 46
+    "portable": {
+      "file": "preview/PLAY.html",
+      "bytes": 49968213,
+      "sha256": "e7000496ac0ad867a49b71b46fdf842998477e632bcb734a49cce2a6d7bdc39f"
     },
-    "regression/journey": {
-      "file": "tests/results/ne-rename/regression/journey/report.json",
-      "passed": 16,
-      "total": 16
+    "productionStory": {
+      "passed": 284,
+      "total": 284,
+      "path": "tests/results/return-polish/production/story/story-report.json"
+    },
+    "productionGameplay": {
+      "path": "tests/results/return-polish/production/gameplay/report.json",
+      "passed": 52,
+      "activities": [
+        "platformer",
+        "climb",
+        "canoe",
+        "surf",
+        "windsurf"
+      ]
+    },
+    "portableGameplay": {
+      "path": "tests/results/return-polish/portable/gameplay/report.json",
+      "passed": 25,
+      "activities": [
+        "platformer",
+        "climb"
+      ]
+    },
+    "delivery": {
+      "passed": 113,
+      "total": 113,
+      "path": "tests/results/return-polish/delivery.json"
     }
   },
-  "portable_sha256": "58760dd5492a816ede7cbef121c4df81ae69d2750fc47cf418b2a36395b25ca1",
-  "portable_bytes": 70135752,
-  "vite_js": [
-    {
-      "file": "dist/assets/index-wouFiOEK.js",
-      "bytes": 1843264,
-      "sha256": "0741ed1a0c441b5a81d73424e28d6069d5558c19c01a4a7370956150dcdeeb81"
-    }
-  ],
-  "package_lock_sha256": "84b1af86765d98c7508324eeadb65c89d1149f3827fcbc82e653a16d1ccc9782",
-  "locked_dependency_versions_unchanged": true,
-  "installed_versions": {
-    "phaser": "4.2.1",
-    "vite": "6.4.6",
-    "typescript": "5.9.3",
-    "playwright": "1.56.1",
-    "yaml": "2.9.1"
+  "images": {
+    "registered": 54,
+    "bytes": 37190866,
+    "castleBytesSaved": 1924216
   },
-  "runtime_and_production_asset_hashes_verified": 59,
-  "unchanged_runtime_assets": 59,
-  "all_17_browser_traversal_repeated_this_pass": true,
-  "manual_f5_keypress_verified": false,
-  "native_hidden_tab_verified": false,
-  "verification_shutdown": {
-    "file": "tests/results/ne-rename/lifecycle.json",
-    "remainingListeners": 0,
-    "managedStateFileExists": false,
-    "probes": [
+  "review": {
+    "eyeAndBook": "tests/results/return-polish/developer/art-story/art-visual-review.json",
+    "climbingAnatomy": "tests/results/climbing-edge-pass/developer/report.json",
+    "castleWall": "tests/results/castle-cleanup-2026-12-02/developer/report.json"
+  },
+  "lifecycle": {
+    "ports": [
       {
         "port": 5173,
-        "responded": false
+        "closed": true
       },
       {
         "port": 4173,
-        "responded": false
+        "closed": true
       }
     ],
-    "launchName": "NE \u2014 Edge",
-    "launchUrl": "http://127.0.0.1:5173/",
-    "taskLabelsMatch": true,
-    "readinessPatternsMatch": true,
-    "physicalF5KeypressVerified": false,
-    "browserContextsClosed": true
+    "managedStateExists": false
   },
-  "visual_review": "tests/results/ne-rename/README.md",
-  "previous_validation": "tests/results/ne-rename/release-before.json",
-  "workspace_directory_renamed": false,
-  "limits": [
-    "The supplied workspace path and historical records retain their original names.",
-    "Former namespace strings remain solely for explicit saved-data/import compatibility and negative regression assertions.",
-    "Existing artwork drafts, missing supporting roles, audio and 21 partial staging directions remain documented in SCRIPT_INTEGRATION.md.",
-    "Physical F5 and native hidden-tab interaction were not exercised; actual CLI hosts, focus/menu behavior, task settings and readiness patterns were verified."
-  ],
-  "bundle_warning": "Existing single-chunk advisory remains: 1843.26kB, gzip 433.61kB; threshold 1800kB."
+  "previousRelease": "tests/results/visual-pass-20261202/prior-release-validation.json"
 }

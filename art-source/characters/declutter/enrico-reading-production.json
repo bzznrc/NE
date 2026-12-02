@@ -1,0 +1,13 @@
+{
+  "tool": "built-in imagegen",
+  "date": "2026-11-27",
+  "brief": "docs/DECLUTTER_PASS.md",
+  "prompt": "Use case: identity-preserve / whole sprite pose edit. Edit the supplied transparent 1774x887 eight-pose seated character sheet. Keep the EXACT 4 columns x 2 rows layout and canvas size. Keep ALL seven other characters/outfits unchanged. Change ONLY the BOTTOM ROW, SECOND COLUMN: Enrico in his navy blue jacket over plain light-blue Oxford shirt, brown chinos, navy blue shoes. Make this ONE complete illustrated seated figure quietly read an open paperback held naturally by BOTH complete hands just above his lap, with his head and gaze tilted slightly down toward the pages. A thoughtful relaxed reading posture on an unseen bench, side view facing right. The book is Sapiens by Yuval Noah Harari: a simple original muted rust/cream cover, small “SAPIENS” lettering if visible, no copied cover illustration. Maintain the exact existing pelvis/seat position and shoe floor contacts, original whole body size and proportions, short tapered sides and medium swept fair-brown top/front hair, dark rounded panto glasses and short beard. Do not paste a head from another pose, do not cut/rotate limbs, do not stretch or shrink the body. Draw an intact, credible whole seated figure with two hands holding one complete open book and one shoe per foot. Keep the same restrained warm pixel-art clusters and quiet facial definition, broad 2–3 shade values, crisp stepped contours. No glossy/animoji detail. Preserve transparent separation/margins and no bench/background/shadow. All seven other seated figures remain exactly as the input; output the full original sheet.",
+  "reference": "art-source/characters/likeness/seated.png",
+  "selectedCell": "bottom row, second column, Enrico city outfit only",
+  "selectedSource": "art-source/characters/declutter/enrico-reading-source.png",
+  "generatedPath": "C:/Users/UHVZ/.codex/generated_images/01a218df-2060-7d10-b637-0f8a9f68e4a0/exec-b0cb3486-d3cd-4259-adff-850500c6405f.png",
+  "transparentBackground": true,
+  "photosBundled": false,
+  "registration": "Same complete seated whole-body compiler scale and authored Enrico city seat pin; seven other source cells are not consumed."
+}

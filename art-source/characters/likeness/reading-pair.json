@@ -1,0 +1,40 @@
+{
+  "source": "enrico-reading-pair.png",
+  "output": "enrico-reading.png",
+  "sourceScale": 0.75,
+  "standingEquivalentSourceHeight": 707,
+  "runtimeReferenceHeight": 530.25,
+  "frames": [
+    {
+      "id": "closed",
+      "crop": [
+        420,
+        20,
+        840,
+        714
+      ],
+      "seatPin": [
+        545,
+        505
+      ]
+    },
+    {
+      "id": "open",
+      "crop": [
+        1329,
+        20,
+        1749,
+        714
+      ],
+      "seatPin": [
+        1454,
+        505
+      ]
+    }
+  ],
+  "method": "Two complete matched bodies and book grips. One common scale and common seat translation, no limb pieces or runtime rectangle props.",
+  "runtimeCell": [
+    315,
+    521
+  ]
+}

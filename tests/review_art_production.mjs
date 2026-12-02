@@ -3,6 +3,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import vm from 'node:vm';
+import {bundle} from '../scripts/build-portable.mjs';
 import { launchBrowser } from '../scripts/browser-tool.mjs';
 const output = process.env.NE_PRODUCTION_OUTPUT ?? 'tests/results/art-refinement/production';
 await fs.mkdir(output, { recursive: true });
@@ -18,6 +20,7 @@ assert.deepEqual(served, local, 'Served production bytes match final build exact
 const browser = await launchBrowser();
 const page = await browser.newPage({ viewport: { width: 1672, height: 941 } });
 const errors = [];
+const {assets:runtimeAssets}=vm.runInNewContext(bundle('src/content/scenes.ts'));
 page.on('pageerror', error => errors.push(String(error)));
 page.on('response', result => { if (result.status() >= 400) errors.push(result.status() + ' ' + result.url()); });
 try {
@@ -30,18 +33,17 @@ try {
   const state = await page.evaluate(() => window.__NE__.snapshot());
   assert.equal(await page.locator('canvas').count(), 1);
   assert.ok(state.interactions.some(point => point.kind === '<' && point.marker.x === 64));
-  const assets = await page.evaluate(async () => {
+  const assets = await page.evaluate(async paths => {
     const inspect = path => new Promise((resolve, reject) => {
       const image = new Image(); image.onload = () => resolve({ path, width: image.width, height: image.height });
       image.onerror = reject; image.src = path;
     });
-    return Promise.all(['assets/places/castle-closeup.png','assets/characters/enrico-arrival.png',
-      'assets/characters/nur.png','assets/characters/supporting-yingruo.png'].map(inspect));
-  });
+    return Promise.all(paths.map(inspect));
+  },[runtimeAssets.castleHall,runtimeAssets.arrivalEnrico,runtimeAssets.nur,runtimeAssets.supportingYingruo]);
   assert.equal(assets[0].width, 1672); assert.ok(assets[0].height >= 940 && assets[0].height <= 941);
   assert.ok(assets.every(asset => asset.width > 0 && asset.height > 0));
-  for (const path of [...assets.map(asset => asset.path), 'assets/characters/supporting-namrata.png',
-    'assets/characters/supporting-flora.png']) {
+  for (const path of [...assets.map(asset => asset.path), runtimeAssets.supportingNamrata,
+    runtimeAssets.supportingFlora]) {
     const fetched = await fetch(new URL(path, origin));
     assert.ok(fetched.ok, path);
     assert.deepEqual(Buffer.from(await fetched.arrayBuffer()), await fs.readFile('public/' + path),

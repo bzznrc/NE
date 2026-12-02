@@ -1,6 +1,8 @@
 import type { Assets, Point } from '../core/types';
 import type { Game } from '../core/Game';
 import { drawCharacter } from '../actors/CharacterAppearance';
+import { drawCouchCharacter } from '../actors/CouchAppearance';
+import { actorScale, spriteFrame } from '../actors/Actor';
 import { activityContactScale } from '../content/scaleProfiles';
 import { arrivalPose, drawArrivalCharacter, TURIN_ARRIVAL } from '../actors/ArrivalAppearance';
 import { supportingCharacters, supportingActorScale, supportingFrame, supportingMirror, supportingPin,
@@ -8,16 +10,31 @@ import { supportingCharacters, supportingActorScale, supportingFrame, supporting
 
 interface Layer { depth: number; draw: () => void }
 
+/** Authored sofa contacts. One floor calibration projects both complete gaming
+ * illustrations, whose hands and held controllers are integral source artwork. */
+export const VONDER_COOP_SEATS = [
+  { who: 'nur', x: 850, y: 640 },
+  { who: 'enrico', x: 1070, y: 625 },
+] as const;
+
 /** Supporting actors use complete illustrated poses and the same depth planes as
  * the leads. Scene actions change pose/state; this class contains no story words. */
 export class SupportingStage {
   constructor(private c: CanvasRenderingContext2D, private assets: Assets, private game: Game) {}
 
-  get hideOrdinaryActors(): boolean { return this.game.supporting.tableSeated; }
+  get couchGaming(): boolean {
+    return this.game.location.id === 'vonder-apartment' && (this.game.state.sequence === 'games'
+      || this.game.couchAfterGame || this.game.timing?.settings.kind === 'platformer');
+  }
+  get hideOrdinaryActors(): boolean { return this.couchGaming || this.game.supporting.tableSeated || !!this.game.scriptPresentation.timelapse?.active; }
 
   layers(): Layer[] {
     const state = this.game.supporting;
     const layers: Layer[] = [];
+    if (this.couchGaming) {
+      layers.push({ depth: 780, draw: () => this.couchPlayers() });
+      layers.push({ depth: 900, draw: () => this.couchForeground() });
+    }
     if (state.sceneId === 'castle-top-rope') {
       layers.push({ depth: 734, draw: () => this.holds() });
       // The tie-in strand must stay visible down to the harness, rather than
@@ -31,6 +48,16 @@ export class SupportingStage {
       layers.push({ depth, draw: () => this.actor(actor) });
     }
     if (state.sceneId === 'turin-apartment') {
+      // Turin explores with Nur alone. Enrico's optional stove beat temporarily
+      // stages his own complete actor without changing the persistent cast.
+      if (this.game.state.sequence === 'carbonara-heat' && !this.game.content.companion) {
+        const enrico = this.game.state.player.id === 'enrico' ? this.game.state.player : this.game.state.companion;
+        layers.push({ depth: enrico.y, draw: () => drawCharacter(this.c, this.assets, {
+          who: 'enrico', outfit: 'everyday', frame: spriteFrame(enrico).col,
+          x: enrico.x, y: enrico.y, scale: actorScale(enrico), direction: enrico.direction,
+        }) });
+      }
+      if (this.game.scriptPresentation.timelapse?.active) layers.push({ depth: 900, draw: () => this.timelapse() });
       if (state.tableSeated) {
         layers.push({ depth: 670, draw: () => this.tableActors('far') });
         layers.push({ depth: 700, draw: () => this.tableForeground() });
@@ -41,6 +68,105 @@ export class SupportingStage {
       if (state.stove !== 'idle') layers.push({ depth: 645, draw: () => this.pan() });
     }
     return layers;
+  }
+
+  private couchPlayers(): void {
+    const c = this.c, scale = activityContactScale('vonder-apartment', 'floor', 790);
+    // The existing TV's lit screen stays inside its painted bezel.
+    c.save(); c.beginPath(); c.moveTo(1433, 416); c.lineTo(1629, 421);
+    c.lineTo(1628, 586); c.lineTo(1433, 557); c.closePath(); c.clip();
+    const glow = c.createLinearGradient(1433, 416, 1629, 586);
+    glow.addColorStop(0, '#425c76'); glow.addColorStop(1, '#243640');
+    c.fillStyle = glow; c.fillRect(1433, 416, 196, 170);
+    c.fillStyle = '#899582'; c.fillRect(1445, 523, 75, 6); c.fillRect(1560, 489, 70, 6);
+    c.fillStyle = '#e6b778'; c.fillRect(1467, 507, 8, 16);
+    c.fillStyle = '#acc5c3'; c.fillRect(1491, 507, 8, 16); c.restore();
+    for (const seat of VONDER_COOP_SEATS) {
+      drawCouchCharacter(c, this.assets, seat.who, seat, scale);
+    }
+  }
+
+  /** Restore only the authored foreground silhouettes over the complete seated
+   * bodies. Their open leg gaps remain transparent to the scene behind them. */
+  private couchForeground(): void {
+    const c = this.c;
+    c.save(); c.beginPath();
+    // Near pink armchair: padded back and seat, plus its separate metal legs.
+    c.moveTo(765, 678); c.bezierCurveTo(769, 663, 789, 663, 810, 673);
+    c.lineTo(910, 710); c.quadraticCurveTo(928, 719, 934, 749);
+    c.lineTo(1104, 794); c.quadraticCurveTo(1127, 803, 1131, 833);
+    c.lineTo(1132, 856); c.quadraticCurveTo(1115, 880, 1031, 911);
+    c.lineTo(941, 880); c.lineTo(875, 859); c.lineTo(780, 823);
+    c.lineTo(760, 701); c.closePath();
+    for (const points of [
+      [[791, 814], [802, 819], [768, 941], [757, 941]],
+      [[931, 876], [942, 879], [951, 941], [940, 941]],
+      [[1118, 850], [1127, 850], [1147, 941], [1137, 941]],
+    ]) { c.moveTo(points[0][0], points[0][1]); for (const point of points.slice(1)) c.lineTo(point[0], point[1]); c.closePath(); }
+    // The low coffee tabletop and its individual supports are nearer as well.
+    c.moveTo(1119, 704); c.bezierCurveTo(1114, 674, 1190, 664, 1260, 673);
+    c.bezierCurveTo(1340, 676, 1410, 691, 1405, 723);
+    c.bezierCurveTo(1398, 754, 1320, 767, 1241, 759);
+    c.bezierCurveTo(1164, 754, 1117, 733, 1119, 704); c.closePath();
+    for (const points of [
+      [[1152, 736], [1164, 738], [1154, 858], [1140, 864]],
+      [[1379, 741], [1390, 738], [1386, 817], [1375, 823]],
+      [[1146, 851], [1158, 848], [1288, 875], [1280, 883]],
+    ]) { c.moveTo(points[0][0], points[0][1]); for (const point of points.slice(1)) c.lineTo(point[0], point[1]); c.closePath(); }
+    c.clip(); c.drawImage(this.assets[this.game.location.background], 0, 0, 1672, 941); c.restore();
+  }
+
+  /** Six authored whole-body frames share one scale, floor contact and timing.
+   * Windows and accumulating objects remain independent of the cast artwork. */
+  private timelapse(): void {
+    const lapse = this.game.scriptPresentation.timelapse;
+    const image = this.assets.enricoTimelapse;
+    if (!lapse?.active || !image) return;
+    const c = this.c, frame = lapse.frame;
+    c.save();
+    const tints = ['#7aa7bb', '#8ca989', '#aec786', '#e4c175', '#e6ae63', '#b57c62'];
+    for (const x of [477, 819, 1170]) {
+      c.globalAlpha = .19; c.fillStyle = tints[frame]; c.fillRect(x, 129, 91, 284);
+      c.globalAlpha = .45;
+      if (frame < 2) {
+        c.strokeStyle = '#d6e5e8'; c.lineWidth = 2;
+        for (let i = 0; i < 10; i++) {
+          const y = 140 + (i * 43 + lapse.elapsedMs * .1) % 258;
+          c.beginPath(); c.moveTo(x + i * 13 % 83, y); c.lineTo(x + i * 13 % 83 - 3, y + 9); c.stroke();
+        }
+      } else {
+        c.fillStyle = frame === 5 ? '#b9793b' : '#73915a';
+        for (let i = 0; i < 6; i++) c.fillRect(x + 9 + i * 19 % 76, 329 + i * 13 % 58, 5, 3);
+      }
+    }
+    c.globalAlpha = 1;
+    // A few books, cups and everyday objects collect during the long visit.
+    const colors = ['#536d7a', '#b28661', '#777d56', '#9c746c', '#d2bd8c', '#597a79'];
+    for (let i = 0; i <= frame; i++) {
+      const x = 1320 + i % 3 * 56, y = 484 - Math.floor(i / 3) * 10;
+      c.fillStyle = '#403b38'; c.fillRect(x, y, 44, 9);
+      c.fillStyle = colors[i]; c.fillRect(x + 1, y + 1, 42, 6);
+      c.fillStyle = '#e6d9bb'; c.fillRect(x + 4, y + 3, 34, 2);
+    }
+    if (frame >= 2) {
+      c.fillStyle = '#e5c9a0'; c.fillRect(1280, 462, 19, 20);
+      c.strokeStyle = '#d0b38b'; c.lineWidth = 3; c.strokeRect(1297, 466, 8, 10);
+    }
+    const baseline = 785;
+    const scale = activityContactScale('turin-apartment', 'floor', baseline);
+    drawCharacter(c, this.assets, { who: 'nur', outfit: 'everyday', frame: 0,
+      x: 760, y: baseline, scale, direction: 'right' });
+    const edges = [0, 380, 735, 1084, 1431, 1780, 2172];
+    const feet = [235, 587, 934, 1285, 1632, 1984];
+    const size = scale * 222 / 610;
+    c.imageSmoothingEnabled = false;
+    c.drawImage(image, edges[frame], 0, edges[frame + 1] - edges[frame], 724,
+      980 - (feet[frame] - edges[frame]) * size, baseline - 678 * size,
+      (edges[frame + 1] - edges[frame]) * size, 724 * size);
+    // A brief, restrained shutter between the six discrete illustrations.
+    const shutter = Math.max(0, 1 - lapse.elapsedMs % 1100 / 135);
+    c.globalAlpha = shutter * .34; c.fillStyle = '#f1dcc1'; c.fillRect(0, 0, 1672, 941);
+    c.restore();
   }
 
   private actor(actor: SupportingActor): void {

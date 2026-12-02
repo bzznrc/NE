@@ -1,0 +1,18 @@
+{
+  "tool": "built-in image_gen",
+  "use_case": "identity-preserve",
+  "reference": "art-source/characters/likeness/canoe.png",
+  "source": "canoe-capsize.png",
+  "prompt": "Use case: identity-preserve. Asset type: transparent game sprite, a single complete capsize scene for NE. Input image is the approved maroon canoe and the canonical Nur (left, dark shoulder-length wavy hair, warm metal glasses) and Enrico (right, fair short wavy hair, short brown beard, dark rounded glasses), both black/charcoal shorty wetsuits and orange life jackets. Draw a NEW COHERENT CAPSIZE illustration in exactly the SAME restrained warm pixel style and matching character identities and relative body proportions. The SAME maroon Canadian canoe with wood trim is overturned upside down, floating in the center. Nur and Enrico have both fallen OUT of it and are now safely floating in their lifejackets on the NEAR side of the overturned hull, Nur on the left and Enrico on the right, holding the upturned gunwale with one hand each. Both heads and shoulders clearly above the common waterline, with startled amused expressions, not seated in the boat. Show each complete organically connected swimming/treading-water pose, including coherent attached arms, torso, bent legs and feet extending underwater; whole bodies, never separate pasted heads or body fragments. Runtime will supply translucent water over the submerged lower body. Two wooden paddles float horizontally near them. One complete connected authored composition on a very wide approximately3:1 transparent canvas with margins. Keep the canoe approximately as wide as input and similar scene scale, no new characters. Genuine transparent alpha everywhere except the boat, complete people and paddles. NO lake or water surface, no scenery, floor, black matte, glow, shadow, text, labels or watermark. Exactly two people, one overturned canoe, two paddles.",
+  "registration": {
+    "source": [
+      2172,
+      724
+    ],
+    "logicalWidth": 500,
+    "sourceWaterlineY": 375,
+    "logicalWaterlineY": 86.32596685082873
+  },
+  "method": "One complete coherent capsize composition: overturned canoe, two separate complete floating protagonists and floating paddles. Original source preserved; existing compiler prepares transparency.",
+  "personalPhotographsBundled": false
+}

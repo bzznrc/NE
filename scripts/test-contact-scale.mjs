@@ -2,17 +2,18 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {bundle} from './build-portable.mjs';
+import {imageInfo} from './image-info.mjs';
 
 const {scaleProfiles,activityContactScale}=vm.runInNewContext(bundle('src/content/scaleProfiles.ts'));
 const {contactScale}=vm.runInNewContext(bundle('src/systems/SceneScale.ts'));
-const {CLIMB_ATLAS,drawClimber}=vm.runInNewContext(bundle('src/actors/ClimbingRig.ts'));
-const {climbingRoutePose}=vm.runInNewContext(bundle('src/activities/climbingRoute.ts'));
-const {routePoint,activitySettings}=vm.runInNewContext(bundle('src/activities/settings.ts'));
-const {scenes}=vm.runInNewContext(bundle('src/content/scenes.ts'));
+const {climbingBody,climbingRenderBody,climbingLimbSurfaces,CLIMB_ANATOMY,climbingReachable}=vm.runInNewContext(bundle('src/actors/ContactClimber.ts'));
+const {enricoBelayArt}=vm.runInNewContext(bundle('src/actors/supportingArt.ts'));
+const {GameplayController}=vm.runInNewContext(bundle('src/activities/GameplayController.ts'));
+const {scenes,assets}=vm.runInNewContext(bundle('src/content/scenes.ts'));
 const {Navigation}=vm.runInNewContext(bundle('src/systems/Navigation.ts'));
 const {ACTIVITY_POSES,windBoomContacts}=vm.runInNewContext(bundle('src/actors/CharacterAppearance.ts'));
 const {CoastStage}=vm.runInNewContext(bundle('src/render/CoastStage.ts'));
-const {ActivityStage,CLIMB_VIEW,CLIMB_WALL}=vm.runInNewContext(bundle('src/render/ActivityStage.ts'));
+const {ActivityStage,CLIMB_VIEW,CLIMB_WALL,climbWallPoint,activityPointer}=vm.runInNewContext(bundle('src/render/ActivityStage.ts'));
 const results=[];
 const test=(name,run)=>{try{run();results.push({name,pass:true});console.log('PASS '+name);}catch(error){results.push({name,pass:false,error:String(error)});console.error('FAIL '+name+' '+error);}};
 
@@ -38,21 +39,6 @@ test('Board scale uses human height and never the sail bounding box',()=>{
 test('Seated adult relative height is preserved at equal chair contacts',()=>{
  const scale=activityContactScale('osaka-sushi','chair',691);
  assert.equal(scale*222/(scale*208),222/208);
-});
-test('Rear climbing keeps person height, aspect and pivot without any mirroring',()=>{
- for(const who of ['nur','enrico'])for(const scale of [.75,1.2])for(let frame=0;frame<8;frame++){
-  const context=climbDrawContext(),image={width:1408,height:1024};
-  drawClimber(context,{[`${who}-climb-rear`]:image},{who,x:800,y:700,scale,frame});
-  assert.equal(context.draws.length,1,'one whole drawing, never separate limbs');
-  const draw=context.draws[0],expected=scale*(who==='enrico'?222/208:1);
-  close(draw.matrix[0],expected,'person height once');close(draw.matrix[3],expected,'uniform aspect');
-  assert.ok(draw.matrix[0]>0&&draw.matrix[3]>0,'rear views are not mirrored');
-  assert.equal(draw.matrix[1],0);assert.equal(draw.matrix[2],0);
-  assert.equal(draw.matrix[4],800);assert.equal(draw.matrix[5],700);
-  assert.deepEqual(draw.args,[frame%4*352,Math.floor(frame/4)*512,352,512,-88,-246,176,256]);
-  assert.equal(draw.alpha,1,'no ghosted overlap of two poses');
-  assert.equal(context.depth,0,'balanced save/restore');
- }
 });
 
 test('Missing elevated plane fails explicitly',()=>assert.throws(()=>activityContactScale('tokyo-night','board',600)));
@@ -86,7 +72,7 @@ test('Windsurf boom contacts register both source hands through mirror and scale
   quadraticCurveTo(_controlX,_controlY,x,y){vertices.push({x,y});}};
  // Exercise the actual equipment renderer, so leaving correct metadata unused
  // would fail this contact regression as the original disconnected path did.
- new CoastStage(context,{},{}).sail();
+ new CoastStage(context,{},{}).sail(0);
  for(const grip of [boom.front,boom.rear])assert.ok(vertices.some(vertex=>vertex.x===grip.x&&vertex.y===grip.y));
 });
 
@@ -98,82 +84,206 @@ function climbDrawContext(){
   save(){stack.push([...matrix]);},restore(){matrix=stack.pop();},
   translate(x,y){multiply([1,0,0,1,x,y]);},scale(x,y){multiply([x,0,0,y,0,0]);},
   drawImage(image,...args){draws.push({image,args,matrix:[...matrix],alpha:this.globalAlpha});},
+  beginPath(){},closePath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},bezierCurveTo(){},clip(){},fill(){},stroke(){},fillRect(){},arc(){},fillText(){},
  };
 }
 function close(a,b,message){assert.ok(Math.abs(a-b)<1e-8,`${message}: ${a} != ${b}`);}
 
-test('Climbing frames follow only earned progress and settle on complete poses',()=>{
- const count=activitySettings.climb.cues.length;
- for(let move=0;move<count;move++){
-  const start=climbingRoutePose({progress:move/count});
-  const between=climbingRoutePose({progress:(move+.75)/count});
-  const finish=climbingRoutePose({progress:(move+1)/count});
-  assert.equal(start.frame,move*2%8);
-  assert.equal(between.frame,(move*2+1)%8);
-  assert.equal(finish.frame,(move*2+2)%8);
- }
- for(let sample=0;sample<=4000;sample++){
-  const progress=sample/4000,pose=climbingRoutePose({progress});
-  assert.ok(Number.isInteger(pose.frame)&&pose.frame>=0&&pose.frame<CLIMB_ATLAS.frames);
-  assert.equal(pose.phase,progress*count);
- }
- assert.equal(climbingRoutePose({progress:-1}).frame,0);
- assert.equal(climbingRoutePose({progress:NaN}).frame,0);
- assert.equal(climbingRoutePose({progress:2}).frame,0);
+test('Climbing hold hits invert the same calibrated camera used to paint them',()=>{
+ const hold={x:.45,y:.6},world=climbWallPoint(hold);let received;
+ const game={state:{mode:'world'},currentTimeMs:25,timing:{settings:{kind:'climb'},pointer(p,t){received={p,t};}}};
+ const screen={x:CLIMB_VIEW.centerX+(world.x-CLIMB_WALL.x-CLIMB_WALL.width/2)*CLIMB_VIEW.zoom,
+  y:CLIMB_VIEW.centerY+(world.y-CLIMB_WALL.y-CLIMB_WALL.height/2)*CLIMB_VIEW.zoom};
+ assert.equal(activityPointer(game,screen),true);
+ close(received.p.x,hold.x,'pointer x');close(received.p.y,hold.y,'pointer y');assert.equal(received.t,25);
+ game.state.mode='journey';assert.equal(activityPointer(game,screen),false);
 });
 
-test('Legacy limb pieces cannot silently power a rear-view climbing fallback',()=>{
- const context=climbDrawContext();
- drawClimber(context,{'nur-climb-parts':{width:2112,height:512}},{who:'nur',x:800,y:700,scale:1,frame:0});
- assert.equal(context.draws.length,0);
+
+test('Four-limb climbing draws one whole registered belay sprite and a connected contact body',()=>{
+ const controller=new GameplayController('climb'),context=climbDrawContext();
+ const enrico={width:1024,height:1536};
+ const game={timing:controller,state:{mode:'world'},location:{id:'castle-top-rope'}};
+ new ActivityStage(context,{enricoBelay:enrico},game).world();
+ assert.equal(context.draws.length,1,'one entire belay source, no raster limbs');
+ const draw=context.draws[0];assert.equal(draw.image,enrico);
+ close(draw.matrix[0],-activityContactScale('castle-top-rope','floor',794)*222/208,'whole source facing left');
+ close(draw.matrix[3],-draw.matrix[0],'Enrico uniform aspect');
+ assert.equal(draw.args[2],enricoBelayArt.frames[0].source.w,'whole registered source width');
+ assert.equal(context.depth,0);
 });
 
-test('The climbing stage draws only one complete actor without live holds or limb targets',()=>{
- for(const who of ['nur','enrico']){
-  const context=climbDrawContext(),image={width:1408,height:1024};
-  const contact={...routePoint('climb',.125),progress:.125};
-  const game={timing:{settings:{kind:'climb'}},state:{mode:'world',player:{id:who},debug:true,scaleGuide:true},
-   activityContact:contact,location:{id:'castle-top-rope'}};
-  const stage=new ActivityStage(context,{[`${who}-climb-rear`]:image},game);
-  stage.world();
-  assert.equal(context.draws.length,1);
-  assert.equal(context.draws[0].image,image);
-  assert.equal(context.depth,0);
-  // The context intentionally has no ellipse/arc/path/rotation APIs. Any return
-  // to generated holds, joint patches or assembled cutouts fails this test.
+test('A reach takes time, lifts one hand off the wall, and keeps three supports planted',()=>{
+ const controller=new GameplayController('climb'),scale=activityContactScale('castle-top-rope','wall',700);
+ const pose=()=>{const s=controller.snapshot().climb,p=climbWallPoint(s.body);
+  return climbingBody({x:p.x,y:p.y+7},s.limbs.map(l=>({...climbWallPoint(l),z:(l.depth??0)*scale})),scale);};
+ const before=pose();controller.pressKey('2',0);controller.releaseKey('2');assert.equal(JSON.stringify(pose()),JSON.stringify(before));
+ controller.pressKey('ArrowUp',20);controller.releaseKey('ArrowUp');
+ assert.equal(controller.snapshot().climb.limbs[1].y,.4,'input does not teleport the limb');
+ controller.update(170);const midway=controller.snapshot().climb;
+ assert.ok(midway.motion&&midway.limbs[1].depth>5);assert.equal(midway.limbs[1].hold,null);
+ assert.ok(midway.limbs[1].y<.4&&midway.limbs[1].y>.3);
+ for(const i of [0,2,3]){close(midway.limbs[i].x,(before.contacts[i].x-586)/476,'planted x');close(midway.limbs[i].y,(before.contacts[i].y-410)/356,'planted y');}
+ controller.update(320);const after=pose();assert.equal(controller.snapshot().climb.motion,undefined);
+ assert.equal(controller.snapshot().climb.limbs[1].depth,0);assert.ok(controller.snapshot().climb.limbs[1].hold!==null);
+ assert.notEqual(after.contacts[1].y,before.contacts[1].y,'right hand moves to its hold');
+ for(const [limb,contact]of after.contacts.entries()){
+  const actual=controller.snapshot().climb.limbs[limb],point=climbWallPoint(actual);
+  close(contact.x,point.x,'exact hold x');close(contact.y,point.y,'exact hold y');
  }
-});
-
-test('Climbing camera holds the registered wall while both calibrated bodies visibly ascend',()=>{
- for(const who of ['nur','enrico'])for(const progress of [0,.6,1]){
-  const context=climbDrawContext(),image={width:1408,height:1024};
-  const contact={...routePoint('climb',progress),progress};
-  const game={timing:{settings:{kind:'climb'}},state:{mode:'world',player:{id:who}},
-   activityContact:contact,location:{id:'castle-top-rope'}};
-  const stage=new ActivityStage(context,{[`${who}-climb-rear`]:image},game);
-  stage.applyCamera();stage.world();
-  const draw=context.draws[0],bodyScale=activityContactScale('castle-top-rope','wall',contact.y)*(who==='enrico'?222/208:1);
-  close(draw.matrix[0],CLIMB_VIEW.zoom*bodyScale,'camera and body uniform scale x');
-  close(draw.matrix[3],CLIMB_VIEW.zoom*bodyScale,'camera and body uniform scale y');
-  close(draw.matrix[4],CLIMB_VIEW.centerX+(contact.x-CLIMB_WALL.x-CLIMB_WALL.width/2)*CLIMB_VIEW.zoom,'camera contact x');
-  close(draw.matrix[5],CLIMB_VIEW.centerY+(contact.y-CLIMB_WALL.y-CLIMB_WALL.height/2)*CLIMB_VIEW.zoom,'camera contact y');
-  assert.ok(contact.y-246*bodyScale>CLIMB_WALL.y,'entire atlas stays below the top crop');
-  assert.ok(contact.y+10*bodyScale<CLIMB_WALL.y+CLIMB_WALL.height,'entire atlas stays above the bottom crop');
+ for(const body of [before,after])for(let i=0;i<2;i++){
+  checkBones(body);
  }
 });
 
-test('Climbing paints the dedicated native-resolution wall at its registered crop',()=>{
- const png=fs.readFileSync('public/assets/places/castle-closeup.png');
- const context=climbDrawContext(),image={width:png.readUInt32BE(16),height:png.readUInt32BE(20)};
+function distance3(a,b){return Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);}
+function checkBones(body){
+ const a=CLIMB_ANATOMY,k=body.scale;
+ close(distance3(body.pelvis,body.chest),Math.hypot(a.spine*k,4*k),'fixed spine');
+ for(let i=0;i<2;i++){
+  close(distance3(body.shoulders[i],body.elbows[i]),a.upperArm*k,'upper arm');
+  close(distance3(body.elbows[i],body.wrists[i]),a.forearm*k,'forearm');
+  close(distance3(body.hips[i],body.knees[i]),a.thigh*k,'thigh');
+  close(distance3(body.knees[i],body.ankles[i]),a.shin*k,'shin');
+  const hip=body.hips[i],ankle=body.ankles[i],knee=body.knees[i];
+  const axis={x:ankle.x-hip.x,y:ankle.y-hip.y,z:ankle.z-hip.z};
+  const along=((knee.x-hip.x)*axis.x+(knee.y-hip.y)*axis.y+(knee.z-hip.z)*axis.z)/(axis.x**2+axis.y**2+axis.z**2);
+  assert.ok(knee.z>=hip.z+along*axis.z-.01,'knees bend toward viewer, not backward through wall');
+  assert.ok(Math.abs(body.knees[i].x-body.hips[i].x)<35*k,'no sideways frog knee');
+ }
+}
+test('A complete manual ascent preserves physical bones and forward-facing knees on every rendered frame',()=>{
+ const controller=new GameplayController('climb'),scale=activityContactScale('castle-top-rope','wall',700);controller.start(0);
+ const tap=key=>{controller.pressKey(key,controller.elapsedMs);controller.releaseKey(key);};
+ for(let round=0;round<6&&controller.phase!=='complete';round++)for(const key of ['1','2','3','4']){
+  tap(key);tap('arrowup');
+  for(let frame=0;frame<40;frame++){
+   controller.update(controller.elapsedMs+10);const s=controller.snapshot().climb,p=climbWallPoint(s.body);
+   const body=climbingBody({x:p.x,y:p.y+7},s.limbs.map(l=>({...climbWallPoint(l),z:(l.depth??0)*scale})),scale);
+   checkBones(body);assert.ok(climbingReachable(body,.999),'all supports physically reachable');
+  }
+ }
+ assert.equal(controller.phase,'complete');
+});
+
+test('All sixteen one-step limb combinations retain one anatomical body and unchanged support contacts',()=>{
+ const scale=activityContactScale('castle-top-rope','wall',700);
+ for(let mask=0;mask<16;mask++){
+  const c=new GameplayController('climb');c.start(0);
+  for(let limb=0;limb<4;limb++)if(mask&(1<<limb)){
+   c.pressKey(String(limb+1),c.elapsedMs);c.releaseKey(String(limb+1));
+   const before=c.snapshot().climb.limbs;c.pressKey('arrowup',c.elapsedMs);c.releaseKey('arrowup');
+   for(let frame=0;frame<40;frame++){
+    c.update(c.elapsedMs+10);const s=c.snapshot().climb,p=climbWallPoint(s.body);
+    checkBones(climbingBody({x:p.x,y:p.y+7},s.limbs.map(l=>({...climbWallPoint(l),z:(l.depth??0)*scale})),scale));
+    for(let i=0;i<4;i++)if(i!==limb){assert.equal(s.limbs[i].x,before[i].x);assert.equal(s.limbs[i].y,before[i].y);}
+   }
+  }
+  assert.equal(c.failed,false);assert.equal(c.snapshot().climb.limbs.filter(l=>l.hold!==null).length,4);
+ }
+});
+
+const tapClimb=(controller,key)=>{controller.pressKey(key,controller.elapsedMs);controller.releaseKey(key);};
+const advanceClimb=(controller,ms,inspect=()=>{})=>{
+ for(let time=0;time<ms;time+=10){controller.update(controller.elapsedMs+10);inspect(controller.snapshot().climb);}
+};
+const renderClimb=state=>climbingRenderBody(state,activityContactScale('castle-top-rope','wall',0));
+
+test('A released hand visibly opens and follows the torso, then regrips its own hold with one continuous gesture',()=>{
+ const c=new GameplayController('climb');c.start(0);
+ const before=c.snapshot().climb,contact={...before.limbs[0]};tapClimb(c,' ');
+ advanceClimb(c,130);const middle=c.snapshot().climb;
+ assert.equal(middle.motion.kind,'release');assert.equal(middle.limbs[0].hold,null);
+ assert.ok(middle.limbs[0].grip>0&&middle.limbs[0].grip<1);
+ assert.ok(middle.limbs[0].loose>0&&middle.limbs[0].loose<1);
+ advanceClimb(c,170);let released=c.snapshot().climb;
+ assert.equal(released.limbs[0].grip,0);assert.equal(released.limbs[0].loose,1);
+ assert.ok(Math.hypot(released.limbs[0].x-contact.x,released.limbs[0].y-contact.y)>.1,'released hand leaves the empty hold');
+ const handBody=renderClimb(released);
+ assert.ok(handBody.wrists[0].y<handBody.contacts[0].y,'a relaxed hand hangs below its wrist');
+ for(const i of [1,2,3])assert.equal(released.limbs[i].hold,before.limbs[i].hold,'three supports remain planted');
+ tapClimb(c,' ');assert.equal(c.snapshot().climb.motion.kind,'regrip');
+ const start={...c.snapshot().climb.limbs[0]};advanceClimb(c,100);
+ assert.ok(c.snapshot().climb.motion,'regripping cannot snap to the hold');
+ assert.notEqual(c.snapshot().climb.limbs[0].y,start.y);
+ advanceClimb(c,210);const after=c.snapshot().climb;
+ assert.equal(after.limbs[0].hold,contact.hold);assert.equal(after.limbs[0].grip,1);assert.equal(after.limbs[0].loose,0);
+ close(after.limbs[0].x,contact.x,'regrip x');close(after.limbs[0].y,contact.y,'regrip y');
+});
+
+test('Fast grip inputs serialize complete gestures and a belayed fall relaxes all four limbs without breaking bones',()=>{
+ const c=new GameplayController('climb');c.start(0);tapClimb(c,' ');tapClimb(c,'2');tapClimb(c,' ');
+ assert.equal(c.snapshot().climb.motion.limb,0,'second input does not teleport the first hand');
+ advanceClimb(c,270);assert.equal(c.snapshot().climb.motion.limb,1,'queued release starts after the first settles');
+ let fallFrames=0,last;
+ advanceClimb(c,1600,state=>{
+  const body=renderClimb(state);checkBones(body);
+  if(state.falling){fallFrames++;assert.ok(body.grips.every(g=>g>=0&&g<=1));last=body;}
+ });
+ assert.ok(fallFrames>5,'loss of support causes an actual caught fall');
+ assert.ok(last.looseness.every(amount=>amount>.8),'caught limbs relax instead of remaining pinned to holds');
+ assert.ok(last.grips.every(amount=>amount<.2),'caught hands open');
+});
+
+function checkLimbSurfaces(body){
+ const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+ for(const surface of climbingLimbSurfaces(body)){
+  assert.equal(surface.length,3,'upper/lower and joint share a nonzero-winding union');
+  for(const polygon of surface){
+   let area=0;
+   for(let i=0;i<polygon.length;i++){
+    const a=polygon[i],b=polygon[(i+1)%polygon.length];assert.ok(Number.isFinite(a.x)&&Number.isFinite(a.y));
+    area+=a.x*b.y-b.x*a.y;
+    for(let j=i+2;j<polygon.length;j++){
+     if(i===0&&j===polygon.length-1)continue;
+     const d=polygon[j],e=polygon[(j+1)%polygon.length];
+     assert.ok(!(cross(a,b,d)*cross(a,b,e)<-1e-8&&cross(d,e,a)*cross(d,e,b)<-1e-8),'no crossed skin/outline edges');
+    }
+   }
+   assert.ok(area>0,'every projected surface has the same positive winding');
+  }
+ }
+}
+
+test('Lower reaches, foreshortened elbows and reversed/crossed requests keep simple connected skin surfaces',()=>{
+ const c=new GameplayController('climb');c.start(0);
+ const commands=[[2,' '],[2,'arrowup'],[3,' '],[4,'arrowup'],[3,'arrowright'],[2,'arrowleft'],
+  [3,'arrowright'],[3,'arrowup'],[1,' '],[1,'arrowup'],[1,' '],[2,'arrowdown']];
+ for(const [limb,key]of commands){
+  tapClimb(c,String(limb));tapClimb(c,key);
+  advanceClimb(c,350,state=>{const body=renderClimb(state);checkBones(body);checkLimbSurfaces(body);});
+ }
+ const state=c.snapshot().climb;
+ assert.ok(!state.falling,'ordinary lower reaches remain playable');
+ assert.ok(state.limbs[0].x<state.body.x&&state.limbs[1].x>state.body.x,'hands stay on their anatomical side');
+});
+
+test('Ordinary Castle paints the same36contacts as the playable route',()=>{
+ const controller=new GameplayController('climb'),holds=controller.snapshot().climb.holds;
+ const context=climbDrawContext(),starts=[];context.moveTo=(x,y)=>starts.push({x,y});
+ const game={state:{mode:'world'},location:{id:'castle-top-rope'}};
+ const stage=new ActivityStage(context,{},game);stage.scenery();
+ assert.equal(starts.length,holds.length*2,'each visible hold has its contour and highlight');
+ holds.forEach((hold,index)=>{const world=climbWallPoint(hold);
+  assert.deepEqual(starts[index*2],{x:world.x-6,y:world.y+2});});
+ game.timing=controller;stage.scenery();assert.equal(starts.length,holds.length*2,'activity paints each hold only once');
+ game.timing=undefined;game.location.id='castle-garden';stage.scenery();assert.equal(starts.length,holds.length*2);
+ assert.equal(context.depth,0);
+});
+
+test('Climbing samples the same hall texture at the exact registered crop',()=>{
+ const image=imageInfo(`public/${assets[CLIMB_WALL.asset]}`),context=climbDrawContext();
  const game={timing:{settings:{kind:'climb'}},state:{mode:'world'},location:{id:'castle-top-rope'}};
  const stage=new ActivityStage(context,{[CLIMB_WALL.asset]:image},game);
  assert.equal(stage.background(),true);
  assert.equal(context.draws.length,1);assert.equal(context.draws[0].image,image);
- const [x,y,w,h]=context.draws[0].args;
+ assert.equal(CLIMB_WALL.asset, scenes['castle-top-rope'].location.background);
+ const [sx,sy,sw,sh,x,y,w,h]=context.draws[0].args;
+ assert.deepEqual([sx,sy,sw,sh],[CLIMB_WALL.x,CLIMB_WALL.y,CLIMB_WALL.width,CLIMB_WALL.height]);
  assert.equal(x,CLIMB_WALL.x);assert.ok(Math.abs(y-CLIMB_WALL.y)<.2);
  assert.equal(w,CLIMB_WALL.width);assert.ok(Math.abs(h-CLIMB_WALL.height)<.3);
- assert.ok(image.width/w>=CLIMB_VIEW.zoom,'native horizontal pixels cover the zoom');
- assert.ok(image.height+1>=Math.round(h*CLIMB_VIEW.zoom),'at most one vertical pixel of aspect-ratio rounding');
+ assert.equal(image.width,1672);assert.equal(image.height,941);
+ assert.ok(sx+sw<=image.width&&sy+sh<=image.height,'crop stays inside the shared hall');
  game.state.mode='journey';assert.equal(stage.background(),false,'Journey returns to the ordinary full hall');
  assert.equal(context.depth,0);
 });

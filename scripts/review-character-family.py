@@ -6,6 +6,8 @@ runtime sources; all guests and activity poses come from current public assets.
 from pathlib import Path
 from PIL import Image, ImageDraw
 import json
+import shutil
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'tests/results/cast'
@@ -13,6 +15,16 @@ OUT.mkdir(parents=True, exist_ok=True)
 ASSETS = ROOT / 'public/assets'
 metadata = json.loads((ASSETS / 'characters/atlas.json').read_text())
 CELL = (metadata['frameWidth'], metadata['frameHeight'])
+FRAME_MAP = metadata['logicalToPacked']
+node = shutil.which('node') or str(ROOT / '.tools/node-v22.23.5-win-x64/node.exe')
+manifest_code = "import vm from 'node:vm';import{bundle}from'./scripts/build-portable.mjs';process.stdout.write(JSON.stringify(vm.runInNewContext(bundle('src/content/scenes.ts')).assets));"
+runtime_assets = json.loads(subprocess.check_output([node, '--input-type=module', '-e', manifest_code], cwd=ROOT, text=True))
+runtime_files = {Path(path).stem: ROOT / 'public' / path for path in runtime_assets.values()}
+
+
+def active_file(path):
+    """Resolve the actual shipped format, never a stale authoring PNG."""
+    return runtime_files[Path(path).stem]
 
 
 def checker(size):
@@ -26,13 +38,14 @@ def checker(size):
 
 
 def pose(path, index=None):
-    image = Image.open(ASSETS / path).convert('RGBA')
+    image = Image.open(active_file(path)).convert('RGBA')
     if path in ('characters/meal-yugo.png', 'characters/meal-family.png'):
         # Current meal sources contain three complete poses, not walking cells.
         image = image.crop((0, 0, image.width // 3, image.height))
     if index is not None:
         width, height = CELL
-        image = image.crop((index * width, 0, (index + 1) * width, height))
+        column = FRAME_MAP[index]
+        image = image.crop((column * width, 0, (column + 1) * width, height))
     else:
         # Some activity assets retain a whole scene-sized transparent canvas.
         # Trim only this review copy so the actual subject can be inspected.
@@ -77,7 +90,11 @@ ImageDraw.Draw(outfits).text((20, 12), 'FOUR DISTINCT OUTFITS / canonical face, 
 for row, who in enumerate(['nur', 'enrico']):
     for column, outfit in enumerate(['everyday', 'city', 'active', 'water']):
         name = who if outfit == 'everyday' else f'{who}-{outfit}'
-        plate(outfits, f'{who} / {outfit}', pose(f'characters/{name}.png', 0),
+        # Water uses the real complete board/canoe drawings, not an unused
+        # walking atlas. Inspect the garment actually shown to the player.
+        image = pose(f'characters/{name}.png', 0) if outfit != 'water' else pose(
+            'final-places/nur-surf.png' if who == 'nur' else 'final-places/enrico-windsurf.png')
+        plate(outfits, f'{who} / {outfit}', image,
               (column * 395 + 20, row * 560 + 65, 370, 510))
 outfits.save(OUT / 'outfits-contact.png')
 
@@ -99,14 +116,14 @@ gait.save(OUT / 'gait-registration-contact.png')
 
 # Every outfit needs the same motion review; everyday-only sheets concealed
 # shorts hems, cap edges and water-shoe fragments in earlier art passes.
-all_gaits = Image.new('RGB', (1800, 2570), '#f1eadf')
-ImageDraw.Draw(all_gaits).text((16, 12), 'ALL OUTFITS / idle, eight actual compiled steps, complete seated cell', fill='#453d37')
+all_gaits = Image.new('RGB', (1080, 1940), '#f1eadf')
+ImageDraw.Draw(all_gaits).text((16, 12), 'SHIPPED WALKING OUTFITS / five unique gait poses and complete seated cell', fill='#453d37')
 for person, who in enumerate(['nur', 'enrico']):
-    for outfit_index, outfit in enumerate(['everyday', 'city', 'active', 'water']):
+    for outfit_index, outfit in enumerate(['everyday', 'city', 'active']):
         name = who if outfit == 'everyday' else f'{who}-{outfit}'
-        row = person * 4 + outfit_index
-        for index in range(10):
-            x, y = index * 179 + 5, row * 315 + 45
+        row = person * 3 + outfit_index
+        for column, index in enumerate([0, 2, 3, 6, 7, 9]):
+            x, y = column * 179 + 5, row * 315 + 45
             background = checker((176, 256))
             image = pose(f'characters/{name}.png', index).resize((176, 256), Image.Resampling.NEAREST)
             background.paste(image, (0, 0), image)
@@ -120,11 +137,12 @@ all_gaits.save(OUT / 'all-outfit-gaits.png')
 # These are display copies only; the compiler preserves every source byte.
 event_names = ['supporting-yingruo', 'supporting-flora', 'supporting-namrata',
                'supporting-friso', 'meal-nur', 'meal-enrico', 'meal-yugo',
-               'meal-family', 'placement']
-events = Image.new('RGB', (1600, 2760), '#f1eadf')
+               'meal-family', 'meal-family-steal', 'couch-gaming', 'enrico-reading', 'icecream-holding',
+               'enrico-arrival', 'enrico-belay', 'enrico-timelapse', 'canoe-capsize']
+events = Image.new('RGB', (1600, len(event_names) * 300 + 60), '#f1eadf')
 ImageDraw.Draw(events).text((20, 14), 'SCRIPTED POSES / whole drawings; reference drafts, Friso placeholder', fill='#453d37')
 for row, name in enumerate(event_names):
-    image = Image.open(ASSETS / f'characters/{name}.png').convert('RGBA')
+    image = Image.open(active_file(f'characters/{name}.png')).convert('RGBA')
     plate(events, name, image, (20, 65 + row * 300, 1560, 265))
 events.save(OUT / 'scripted-character-contact.png')
 

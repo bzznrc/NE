@@ -1,0 +1,274 @@
+﻿/** V2 browser story acceptance. Only real pointer/keyboard input controls the game;
+ * diagnostics are read-only and storage fixtures live in an isolated browser. */
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import vm from 'node:vm';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { readMasterScriptSource } from '../scripts/script-source.mjs';
+import { bundle } from '../scripts/build-portable.mjs';
+
+const base = new URL(process.env.NE_URL ?? 'http://127.0.0.1:5173/');base.searchParams.delete('review');
+const host = process.env.NE_HOST_KIND === 'portable' ? 'portable' : process.env.NE_HOST_KIND ?? (base.port==='4173'?'production':'developer');
+const output = process.env.NE_V2_STORY_OUTPUT ?? `tests/results/v2/${host}/story`;
+const dimensions=(process.env.NE_V2_STORY_VIEWPORT??'1672x941').split('x').map(Number);
+assert.ok(dimensions.length===2&&dimensions.every(value=>Number.isInteger(value)&&value>=320));
+const viewport={width:dimensions[0],height:dimensions[1]};
+const requested=process.env.NE_V2_STORY_SCENES?.split(',');
+const artifactBytes=host==='portable'?await fs.readFile(fileURLToPath(base)):null;
+const portableArtifact=artifactBytes?{bytes:artifactBytes.length,sha256:createHash('sha256').update(artifactBytes).digest('hex')}:undefined;
+await fs.mkdir(output,{recursive:true});
+const {document:master,sourceHash}=readMasterScriptSource();
+const {assets:runtimeAssets}=vm.runInNewContext(bundle('src/content/scenes.ts'));
+const atlasModule=vm.runInNewContext(bundle('src/actors/atlasLayout.ts'));
+const atlasLayout={columns:atlasModule.ATLAS_COLUMNS,cellWidth:atlasModule.ATLAS_CELL_WIDTH,
+ cellHeight:atlasModule.ATLAS_CELL_HEIGHT,density:atlasModule.ATLAS_DENSITY,logicalToPacked:[...atlasModule.LOGICAL_TO_PACKED]};
+const {READING_ART:readingArt}=vm.runInNewContext(bundle('src/actors/ReadingAppearance.ts'));
+const {activityContactScale}=vm.runInNewContext(bundle('src/content/scaleProfiles.ts'));
+const {ICECREAM_ART:icecreamArt}=vm.runInNewContext(bundle('src/actors/IcecreamAppearance.ts'));
+const sources=master.acts.flatMap(act=>act.scenes);
+if(requested)assert.ok(requested.every(id=>sources.some(scene=>scene.runtime_id===id)));
+const checks=[],errors=[],missing=[],screenshots=[],recordings=[],sections=[],seenFrames={timelapse:new Set(),reading:new Set(),sushi:new Set()};
+const drawPages=[],collectedPages=new Set();
+const browser=await launchBrowser();
+const context=await browser.newContext({viewport,deviceScaleFactor:1});
+// Freeze each page's loaded developer modules while other work continues.
+// The game still loads from Vite; its development reload client is test-only noise.
+await context.routeWebSocket('**',socket=>{socket.onMessage(()=>{});});
+let activePage;
+function check(name,condition,detail){checks.push({name,pass:!!condition,...(detail===undefined?{}:{detail})});console.log(`${condition?'PASS':'FAIL'} ${name}`);assert.ok(condition,name);}
+const state=page=>page.evaluate(()=>window.__NE__?.snapshot());
+const normalize=text=>text.replace(/\s+/gu,' ').trim();
+await context.addInitScript(({assets,atlas,icecream})=>{
+ const stem=path=>path.replace(/^\/+/, '').replace(/\.(?:png|webp)$/i,'');
+ const byPath=new Map();for(const [id,path]of Object.entries(assets)){const key=stem(path);const ids=byPath.get(key)??[];ids.push(id);byPath.set(key,ids);}
+ const imageNames=new WeakMap();
+ const identify=image=>{
+  if(imageNames.has(image))return imageNames.get(image);
+  const src=image.src??'';let ids=[],file=null;
+  if(src.startsWith('data:')){ids=Object.entries(window.NE_ASSETS??{}).filter(([,value])=>value===src).map(([id])=>id);file=ids.length?assets[ids[0]]:'@embedded-unregistered';}
+  else if(src){file=new URL(src,location.href).pathname.replace(/^\/+/, '');ids=byPath.get(stem(file))??[];}
+  const name={assetIds:ids,assetId:ids[0]??(src?'@unregistered-image':'@canvas'),file};imageNames.set(image,name);return name;
+ };
+ const protagonistIds=new Set(['nur','enrico','nur-city','enrico-city','nur-active','enrico-active','nur-water','enrico-water']);
+ window.__v2AssetDrawTrace=new Map();window.__v2FrameContext={};window.__v2CurrentImageDraws=[];
+ window.__v2FrameNumber=0;window.__v2IcecreamQueued=-1;window.__v2IcecreamHeld=null;window.__v2IcecreamPaintSamples=[];
+ window.__v2Paint=[];
+ window.__v2TextBounds=[];
+ window.__v2SushiFrames=[];
+ window.__v2TimelapseFrames=[];
+ window.__v2ReadingFrames=[];
+ window.__v2PaintHistory=[];
+ const clear=CanvasRenderingContext2D.prototype.clearRect,fill=CanvasRenderingContext2D.prototype.fillText,draw=CanvasRenderingContext2D.prototype.drawImage;
+ CanvasRenderingContext2D.prototype.clearRect=function(...args){if(this.canvas.width===1672&&args[0]===0&&args[1]===0){
+  if(window.__v2Paint.length){window.__v2PaintHistory.push({text:window.__v2Paint.join(' '),bounds:window.__v2TextBounds});if(window.__v2PaintHistory.length>240)window.__v2PaintHistory.shift();}
+  window.__v2Paint=[];window.__v2TextBounds=[];
+  window.__v2CurrentImageDraws=[];window.__v2FrameNumber++;
+  const snapshot=window.__NE__?.snapshot();window.__v2FrameContext=snapshot?{scene:snapshot.scene,flowIndex:snapshot.storyFlowIndex,
+   section:snapshot.script.currentSectionId,beat:snapshot.script.currentBeatIndex,mode:snapshot.mode,
+   activity:snapshot.timing?.kind??null,reading:snapshot.scriptPresentation.readingPhase??null,
+   timelapse:snapshot.scriptPresentation.timelapse?.active?snapshot.scriptPresentation.timelapse.frame:null,
+   meal:snapshot.scriptPresentation.meal.phase,icecream:snapshot.scriptPresentation.icecream}:{};
+ }return clear.apply(this,args);};
+ CanvasRenderingContext2D.prototype.fillText=function(text,...args){
+  if(this.canvas.width===1672){
+   window.__v2Paint.push(String(text));
+   const metric=this.measureText(text),m=this.getTransform(),x=args[0],y=args[1],offset=this.textAlign==='center'?metric.width/2:['right','end'].includes(this.textAlign)?metric.width:0;
+   window.__v2TextBounds.push({text:String(text),font:this.font,left:m.a*(x-offset)+m.e,right:m.a*(x-offset+metric.width)+m.e,top:m.d*(y-(metric.actualBoundingBoxAscent??parseFloat(this.font)))+m.f,bottom:m.d*(y+(metric.actualBoundingBoxDescent??0))+m.f});
+  }
+  return fill.call(this,text,...args);
+ };
+ CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+  const result=draw.call(this,image,...args);
+  if(this.canvas.width!==1672)return result;
+  const name=identify(image),matrix=this.getTransform(),source=args.length===8?args.slice(0,4):[0,0,image.width,image.height];
+  const destination=args.length===8?args.slice(4):args.length===4?args:[args[0],args[1],image.width,image.height];
+  const transform={a:matrix.a,b:matrix.b,c:matrix.c,d:matrix.d,e:matrix.e,f:matrix.f};
+  const context={...window.__v2FrameContext};
+  const column=protagonistIds.has(name.assetId)&&args.length===8?source[0]/(atlas.cellWidth*image.height/atlas.cellHeight):null;
+  const record={...name,imageSize:[image.width,image.height],source,destination,matrix:transform,context,
+   ...(column===null?{}:{physicalColumn:column,possibleLogicalFrames:atlas.logicalToPacked.flatMap((packed,index)=>packed===column?[index]:[])}),draws:1};
+  const traceKey=JSON.stringify([name.assetId,source,destination,transform,context]);
+  const previous=window.__v2AssetDrawTrace.get(traceKey);if(previous)previous.draws++;else window.__v2AssetDrawTrace.set(traceKey,record);
+  window.__v2CurrentImageDraws.push(record);
+  if(name.assetIds.includes(icecream.asset)&&window.__v2IcecreamQueued!==window.__v2FrameNumber){
+   window.__v2IcecreamQueued=window.__v2FrameNumber;
+   queueMicrotask(()=>{
+    const bodies=window.__v2CurrentImageDraws.filter(draw=>draw.assetIds.includes(icecream.asset));
+    const ordinary=window.__v2CurrentImageDraws.filter(draw=>draw.assetIds.some(id=>protagonistIds.has(id)));
+    window.__v2IcecreamPaintSamples.push({context,bodies:bodies.map(draw=>({source:draw.source,matrix:draw.matrix})),ordinaryBodyCount:ordinary.length});
+    if(!window.__v2IcecreamHeld){const snapshot=window.__NE__.snapshot();window.__v2IcecreamHeld={png:this.canvas.toDataURL('image/png').split(',')[1],player:snapshot.player,companion:snapshot.companion,actorCount:snapshot.actorCount};}
+   });
+  }
+  const capture=(bucket,frame)=>{if(!bucket.some(item=>item.frame===frame)){const item={frame,assetId:name.assetId,source,matrix:transform,png:null};bucket.push(item);queueMicrotask(()=>item.png=this.canvas.toDataURL('image/png').split(',')[1]);}};
+  if(args.length===8&&name.assetIds.includes('mealFamilySteal')){
+   capture(window.__v2SushiFrames,Math.floor(args[0]/(image.width/3)));
+  }
+  if(args.length===8&&name.assetIds.includes('enricoTimelapse'))capture(window.__v2TimelapseFrames,[0,380,735,1084,1431,1780].indexOf(args[0]));
+  if(name.assetIds.includes('enricoReading')){
+   const snapshot=window.__NE__?.snapshot();
+   if(snapshot?.sequence==='book'&&snapshot.scriptPresentation.reading)capture(window.__v2ReadingFrames,snapshot.scriptPresentation.readingPhase);
+  }
+  return result;
+ };
+},{assets:runtimeAssets,atlas:atlasLayout,icecream:icecreamArt});
+async function collectDraws(page,sceneId,flowIndex){if(collectedPages.has(page)||page.isClosed())return;collectedPages.add(page);drawPages.push({sceneId,flowIndex,draws:await page.evaluate(()=>[...window.__v2AssetDrawTrace.values()])});}
+async function createPage(sceneId,flowIndex){
+ const page=await context.newPage();activePage=page;
+ page.on('pageerror',error=>errors.push(String(error)));
+ page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
+ page.on('response',response=>{if(response.status()>=400)missing.push({status:response.status(),url:response.url()});});
+ await page.addInitScript(fixture=>{if(!sessionStorage.getItem('v2-story-fixture')){localStorage.setItem('ne.v06',JSON.stringify(fixture));sessionStorage.setItem('v2-story-fixture','1');}},{version:6,sceneId,storyFlowIndex:flowIndex,visited:[],memories:['future-memory'],activityBests:{climb:4321},scenes:sceneId==='toya-farm'?{'toya-farm':{completedConversation:false,observations:['icecream']}}:{}});
+ await page.goto(base.href);await page.waitForFunction(({sceneId,flowIndex})=>{const s=window.__NE__?.snapshot();return s?.scene===sceneId&&s.storyFlowIndex===flowIndex&&!s.transitioning;},{sceneId,flowIndex},{timeout:20000});
+ return page;
+}
+async function capture(page,name){const file=`${output}/${name}.png`;await page.screenshot({path:file});screenshots.push(file);}
+async function captureRegion(page,name,rect){
+ const box=await page.locator('canvas').boundingBox(),x=Math.max(0,rect.x),y=Math.max(0,rect.y);
+ const right=Math.min(1672,rect.x+rect.w),bottom=Math.min(941,rect.y+rect.h),file=`${output}/${name}.png`;
+ await page.screenshot({path:file,clip:{x:box.x+x*box.width/1672,y:box.y+y*box.height/941,width:(right-x)*box.width/1672,height:(bottom-y)*box.height/941}});screenshots.push(file);
+}
+async function click(page,point){const box=await page.locator('canvas').boundingBox();assert.ok(box);await page.mouse.click(box.x+point.x*box.width/1672,box.y+point.y*box.height/941);}
+async function startMovie(page){await page.evaluate(()=>{
+ const canvas=document.querySelector('canvas'),stream=canvas.captureStream(24),chunks=[],recorder=new MediaRecorder(stream,{mimeType:'video/webm'});
+ window.__v2Movie={recorder,ready:new Promise(resolve=>{recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};recorder.onstop=()=>{stream.getTracks().forEach(track=>track.stop());const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(new Blob(chunks,{type:'video/webm'}));};})};recorder.start();
+});}
+async function finishMovie(page,name){
+ const encoded=await page.evaluate(()=>{window.__v2Movie.recorder.stop();return window.__v2Movie.ready;});const bytes=Buffer.from(encoded,'base64'),file=`${output}/${name}.webm`;await fs.writeFile(file,bytes);check(`${name}: actual canvas motion recording`,bytes.length>10000);
+ await page.keyboard.press('j');const review=await context.newPage();
+ const film=await review.evaluate(async encoded=>{
+  const video=document.createElement('video');video.muted=true;video.src='data:video/webm;base64,'+encoded;
+  await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=reject;});
+  if(!Number.isFinite(video.duration)){video.currentTime=1e10;await new Promise(resolve=>video.onseeked=resolve);}
+  const canvas=document.createElement('canvas');canvas.width=1338;canvas.height=1200;const c=canvas.getContext('2d');c.fillStyle='#252023';c.fillRect(0,0,1338,1200);
+  for(const [index,fraction] of [.08,.24,.4,.56,.72,.88].entries()){
+   const time=Math.max(.01,Math.min(video.duration-.03,video.duration*fraction));video.currentTime=time;await new Promise(resolve=>video.onseeked=resolve);
+   const x=index%2*669,y=Math.floor(index/2)*400;c.drawImage(video,x,y,669,376);c.fillStyle='#f8f1e7';c.font='17px Segoe UI';c.fillText(`${time.toFixed(2)}s / actual V2 event`,x+12,y+394);
+  }
+  return canvas.toDataURL('image/png').split(',')[1];
+ },encoded);
+ const strip=`${output}/${name}-filmstrip.png`;await fs.writeFile(strip,Buffer.from(film,'base64'));recordings.push({file,bytes:bytes.length,filmstrip:strip});await review.close();await page.bringToFront();await page.keyboard.press('Escape');
+}
+async function play(page,scene,section){
+ if(scene.runtime_id==='toya-farm'){
+  await page.waitForFunction(()=>window.__v2CurrentImageDraws.length>0);
+  check('Legacy ice-cream observation does not create held cones on arrival',!(await state(page)).scriptPresentation.icecream&&!(await page.evaluate(()=>window.__v2CurrentImageDraws.some(draw=>draw.assetIds.includes('icecreamHolding')))));
+ }
+ const before=await state(page),target=before.interactions.find(item=>item.sequence===section.id);
+ const hidden=['wip','tbd'].includes(section.review_status)||section.beats.some(beat=>beat.action==='memory-photo');
+ if(hidden){check(`${scene.runtime_id}/${section.id}: unapproved/pending content has no interaction marker`,!target);sections.push({sceneId:scene.runtime_id,sectionId:section.id,availability:'pending-no-marker',speech:[]});return;}
+ check(`${scene.runtime_id}/${section.id}: one visible source interaction`,!!target&&target.enabled);
+ await click(page,target.marker);
+ await page.waitForFunction(id=>{const s=window.__NE__?.snapshot();return s?.script.currentSectionId===id||s?.script.completedSectionIds.includes(id);},section.id,{timeout:25000});
+ const expected=section.beats.filter(beat=>beat.type==='dialogue').map(({speaker,text,delivery})=>({speaker,text,...(delivery?{delivery}:{})}));
+ const speech=[],seenBeats=new Set();let until=Date.now()+65000;
+ while(Date.now()<until){
+  const s=await state(page);
+  if(!s.script.currentSectionId&&s.script.completedSectionIds.includes(section.id))break;
+  const line=s.script.currentLine;
+  if(line){
+   if(!seenBeats.has(s.script.currentBeatIndex)){
+    const next=expected[speech.length];assert.deepEqual(line,next,`${scene.runtime_id}/${section.id} exact speech`);speech.push(line);seenBeats.add(s.script.currentBeatIndex);
+    const evidence=async()=>page.evaluate(text=>{const normal=value=>value.replace(/\s+/gu,' ').trim();return [...window.__v2PaintHistory,{text:window.__v2Paint.join(' '),bounds:window.__v2TextBounds}].findLast(frame=>normal(frame.bounds.filter(item=>item.top>600).map(item=>item.text).join(' ')).includes(normal(text)));},line.text);
+    let painted=await evidence();
+    if(!painted){await page.keyboard.press('e');await page.waitForTimeout(70);painted=await evidence();}
+    check(`${scene.runtime_id}/${section.id} beat ${s.script.currentBeatIndex}: exact speech paints`,!!painted);
+    const bounds=painted.bounds;
+    const overflow=bounds.filter(item=>item.left<0||item.right>1672||item.top<0||item.bottom>941);
+    check(`${scene.runtime_id}/${section.id} beat ${s.script.currentBeatIndex}: painted text fits ${viewport.width}x${viewport.height}`,overflow.length===0,overflow);
+    if(requested&&((section.id==='birthday'&&line.speaker==='Paul')||line.delivery==='via translator'))await capture(page,`${scene.runtime_id}-${section.id}-responsive-${speech.length}`);
+    if(section.id==='birthday'&&line.speaker==='Paul')await capture(page,`party-paul-${speech.length}`);
+    if(scene.runtime_id==='castle-top-rope')await capture(page,`castle-${section.id}-${speech.length}`);
+    if(section.id==='carbonara-heat')await capture(page,'turin-carbonara-reaction');
+    if(section.id==='games'&&speech.length===1)await capture(page,'vonder-games-couch');
+    const after=await state(page);
+    if(after.script.currentSectionId===section.id&&after.script.currentBeatIndex===s.script.currentBeatIndex)await page.keyboard.press('e');
+   }else{await page.keyboard.press('e');}
+  }else await page.waitForTimeout(45);
+ }
+ const final=await state(page);check(`${scene.runtime_id}/${section.id}: completes with exact ordered speech`,final.script.completedSectionIds.includes(section.id)&&JSON.stringify(speech)===JSON.stringify(expected));
+ if(scene.runtime_id==='toya-farm'){
+  const paint=await page.evaluate(()=>({samples:window.__v2IcecreamPaintSamples,held:window.__v2IcecreamHeld}));
+  const expected=Object.values(icecreamArt.poses).map(pose=>[pose.x,0,icecreamArt.width,icecreamArt.height]).sort((a,b)=>a[0]-b[0]);
+  check('Ice-cream direction paints exactly two complete bodies and no empty-handed duplicates',paint.samples.length>0&&paint.samples.every(sample=>sample.bodies.length===2&&sample.ordinaryBodyCount===0&&JSON.stringify(sample.bodies.map(body=>body.source).sort((a,b)=>a[0]-b[0]))===JSON.stringify(expected)));
+  const file=`${output}/toya-icecream-held.png`;await fs.writeFile(file,Buffer.from(paint.held.png,'base64'));screenshots.push(file);
+  await fs.writeFile(`${output}/icecream-paint.json`,JSON.stringify({samples:paint.samples,actors:{player:paint.held.player,companion:paint.held.companion}},null,2));
+  for(const actor of [paint.held.player,...(paint.held.actorCount>1?[paint.held.companion]:[])]){
+   const k=activityContactScale('toya-farm','floor',actor.y),rect={x:actor.x-80*k,y:actor.y-150*k,w:160*k,h:130*k};
+   const encoded=await page.evaluate(async({png,rect})=>{const image=new Image();image.src='data:image/png;base64,'+png;await image.decode();const canvas=document.createElement('canvas');canvas.width=Math.ceil(rect.w);canvas.height=Math.ceil(rect.h);canvas.getContext('2d').drawImage(image,rect.x,rect.y,rect.w,rect.h,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/png').split(',')[1];},{png:paint.held.png,rect});
+   const path=`${output}/toya-icecream-${actor.id}-held-grip.png`;await fs.writeFile(path,Buffer.from(encoded,'base64'));screenshots.push(path);
+  }
+  await page.waitForTimeout(100);
+  check('Finishing the ice cream restores empty-handed exploration',!final.scriptPresentation.icecream&&!(await page.evaluate(()=>window.__v2CurrentImageDraws.some(draw=>draw.assetIds.includes('icecreamHolding')))));
+ }
+ if(section.id==='sushi'){
+  const painted=await page.evaluate(()=>window.__v2SushiFrames);
+  for(const item of painted){seenFrames.sushi.add(item.frame);const file=`${output}/osaka-sushi-steal-${item.frame}.png`;await fs.writeFile(file,Buffer.from(item.png,'base64'));if(!screenshots.includes(file))screenshots.push(file);}
+  check('Osaka: every sushi pose is an actual complete sheet draw',JSON.stringify(painted.map(item=>item.frame))===JSON.stringify([0,1,2]));
+ }
+ if(section.id==='visit'||section.id==='book'){
+  const isBook=section.id==='book',painted=await page.evaluate(isBook=>isBook?window.__v2ReadingFrames:window.__v2TimelapseFrames,isBook);
+  for(const item of painted){seenFrames[isBook?'reading':'timelapse'].add(item.frame);const file=`${output}/${isBook?'long-walk-book-':'turin-timelapse-frame-'}${item.frame}.png`;await fs.writeFile(file,Buffer.from(item.png,'base64'));if(!screenshots.includes(file))screenshots.push(file);}
+  check(`${isBook?'Long Walk':'Turin'}: all authored poses are actual complete sheet draws`,JSON.stringify(painted.map(item=>item.frame))===JSON.stringify(isBook?['opening','reading','closing']:[0,1,2,3,4,5]));
+  if(isBook)check('Reading phases draw the correct whole closed/open illustrations',painted.every(item=>{
+   const expected=readingArt.frames[item.frame==='reading'?1:0].source;return JSON.stringify(item.source)===JSON.stringify([expected.x,expected.y,expected.w,expected.h]);
+  }));
+ }
+ const ledger=final.script.directionLedger.filter(item=>item.sectionId===section.id),directions=section.beats.filter(beat=>beat.type==='direction');
+ check(`${scene.runtime_id}/${section.id}: preserves all ordered stage directions`,JSON.stringify(ledger.map(item=>item.text))===JSON.stringify(directions.map(beat=>beat.text)));
+ check(`${scene.runtime_id}/${section.id}: preserves existing memory IDs`,JSON.stringify(final.memories)===JSON.stringify(['future-memory']));
+ sections.push({sceneId:scene.runtime_id,sectionId:section.id,availability:'played',speech,directions:ledger});
+ await page.waitForTimeout(100);await capture(page,`post-${scene.runtime_id}-${section.id}`);
+ if(scene.runtime_id==='toya-lake'){
+  const s=await state(page),k=activityContactScale('toya-lake','boat',s.player.y);
+  await captureRegion(page,'toya-canoe-paddle-grips',{x:s.player.x-160*k,y:s.player.y-150*k,w:320*k,h:120*k});
+ }
+ if(scene.runtime_id==='toya-farm'){
+  const s=await state(page);for(const actor of [s.player,...(s.actorCount>1?[s.companion]:[])]){
+   const k=activityContactScale('toya-farm','floor',actor.y);await captureRegion(page,`toya-icecream-${actor.id}-grip`,{x:actor.x-80*k,y:actor.y-135*k,w:160*k,h:120*k});
+  }
+  await collectDraws(page,scene.runtime_id,final.storyFlowIndex);collectedPages.delete(page);
+  await page.reload();await page.waitForFunction(()=>window.__NE__?.snapshot().scene==='toya-farm'&&window.__v2CurrentImageDraws.length>0);
+  check('Reloaded legacy ice-cream observation preserves progress without held cones',(await state(page)).observations.includes('icecream')&&!(await state(page)).scriptPresentation.icecream&&!(await page.evaluate(()=>window.__v2CurrentImageDraws.some(draw=>draw.assetIds.includes('icecreamHolding')))));
+  await capture(page,'toya-farm-reloaded-empty-hands');
+ }
+ if(final.timing){await page.keyboard.press('x');await page.waitForTimeout(120);check(`${scene.runtime_id}/${section.id}: optional activity exits freely`,!(await state(page)).timing);}
+}
+try{
+ for(const [flowIndex,step] of master.story_flow.entries()){
+  if(step.type!=='scene')continue;
+  if(requested&&!requested.includes(step.runtime_id))continue;
+  const scene=sources.find(scene=>scene.runtime_id===step.runtime_id),page=await createPage(step.runtime_id,flowIndex);
+  await capture(page,`${String(flowIndex).padStart(2,'0')}-${step.runtime_id}-arrival`);
+  const focused=['turin-apartment','windsor-long-walk','osaka-sushi','vonder-common','castle-top-rope'].includes(step.runtime_id);
+  if(focused)await startMovie(page);
+  for(const id of step.sections)await play(page,scene,scene.sections.find(section=>section.id===id));
+  if(focused)await finishMovie(page,step.runtime_id+'-staged-story');
+  await collectDraws(page,step.runtime_id,flowIndex);
+  await page.close();
+ }
+ check('Every requested setting/source section renders in the actual browser',new Set(sections.map(item=>item.sceneId)).size===(requested?.length??17)&&sections.length===(requested?sources.filter(scene=>requested.includes(scene.runtime_id)).reduce((count,scene)=>count+scene.sections.length,0):28));
+ if(!requested||requested.includes('turin-apartment'))check('Turin paints all six authored timelapse frames',JSON.stringify([...seenFrames.timelapse])===JSON.stringify([0,1,2,3,4,5]));
+ if(!requested||requested.includes('windsor-long-walk'))check('Silent book paints opening, reading and closing',JSON.stringify([...seenFrames.reading])===JSON.stringify(['opening','reading','closing']));
+ if(!requested||requested.includes('osaka-sushi'))check('Osaka paints all three complete coordinated sushi-steal poses',JSON.stringify([...seenFrames.sushi])===JSON.stringify([0,1,2]));
+ const allDraws=drawPages.flatMap(page=>page.draws);
+ check('All actual image draws resolve to runtime asset IDs',allDraws.every(draw=>draw.assetId!=='@unregistered-image'));
+ if(!requested)check('Water walking atlases are never drawn in the full source traversal',!allDraws.some(draw=>draw.assetIds.some(id=>['nur-water','enrico-water'].includes(id))));
+ check('No browser script errors or missing assets',errors.length===0&&missing.length===0,{errors,missing});
+}catch(error){
+ checks.push({name:'Browser story traversal',pass:false,error:String(error)});console.error(error);process.exitCode=1;
+ if(activePage&&!activePage.isClosed()){
+  try{await activePage.waitForFunction(()=>!!window.__NE__,undefined,{timeout:10000});await capture(activePage,'failure');await fs.writeFile(`${output}/failure-state.json`,JSON.stringify(await state(activePage)??null,null,2));}
+  catch(e){console.error('Could not inspect failed browser state:',String(e));}
+ }
+}finally{
+ if(activePage&&!activePage.isClosed())try{const current=await state(activePage);await collectDraws(activePage,current?.scene??'failure',current?.storyFlowIndex??-1);}catch{}
+ const actualDraws=drawPages.flatMap(page=>page.draws),observedAssetIds=[...new Set(actualDraws.flatMap(draw=>draw.assetIds))].sort();
+ const drawTrace={host,url:base.href,sourceHash,scope:requested??'all17-source-flow',atlasLayout,assetFiles:runtimeAssets,
+  observedAssetIds,declaredButNeverDrawn:Object.keys(runtimeAssets).filter(id=>!observedAssetIds.includes(id)),
+  totalDraws:actualDraws.reduce((sum,draw)=>sum+draw.draws,0),uniqueDrawRecords:actualDraws.length,pages:drawPages};
+ await fs.writeFile(`${output}/draw-assets.json`,JSON.stringify(drawTrace,null,2));
+ await fs.writeFile(`${output}/story-report.json`,JSON.stringify({host,url:base.href,viewport,requestedScenes:requested,portableArtifact,sourceHash,total:checks.length,passed:checks.filter(item=>item.pass).length,sections,frameEvidence:Object.fromEntries(Object.entries(seenFrames).map(([key,value])=>[key,[...value]])),checks,errors,missing,screenshots,recordings},null,2));
+ await browser.close();
+}

@@ -1,50 +1,39 @@
-# Current location inventory - v0.9
+# V2 locations and story flow
 
-**17 playable settings** in six thematic worlds. This file and the registry
-`src/content/scenes.ts` define the existing scene inventory and stable runtime IDs.
-All dialogue and scripted scenes come only from `src/content/story-script.yaml`;
-older script notes do not override it. Source beats are integrated in every
-setting; remaining staging/art gaps are listed in SCRIPT_INTEGRATION.md.
+The sole route authority is `story_flow` in
+[`story-script-v2.yaml`](../src/content/story-script-v2.yaml).
+There are **17 maps and 18 scene visits**, plus one non-explorable interlude.
+`journey.ts` derives the route and Journey list directly from that data.
+Every known place remains freely accessible; optional activities never gate travel.
 
-| # | Country / city | Setting | Scene ID |
-|---:|---|---|---|
-| 1 | Italy / Modena | Piazza della Pomposa and Goblet's outdoor tables | modena-2019 |
-| 2 | UK / Windsor | Town centre, shopping arch and High Street | windsor-town |
-| 3 | UK / Windsor | The Long Walk | windsor-long-walk |
-| 4 | Italy / Turin | Square below the apartment | turin-square |
-| 5 | Italy / Turin | Nur and Giulia's apartment, including the glass dining table | turin-apartment |
-| 6 | UK / London | Wembley: Olympic Way | wembley-olympic-way |
-| 7 | UK / London | Vonder apartment | vonder-apartment |
-| 8 | UK / London | Vonder common room | vonder-common |
-| 9 | UK / London | Castle garden / exterior | castle-garden |
-| 10 | UK / London | Castle indoor top-rope hall | castle-top-rope |
-| 11 | Japan / Tokyo | Night street | tokyo-night |
-| 12 | Japan / Osaka | Wooden sushi restaurant / seated meal | osaka-sushi |
-| 13 | Japan / Toya | Lake / canoeing | toya-lake |
-| 14 | Japan / Toya | Ice-cream shop grounds / festival park | toya-farm |
-| 15 | Netherlands / Amsterdam | Generic canal street | amsterdam-canal |
-| 16 | Netherlands / Amsterdam | Apartment: living / dining / kitchen | amsterdam-apartment |
-| 17 | Spain / Tenerife | Beach and sea: Nur surfing, Enrico windsurfing | tenerife-coast |
+| Visit | Existing setting | Stable scene ID |
+| --- | --- | --- |
+| 1 | Modena / Goblet | modena-2019 |
+| 2 | Windsor town | windsor-town |
+| 3 | The Long Walk | windsor-long-walk |
+| 4 | Turin square | turin-square |
+| 5 | Turin apartment | turin-apartment |
+| 6 | Wembley / Olympic Way | wembley-olympic-way |
+| 7 | Vonder apartment / gaming | vonder-apartment |
+| 8 | Vonder common room / birthday | vonder-common |
+| 9 | Castle garden | castle-garden |
+| 10 | Castle top-rope hall | castle-top-rope |
+| 11 | Tokyo night streets | tokyo-night |
+| 12 | Osaka sushi restaurant | osaka-sushi |
+| 13 | Lake Toya / canoe | toya-lake |
+| 14 | Lake Hill Farm | toya-farm |
+| 15 | Vonder apartment / Barilla revisit | vonder-apartment |
+| 16 | Tenerife beach and sea | tenerife-coast |
+| ? | Uniqlo phone call / black screen | interlude, no map ID |
+| 17 | Amsterdam canal | amsterdam-canal |
+| 18 | Amsterdam apartment | amsterdam-apartment |
 
-Amsterdam's kitchen is not an extra scene. Tenerife's land and water phases share
-one setting. Goblet's table and piazza share one setting. Revisit years will reuse
-existing settings rather than automatically create new maps.
+Vonder's first visit exposes gaming; its later visit exposes Barilla. Optional
+schema-6 `storyFlowIndex` distinguishes them on reload. Journey lists the same
+apartment twice, identifying the later June 2026 visit. The flow deliberately
+places June's Barilla callback after August's Japan chapter, as authored.
 
-The table numbers identify the existing registry inventory, not master-script
-scene numbers or a new chronology. The master numbers Tenerife 15 and Amsterdam
-16–17; existing Journey access preserves Tenerife's optional branch from the
-canal. `src/content/journey.ts` owns that provisional navigation order. The YAML's
-`runtime_id` bindings preserve both inventories without making Tenerife mandatory
-or silently rearranging authored beats. SCRIPT_INTEGRATION.md lists every binding.
-
-## Fixed location scope
-
-The latest user says these could be all. Freeze on 17 pending review; don't
-silently build more. Vignola/family, a Windsor apartment/office and a London pub
-were earlier ideas, NOT current playable settings or automatic additions.
-Sicily, Sardinia, other trips, concerts and friendships can be photo/interaction
-content. The user can explicitly reopen a location decision later.
-
-The Turin square name remains neutral pending the user's confirmation. The Castle
-is the London climbing centre, never Windsor Castle. The Amsterdam apartment is
-the new home's photo reference, not the earlier Vonder apartment.
+Tenerife has two separate optional sport markers in one setting. Leaving it
+forward plays Uniqlo and transitions to Amsterdam without requiring either sport.
+Returning from Amsterdam goes directly to Tenerife. Loading during the interlude
+replays the source call safely. No new map, memory ID or travel reward is created.

@@ -1,11 +1,20 @@
+> Current story/gameplay authority: [V2 implementation](V2_IMPLEMENTATION.md) and
+> [story-script-v2.yaml](../src/content/story-script-v2.yaml). Earlier route,
+> dialogue and timing-activity descriptions below are historical where superseded.
+
 # Human scale: one calibration, measured against the illustration
+
+The latest [declutter pass](DECLUTTER_PASS.md) retires the Amsterdam placement
+staging described historically below. Its floor calibration is unchanged. The
+new Long Walk reading body uses the existing city seated registration and floor
+scale, with an explicit bench seat/approach in ReadingAppearance.ts.
 
 Current navigation/camera refinements are documented in
 [ART_REFINEMENT.md](ART_REFINEMENT.md), [UI/exploration notes](ART_REFINEMENT_UI.md)
 and [Castle notes](ART_REFINEMENT_CASTLE.md). Amsterdam now has a connected
 foreground promenade; the historical six-pixel lane below is superseded.
-The Castle camera is fixed over a dedicated native-resolution registered crop
-of the same corrected wall. World/contact/identity scale calculations stay the same.
+The Castle camera samples a registered rectangle directly from the room's wall
+texture. Both views draw the same holds at the same world coordinates.
 
 `src/systems/SceneScale.ts` is the only scale calculation. Each scene supplies
 one `SceneCalibration` in `src/content/scaleProfiles.ts`. Floor, seated and water

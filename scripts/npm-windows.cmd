@@ -8,6 +8,7 @@ if errorlevel 1 (
   )
   set "PATH=%~dp0..\.tools\node-v22.23.5-win-x64;%PATH%"
 )
+if exist "%~dp0..\.tools\python-v2\python.exe" set "PATH=%~dp0..\.tools\python-v2;%PATH%"
 pushd "%~dp0.."
 call npm.cmd run "%~1"
 set "NE_EXIT=%ERRORLEVEL%"

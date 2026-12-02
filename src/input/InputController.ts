@@ -1,8 +1,8 @@
 ﻿import type { Game } from '../core/Game';
 import { GAME_NAME } from '../core/identity';
 import { inRect, type Point } from '../core/types';
-import { LIVE_UI, JOURNEY_UI, journeyRows, clampJourneyScroll, clampMemoryScroll, interactionAt } from '../ui/Interface';
-import { activityActionAt } from '../render/ActivityStage';
+import { LIVE_UI, JOURNEY_UI, journeyRows, clampJourneyScroll, interactionAt } from '../ui/Interface';
+import { activityActionAt, activityPointer } from '../render/ActivityStage';
 
 /** One explicit input context. A timing key never leaks into movement, and all
  * listeners are released with their host. Pointer coordinates stay in world units. */
@@ -12,7 +12,7 @@ export class InputController {
 
   constructor(readonly game: Game, readonly canvas: HTMLCanvasElement) {
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-label', `${GAME_NAME}. Arrows or WASD to walk, E to interact. J or Escape opens Journey. M opens this place’s memories. In Journey use up/down to select and Enter to visit. Page Up/Down scroll the memory. T toggles test access.`);
+    canvas.setAttribute('aria-label', `${GAME_NAME}. Arrows or WASD to walk, E to interact. The left and right edge arrows visit the previous and next place. J, M or Escape opens Journey. In Journey use up/down to select a place and Enter to visit. Page Up/Down moves five places. T toggles the session Test control.`);
     this.on(window, 'keydown', (event: KeyboardEvent) => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'F3', 'F4', 'Tab', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) event.preventDefault();
       this.withFocus(() => game.keyDown(event.key, event.repeat, event.timeStamp));
@@ -33,22 +33,19 @@ export class InputController {
       const point = this.point(event);
       const menu = game.state.mode === 'journey';
       const interfaceHit = menu
-        ? Object.values(JOURNEY_UI).some(rect => inRect(point, rect))
-        : game.state.mode === 'ending' ? inRect(point, LIVE_UI.back) || inRect(point, LIVE_UI.continue)
+        ? [JOURNEY_UI.test, JOURNEY_UI.close, JOURNEY_UI.visit].some(rect => inRect(point, rect))
+          || inRect(point, JOURNEY_UI.roster) && journeyRows(game.journey.scrollY).some(row => inRect(point, row.rect))
         : inRect(point, LIVE_UI.journey) || (!!game.scriptAction && inRect(point, LIVE_UI.scriptAction)) || (game.state.mode === 'dialogue' && inRect(point, LIVE_UI.dialogue)) || !!activityActionAt(game, point);
-      const hotspot = game.state.mode === 'world' && !game.timing && !!interactionAt(game, point);
-      canvas.style.cursor = interfaceHit || hotspot ? 'pointer' : !menu && game.nav.walkable(point) ? 'crosshair' : 'default';
+      const hotspot = interactionAt(game, point);
+      canvas.style.cursor = hotspot?.enabled === false ? 'default' : interfaceHit || hotspot ? 'pointer'
+        : !menu && game.state.mode === 'world' && !game.timing && game.nav.walkable(point) ? 'crosshair' : 'default';
     });
     this.on(canvas, 'wheel', (event: WheelEvent) => {
       if (game.state.mode !== 'journey') return;
       event.preventDefault();
       const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 24 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? JOURNEY_UI.roster.h : 1;
-      if (inRect(this.point(event), JOURNEY_UI.detail)) {
-        game.journey.memoryScrollY = clampMemoryScroll(game, game.journey.memoryScrollY + event.deltaY * unit);
-      } else {
-        game.journey.scrollY = clampJourneyScroll(game.journey.scrollY + event.deltaY * unit);
-        game.journey.revealSelection = false;
-      }
+      game.journey.scrollY = clampJourneyScroll(game.journey.scrollY + event.deltaY * unit);
+      game.journey.revealSelection = false;
     }, { passive: false });
   }
 
@@ -76,25 +73,23 @@ export class InputController {
     const g = this.game, state = g.state;
     if (g.isTransitioning) return;
     if (state.mode === 'journey') { this.journeyClick(point); return; }
-    if (state.mode === 'ending') {
-      if (inRect(point, LIVE_UI.back)) g.returnToSquare();
-      if (inRect(point, LIVE_UI.continue)) g.travel(g.content.nextScene ?? 'windsor-town');
-      return;
-    }
     if (inRect(point, LIVE_UI.journey)) { g.openJourney(); return; }
     if (g.scriptAction && inRect(point, LIVE_UI.scriptAction)) { g.action(); return; }
     if (state.mode === 'dialogue') {
       if (inRect(point, LIVE_UI.dialogue)) g.advance();
       return;
     }
-    const activityAction = activityActionAt(g, point);
-    if (activityAction) {
-      if (activityAction === 'remember') g.activate('sea-memory');
-      else g.activityAction(activityAction);
+    const hit = interactionAt(g, point);
+    if (hit?.id === '@previous' || hit?.id === '@next') {
+      if (hit.enabled) g.activate(hit.id);
       return;
     }
-    if (g.timing) return;
-    const hit = interactionAt(g, point);
+    const activityAction = activityActionAt(g, point);
+    if (activityAction) {
+      g.activityAction(activityAction);
+      return;
+    }
+    if (g.timing) { activityPointer(g, point); return; }
     g.navigate(point, hit?.id);
   }
 
@@ -103,11 +98,9 @@ export class InputController {
     if (inRect(point, JOURNEY_UI.test)) { g.toggleTestMode(); return; }
     if (inRect(point, JOURNEY_UI.close)) { g.closeJourney(); return; }
     if (inRect(point, JOURNEY_UI.visit)) { g.visitJourneyScene(); return; }
-    if (inRect(point, JOURNEY_UI.previousMemory)) { g.memoryPage(-1); return; }
-    if (inRect(point, JOURNEY_UI.nextMemory)) { g.memoryPage(1); return; }
     if (inRect(point, JOURNEY_UI.roster)) {
       const row = journeyRows(g.journey.scrollY).find(row => inRect(point, row.rect));
-      if (row) g.selectJourneyScene(row.stop.sceneId);
+      if (row) g.selectJourneyScene(row.stop.sceneId, row.stop.flowIndex);
     }
   }
 

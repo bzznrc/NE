@@ -6,7 +6,7 @@ import { arrivalSnapshot } from './ArrivalAppearance';
 
 export type SupportingCharacterId = 'yingruo' | 'flora' | 'namrata' | 'friso'
   | 'yingruo-belayer' | 'graduate-1' | 'graduate-2' | 'graduate-3'
-  | 'yugo' | 'natsumi' | 'naru';
+  | 'yugo' | 'natsumi' | 'naru' | 'ollie' | 'sophie' | 'jonathan' | 'paul' | 'french-group';
 export type SupportingPose = 'idle' | 'walking' | 'seated' | 'gesturing' | 'hanging' | 'squatting' | 'belaying' | 'cooking';
 export type SupportingExpression = 'neutral' | 'speaking' | 'concentrating' | 'worried' | 'reassuring' | 'looking-down';
 export type ContactPin = 'feet' | 'pelvis' | 'harness' | 'guideHand' | 'brakeHand' | 'gestureHand' | 'tool' | 'head'
@@ -87,6 +87,11 @@ export const supportingCharacters: Record<SupportingCharacterId, SupportingChara
   'graduate-1': pending('graduate-1', 'Graduate'),
   'graduate-2': pending('graduate-2', 'Graduate'),
   'graduate-3': pending('graduate-3', 'Graduate'),
+  ollie: pending('ollie', 'Ollie'),
+  sophie: pending('sophie', 'Sophie'),
+  jonathan: pending('jonathan', 'Jonathan'),
+  paul: pending('paul', 'Paul'),
+  'french-group': pending('french-group', 'French group'),
   yugo: {
     ...pending('yugo', 'Yugo'), adultHeight: 222,
     referenceStatus: 'existing-approved-art', artStatus: 'reference-draft',
@@ -204,6 +209,12 @@ export function createSupportingPresentation(sceneId: string): SupportingPresent
       actor('graduate-1', 1438, 476, 'seated', 'floor', 'pelvis', 'left'),
       actor('graduate-2', 1546, 511, 'seated', 'floor', 'pelvis', 'left'),
       actor('graduate-3', 1544, 582, 'seated', 'floor', 'pelvis', 'left')];
+  } else if (sceneId === 'vonder-common') {
+    // Positions, cues and stable identities are ready for supplied references.
+    // A pending person is never drawn by borrowing another guest's likeness.
+    state.actors = [actor('ollie', 560, 680, 'idle'), actor('sophie', 740, 670, 'idle'),
+      actor('jonathan', 1050, 665, 'idle'), actor('paul', 1300, 755, 'idle', 'floor', 'feet', 'left'),
+      actor('french-group', 1150, 650, 'idle')];
   }
   return state;
 }
@@ -262,6 +273,8 @@ export function cueSupporting(state: SupportingPresentation, cue: string, actorI
     case 'dinner': state.tableSeated = true; break;
     case 'arrival-bags': state.bags = true; state.tableSeated = false; state.arrivalVisible = true; state.bagsProgress = 0; break;
     case 'bags-down': state.bags = true; state.bagsProgress = 1; state.arrivalVisible = true; state.tableSeated = false; break;
+    case 'dramatic-entrance': change('paul', 'walking', 'speaking', 'left'); break;
+    case 'serious-stare': change('paul', 'idle', 'concentrating', 'left'); break;
     case 'section-end': state.tableSeated = false; state.arrivalVisible = false; state.speaker = null; break;
   }
 }
@@ -292,6 +305,7 @@ export function supportingCueStatus(state: SupportingPresentation, cue: string):
     'flora-squat': ['flora', 'namrata'], 'flora-look-down': ['flora'],
     carbonara: ['friso', 'graduate-1', 'graduate-2', 'graduate-3'],
     stir: ['friso'], 'eggs-off-heat': ['friso'], dinner: ['graduate-1', 'graduate-2', 'graduate-3'],
+    'dramatic-entrance': ['paul'], 'serious-stare': ['paul'],
   };
   if (cue === 'arrival-bags' || cue === 'bags-down') return { status: 'enacted' };
   const actorCues = ['shout', 'advise', 'react'];

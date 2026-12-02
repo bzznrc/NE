@@ -1,0 +1,25 @@
+{
+  "tool": "built-in imagegen",
+  "date": "2026-12-02",
+  "reference": "art-source/characters/likeness/seated.png",
+  "reference_role": "Existing complete everyday seated identities, outfits, proportions and pixel style",
+  "output": "couch-gaming.png",
+  "source_size": [1774, 887],
+  "runtime_size": [1190, 887],
+  "runtime_packing": {
+    "method": "Lossless adjacent packing of the two complete source rectangles; transparent outer margins and gap omitted, all retained pixels unchanged",
+    "nur": { "source": [0, 0, 600, 887], "seat_pin": [226, 636] },
+    "enrico": { "source": [600, 0, 590, 887], "seat_pin": [798, 642] }
+  },
+  "purpose": "Two complete static gaming poses with controllers, thumbs and curled gripping fingers integral to each illustration",
+  "registration": {
+    "source_to_logical": 0.24,
+    "per_frame_fitting": false,
+    "separate_controller_or_hand_layers": false,
+    "nur": { "source": [200, 0, 600, 887], "seat_pin_global": [426, 636], "world_seat": [850, 640] },
+    "enrico": { "source": [980, 0, 590, 887], "seat_pin_global": [1178, 642], "world_seat": [1070, 625] },
+    "floor_reference_y": 790,
+    "calibration": "Existing vonder-apartment SceneScale floor plane, applied once to the registered complete bodies"
+  },
+  "prompt": "Use case: identity-preserve. Asset type: transparent game sprite sheet with exactly TWO COMPLETE seated gaming characters, one horizontal row of two separated equal-size cells, left NUR and right ENRICO. Use ONLY the first-column everyday-clothes Nur and Enrico identities from the reference sheet; ignore all alternate outfits. Keep their exact familiar faces, glasses, hair, body proportions and restrained warm pixel-cluster illustration style. Nur: dark shoulder-length wavy hair, fine glasses, black sleeveless tank, dark cropped trousers, sandals. Enrico: short fair wavy brown hair, beard, dark glasses, rolled-sleeve light-blue Oxford shirt, brown trousers, dark shoes. Both sit relaxed facing RIGHT in the same three-quarter side perspective as the reference, toward a television offscreen to their right, with full heads, necks, torsos, two unbroken arms, hands, knees and shoes visible. Their pelvis sits at the same imaginary sofa-seat baseline. No sofa or chair is drawn. Enrico is proportionally a little taller than Nur, as in the reference. IMPORTANT NEW ACTION: each naturally HOLDS one small dark game controller in BOTH HANDS low above their lap. The ENTIRE body, connected forearms, hands, curled fingers, thumbs and held controller are ONE coherent finished illustration in each cell. Elbows relaxed near the body; forearms angle inward. Both palms cup the two controller grips; curved fingers visibly wrap underneath and around the grips. Thumbs rest on the controls facing the player. Correct orientation: controller top/button face tilts UP AND INWARD toward its own player's chest/eyes, AWAY from the camera; camera sees the gently shaded BACK/UNDERSIDE and curved grips, NOT a flat front-facing display of D-pad and face buttons. No button symbols facing the viewer. Small believable controller, approximately the width of the two holding hands together, convincingly foreshortened in the same right-facing perspective. Fingers are soft chunky pixel shapes, anatomically connected and natural; no splayed empty palms, no extra digits, no pasted controller sticker, no separate loose hands. All hands are newly illustrated as part of complete poses, not modified patches. Exactly one controller per person, two controllers total. Static relaxed posture, no animation variants. Transparent background, generous transparent margins between cells and around every body, aligned seated baseline, full feet, no props apart from controllers, no scenery, no text, no labels, no shadows outside bodies."
+}

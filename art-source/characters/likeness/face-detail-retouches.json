@@ -1,0 +1,23 @@
+{
+  "method": "Only registered pupil pixels from the built-in-imagegen eye reference are transferred into empty lens interiors. Original source silhouettes, alpha, faces, glasses, head/body geometry and every registration pin stay intact. Existing illustrated eyes, opaque sunglasses and rear views are preserved.",
+  "eyeReference": "eye-retouch-reference.png",
+  "pupilCrop": [313, 84, 319, 95],
+  "pupilDarkLimit": [150, 110, 85],
+  "targets": {
+    "walking-source.png": [[311,85,6,11],[688,85,6,11],[1065,85,6,11],[1442,84,6,11],[306,525,6,12],[681,525,6,12],[1056,525,6,12],[1431,525,6,12]],
+    "seated.png": [[300,92,6,11],[688,92,6,11],[1078,92,6,11],[1468,92,6,11],[286,526,6,12],[677,526,6,12],[1064,526,6,12],[1460,526,6,12]],
+    "couch-gaming.png": [[505,199,9,18],[1258,171,10,19]],
+    "water.png": [[604,184,9,18],[1562,157,9,17,0,true]],
+    "canoe.png": [[664,171,10,21],[1338,165,10,21]],
+    "meal-enrico.png": [[383,190,10,22],[1063,190,10,22],[1788,190,10,22]],
+    "enrico-arrival.png": [[307,190,7,15],[804,233,7,14],[1280,318,7,14],[1676,190,7,15]],
+    "enrico-timelapse.png": [[244,160,6,13]],
+    "enrico-belay.png": [[510,269,10,20,-13]],
+    "icecream-holding.png": [[563,205,8,17],[993,151,8,17]]
+  },
+  "bookReference": "enrico-reading-three-panel-reference.png",
+  "bookTarget": "enrico-reading-pair.png",
+  "bookReferenceQuad": [[1559,307],[1583,307],[1566,398],[1545,398]],
+  "bookSpineMask": [[1560,307],[1575,307],[1544,390],[1531,390]],
+  "bookMethod": "The generated distinct spine pigment is registered inside the original narrow book spine only. Original front/back cover silhouettes, page edges, finger grips, both full bodies and original alpha remain exact."
+}

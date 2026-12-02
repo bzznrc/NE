@@ -1,16 +1,6 @@
 import type { Game } from '../core/Game';
 import { coastParking } from '../activities/settings';
 
-/** Bottom/table contact pins, shared by interaction movement and prop rendering.
- * The existing walking polygon remains the authority for the actor's feet. */
-export const UNPACKING_CONTACTS = {
-    approach: { x: 790, y: 900 },
-    keepsakes: [{ x: 650, y: 787 }, { x: 665, y: 810 }, { x: 685, y: 820 }],
-    photograph: { x: 685, y: 787 },
-    frameWidth: 28,
-    frameHeight: 24,
-} as const;
-
 /** The existing bounded water presentation, separate from script wording. */
 export function startWaterRide(game: Game, phase: 'surf' | 'windsurf'): void {
     const config = game.content.coast;

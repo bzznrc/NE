@@ -9,7 +9,7 @@ export interface Rect extends Point {
 export type Direction = 'left' | 'right';
 export type ActorPose = 'idle' | 'walk' | 'sit';
 export type Stage = 'arrive' | 'take-seat' | 'seating' | 'conversation' | 'together' | 'leaving' | 'complete' | 'exploring';
-export type Mode = 'world' | 'dialogue' | 'ending' | 'journey';
+export type Mode = 'world' | 'dialogue' | 'journey';
 export interface Actor extends Point {
     readonly id: 'nur' | 'enrico';
     direction: Direction;
@@ -33,12 +33,14 @@ export interface ScriptBeatStaging {
     duration_ms?: number;
 }
 export interface ScriptDialogueBeat extends DialogueLine { type: 'dialogue'; stage?: ScriptBeatStaging }
+export type ScriptValue = string | number | boolean | ScriptValue[] | { [key: string]: ScriptValue };
+export type ReviewStatus = 'approved' | 'provisional' | 'wip' | 'tbd';
 export interface ScriptDirectionBeat {
     type: 'direction';
     text: string;
     optional?: boolean;
     action?: string;
-    action_options?: Record<string, string | number | boolean>;
+    action_options?: Record<string, ScriptValue>;
 }
 export type ScriptBeat = ScriptDialogueBeat | ScriptDirectionBeat;
 export interface ScriptSection {
@@ -48,6 +50,10 @@ export interface ScriptSection {
     interactions: string[];
     memory_ids: string[];
     beats: ScriptBeat[];
+    review_status?: ReviewStatus;
+    gameplay?: Record<string, ScriptValue>;
+    gameplay_note?: string;
+    narrative_timing?: string;
 }
 export interface RuntimeScript {
     id: string;
@@ -55,8 +61,24 @@ export interface RuntimeScript {
     number: number;
     title: string;
     sections: ScriptSection[];
+    activity_completion?: {
+        kind: 'platformer' | 'climb';
+        dialogue?: DialogueLine;
+    };
+    gameplay?: Record<string, ScriptValue>;
+    gameplay_note?: string;
 }
 export interface ScriptAct { id: string; title: string; scenes: RuntimeScript[] }
+export type ScriptFlowStep = { type: 'scene'; runtime_id: string; sections: string[]; visit?: string; note?: string }
+    | { type: 'interlude'; id: string };
+export interface ScriptInterlude {
+    id: string;
+    title: string;
+    kind: string;
+    review_status: ReviewStatus;
+    introduction: string;
+    beats: ScriptBeat[];
+}
 export interface ScriptDocument {
     schema: string;
     title: string;
@@ -66,6 +88,9 @@ export interface ScriptDocument {
     fields: Record<string, string>;
     acts: ScriptAct[];
     editorial_notes: string[];
+    story_flow: ScriptFlowStep[];
+    interludes: ScriptInterlude[];
+    revision: string;
 }
 export interface DirectionRecord {
     sectionId: string;
@@ -80,22 +105,13 @@ export interface ScriptPresentation {
     beers: boolean;
     phone: boolean;
     icecream: boolean;
-    boxes: boolean;
-    photo: boolean;
-    keepsakes: number;
+    reading: boolean;
+    readingPhase?: 'opening' | 'reading' | 'closing';
+    readingElapsedMs?: number;
+    sushiSteal?: { elapsedMs: number; durationMs: number };
+    timelapse?: { frame: number; elapsedMs: number; durationMs: number; active: boolean };
     scriptedPaddling: boolean;
     meal: { phase: MealPhase; elapsedMs: number; durationMs: number; speaker: string };
-    placement: {
-        phase: 'idle' | 'approach' | 'placing';
-        kind: 'keepsake' | 'photo';
-        actor: Actor['id'];
-        index: number;
-        elapsedMs: number;
-        durationMs: number;
-        from: Point;
-        to: Point;
-    };
-    boxesUnpacked: number;
     bags: boolean;
     bagsProgress: number;
 }
@@ -177,7 +193,10 @@ export interface SaveData {
     memories: string[];
     scenes: Record<string, SceneProgress>;
     /** Optional additive schema6 field; old saves keep all existing progress. */
-    activityBests?: Partial<Record<import('../activities/TimingController').ActivityKind, number>>;
+    activityBests?: Partial<Record<import('../activities/types').ActivityKind, number>>;
+    /** V2 route position distinguishes two visits to the same Vonder setting. */
+    storyFlowIndex?: number;
+    completedInterludes?: string[];
 }
 export interface StoryScript {
     load?(g: import('./Game').Game): void;

@@ -26,8 +26,9 @@ style; scripts/build-cast.py is still the single character compiler.
 | art-source/characters/supporting/meal-yugo-pixel.png | Three meal/gesture poses | [Yugo meal prompt](../art-source/characters/supporting/meal-yugo-pixel-production.json) |
 | art-source/characters/supporting/meal-family-pixel.png | Three coordinated Natsumi/Naru meal/phone/care drawings | [Family prompt](../art-source/characters/supporting/meal-family-pixel-production.json) |
 | art-source/characters/supporting/placement-pixel.png | Four complete reaching bodies | [Placement prompt](../art-source/characters/supporting/placement-pixel-production.json) |
-| art-source/environments/castle-interior-registered-v1.png | Corrected hall, including exact downsample of close-up | [Castle prompts and registration](../art-source/environments/castle-refinement-production.json) |
-| art-source/environments/castle-closeup-v1.png | Native-resolution central wall crop | [Castle prompts and registration](../art-source/environments/castle-refinement-production.json) |
+| art-source/environments/castle-interior-sparse-v2.png | Current sparse hall; same texture supplies the exact activity crop | [Castle sparse edit and registration](../art-source/environments/castle-sparse-production.json) |
+| art-source/environments/castle-interior-registered-v1.png | Historical dense hall, including downsample of former close-up | [Earlier Castle prompts and registration](../art-source/environments/castle-refinement-production.json) |
+| art-source/environments/castle-closeup-v1.png | Historical separate wall crop; no longer shipped | [Earlier Castle prompts and registration](../art-source/environments/castle-refinement-production.json) |
 
 Runtime artwork is compiled into public/assets/characters, public/assets/ui,
 public/assets/japan, public/assets/final-places and public/assets/places.

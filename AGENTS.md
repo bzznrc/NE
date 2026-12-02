@@ -1,4 +1,64 @@
+# Current V2 and visual handoff - 2 December 2026
+
+Latest follow-up adds the book spine and small pupil details in the existing
+cast sheets. The one Castle wall texture supplies both the wide view and the
+activity crop. Shared route coordinates register the holds in both views.
+Successful Castle and Vonder activities fade back to the same room. Their V2
+`activity_completion` entries own the settings and Enrico's exact climb line.
+Vonder shows the seated gaming poses until a player moves or interacts.
+
+Current visual coverage: complete seated gaming grips, closed/open book poses,
+and transient whole-body ice-cream poses. Do not restore separate controller,
+book or cone overlays on empty hands. Canoe paddles draw behind the complete
+craft/people illustration so fingers occlude shafts. The free climbing model
+uses fixed 3D bones, tapered contours, depth-bending knees/elbows and timed
+single-limb reaches with planted supports. Match the shared cast palette.
+
+Six floor atlases store six unique drawings each. Actor animation still has its
+existing ten logical states/eight-step cadence through actors/atlasLayout.ts.
+Water sports use their complete contextual illustrations, with no unused
+water-walking sheets. content/runtimeImageFormats.ts selects measured lossless
+runtime files; docs/RUNTIME_ASSETS.json lists the actual paths. Vite and portable
+ship the same registered assets only. Preserve source PNGs and exact prompts;
+see docs/VISUAL_ASSET_AUDIT.md and docs/V2_ART_SOURCES.md.
+
+Latest explicit user direction and `src/content/story-script-v2.yaml` supersede
+historical gameplay/script instructions below. V2 is the only live script.
+Preserve its exact dialogue, review statuses, gameplay decisions, story_flow and
+interludes. Keep 17 maps, stable scene/memory IDs, schema6 and freely accessible
+navigation. Vonder has an initial gaming visit and a later Barilla revisit after
+Japan; Tenerife follows that revisit and leads into the non-explorable black-screen
+Uniqlo call, then Amsterdam. `journey.ts` derives this flow from YAML.
+
+Activities are now distinct physical mechanics: simultaneous WASD/arrows local
+cooperative platformer, four independently controlled climbing limbs with holds,
+balance and Enrico belaying, alternating A/L canoe momentum/repeat penalties/capsize,
+optional Nur surfing and separate Enrico windsurfing markers. Generic timing-cue
+activities are retired. Render actual player actions with consistent pixel art,
+connected anatomy and the shared SceneScale. The rear climbing body must meet
+actual limb contacts with connected anatomy, rather than fixed unrelated poses.
+
+No fabricated WIP/TBD writing, murder-mystery culprit/clues, final letter, missing
+photograph or missing friend likeness. Approved party dialogue and pending actor
+integration roles stay. Long Walk reading is silent and closes the book. Turin's
+six-frame timelapse, stove gag and Osaka sushi theft use registered whole sources.
+
+Read README, docs/LOCATIONS.md, docs/ARCHITECTURE.md, docs/SCRIPT_INTEGRATION.md,
+docs/V2_IMPLEMENTATION.md and the current top of docs/TEST_REPORT.md. Existing
+appearance/source/contact rules below apply where compatible with V2. Older
+route, spoken reading and timing-activity descriptions are historical.
+
+---
+
 # NE — current handoff
+
+Latest gameplay authority: `docs/DECLUTTER_PASS.md` (27 November 2026).
+No picture collecting, collection gallery, rewards or Amsterdam object-placement
+minigame. Keep legacy save IDs readable. Every setting has one fixed previous
+and next arrow in a single freely navigable route; Tenerife follows Vonder and
+precedes Castle. One authored dot binds one distinct conversation/action. The
+Long Walk bench has the approved Sapiens reading line in the master YAML.
+These instructions supersede older collection/progression/placement notes below.
 
 Current appearance brief: `docs/LIKENESS_PASS.md`; shared pixel style:
 `docs/ART_REFINEMENT.md`. The one `scripts/build-cast.py` selects
@@ -30,7 +90,7 @@ scriptSections/activityBests during this compatibility read.
 
 ## Authoritative story source
 
-`src/content/story-script.yaml` is the ONLY source for dialogue and scripted
+`src/content/story-script-v2.yaml` is the ONLY source for dialogue and scripted
 scenes in all 17 settings. All dialogue edits belong there. Preserve its exact
 wording, languages, punctuation, speakers, order, optional interactions, delivery
 notes and stage directions; do not add code-side translations, fallback speech or
@@ -39,9 +99,10 @@ notes cannot override it. Directions are nonspoken beats; enact them where
 supported and record unsupported staging explicitly, never turn them into speech.
 See docs/SCRIPT_INTEGRATION.md for bindings, implemented actions and unresolved gaps.
 
-The latest approved changes set Nur's party to January 2025 and make the Modena
-photograph the LAST Amsterdam placement. Spoken dialogue is unchanged. Preserve
-those explicit exceptions when comparing the original supplied Draft 2 document.
+The latest approved changes preserve the January 2025 party and add the Sapiens
+bench line. The 27 November declutter pass retires Amsterdam photo placement and
+uses one quiet home conversation, with the one approved Goblet recollection
+wording change. All other source beats remain exact. See source-preservation.json.
 
 ## Scripted friends and objects
 
@@ -58,11 +119,11 @@ bindings and positions but never invent visible people for them.
 
 Script direction actions and dialogue.stage metadata own event cues/timing.
 SupportingStage draws independent actors, fixed holds, ropes, stove and bags;
-MealAppearance and PlacementAppearance use whole registered poses. No fragmented
+MealAppearance and ReadingAppearance use whole registered poses. No fragmented
 limbs, body stretching, per-frame fitting or whole-image clothing recolours.
 Exactly one translation phone passes between adjacent Nur/Natsumi seats. Scene
 scale and identity height factors apply once; ropes use the actual pose contacts.
-Amsterdam uses safe approaches and measured palms, with short table releases.
+The Long Walk uses a safe bench approach and a complete illustrated reading pose.
 
 `scripts/script-source.mjs` strictly parses/validates YAML at BUILD TIME for both
 Vite and the portable builder. Do not add a runtime parser or generated dialogue
@@ -79,9 +140,9 @@ activityBests. Never wipe old saves or infer new script completion from old rewa
 - Mark ordinary interactions with clear white rings (10/12 logical px radius).
   Travel uses literal < and >; activities use a ring with a central dot. Visible
   marks, pointer hits and actions share the same data; no invisible retired controls.
-- Journey contains places/memories, Go/Resume, Close and one small Test on/off.
-  Test (T in Journey) unlocks travel for this session only; it grants no memories,
-  rewards or story completion. Turning it off restores ordinary progression.
+- Journey contains places, Go/Resume, Close and one small Test on/off.
+  All known places are accessible in ordinary play. Test (T in Journey) remains
+  session-only and never changes story completion or legacy saved IDs.
   ?review=1 and ?review=scale remain developer shortcuts. Do not remove the toggle.
 - Text uses shared responsive measurement/wrapping. Long memory text scrolls;
   exact source-language dialogue and delivery notes must fit smaller windows too.
@@ -139,7 +200,8 @@ story event or add their equipment to the separate timing close-up.
 
 ## Preserve personal content
 
-Keep 17 settings, 18 memory IDs, dialogue/memory content and the relationship outcome.
+Keep 17 settings, legacy memory IDs, personal content and the relationship outcome.
+The latest authorised book/home edits belong in YAML; no new collection rewards.
 Schema 6 saves retain memories/visits/observations; never wipe them to simplify code.
 Nur surfs; Enrico windsurfs; Toya is canoeing. Castle is London's climbing centre.
 Vonder sofa blue; Amsterdam green leather+matching footstool; Turin glass table.
@@ -167,6 +229,6 @@ npm run dev: strict loopback 5173, preview 4173. F5 selects **NE — Edge** and 
 and readiness task. Stop only the managed server you own, never a random listener.
 Run npm run check, build, build:portable and actual localhost/portable browser
 routes. Inspect fresh images AND recordings, including all outfits/seating/sports.
-Current cast/motion evidence: tests/results/likeness, with exact artifact scope in
+Current cast/motion/interaction evidence: tests/results/declutter, with exact artifact scope in
 docs/TEST_REPORT.md. Earlier art-refinement/anatomy/climbing/activity/scale reports
 remain historical. Never present a test count as proof of aesthetic quality.

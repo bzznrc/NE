@@ -1,0 +1,12 @@
+{
+  "tool": "built-in imagegen",
+  "date": "2026-11-27",
+  "brief": "docs/DECLUTTER_PASS.md",
+  "prompt": "Use case: precise-object-edit. Repair only the visible rectangular copy/paste artifacts in this exact warm pixel-art Modena piazza background. Preserve the exact original 1672x941 composition, camera/perspective, architecture, all healthy painted crowds, Goblet sign and lettering, red canopy, wooden terrace boundary, cobblestone walk area, plants, clockless sky, lighting and fine pixel texture. No added people, UI, text, tables, chairs, foreground props or live protagonists. The upper LEFT building edge has obvious rectangular duplicated strips across approximately x0–340,y0–125: restore continuous plausible façade, aligned windows/shutters, drainpipes and edges with no pasted rectangle or repeated fragment. The upper RIGHT edge around x1360–1672,y0–145 has a large rectangular duplicated cornice/lamp fragment: reconstruct the continuous existing façade and roof/window edges there without the repeated floating lamp or cut-and-paste rectangle. Also blend any obvious rectangular cobblestone texture seams near x1120–1390,y735–820 into continuous perspective-consistent paving while keeping all healthy terrace rail and architectural edges exactly in place. All changes should be confined to these damaged patches. Retain the same healthy silhouettes and scene positions everywhere else, including all painted people. Do not repaint or redesign the whole location, do not simplify or blur it. Crisp, warm restrained pixel clusters matching the input. This is repair of a broken background, not a new composition. Output opaque PNG, original framing and resolution.",
+  "reference": "public/assets/modena/pomposa-backdrop.png (before repair)",
+  "selectedSource": "art-source/environments/modena-backdrop-repaired-v1.png",
+  "runtime": "public/assets/modena/pomposa-backdrop.png",
+  "generatedPath": "C:/Users/UHVZ/.codex/generated_images/01a218df-2060-7d10-b637-0f8a9f68e4a0/exec-3672ce16-dcaa-4053-9f25-0859d21ee18b.png",
+  "transparentBackground": false,
+  "photosBundled": false
+}

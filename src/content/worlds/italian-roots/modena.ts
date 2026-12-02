@@ -4,7 +4,7 @@ export const assets:Record<string,string>={
  bollardFront:'assets/modena/bollard-front.png',backdrop:'assets/modena/pomposa-backdrop.png',flowers:'assets/modena/foreground-flowers.png',terrace:'assets/modena/terrace-foreground.png',
  table:'assets/modena/table.png',chair:'assets/modena/chair.png',chairRight:'assets/modena/chair-right.png',
  nur:'assets/characters/nur.png',enrico:'assets/characters/enrico.png',
- nurPortrait:'assets/ui/nur-portrait.png',enricoPortrait:'assets/ui/enrico-portrait.png',panel:'assets/ui/panel.png',memory:'assets/memories/modena-placeholder.png'
+ nurPortrait:'assets/ui/nur-portrait.png',enricoPortrait:'assets/ui/enrico-portrait.png'
 };
 /** Coordinates are world-space feet; art and collisions are independent. */
 export const modena:LocationDefinition={
@@ -27,11 +27,8 @@ export const modena:LocationDefinition={
  ],
  interactions:[
   {id:'enrico',label:'Say ciao to Enrico',position:{x:930,y:789},radius:145,hit:{x:903,y:548,w:133,h:238},action:'greet'},
-  {id:'table',label:'Sit outside together',position:{x:866,y:784},radius:93,hit:{x:832,y:615,w:299,h:123},action:'sit'},
-  {id:'board',label:'Read the Goblet chalkboard',position:{x:194,y:753},radius:97,hit:{x:30,y:551,w:130,h:153},action:'board'},
-  {id:'piazza',label:'Take in the evening',position:{x:707,y:701},radius:80,hit:{x:655,y:635,w:100,h:85},action:'piazza'},
-  {id:'weekend',label:'Talk about the weekend',position:{x:1178,y:810},radius:100,hit:{x:1135,y:765,w:93,h:98},action:'weekend'},
-  {id:'exit',label:'Walk home together',position:{x:1295,y:855},radius:82,hit:{x:1240,y:745,w:118,h:145},marker:{x:1305,y:770},action:'leave'}
+  {id:'weekend',label:'Talk about the weekend',position:{x:1178,y:810},radius:100,hit:{x:1193,y:733,w:54,h:54},marker:{x:1220,y:760},action:'weekend'},
+  {id:'exit',label:'Walk home together',position:{x:1295,y:855},radius:82,hit:{x:1278,y:743,w:54,h:54},marker:{x:1305,y:770},action:'leave'}
  ],
  spawn:{x:340,y:850},companionSpawn:{x:966,y:786},
  seats:{nur:{x:874,y:729},enrico:{x:1067,y:729}},

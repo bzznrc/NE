@@ -1,4 +1,12 @@
+> Current story/gameplay authority: [V2 implementation](V2_IMPLEMENTATION.md) and
+> [story-script-v2.yaml](../src/content/story-script-v2.yaml). Earlier route,
+> dialogue and timing-activity descriptions below are historical where superseded.
+
 # Art direction
+
+Current declutter/navigation and environment-repair authority:
+[DECLUTTER_PASS.md](DECLUTTER_PASS.md). Photo collection and Amsterdam placement
+props are retired; the Long Walk uses one complete illustrated reading pose.
 
 Latest hair, glasses, wardrobe and helmet direction:
 [LIKENESS_PASS.md](LIKENESS_PASS.md), with versioned sources and exact prompts in
@@ -93,8 +101,8 @@ drawing is an explicitly authorised placeholder pending his reference photograph
 unnamed Graduates and Yingruo's belayer remain invisible artwork-pending roles.
 
 Complete Osaka upper-body poses sit behind the existing table foreground, with
-Naru drawn as a toddler sharing Natsumi's coordinated care pose. Whole reaching
-bodies handle Amsterdam objects; do not rotate walking arms or paste hand chips.
+Naru drawn as a toddler sharing Natsumi's coordinated care pose. The Long Walk uses a complete seated reading body; Amsterdam has no object-placement
+minigame. Do not rotate walking arms or paste hand chips.
 Use shared uniform scale and registered palms/pelvis/feet, not changing pose bounds.
 All new source sheets and exact built-in imagegen prompts are under
 art-source/characters/supporting. The supplied personal photos informed the

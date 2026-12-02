@@ -6,11 +6,11 @@ import { calibrationHeight } from '../systems/SceneScale';
 import { JapanStage } from './JapanStage';
 import { CoastStage } from './CoastStage';
 import { ActivityStage } from './ActivityStage';
-import { ScriptStage } from './ScriptStage';
 import { SupportingStage } from './SupportingStage';
-import { drawPlacementCharacter } from '../actors/PlacementAppearance';
+import { drawReadingCharacter } from '../actors/ReadingAppearance';
+import { drawIcecreamCharacter } from '../actors/IcecreamAppearance';
 import { Interface } from '../ui/Interface';
-import { interfaceTokens as theme } from '../ui/tokens';
+import { interfaceTokens as theme, uiText } from '../ui/tokens';
 import { scaleReviewActors } from '../platform/scaleReview';
 
 /** One layered scene renderer for both hosts. Content, actors and all interface
@@ -19,7 +19,6 @@ export class SceneRenderer {
   private readonly japan: JapanStage;
   private readonly coast: CoastStage;
   private readonly activity: ActivityStage;
-  private readonly script: ScriptStage;
   private readonly supporting: SupportingStage;
   private readonly ui: Interface;
 
@@ -27,7 +26,6 @@ export class SceneRenderer {
     this.japan = new JapanStage(ctx, assets, game);
     this.coast = new CoastStage(ctx, assets, game);
     this.activity = new ActivityStage(ctx, assets, game);
-    this.script = new ScriptStage(ctx, assets, game);
     this.supporting = new SupportingStage(ctx, assets, game);
     this.ui = new Interface(ctx, assets, game);
   }
@@ -38,9 +36,31 @@ export class SceneRenderer {
     c.globalAlpha = 1;
     c.imageSmoothingEnabled = false;
     c.clearRect(0, 0, location.width, location.height);
+    if (g.interlude) {
+      c.fillStyle = '#08090b'; c.fillRect(0, 0, location.width, location.height);
+      const call = g.interlude;
+      if (call.display) {
+        const shake = Math.sin(call.elapsedMs * .075) * 2.5;
+        c.save(); c.translate(836 + shake, 401);
+        c.strokeStyle = theme.muted; c.lineWidth = 3;
+        c.strokeRect(-20, -43, 40, 72);
+        c.fillStyle = theme.muted; c.fillRect(-6, 20, 12, 3);
+        c.globalAlpha = .35 + .2 * Math.sin(call.elapsedMs * .018);
+        for (const sign of [-1, 1]) {
+          c.beginPath(); c.arc(sign * 28, -6, 12, sign < 0 ? 2 : -1.1, sign < 0 ? 4.2 : 1.1); c.stroke();
+        }
+        c.restore();
+        uiText(c, call.display, 836, 501, 29, theme.ink, 'center');
+      }
+      this.ui.hud();
+      if (state.mode === 'dialogue') this.ui.dialogue();
+      if (state.mode === 'journey') this.ui.journey();
+      return;
+    }
     c.save();
     if (this.activity.activeClimbing) this.activity.applyCamera();
     if (!this.activity.background()) c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
+    this.activity.scenery();
     const staged = g.content.activity === 'seated-meal' || g.content.activity === 'canoe' || this.coast.active;
     if (staged) {
       this.japan.render();
@@ -52,11 +72,9 @@ export class SceneRenderer {
         depth: prop.depth,
         draw: () => c.drawImage(this.assets[prop.asset], prop.x, prop.y, prop.w, prop.h),
       }));
-      layers.push(...this.script.layers());
       layers.push(...this.supporting.layers());
       for (const actor of [...actors].reverse()) layers.push({ depth: actor.y, draw: () => this.actor(actor) });
       layers.sort((a, b) => a.depth - b.depth).forEach(layer => layer.draw());
-      this.japan.addHeldItems();
     }
     this.activity.world();
     this.lighting();
@@ -74,7 +92,6 @@ export class SceneRenderer {
       this.ui.dialogue();
       if (g.line?.delivery === 'via translator') this.japan.translator(g.line);
     }
-    if (state.mode === 'ending') this.ui.ending();
     if (state.mode === 'journey') this.ui.journey();
     if (state.debug && !this.activity.activeClimbing) this.debug();
     if (state.scaleGuide && state.mode === 'world' && !this.coast.active && !this.activity.activeClimbing) this.scaleStudy();
@@ -92,7 +109,8 @@ export class SceneRenderer {
   }
 
   private actor(actor: Actor): void {
-    if (drawPlacementCharacter(this.ctx, this.assets, actor, this.game.scriptPresentation.placement)) return;
+    if (drawReadingCharacter(this.ctx, this.assets, this.game, actor)) return;
+    if (drawIcecreamCharacter(this.ctx, this.assets, this.game, actor)) return;
     drawCharacter(this.ctx, this.assets, {
       who: actor.id as Protagonist,
       outfit: outfitForScene(this.game.location.id),

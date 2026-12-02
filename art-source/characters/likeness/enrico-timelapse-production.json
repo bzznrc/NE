@@ -1,0 +1,9 @@
+{
+  "tool": "built-in imagegen",
+  "date": "2026-12-01",
+  "reference": "enrico-arrival.png",
+  "output": "enrico-timelapse.png",
+  "purpose": "Six complete body illustrations for the authored March–September 2020 timelapse",
+  "registration": { "edges": [0,380,735,1084,1431,1780,2172], "footX": [235,587,934,1285,1632,1984], "baseline": 678, "uprightSourceHeight": 610, "scalePerFrame": false },
+  "prompt": "Use case: identity-preserve. Asset type: transparent game sprite sheet, SIX complete full-body drawings of the SAME Enrico from the supplied whole-body reference. Match the restrained warm pixel-cluster illustration, fine dark glasses, fair wavy brown hair, beard, proportions, light blue rolled-sleeve shirt, brown trousers and dark shoes EXACTLY. Create one horizontal row of six evenly spaced equal-size cells, ALL six figures standing relaxed upright in the same right-facing three-quarter pose, same scale, shoes aligned to one baseline, generous transparent margins, no props, no words, no scenery. The only gradual change from left to right: March to September lockdown hair/beard growth. Figure 1 has the reference short wavy hair and short neat beard. Figure 2 slightly fuller hair/beard. Figure 3 longer curls above ears and fuller beard. Figure 4 hair covers ear tops and beard longer. Figure 5 shaggy medium length hair touching collar and longer full beard. Figure 6 longer wavy hair at collar and full grown beard; still the same recognizable Enrico. Preserve complete unbroken head/neck/body in EVERY drawing. NOT pasted head patches. All hands relaxed by sides. Pixel-art clusters, restrained outline, unchanged garment and body shape. Transparent background, six distinct bodies fully visible, exactly one head two arms two legs per person. Do not copy the bending poses of reference; all six stand upright."
+}

@@ -1,7 +1,6 @@
-import type {Assets,DialogueLine,Actor} from '../core/types';
+import type {Assets,DialogueLine} from '../core/types';
 import type {Game} from '../core/Game';
-import {actorScale} from '../actors/Actor';
-import {CANOE_POSE} from '../actors/CharacterAppearance';
+import {CANOE_POSE,CANOE_CAPSIZE_POSE} from '../actors/CharacterAppearance';
 import {activityContactScale} from '../content/scaleProfiles';
 import {uiText,uiWrap,uiLines} from '../ui/tokens';
 import {scaleReviewActors} from '../platform/scaleReview';
@@ -30,9 +29,8 @@ export class JapanStage {
  private canoe():void {
   const c=this.c,g=this.g,p=scaleReviewActors(g)?.[0]??g.state.player,a=g.activity;
   const k=activityContactScale(g.location.id,'boat',p.y);
-  const timing=g.timing?.snapshot();
-  const moving=p.moving,flow=timing?.kind==='canoe'?timing.flow:0;
-  const stroke=timing?.kind==='canoe'?timing.stroke:0;
+  const timing=g.timing?.snapshot(),canoe=timing?.canoe;
+  const moving=p.moving,flow=canoe?Math.min(1,canoe.speed/3):0;
   c.save();c.translate(p.x,p.y);c.scale(p.direction==='left'?-k:k,k);
   c.imageSmoothingEnabled=false;
   const ripple=Math.sin(g.state.elapsed*1.5)*1.5;
@@ -42,26 +40,43 @@ export class JapanStage {
    const r=(i*17+(moving?(g.state.elapsed*(26+flow*34))%17:0));
    c.beginPath();c.ellipse(-20,4+r*.2,180+r,9+r*.13,0,.05,Math.PI-.05);c.stroke();
   }
-  c.translate(0,ripple);
+  if(canoe?.capsized){
+   // Dedicated complete water poses: both occupants are outside the overturned
+   // hull, with floating paddles. Never rotate the seated people with the boat.
+   const pose=CANOE_CAPSIZE_POSE,image=this.assets[pose.asset];
+   c.translate(0,ripple);
+   if(image)c.drawImage(image,-pose.pivotX,-pose.pivotY,pose.width,pose.width*pose.sourceHeight/pose.sourceWidth);
+   c.strokeStyle='rgba(243,254,255,.82)';c.lineWidth=2;
+   for(let i=0;i<6;i++){
+    const x=(i-2.5)*39,y=2+Math.sin(g.state.elapsed*9+i)*3;
+    c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y-7-Math.sin(i)*4);c.stroke();
+   }
+   c.restore();return;
+  }
+  const wobble=canoe?.wobble??0;
+  c.translate(0,ripple);c.rotate(wobble*.13);
   const boat=this.assets.canoe,pose=CANOE_POSE;
-  c.drawImage(boat,-pose.pivotX,-pose.pivotY,pose.width,pose.width*boat.height/boat.width);
   // Paddles rotate as rigid pieces around the same grips: no stretched arms.
   for(const [index,{x,y}] of pose.grips.entries()){
-   const key=timing?.lastKey;
-   const selected=key===(index===0?'left':'right')||key==='up'||key==='down';
    const scriptedStroke=g.scriptPresentation.scriptedPaddling&&!timing;
+   // The complete canoe drawing seats Nur at the left grip, Enrico at right.
+   const at=index===0?canoe?.strokes.nur??0:canoe?.strokes.enrico??0;
+   const stroke=at>0&&timing?Math.max(0,1-(timing.elapsedMs-(at-1))/500):0;
    const impulse=scriptedStroke
     ? .5+.5*Math.sin(g.state.elapsed*3+index*Math.PI)
-    : selected&&stroke>0?Math.sin((1-stroke)*Math.PI):0;
+    : stroke>0?Math.sin((1-stroke)*Math.PI):0;
    // A small stroke stays within the width of both painted fists; the shaft
    // remains threaded through the upper and lower grip throughout its arc.
-   c.save();c.translate(x,y);c.rotate(-.46+impulse*.10*(key==='down'?-.65:1));
+   c.save();c.translate(x,y);c.rotate(-.46+impulse*.16);
    c.drawImage(this.assets.paddle,-12,-4,24,132);c.restore();
    if(impulse>.25){
     c.strokeStyle='rgba(242,253,255,.8)';c.lineWidth=2;
     c.beginPath();c.ellipse(x+45-impulse*30,y+111,13+flow*5,4,0,0,Math.PI*2);c.stroke();
    }
   }
+  // The complete illustrated hands wrap the shaft. Draw the rigid paddles
+  // behind this drawing so fingers and the near hull provide real occlusion.
+  c.drawImage(boat,-pose.pivotX,-pose.pivotY,pose.width,pose.width*boat.height/boat.width);
   if(a.bees>0){
    const phase=g.state.elapsed*3;
    const bx=125+Math.sin(phase)*28,by=-147+Math.cos(phase*.7)*12;
@@ -78,16 +93,5 @@ export class JapanStage {
   c.beginPath();c.roundRect(375,265,300,365,19);c.fill();c.stroke();
   uiText(c,'Translation',525,309,18,'#d5c7b8','center');
   uiWrap(c,line.text,395,356,260,19,27,'#f8f1e7',uiLines(c,line.text,260,19).length);c.restore();
- }
- addHeldItems():void {
-  if(this.g.location.id!=='toya-farm'||(!this.g.scriptPresentation.icecream&&!this.g.state.observations.has('icecream')))return;
-  for(const a of this.g.actors){
-   const c=this.c,k=actorScale(a);c.save();c.translate(a.x,a.y);c.scale(a.direction==='left'?-k:k,k);
-   // Small hand prop; the original approved body and gait are unmodified.
-   c.translate(a.id==='nur'?-18:-23,a.id==='nur'?-74:-73);c.fillStyle='#c48c52';c.strokeStyle='#68483d';c.lineWidth=1;
-   c.beginPath();c.moveTo(-6,-7);c.lineTo(7,-7);c.lineTo(1,13);c.closePath();c.fill();c.stroke();
-   c.fillStyle='#fff0d1';c.beginPath();c.arc(0,-12,8,0,Math.PI*2);c.fill();c.stroke();
-   c.fillStyle='#fff7e7';c.beginPath();c.arc(-1,-19,5,0,Math.PI*2);c.fill();c.restore();
-  }
  }
 }

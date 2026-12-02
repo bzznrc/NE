@@ -8,6 +8,11 @@ import math
 import importlib.util
 
 ROOT = Path(__file__).resolve().parents[1]
+from runtime_images import runtime_path
+
+def open_art(path):
+    return Image.open(runtime_path(path))
+
 spec = importlib.util.spec_from_file_location('cast_compiler', ROOT / 'scripts/build-cast.py')
 compiler = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(compiler)
@@ -23,7 +28,8 @@ def check(name, value):
 
 
 def frame(image, index):
-    return image.crop((index * width, 0, (index + 1) * width, height))
+    physical = metadata['logicalToPacked'][index]
+    return image.crop((physical * width, 0, (physical + 1) * width, height))
 
 
 def changed_pixels(a, b):
@@ -49,10 +55,37 @@ def garment_fraction(image, box, predicate):
     return float(predicate(colors).mean()) if len(colors) else 0
 
 
+# Tiny approved artwork retouches must never change registered heads, bodies,
+# silhouettes or grips. Repeated gait frames inherit the one corrected source.
+details = json.loads(compiler.FACE_DETAIL_METADATA.read_text())
+for filename, targets in details['targets'].items():
+    original_detail = np.array(Image.open(compiler.SOURCE / filename).convert('RGBA'))
+    retouched_detail = np.array(compiler.retouched_source(compiler.SOURCE / filename))
+    difference = np.any(original_detail != retouched_detail, axis=2)
+    allowed = np.zeros(difference.shape, dtype=bool)
+    populated = []
+    for x, y, w, h, *_ in targets:
+        allowed[y:y + h, x:x + w] = True
+        populated.append(np.count_nonzero(difference[y:y + h, x:x + w]) >= 20)
+    check(f'{filename}: every missing near eye is visible inside its registered lens only',
+          all(populated) and not np.any(difference & ~allowed)
+          and np.array_equal(original_detail[:, :, 3], retouched_detail[:, :, 3]))
+book_original = np.array(Image.open(compiler.SOURCE / details['bookTarget']).convert('RGBA'))
+book_detail = np.array(compiler.retouched_source(compiler.SOURCE / details['bookTarget']))
+book_mask = Image.new('L', (book_original.shape[1], book_original.shape[0]))
+ImageDraw.Draw(book_mask).polygon([tuple(point) for point in details['bookSpineMask']], fill=255)
+book_difference = np.any(book_original != book_detail, axis=2)
+check('Reading book: distinct third spine panel preserves every original grip, page, body and alpha pixel',
+      np.count_nonzero(book_difference) > 500
+      and not np.any(book_difference & (np.array(book_mask) == 0))
+      and np.array_equal(book_original[:, :, 3], book_detail[:, :, 3]))
+
+
 if compiler.SOURCE_FAMILY == 'likeness':
-    idle = {(who, outfit): frame(Image.open(ROOT / 'public/assets/characters' /
+    idle = {(who, outfit): frame(open_art(ROOT / 'public/assets/characters' /
         (f'{who}.png' if outfit == 'everyday' else f'{who}-{outfit}.png')).convert('RGBA'), 0)
-        for who in compiler.HEIGHT for outfit in compiler.OUTFITS}
+        for who in compiler.HEIGHT for outfit in compiler.RUNTIME_OUTFITS}
+    source_water = compiler.wardrobe()
     cool = lambda rgb: (rgb[:, 2] >= rgb[:, 0]) & (rgb[:, 1] >= rgb[:, 0])
     neutral = lambda rgb: rgb.max(axis=1) - rgb.min(axis=1) < 35
     muted_cool = lambda rgb: neutral(rgb) & (rgb[:, 2] >= rgb[:, 0] - 8) & (rgb[:, 1] <= rgb[:, 2] + 8)
@@ -68,19 +101,19 @@ if compiler.SOURCE_FAMILY == 'likeness':
               garment_fraction(idle[who, 'city'], (62, 125, 78, 158), muted_cool) > .75)
         check(f'{who}: sport top uses broad neutral grey values',
               garment_fraction(idle[who, 'active'], (65, 130, 104, 160), neutral) > .75)
-        check(f'{who}: waterwear uses coordinated charcoal and grey cloth',
-              garment_fraction(idle[who, 'water'], (65, 130, 105, 165),
+        check(f'{who}: retained water source uses coordinated charcoal and grey cloth',
+              garment_fraction(source_water[who, 'water'], (65, 130, 105, 165),
                   lambda rgb: neutral(rgb) & (rgb.max(axis=1) < 110)) > .65)
 
 
 for who in ['nur', 'enrico']:
-    original = Image.open(ROOT / f'public/assets/characters/{who}.png').convert('RGBA')
+    original = open_art(ROOT / f'public/assets/characters/{who}.png').convert('RGBA')
     original_idle = frame(original, 0)
     head_end = 100 if who == 'nur' else 87
-    for outfit in ['city', 'active', 'water']:
-        image = Image.open(ROOT / f'public/assets/characters/{who}-{outfit}.png').convert('RGBA')
+    for outfit in ['city', 'active']:
+        image = open_art(ROOT / f'public/assets/characters/{who}-{outfit}.png').convert('RGBA')
         frames = [frame(image, index) for index in range(10)]
-        check(f'{who}/{outfit}: common dense atlas dimensions', image.size == original.size == (3520, 512))
+        check(f'{who}/{outfit}: common dense atlas dimensions', image.size == original.size == (width * metadata['columns'], height))
         check(f'{who}/{outfit}: all poses keep transparent cell margins', all(
             (lambda box: box and box[0] > 0 and box[1] > 0 and box[2] < width and box[3] < height)(pose.getchannel('A').getbbox())
             for pose in frames))
@@ -99,22 +132,8 @@ for who in ['nur', 'enrico']:
         check(f'{who}/{outfit}: clothing has a distinct silhouette, not a whole-image tint',
               changed_pixels(frames[0].getchannel('A').convert('RGBA'), original_idle.getchannel('A').convert('RGBA'))
               > width * height * .005)
-    rear = Image.open(ROOT / f'public/assets/characters/{who}-climb-rear.png').convert('RGBA')
-    rear_frames = [rear.crop((index % 4 * width, index // 4 * height,
-                             (index % 4 + 1) * width, (index // 4 + 1) * height)) for index in range(8)]
-    check(f'{who}: dedicated complete rear-view climbing frames use the dense registered cell',
-          rear.size == (width * 4, height * 2) and all(
-              pose.getchannel('A').getbbox() for pose in rear_frames))
-    check(f'{who}: rear climbing uses distinct finished drawings rather than a walking pose',
-          all(changed_pixels(pose, original_idle) > width * height * .15 for pose in rear_frames))
-    # The rear-view head is a finished drawing with its own identity silhouette;
-    # copying a side-facing canonical face here would break the camera viewpoint.
-    check(f'{who}: rear climbing heads stay attached to opaque neck/shoulder silhouettes', all(
-        pose.getchannel('A').getpixel((88 * density, 94 * density)) > 192
-        and pose.getchannel('A').getpixel((88 * density, 122 * density)) > 192
-        for pose in rear_frames))
 
-cap = Image.open(ROOT / 'public/assets/characters/enrico-active.png').convert('RGBA')
+cap = open_art(ROOT / 'public/assets/characters/enrico-active.png').convert('RGBA')
 check('Enrico walking cap: navy rear edge stays intact with clear space behind it, without uncapped curls', all(
     all((lambda pixel: pixel[3] > 192 and max(pixel[:3]) < 130 and pixel[2] >= pixel[0])(
         frame(cap, index).getpixel((x * density, y * density)))
@@ -131,9 +150,9 @@ check('Whole-body seating preserves the existing chair-contact contract',
       and seated_config['seatContact'] == [88, 186]
       and seated_config['referenceAdultHeight'] == 208)
 for who in ['nur', 'enrico']:
-    for outfit in ['everyday', 'city', 'active', 'water']:
+    for outfit in ['everyday', 'city', 'active']:
         name = who if outfit == 'everyday' else f'{who}-{outfit}'
-        seated = frame(Image.open(ROOT / f'public/assets/characters/{name}.png').convert('RGBA'), 9)
+        seated = frame(open_art(ROOT / f'public/assets/characters/{name}.png').convert('RGBA'), 9)
         alpha = np.array(seated.getchannel('A')) > 128
         ys, xs = np.where(alpha)
         seed = np.argmin((xs - 88 * density) ** 2 + (ys - 178 * density) ** 2)
@@ -151,16 +170,11 @@ seated_cap = frame(cap, 9)
 cap_pixel = seated_cap.getpixel((80 * density, 47 * density))
 check('Enrico seated sports: complete head retains its own opaque navy cap crown',
       cap_pixel[3] > 192 and max(cap_pixel[:3]) < 140 and cap_pixel[2] >= cap_pixel[0])
-rear_cap = Image.open(ROOT / 'public/assets/characters/enrico-climb-rear.png').convert('RGBA')
-check('Enrico rear cap: every complete pose keeps a navy crown without copied uncapped hair', all(
-    (lambda pixel: pixel[3] > 192 and max(pixel[:3]) - min(pixel[:3]) < 55)(
-        rear_cap.getpixel(((index % 4 * width) + 88 * density,
-                           (index // 4 * height) + 74 * density))) for index in range(8)))
 
 # Grip coordinates are supplied by the same typed pose data as the renderer;
 # a companion contact test checks their world transformation and actual boom path.
 source = (ROOT / 'src/actors/CharacterAppearance.ts').read_text(encoding='utf-8')
-wind = Image.open(ROOT / 'public/assets/final-places/enrico-windsurf.png').convert('RGBA')
+wind = open_art(ROOT / 'public/assets/final-places/enrico-windsurf.png').convert('RGBA')
 pose_match = re.search(r'enricoWind\s*:\s*\{.*?width\s*:\s*([\d.]+)\s*,\s*height\s*:\s*([\d.]+)', source, re.DOTALL)
 logical_width, logical_height = map(float, pose_match.groups()) if pose_match else (wind.width, wind.height)
 pixel_scale = (wind.width / logical_width, wind.height / logical_height)
@@ -175,7 +189,7 @@ check('Windsurf declares both measured hand contacts inside its source artwork',
 check('Windsurf hand contacts meet visible warm skin pixels', len(grips) == 2 and all(
     warm_skin_near(wind, point, radius) for point in grips))
 
-canoe = Image.open(ROOT / 'public/assets/japan/canoe.png').convert('RGBA')
+canoe = open_art(ROOT / 'public/assets/japan/canoe.png').convert('RGBA')
 canoe_match = re.search(r'CANOE_POSE\s*=\s*\{\s*width\s*:\s*([\d.]+)\s*,\s*pivotX\s*:\s*([\d.]+)\s*,\s*pivotY\s*:\s*([\d.]+)\s*,\s*grips\s*:\s*\[([^\]]+)', source)
 canoe_grips = []
 if canoe_match:

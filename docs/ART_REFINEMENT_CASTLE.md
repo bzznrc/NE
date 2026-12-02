@@ -2,6 +2,40 @@
 
 Reference: [current design brief](ART_REFINEMENT.md), Castle wall section.
 
+## Current shared wall — 2 December 2026
+
+`castle-interior-sparse-v2.png` replaces the dense baked hold field with sparse
+outer-wall routes and a clear central wall. The building, wall volumes, mat,
+furniture, top clips and twelve paired ropes retain the previous composition.
+The 36 actual route holds are drawn in the ordinary room and activity from the
+same immutable `climbingHolds.ts` coordinates, behind the cast and live ropes.
+Scripted friends retain their four authored contacts and independent staging.
+
+Both views now sample the same `castleHall` texture. The 1.9× camera reads source
+rectangle [411,330,880,495] and draws it at that identical world rectangle. There
+is no second image to reinterpret geometry or add holds on entry. Nearest-pixel
+rendering keeps the illustrated edges crisp; fresh full-size room and zoom
+captures were inspected together. The former close-up WebP is hash-verified in
+`.tools/archive/castle-cleanup-2026-12-02/`, while all original PNG sources remain.
+
+The two former Castle textures totalled 3,387,572 bytes. The single selected
+lossless WebP is 1,463,356 bytes, saving 1,924,216 delivered bytes and 6,286,720
+bytes of decoded RGBA upper bound. This change reduces active images from 55 to
+54. `build-environments.py --castle-only` reproduces the selected master using
+the shared physical-format contract; it creates no PNG or separate zoom copy.
+
+The exact built-in imagegen edit prompt and recipe are recorded in
+[`castle-sparse-production.json`](../art-source/environments/castle-sparse-production.json).
+Fresh browser evidence is under `tests/results/castle-cleanup-2026-12-02/`:
+room, zoom, mid-reach and room-return captures, exact source-crop assertions and
+the before/after size/hash manifest. No dialogue, scene IDs or route topology
+changed.
+
+## Earlier wall refinement (historical)
+
+The following describes the superseded dedicated zoom image and earlier timing
+activity. Its provenance and test evidence remain retained, not current behavior.
+
 The painted floating U loops have been replaced by paired strands descending
 from top clips to the mat. The twelve existing rope routes retain their colours
 and positions. The outermost strands continue behind the existing bench/shelf;

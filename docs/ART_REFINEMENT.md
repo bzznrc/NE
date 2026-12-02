@@ -31,9 +31,14 @@ the palette and atmosphere.
 
 ## Required model coverage
 
-Nur and Enrico need four distinct walking/idle and complete seated outfits,
-portraits, rear climbing sequences, meal poses, reaching/carrying where the
-existing staging supports it, and their own canoe/surf/windsurf poses. Supporting
+Nur and Enrico need six active walking/idle/seated floor atlases: everyday,
+city and sports for each. Waterwear is represented by their complete canoe,
+surf and windsurf drawings rather than unused walking atlases. Portraits,
+registered meal/carrying poses and dedicated naturally held controller, book
+and ice-cream drawings cover the actual scene actions. Source water wardrobes,
+retired rear-climb sheets and Amsterdam reaching art remain provenance, not
+additional runtime variants. The player-controlled climb uses connected shaped
+limbs at actual contacts, with Enrico's dedicated whole belay pose. Supporting
 roles need only their actual scene poses: Castle climbing/belaying expressions,
 Friso cooking, Turin's seated protagonists, Osaka eating/phone/care, and toddler Naru.
 Do not build unused wardrobes. Existing unidentified Graduates and belayer retain
@@ -44,8 +49,8 @@ their bindings and pending-reference status; do not invent visible identities.
 Clear held poses and purposeful changes are preferable to smoothing. Walking
 must have an unmistakable alternating step and grounded shoes without sliding,
 thigh-width changes or garment seams. Sitting uses complete bent-body drawings.
-Climbing advances whole connected bodies through credible load/reach/settle
-poses on successful cues; misses hold. No body crossfades, pasted face patches,
+Climbing follows independent load/reach/settle actions while other contacts stay
+planted, with smooth whole-body support and a short rope-caught fall. No body crossfades, pasted face patches,
 rotated walking fragments for climbing, or moving parts that separate at joints.
 Props remain on measured palms/grips; the one translation phone stays singular.
 
@@ -65,13 +70,15 @@ furniture and painted near people; review full silhouettes and both facings.
 
 ## Castle wall
 
-Preserve the exact hall composition, geometry, holds and lighting. Correct each
+Preserve the exact hall composition, geometry and lighting. Use sparse decorative
+holds on the outer panels and the same 36 playable holds in both room and zoom.
+Correct each
 painted top rope to two floor-reaching strands passing through its top clip;
 remove the floating bottom loops. Scripted friends keep their independent live
-ropes and actual body contacts. The optional protagonist activity remains without
-a live rope. Give its 1.9x view a dedicated higher-resolution wall asset derived
-from that same corrected picture, with the same coordinate registration so a
-switch of view cannot rearrange the wall.
+ropes and actual body contacts. The optional protagonist activity uses Nur's four
+independent limbs with holds and Enrico belaying on the top rope. Its 1.9x view
+samples the exact [411,330,880,495] rectangle of the same hall texture, so a switch
+of view cannot rearrange the wall or introduce a different set of holds.
 
 ## Acceptance and evidence
 

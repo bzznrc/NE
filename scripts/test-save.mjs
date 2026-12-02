@@ -280,6 +280,17 @@ test('After migration, canonical saves stay authoritative across later loads and
   assert.equal(storage.writes.every(key => key === SAVE_KEY), true);
   assert.deepEqual(storage.removals, []);
 });
+test('V2 route, interlude and platformer records are additive schema6 data', () => {
+  const data = { ...save(), storyFlowIndex: 14, completedInterludes: ['uniqlo-call', 'future-interlude'], activityBests: { platformer: 1234 } };
+  const decoded = plain(decodeSave(data));
+  assert.equal(decoded.storyFlowIndex, 14); assert.deepEqual(decoded.completedInterludes, data.completedInterludes);
+  assert.equal(decoded.activityBests.platformer, 1234); assert.deepEqual(decoded.memories, data.memories);
+  for (const bad of [null, -1, 1.5, 1000, '14']) {
+    const recovered = decodeSave({ ...data, storyFlowIndex: bad, completedInterludes: [4] });
+    assert.equal(recovered.storyFlowIndex, undefined); assert.equal(recovered.completedInterludes, undefined);
+    assert.deepEqual([...recovered.memories], data.memories); assert.deepEqual([...recovered.visited], data.visited);
+  }
+});
 fs.mkdirSync('tests/results', { recursive: true });
 fs.writeFileSync('tests/results/save-report.json', JSON.stringify({ total: checks.length, passed: checks.filter(x => x.pass).length, checks }, null, 2));
 if (checks.some(x => !x.pass)) process.exitCode = 1;

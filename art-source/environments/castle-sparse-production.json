@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-02",
+  "workflow": "Built-in image_gen precise-object-edit; selected PNG retained, runtime encoded lossless WebP.",
+  "input": "art-source/environments/castle-interior-registered-v1.png",
+  "selected": "art-source/environments/castle-interior-sparse-v2.png",
+  "runtime": "assets/places/castle-interior.webp",
+  "dimensions": [
+    1672,
+    941
+  ],
+  "camera": {
+    "worldCrop": [
+      411,
+      330,
+      880,
+      495
+    ],
+    "zoom": 1.9,
+    "registration": "ActivityStage uses this exact source rectangle from the same castleHall texture as the full room. No separate closeup image is loaded."
+  },
+  "holds": {
+    "background": "Sparse decorative routes on outer wall panels; central wall clear.",
+    "liveRoute": "src/activities/climbingHolds.ts; same 36 neutral holds in the main room and activity, unchanged topology.",
+    "supporting": "Authored Flora contacts, character positions, CASTLE_TOP_CLIPS and live ropes preserved."
+  },
+  "compiler": "scripts/build-environments.py --castle-only",
+  "prompt": "Use case: precise-object-edit.\nAsset type: replacement environment plate for the existing NE Castle climbing hall.\nInput image 1 is the edit target. Simplify the climbing holds only. Remove roughly 85 percent of the many coloured bolt-on holds so the large wall panels have calm, open peach surfaces. Keep a few sparse, coherent climbing routes around the outer walls; use clean readable individual holds, with generous space between them. The central frontal wall, especially the middle third below the roof and above the mat, should be mostly clear so live game holds can be drawn there. Remove obsolete hold shadows with each removed hold and restore the same local wall colour and flat painted shading cleanly.\nPreserve EXACTLY the complete wide camera framing, panel corners and seams, orange/grey structural volumes, all twelve top-rope pairs and their anchor clips, roof trusses, skylights, ceiling lamps, purple mat grid, bench and bottle and towel, right cubby shelf and plant. Every rope retains two descending strands, its colour and exact location, with ends touching the mat. Keep the existing warm illustrated game-art style, palette, materials and lighting. Do not simplify the architecture or change the floor. No people, no interface, no lettering or watermark.\nThe output must remain the same 1672:941 landscape composition. This single master will be cropped for an exact matching close-up; do not zoom, recrop, recompose or change any perspective.",
+  "retainedEarlierSources": [
+    "castle-interior-registered-v1.png",
+    "castle-closeup-v1.png",
+    "castle-interior-ropes-v1.png"
+  ],
+  "archive": ".tools/archive/castle-cleanup-2026-12-02/",
+  "sourceSha256": "13492e22e178eab89b0c0471e6b71ab8b46f3ad93a860142cbf475cdbcad6adb",
+  "rawRGBAExact": true
+}

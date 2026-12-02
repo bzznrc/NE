@@ -2,14 +2,18 @@
 
 The source sheets are kept intact. Extraction removes only the generation matte
 outside each silhouette; each complete drawing keeps its own connected head/body.
-Walking pivots intact source legs around their hips. Seating and rear climbing
-use dedicated whole-body drawings. No per-frame fitting, head pasting or recolouring.
+Walking pivots intact source legs around their hips. Seating and contextual
+poses use dedicated whole-body drawings. No per-frame fitting, head pasting or recolouring.
 """
 from pathlib import Path
 import json
 import hashlib
+import re
+import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageChops
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from runtime_images import save_runtime_image, runtime_path
 
 ROOT = Path(__file__).resolve().parents[1]
 CHARACTER_SOURCE = ROOT / 'art-source/characters'
@@ -18,7 +22,13 @@ CHARACTER_SOURCE = ROOT / 'art-source/characters'
 SOURCE_FAMILY = 'likeness'
 SOURCE = CHARACTER_SOURCE / SOURCE_FAMILY
 GUEST_SOURCE = CHARACTER_SOURCE / 'pixel/guests.png'
+READING_METADATA = SOURCE / 'reading-pair.json'
+ICECREAM_METADATA = SOURCE / 'icecream-holding.json'
+FACE_DETAIL_METADATA = SOURCE / 'face-detail-retouches.json'
 SCRIPTED_SOURCES = {
+    'couch-gaming.png': 'likeness/couch-gaming.png',
+    'enrico-belay.png': 'likeness/enrico-belay.png',
+    'canoe-capsize.png': 'likeness/canoe-capsize.png',
     'supporting-yingruo.png': 'likeness/supporting-yingruo.png',
     'supporting-namrata.png': 'likeness/supporting-namrata.png',
     'supporting-friso.png': 'supporting/friso-pixel.png',
@@ -27,13 +37,19 @@ SCRIPTED_SOURCES = {
     'meal-enrico.png': 'likeness/meal-enrico.png',
     'meal-yugo.png': 'supporting/meal-yugo-pixel.png',
     'meal-family.png': 'supporting/meal-family-pixel.png',
-    'placement.png': 'likeness/placement.png',
+    'meal-family-steal.png': 'likeness/meal-family-steal.png',
 }
 OUT = ROOT / 'public/assets/characters'
 REVIEW = ROOT / 'tests/results/cast'
-W, H, D = 176, 256, 2
+ATLAS_LAYOUT = (ROOT / 'src/actors/atlasLayout.ts').read_text(encoding='utf-8')
+def layout_number(name):
+    return int(re.search(r'export const ' + name + r' = (\d+);', ATLAS_LAYOUT)[1])
+W, H, D = (layout_number(name) for name in ['ATLAS_CELL_WIDTH', 'ATLAS_CELL_HEIGHT', 'ATLAS_DENSITY'])
+PACKED_COLUMNS = layout_number('ATLAS_COLUMNS')
+LOGICAL_TO_PACKED = json.loads(re.search(r'export const LOGICAL_TO_PACKED = (\[[^\]]+\])', ATLAS_LAYOUT)[1])
 PIVOT = (88, 246)
 OUTFITS = ['everyday', 'city', 'active', 'water']
+RUNTIME_OUTFITS = ['everyday', 'city', 'active']
 HEIGHT = {'nur': 208, 'enrico': 222}
 PORTRAIT_BOTTOM = {'nur': 124, 'enrico': 102} if SOURCE_FAMILY == 'likeness' else {'nur': 100, 'enrico': 87}
 
@@ -41,17 +57,22 @@ PORTRAIT_BOTTOM = {'nur': 124, 'enrico': 102} if SOURCE_FAMILY == 'likeness' els
 def preflight_sources():
     """Resolve every selected source before the compiler writes any output."""
     required = [SOURCE / name for name in [
-        'walking-source.png', 'seated.json', 'climbing.json', 'water.png',
-        'canoe.png', 'enrico-arrival.png',
+        'walking-source.png', 'seated.json', 'water.png',
+        'canoe.png', 'enrico-arrival.png', 'enrico-timelapse.png',
     ]]
-    required += [GUEST_SOURCE, *(CHARACTER_SOURCE / path for path in SCRIPTED_SOURCES.values())]
+    required += [GUEST_SOURCE, READING_METADATA, ICECREAM_METADATA, FACE_DETAIL_METADATA,
+                 *(CHARACTER_SOURCE / path for path in SCRIPTED_SOURCES.values())]
     missing = [path for path in required if not path.is_file()]
     if missing:
         raise ValueError('Incomplete selected cast source family: ' + ', '.join(str(path) for path in missing))
     seated = json.loads((SOURCE / 'seated.json').read_text())
-    climbing = json.loads((SOURCE / 'climbing.json').read_text())
     required += [SOURCE / seated['source']]
-    required += [SOURCE / climbing['characters'][who]['file'] for who in HEIGHT]
+    reading = json.loads(READING_METADATA.read_text())
+    required += [SOURCE / reading['source']]
+    icecream = json.loads(ICECREAM_METADATA.read_text())
+    required += [SOURCE / icecream['source']]
+    detail = json.loads(FACE_DETAIL_METADATA.read_text())
+    required += [SOURCE / detail['eyeReference'], SOURCE / detail['bookReference']]
     missing = [path for path in required if not path.is_file()]
     if missing:
         raise ValueError('Incomplete selected cast pose sources: ' + ', '.join(str(path) for path in missing))
@@ -61,6 +82,67 @@ def preflight_sources():
             with Image.open(path) as image:
                 image.verify()
     return selected
+
+
+def retouched_source(path):
+    """Integrate approved tiny art details without replacing faces or poses.
+
+    The generative reference proposes the pupil style; only its dark pupil
+    pixels enter authored empty lens interiors. No reference head, skin, rim,
+    outline, body or registration is substituted. Book pigment stays inside
+    its original spine, clear of fingers, pages and silhouette. Alpha is exact.
+    """
+    path = Path(path).resolve()
+    image = Image.open(path).convert('RGBA')
+    if path.parent != SOURCE:
+        return image
+    recipe = json.loads(FACE_DETAIL_METADATA.read_text())
+    original_alpha = image.getchannel('A')
+    targets = recipe['targets'].get(path.name, [])
+    if targets:
+        reference = Image.open(SOURCE / recipe['eyeReference']).convert('RGBA')
+        pupil = reference.crop(tuple(recipe['pupilCrop']))
+        pixels = np.array(pupil)
+        dark = np.all(pixels[:, :, :3] < np.array(recipe['pupilDarkLimit']), axis=2)
+        pixels[:, :, 3][~dark] = 0
+        pupil = Image.fromarray(pixels)
+        original = np.array(image)
+        for target in targets:
+            x, y, width, height, *options = target
+            detail = pupil.resize((width, height), Image.Resampling.NEAREST)
+            angle = options[0] if options else 0
+            if len(options) > 1 and options[1]:
+                detail = detail.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            if angle:
+                detail = detail.rotate(angle, resample=Image.Resampling.NEAREST)
+            # The original lens interior is skin-coloured. Never overwrite an
+            # existing dark rim or draw beyond the original opaque silhouette.
+            base = original[y:y + height, x:x + width]
+            interior = ((base[:, :, 0] > 170) & (base[:, :, 1] > 112)
+                        & (base[:, :, 2] > 65) & (base[:, :, 3] >= 240))
+            pixels = np.array(detail)
+            pixels[:, :, 3][~interior] = 0
+            image.alpha_composite(Image.fromarray(pixels), (x, y))
+    if path.name == recipe['bookTarget']:
+        reference = Image.open(SOURCE / recipe['bookReference']).convert('RGBA')
+        if reference.size != image.size:
+            raise ValueError('Registered book detail dimensions changed')
+        # Map only the generated spine surface to the original spine corners.
+        # Hands, cover silhouettes and the two seat registrations never move.
+        equations, values = [], []
+        for (x, y), (u, v) in zip(recipe['bookSpineMask'], recipe['bookReferenceQuad']):
+            equations += [[x, y, 1, 0, 0, 0, -u * x, -u * y],
+                          [0, 0, 0, x, y, 1, -v * x, -v * y]]
+            values += [u, v]
+        coefficients = np.linalg.solve(np.array(equations), np.array(values))
+        registered = reference.transform(image.size, Image.Transform.PERSPECTIVE,
+                                         coefficients, Image.Resampling.BICUBIC)
+        mask = Image.new('L', image.size)
+        ImageDraw.Draw(mask).polygon([tuple(point) for point in recipe['bookSpineMask']], fill=255)
+        # A pigment retouch, not a new cover silhouette: retain source alpha.
+        image.paste(registered, (0, 0), mask)
+    image.putalpha(original_alpha)
+    return image
 
 
 
@@ -139,7 +221,7 @@ def register(image, who, foot_band=8):
 
 def wardrobe():
     """Register complete unobscured drawings without pasting heads or faces."""
-    sheet = Image.open(SOURCE / 'walking-source.png').convert('RGBA')
+    sheet = retouched_source(SOURCE / 'walking-source.png')
     masters = {}
     for row, who in enumerate(HEIGHT):
         for column, outfit in enumerate(OUTFITS):
@@ -292,13 +374,20 @@ def compile_atlas(master, who, outfit):
         frames.append(frame)
     # Dedicated complete seated drawings use the same atlas cell contract.
     frames.append(compile_seated(who, outfit))
-    atlas = Image.new('RGBA', (W * D * 10, H * D))
-    for index, frame in enumerate(frames):
-        atlas.alpha_composite(frame, (index * W * D, 0))
+    atlas = Image.new('RGBA', (W * D * PACKED_COLUMNS, H * D))
+    packed = {}
+    for logical, frame in enumerate(frames):
+        index = LOGICAL_TO_PACKED[logical]
+        if index in packed:
+            if frame.tobytes() != packed[index].tobytes():
+                raise ValueError(f'{who}/{outfit}: logical {logical} no longer matches packed cell {index}')
+        else:
+            packed[index] = frame
+            atlas.alpha_composite(frame, (index * W * D, 0))
     return atlas
 
 
-def compile_seated(who, outfit):
+def compile_seated(who, outfit, source_path=None):
     """Register one complete seated illustration at the existing chair contact.
 
     All outfits share a uniform person scale. Source pins translate the complete
@@ -306,7 +395,7 @@ def compile_seated(who, outfit):
     """
     configuration = json.loads((SOURCE / 'seated.json').read_text())
     character = configuration['characters'][who]
-    source = Image.open(SOURCE / configuration['source']).convert('RGBA')
+    source = retouched_source(source_path or SOURCE / configuration['source'])
     column = OUTFITS.index(outfit)
     top, bottom = character['sourceRows']
     box = (round(column * source.width / 4), top,
@@ -323,59 +412,6 @@ def compile_seated(who, outfit):
     if not bounds or min(bounds[:2]) <= 2 or bounds[2] >= W * D - 2 or bounds[3] >= H * D - 2:
         raise ValueError(f'{who}/{outfit} complete seated pose clips its cell: {bounds}')
     return pose
-
-
-def compile_rear_climb(who):
-    """Register complete rear-view drawings with one uniform source scale.
-
-    Per-pose pins correct only sheet placement. No limb masks, rotations, face
-    replacement, per-frame fitting or blended ghost poses enter these assets.
-    """
-    configuration = json.loads((SOURCE / 'climbing.json').read_text())
-    character = configuration['characters'][who]
-    source = Image.open(SOURCE / character['file']).convert('RGBA')
-    scale = configuration['adultReference'] * D / configuration['standingEquivalentSourceHeight']
-    atlas = Image.new('RGBA', (W * D * 4, H * D * 2))
-    pins = character['pelvisPins']
-    for index, pin in enumerate(pins):
-        column, row = index % 4, index // 4
-        box = tuple(round(value) for value in (
-            column * source.width / 4, row * source.height / 2,
-            (column + 1) * source.width / 4, (row + 1) * source.height / 2))
-        complete_pose = silhouette(source.crop(box), crop=False)
-        sized = complete_pose.resize(tuple(round(value * scale) for value in complete_pose.size),
-                                     Image.Resampling.LANCZOS)
-        pose = Image.new('RGBA', (W * D, H * D))
-        offset = tuple(round(target * D - origin * scale)
-                       for target, origin in zip(configuration['pelvis'], pin))
-        pose.alpha_composite(sized, offset)
-        bounds = pose.getchannel('A').getbbox()
-        if not bounds or min(bounds[:2]) <= 0 or bounds[2] >= W * D or bounds[3] >= H * D:
-            raise ValueError(f'{who} rear climb frame {index} clips the cell: {bounds}')
-        atlas.alpha_composite(pose, (column * W * D, row * H * D))
-    return atlas
-
-
-def rear_climb_assets():
-    configuration = json.loads((SOURCE / 'climbing.json').read_text())
-    review = ROOT / 'tests/results/climbing-rear/art'
-    review.mkdir(parents=True, exist_ok=True)
-    contact = Image.new('RGB', (W * D * 4, (H * D + 28) * 4), '#ddd6c9')
-    draw = ImageDraw.Draw(contact)
-    for person, who in enumerate(HEIGHT):
-        atlas = compile_rear_climb(who)
-        atlas.save(OUT / f'{who}-climb-rear.png', optimize=True)
-        for index in range(8):
-            column, row = index % 4, index // 4
-            pose = atlas.crop((column * W * D, row * H * D,
-                               (column + 1) * W * D, (row + 1) * H * D))
-            x, y = column * W * D, (person * 2 + row) * (H * D + 28)
-            contact.paste(pose, (x, y + 28), pose)
-            draw.text((x + 12, y + 8), f'{who} / complete rear pose {index + 1}', fill='#34322e')
-    contact.save(review / 'whole-body-contact.png')
-    configuration['frameWidth'], configuration['frameHeight'] = W * D, H * D
-    configuration['sourceScale'] = configuration['adultReference'] * D / configuration['standingEquivalentSourceHeight']
-    (OUT / 'climbing.json').write_text(json.dumps(configuration, indent=2) + '\n')
 
 
 def contact_sheet(masters):
@@ -395,22 +431,19 @@ def supporting_cast():
     guests = Image.open(GUEST_SOURCE).convert('RGBA')
     yugo = region(guests, (0, 0, guests.width * .46, guests.height))
     family = region(guests, (guests.width * .48, 0, guests.width, guests.height))
-    yugo.save(ROOT / 'public/assets/japan/yugo-seated.png', optimize=True)
-    family.save(ROOT / 'public/assets/japan/natsumi-naru.png', optimize=True)
     for who, image, box in [
         ('yugo', yugo, (yugo.width * .15, 0, yugo.width * .72, yugo.height * .57)),
         ('natsumi', family, (0, 0, family.width * .58, family.height * .64)),
-        ('naru', family, (family.width * .52, family.height * .34, family.width, family.height * .88)),
     ]:
-        image.crop(tuple(round(n) for n in box)).save(ROOT / f'public/assets/japan/{who}-portrait.png', optimize=True)
-    water = Image.open(SOURCE / 'water.png').convert('RGBA')
+        save_runtime_image(image.crop(tuple(round(n) for n in box)), ROOT / f'public/assets/japan/{who}-portrait.png', optimize=True)
+    water = retouched_source(SOURCE / 'water.png')
     # Source layout is authored, not inferred anew from visible pose bounds.
     surf = region(water, (60, 20, 1080, water.height))
     wind = region(water, (1200, 0, 1800, water.height))
-    surf.save(ROOT / 'public/assets/final-places/nur-surf.png', optimize=True)
-    wind.save(ROOT / 'public/assets/final-places/enrico-windsurf.png', optimize=True)
-    canoe = silhouette(Image.open(SOURCE / 'canoe.png').convert('RGBA'))
-    canoe.save(ROOT / 'public/assets/japan/canoe.png', optimize=True)
+    save_runtime_image(surf, ROOT / 'public/assets/final-places/nur-surf.png', optimize=True)
+    save_runtime_image(wind, ROOT / 'public/assets/final-places/enrico-windsurf.png', optimize=True)
+    canoe = silhouette(retouched_source(SOURCE / 'canoe.png'))
+    save_runtime_image(canoe, ROOT / 'public/assets/japan/canoe.png', optimize=True)
     print(f'Water raster sizes: surf {surf.size}, wind {wind.size}')
     print(f'Canoe raster size: {canoe.size}')
 
@@ -422,8 +455,39 @@ def scripted_character_assets():
     Source photographs are references only and never copied into public assets.
     """
     for destination, origin in SCRIPTED_SOURCES.items():
-        prepare_sheet(Image.open(CHARACTER_SOURCE / origin)).save(OUT / destination, optimize=True)
-    prepare_sheet(Image.open(SOURCE / 'enrico-arrival.png')).save(OUT / 'enrico-arrival.png', optimize=True)
+        image = prepare_sheet(retouched_source(CHARACTER_SOURCE / origin))
+        if destination == 'couch-gaming.png':
+            # Two complete bodies with integral fingers/controllers; discard only
+            # their unused sheet margins and gap, never parts of a person.
+            packed = Image.new('RGBA', (1190, 887))
+            packed.paste(image.crop((200, 0, 800, 887)), (0, 0))
+            packed.paste(image.crop((980, 0, 1570, 887)), (600, 0))
+            image = packed
+        save_runtime_image(image, OUT / destination, optimize=True)
+    save_runtime_image(prepare_sheet(retouched_source(SOURCE / 'enrico-arrival.png')), OUT / 'enrico-arrival.png', optimize=True)
+    # Six complete illustrated bodies share one source scale and baseline.
+    # Never paste a head patch or fit individual poses to different heights.
+    save_runtime_image(prepare_sheet(retouched_source(SOURCE / 'enrico-timelapse.png')), OUT / 'enrico-timelapse.png', optimize=True)
+
+
+def compile_pose_pair(metadata_path):
+    """Whole contextual drawings, including naturally wrapped hands and props.
+
+    A common source scale and cell are authored in the adjacent recipe. No
+    per-frame body fit, pasted hands, or separately moving book is generated.
+    """
+    recipe = json.loads(metadata_path.read_text())
+    source = prepare_sheet(retouched_source(SOURCE / recipe['source']))
+    cell_width, cell_height = recipe['runtimeCell']
+    atlas = Image.new('RGBA', (cell_width * len(recipe['frames']), cell_height))
+    for index, frame in enumerate(recipe['frames']):
+        pose = source.crop(tuple(frame['crop'])).resize((cell_width, cell_height), Image.Resampling.LANCZOS)
+        atlas.paste(pose, (index * cell_width, 0))
+    return atlas
+
+
+def compile_reading():
+    return compile_pose_pair(READING_METADATA)
 
 
 def main():
@@ -432,22 +496,26 @@ def main():
     REVIEW.mkdir(parents=True, exist_ok=True)
     masters = wardrobe()
     for (who, outfit), master in masters.items():
+        if outfit not in RUNTIME_OUTFITS:
+            continue
         name = who if outfit == 'everyday' else f'{who}-{outfit}'
-        compile_atlas(master, who, outfit).save(OUT / f'{name}.png', optimize=True)
+        save_runtime_image(compile_atlas(master, who, outfit), OUT / f'{name}.png', optimize=True)
         if outfit == 'everyday':
             head = master.crop((0, 0, W * D, PORTRAIT_BOTTOM[who] * D))
-            head.crop(head.getbbox()).save(ROOT / f'public/assets/ui/{who}-portrait.png')
+            save_runtime_image(head.crop(head.getbbox()), ROOT / f'public/assets/ui/{who}-portrait.png', optimize=True)
     contact_sheet(masters)
-    rear_climb_assets()
     supporting_cast()
     scripted_character_assets()
-    metadata = {'frameWidth': W * D, 'frameHeight': H * D, 'columns': 10, 'rows': 1,
+    save_runtime_image(compile_reading(), OUT / 'enrico-reading.png', optimize=True)
+    save_runtime_image(compile_pose_pair(ICECREAM_METADATA), OUT / 'icecream-holding.png', optimize=True)
+    metadata = {'frameWidth': W * D, 'frameHeight': H * D, 'columns': PACKED_COLUMNS, 'rows': 1,
+                'logicalToPacked': LOGICAL_TO_PACKED,
                 'logicalFrame': [W, H], 'density': D, 'footPivot': [88 * D, 246 * D],
                 'idle': 0, 'walk': list(range(1, 9)), 'seated': 9,
                 'seatedArt': {'method': 'complete-body illustration', 'seatContact': [88, 186]},
                 'sourceFacing': 'right', 'leftFacing': 'render-time mirror',
                 'walkDistancePerFrame': 7, 'characters': list(HEIGHT), 'ambientActors': 0,
-                'sourceFamily': SOURCE_FAMILY,
+                'sourceFamily': SOURCE_FAMILY, 'runtimeOutfits': RUNTIME_OUTFITS,
                 'rig': {who: {'independentLegs': 2, 'perFrameScale': False,
                              'wholeLegHipPivot': True, 'maxAngleDegrees': MAX_WALK_ANGLE_DEGREES,
                              'rigHeight': height,
@@ -458,7 +526,7 @@ def main():
         'frameWidth': W * D, 'frameHeight': H * D, 'logicalFrame': [W, H],
         'pivot': [88, 246], 'activityArtStatus': 'photo-referenced restrained pixel cast'}, indent=2))
     (ROOT / 'docs/ASSET_MANIFEST.json').write_text(json.dumps({
-        'version': '0.9.0', 'pass': 'likeness-and-palette', 'personal_photographs_bundled': False,
+        'version': '0.9.0', 'pass': 'declutter-and-exploration', 'personal_photographs_bundled': False,
         'character_raster_density': D,
         'character_source_family': SOURCE_FAMILY,
         'character_sources': [{'file': path.relative_to(ROOT).as_posix(),
@@ -468,7 +536,7 @@ def main():
                     'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
                    for path in sorted((ROOT / 'public/assets').rglob('*')) if path.is_file()],
     }, indent=2))
-    print('Built eight 2x walking atlases, two whole-body rear climbing atlases, portraits and contact sheets.')
+    print('Built deduplicated 2x walking atlases, portraits, whole contextual poses and contact sheets.')
 
 
 if __name__ == '__main__':

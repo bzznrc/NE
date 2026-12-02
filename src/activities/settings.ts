@@ -1,93 +1,37 @@
-import type { ActivityKind, CueKey, TimingCue, TimingSettings } from './TimingController';
+import type { ActivityKind } from './types';
+import type { Navigation } from '../systems/Navigation';
 
-const cueCount = 40;
-const directionPattern: readonly CueKey[] = ['left', 'up', 'right', 'down', 'up', 'left', 'down', 'right',
-  'left', 'down', 'right', 'up', 'right', 'left', 'up', 'down'];
+export interface ActivitySettings { kind: ActivityKind; title: string; instruction: string }
 
-function fourWayCues(intervalMs: number, count = cueCount): TimingCue[] {
-  return Array.from({ length: count }, (_, index) => ({
-    atMs: 1700 + index * intervalMs,
-    key: directionPattern[index % directionPattern.length],
-  }));
-}
-
-const shared = {
-  greatWindowMs: 85,
-  goodWindowMs: 180,
-  minimumPressGapMs: 180,
-  // Includes the existing small combo bonus: a perfect run reaches its last
-  // contact on the final cue rather than finishing the route halfway through.
-  greatImpulse: 1 / 45.25,
-  goodImpulse: .8 / 45.25,
-  assistImpulse: 1 / 45.25,
-  flowGain: .2,
-  flowLoss: .15,
-  comboProgressBonus: .035,
-  wrongKeyPenalty: 150,
-  missedCuePenalty: 100,
-  offbeatPenalty: 60,
-};
-
-/** Short introductions, not final narrative pacing. No content is dexterity gated. */
-export const activitySettings: Record<ActivityKind, TimingSettings> = {
-  climb: {
-    ...shared, kind: 'climb', title: 'A little further, together',
-    // Every accepted cue reaches exactly one authored hold. Timing quality
-    // changes reach speed and points, never a half-hold resting position.
-    greatImpulse: 1 / cueCount, goodImpulse: 1 / cueCount, assistImpulse: 1 / cueCount,
-    comboProgressBonus: 0,
-    instruction: 'Use all four arrows or WASD as each cue meets the marker.',
-    cues: fourWayCues(700),
-  },
-  canoe: {
-    ...shared, kind: 'canoe', title: 'A shared paddle',
-    instruction: 'Four directions, one shared rhythm. Each timed cue carries the canoe.',
-    // A brief, still gentle quickening remembers the harmless bee interruption.
-    cues: fourWayCues(720).map((cue, index) => ({ ...cue, atMs: cue.atMs - Math.max(0, Math.min(index - 16, 4)) * 50 })),
-  },
-  surf: {
-    ...shared, kind: 'surf', title: 'Nur / finding the wave',
-    instruction: 'A small weight shift with each arrow sustains the ride.',
-    cues: fourWayCues(650),
-  },
-  windsurf: {
-    ...shared, kind: 'windsurf', title: 'Enrico / finding the wind',
-    instruction: 'Follow all four arrows to trim the sail and keep the rig moving.',
-    cues: fourWayCues(740),
-  },
+/** Controls describe the actual simulation. Story wording stays in the V2 YAML. */
+export const activitySettings: Record<ActivityKind, ActivitySettings> = {
+  platformer: { kind: 'platformer', title: 'Together to the exit',
+    instruction: 'Nur: A/D + W to jump. Enrico: ←/→ + ↑ to jump. Jump on one another; reach the switch to raise the lift. Both reach the exit.' },
+  climb: { kind: 'climb', title: 'Nur / on the wall',
+    instruction: '1 / 2: hands · 3 / 4: feet. Arrows move the selected limb to a hold. Space releases / regrips. Keep three points of support; Enrico belays.' },
+  canoe: { kind: 'canoe', title: 'A shared paddle',
+    instruction: 'Enrico: A · Nur: L. Alternate A → L to build speed. Two presses in a row wobble; three capsize. Release between strokes.' },
+  surf: { kind: 'surf', title: 'Nur / finding the wave',
+    instruction: '←/→ or A/D: lean. ↑/↓ or W/S: position on the wave. Stay with the crest and keep your balance.' },
+  windsurf: { kind: 'windsurf', title: 'Enrico / finding the wind',
+    instruction: '←/→ or A/D: steer. ↑/↓ or W/S: trim the sail. Match the wind, follow the buoy and keep the board upright.' },
 };
 
 export const activityForScene: Readonly<Record<string, ActivityKind>> = {
-  'castle-top-rope': 'climb',
-  'toya-lake': 'canoe',
+  'vonder-apartment': 'platformer', 'castle-top-rope': 'climb', 'toya-lake': 'canoe',
 };
 
-/** The inactive rider waits away from the other board's authored route. These
- * are water-plane contacts, validated against the same bounded coast polygon. */
 export const coastParking: Record<'surf' | 'windsurf', { x: number; y: number }> = {
-  surf: { x: 1465, y: 515 },
-  windsurf: { x: 900, y: 500 },
+  surf: { x: 1465, y: 515 }, windsurf: { x: 900, y: 500 },
 };
 
-/** Contact paths are authored on clear planes, independent of registry order.
- * Progress advances the contact, and renderers ease toward it without stretching. */
+/** Existing water/floor contacts remain independent of activity display space. */
 export const activityRoutes = {
-  climb: [
-    { x: 851, y: 735 }, { x: 849, y: 705 }, { x: 855, y: 675 },
-    { x: 849, y: 645 }, { x: 855, y: 612 }, { x: 851, y: 581 },
-  ],
-  canoe: [
-    { x: 657, y: 775 }, { x: 800, y: 732 }, { x: 1000, y: 704 },
-    { x: 1160, y: 730 }, { x: 1100, y: 780 },
-  ],
-  surf: [
-    { x: 1100, y: 543 }, { x: 1160, y: 548 }, { x: 1280, y: 559 },
-    { x: 1360, y: 580 }, { x: 1240, y: 593 },
-  ],
-  windsurf: [
-    { x: 1370, y: 501 }, { x: 1270, y: 512 }, { x: 1150, y: 518 },
-    { x: 1040, y: 531 }, { x: 1120, y: 543 },
-  ],
+  platformer: [{ x: 850, y: 780 }, { x: 850, y: 780 }],
+  climb: [{ x: 851, y: 735 }, { x: 851, y: 470 }],
+  canoe: [{ x: 657, y: 775 }, { x: 800, y: 732 }, { x: 1000, y: 704 }, { x: 1160, y: 730 }, { x: 1100, y: 780 }],
+  surf: [{ x: 1100, y: 543 }, { x: 1160, y: 548 }, { x: 1280, y: 559 }, { x: 1360, y: 580 }, { x: 1240, y: 593 }],
+  windsurf: [{ x: 1370, y: 501 }, { x: 1270, y: 512 }, { x: 1150, y: 518 }, { x: 1040, y: 531 }, { x: 1120, y: 543 }],
 } as const;
 
 export function routePoint(kind: ActivityKind, progress: number): { x: number; y: number } {
@@ -95,8 +39,22 @@ export function routePoint(kind: ActivityKind, progress: number): { x: number; y
   const offset = Math.max(0, Math.min(1, progress)) * (points.length - 1);
   const index = Math.min(points.length - 2, Math.floor(offset));
   const t = offset - index;
-  return {
-    x: points[index].x + (points[index + 1].x - points[index].x) * t,
-    y: points[index].y + (points[index + 1].y - points[index].y) * t,
-  };
+  return { x: points[index].x + (points[index + 1].x - points[index].x) * t,
+    y: points[index].y + (points[index + 1].y - points[index].y) * t };
+}
+
+/** Player position/steering changes the actual board contact. Shorten only the
+ * lateral displacement at the authored water boundary; never move onto sand. */
+export function waterContactPoint(kind: 'surf' | 'windsurf', progress: number, control: number, nav: Navigation) {
+  const base = routePoint(kind, progress);
+  const dx = kind === 'surf' ? (control - .5) * 60 : 0;
+  const dy = kind === 'windsurf' ? control * 22 : 0;
+  const at = (fraction: number) => ({ x: base.x + dx * fraction, y: base.y + dy * fraction });
+  if (nav.walkable(at(1))) return at(1);
+  let low = 0, high = 1;
+  for (let step = 0; step < 10; step++) {
+    const middle = (low + high) / 2;
+    if (nav.walkable(at(middle))) low = middle; else high = middle;
+  }
+  return at(low);
 }

@@ -1,5 +1,5 @@
 import type {SceneDefinition} from '../../../core/types';
-import {baseLocation,observe,portal} from '../../sceneHelpers';
+import {baseLocation,observe} from '../../sceneHelpers';
 
 const street=baseLocation('amsterdam-canal','amsterdam','Amsterdam','A street by the water','Our next beginning','amsterdamCanal');
 // The clear foreground paving is a promenade, not a single-file corridor.
@@ -11,10 +11,8 @@ street.walkArea=[{x:474,y:936},{x:474,y:860},{x:498,y:817},{x:515,y:780},
 street.obstacles=[];
 street.spawn={x:535,y:900};street.companionSpawn={x:696,y:910};
 street.interactions=[
- {...observe('canal','A city to get to know',546,817,'amsterdam-first-walk'),marker:{x:1110,y:620}},
- {...observe('bicycles','Different streets, the same us',702,909),marker:{x:1280,y:750}},
- portal('home','Home: our apartment',540,892,'amsterdam-apartment'),
- portal('coast','Travel preview: Tenerife',568,916,'tenerife-coast')];
+ {...observe('canal','A walk through the new city',535,845),marker:{x:585,y:760}}
+];
 // Canal rail and bicycles are scenery, outside the reachable paving.
 export const amsterdamCanal:SceneDefinition={location:street,protagonist:'nur',companion:true,
  memories:[{id:'amsterdam-first-walk',title:'One more beginning',subtitle:'Amsterdam / A first walk',caption:'A setting for what comes next. Illustration placeholder; not a claim about an event that has already happened.',asset:'amsterdamCanal',placeholder:true}],
@@ -26,10 +24,8 @@ const home=baseLocation('amsterdam-apartment','amsterdam','Amsterdam','Our apart
 home.walkArea=[{x:782,y:916},{x:791,y:804},{x:671,y:728},{x:674,y:667},{x:793,y:652},{x:1028,y:611},{x:1128,y:619},{x:1187,y:701},{x:1345,y:775},{x:1473,y:824},{x:1495,y:916}];
 home.obstacles=[];home.spawn={x:975,y:839};home.companionSpawn={x:1220,y:832};
 home.interactions=[
- observe('sofa','The green sofa and footstool',782,729),
- observe('kitchen','Make something together',1270,800),
- observe('home','A place for our memories',1070,742,'amsterdam-home-memory'),
- portal('outside','Outside: the canal',866,890,'amsterdam-canal')];
+ {...observe('home','Talk by the green sofa',720,740),marker:{x:645,y:675}}
+];
 export const amsterdamHome:SceneDefinition={location:home,protagonist:'nur',companion:true,
  memories:[{id:'amsterdam-home-memory',title:'Room for what comes next',subtitle:'Amsterdam / Our apartment',caption:'Green leather seating, a matching footstool and familiar things in a new home. The interactive unpacking finale is still to be written.',asset:'amsterdamHome',placeholder:true}],
  observations:{sofa:true,kitchen:true,home:true}};

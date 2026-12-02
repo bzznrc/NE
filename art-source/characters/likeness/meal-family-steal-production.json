@@ -1,0 +1,9 @@
+{
+  "tool": "built-in imagegen",
+  "date": "2026-12-01",
+  "reference": "public/assets/characters/meal-family.png",
+  "output": "meal-family-steal.png",
+  "purpose": "Coordinated whole-pose mother and toddler phone typing, sushi reaching and eating",
+  "registration": { "columns": 3, "pelvis": [[275,690],[999,690],[1723,690]], "uprightSourceHeight": 800, "scalePerFrame": false },
+  "prompt": "Use case: identity-preserve. Asset type: transparent game sprite sheet, THREE equal-width panels in one horizontal row. Reference is the approved Natsumi and toddler Naru meal sprite sheet. Match their exact recognizable faces, brown hair, cream shirts, Naru yellow bear bib, warm restrained pixel cluster art, same scale, black outlines, exactly same seated upper-body composition with mother's waist and toddler seated high-chair tray baseline aligned across all panels. In ALL THREE new whole-pose panels Natsumi is distracted looking down at ONE dark phone held at chest height and typing with her other hand, mother and toddler drawn as ONE complete coordinated drawing. Panel 1 toddler Naru sits normally, looks at a small nigiri sushi on Natsumi's plate just to her right. Panel 2 toddler extends his LEFT arm toward mother and steals that nigiri, holding it at full reach while she continues typing. Panel 3 toddler has drawn his hand back toward his own mouth holding the small sushi, looking pleased, mother still distracted typing. Draw the tiny plate on tabletop in front of mother's waist if needed. No extra persons, no duplicated phones, no detached arms, preserve complete connected necks/bodies/faces and original pixel proportions. Transparent margins and background, no text, no scenery. This is a restaurant dinner beat, no new clothing design, no invented likenesses."
+}

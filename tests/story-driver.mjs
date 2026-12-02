@@ -8,7 +8,7 @@ export async function finishScript(page, { timeoutMs = 30000 } = {}) {
     if (state.mode === 'journey') throw Error('Close Journey before finishing a source section.');
     if (!state.script?.currentSectionId && state.mode !== 'dialogue'
       && !['seating', 'leaving'].includes(state.stage)) return state;
-    if (state.script?.currentLine || state.script?.pendingAction) await page.keyboard.press('e');
+    if (state.script?.currentLine || state.script?.pendingAction || state.activityDialogue) await page.keyboard.press('e');
     else await page.waitForTimeout(40);
   }
   const state = await page.evaluate(() => window.__NE__?.snapshot());

@@ -1,0 +1,16 @@
+/** Physical packing only. Actor keeps its existing ten logical poses and gait
+ * cadence; identical drawings share a cell without changing a single pixel. */
+export const ATLAS_CELL_WIDTH = 176;
+export const ATLAS_CELL_HEIGHT = 256;
+export const ATLAS_DENSITY = 2;
+export const ATLAS_COLUMNS = 6;
+export const LOGICAL_TO_PACKED = [0, 0, 1, 2, 1, 0, 3, 4, 3, 5] as const;
+
+export function characterSourceRect(image: { width: number; height: number }, logicalFrame: number) {
+  const column = LOGICAL_TO_PACKED[logicalFrame];
+  const density = image.height / ATLAS_CELL_HEIGHT;
+  if (column === undefined || density <= 0 || image.width !== ATLAS_CELL_WIDTH * ATLAS_COLUMNS * density)
+    throw new Error(`Invalid registered character atlas/frame: ${image.width}x${image.height}, logical ${logicalFrame}.`);
+  return { x: column * ATLAS_CELL_WIDTH * density, y: 0,
+    width: ATLAS_CELL_WIDTH * density, height: ATLAS_CELL_HEIGHT * density };
+}

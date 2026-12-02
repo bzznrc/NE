@@ -1,7 +1,11 @@
+> Current story/gameplay authority: [V2 implementation](V2_IMPLEMENTATION.md) and
+> [story-script-v2.yaml](../src/content/story-script-v2.yaml). Earlier route,
+> dialogue and timing-activity descriptions below are historical where superseded.
+
 # Relationship Story Bible — historical personal notes
 
 The single authoritative dialogue/script source is
-[`src/content/story-script.yaml`](../src/content/story-script.yaml), including all
+[`src/content/story-script-v2.yaml`](../src/content/story-script-v2.yaml), including all
 17 settings, speakers, source languages, exact wording, ordered beats, optional
 interactions and stage directions. This file preserves earlier personal context;
 it does not supply substitute dialogue or override that master. No code-side

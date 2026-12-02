@@ -1,3 +1,28 @@
+> Current story/gameplay authority: [V2 implementation](V2_IMPLEMENTATION.md) and
+> [story-script-v2.yaml](../src/content/story-script-v2.yaml). Earlier route,
+> dialogue and timing-activity descriptions below are historical where superseded.
+
+# NE — current declutter handoff
+
+Authority: [DECLUTTER_PASS.md](DECLUTTER_PASS.md).
+Sources: [DECLUTTER_SOURCES.md](DECLUTTER_SOURCES.md).
+Exact verification scope: [TEST_REPORT.md](TEST_REPORT.md).
+
+- [x] One freely navigable17-place route; Tenerife between Vonder common and Castle garden.
+- [x] Exactly one fixed previous/next arrow, including clear disabled boundaries.
+- [x]25 distinct source points with safe walking approaches; duplicate aliases and local travel portals removed.
+- [x] No picture collecting/gallery/rewards or Amsterdam placement clutter; old save IDs retained.
+- [x] Dedicated whole seated Sapiens pose and approved script line.
+- [x] Complete Amsterdam/Modena raster repairs, reproducible builders and17-background audit.
+- [x] Final check575, both builds, real localhost/portable routes, images and motion reviewed.
+
+Current evidence: tests/results/declutter. Old collection/placement notes below
+are historical. ReadingAppearance replaces the retired placement rendering;
+no other character scale or artwork was changed. No personal letter was invented.
+Owned review servers are stopped.
+
+---
+
 # NE — current likeness handoff
 
 Current appearance: [LIKENESS_PASS.md](LIKENESS_PASS.md).
@@ -78,7 +103,7 @@ Unnamed Graduates/belayer and other staging gaps remain in SCRIPT_INTEGRATION.md
 No personal ending message was invented. Previous counts/media are historical
 evidence, not proof of a new build.
 
-For future edits: story-script.yaml owns words/events; worlds/ and journey.ts own
+For future edits: story-script-v2.yaml owns words/events; worlds/ and journey.ts own
 existing layout/routes. SceneScale + scaleProfiles own calibration. CharacterAppearance
 chooses outfits; SupportingCharacters/supportingArt and MealAppearance/PlacementAppearance
 register identity, whole drawings and contacts. activities/settings.ts attaches

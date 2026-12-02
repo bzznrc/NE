@@ -1,40 +1,41 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import {bundle} from './build-portable.mjs';
 import {finishSection as finish} from './test-story-helpers.mjs';
+import {imageInfo} from './image-info.mjs';
 const {Game}=vm.runInNewContext(bundle('src/core/Game.ts'));
+const {journeyStops}=vm.runInNewContext(bundle('src/content/journey.ts'));
 const {sceneList,assets}=vm.runInNewContext(bundle('src/content/scenes.ts'));
 const {JapanStage}=vm.runInNewContext(bundle('src/render/JapanStage.ts'));
 const {mealSnapshot,mealFrame,drawMealPhone}=vm.runInNewContext(bundle('src/actors/MealAppearance.ts'));
 const tests=[];const check=(name,f)=>{try{f();tests.push({name,pass:true});console.log('PASS',name);}catch(e){tests.push({name,pass:false,error:String(e)});console.error('FAIL',name,e);}};
 function tick(g,n=1){for(let i=0;i<n*50;i++)g.tick(20);}
 function go(g,id){g.travel(id);tick(g);assert.equal(g.location.id,id);}
-const mem=()=>{const m=new Map;return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
+const mem=(data)=>{const m=new Map(data?[['ne.v06',JSON.stringify(data)]]:[]);return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
 check('Four Japan scenes remain alongside earlier places and v0.9 additions',()=>{assert.equal(sceneList.length,17);assert.equal(sceneList.filter(s=>s.location.worldId==='japan').length,4);});
 check('Every registered art file exists locally',()=>{for(const a of Object.values(assets))assert.ok(fs.existsSync('public/'+a),a);});
-check('Journey keyboard selection reaches Tokyo without registry paging',()=>{const g=new Game(undefined,true);g.openJourney();for(let i=0;i<10;i++)g.keyDown('arrowdown');assert.equal(g.journey.selectedSceneId,'tokyo-night');g.keyDown('enter');tick(g);assert.equal(g.location.id,'tokyo-night');});
-check('Reopening Journey selects the current Japan setting and its memories',()=>{const g=new Game(undefined,true);go(g,'toya-farm');g.openJourney();assert.equal(g.journey.selectedSceneId,'toya-farm');g.keyDown('arrowup');assert.equal(g.journey.selectedSceneId,'toya-lake');g.keyDown('m');assert.equal(g.journey.selectedSceneId,'toya-farm');});
+check('Journey keyboard selection reaches Tokyo in the linear route',()=>{const g=new Game();g.openJourney();g.keyDown('home');for(let i=0;i<journeyStops.findIndex(s=>s.sceneId==='tokyo-night');i++)g.keyDown('arrowdown');assert.equal(g.journey.selectedSceneId,'tokyo-night');g.keyDown('enter');tick(g);assert.equal(g.location.id,'tokyo-night');});
+check('Reopening Journey selects the current Japan place without a collection gallery',()=>{const g=new Game();go(g,'toya-farm');g.openJourney();assert.equal(g.journey.selectedSceneId,'toya-farm');g.keyDown('arrowup');assert.equal(g.journey.selectedSceneId,'toya-lake');g.keyDown('escape');g.keyDown('j');assert.equal(g.journey.selectedSceneId,'toya-farm');assert.equal('memoryIndex' in g.journey,false);});
 check('Retired numeric shortcuts never travel somewhere else',()=>{const g=new Game(undefined,true);go(g,'toya-farm');g.openJourney();g.keyDown('0');tick(g);assert.equal(g.location.id,'toya-farm');});
 check('Osaka is seated: movement keys cannot walk through the table',()=>{const g=new Game(undefined,true);go(g,'osaka-sushi');const {x,y}=g.state.player;g.keyDown('d');g.keyDown('w');tick(g,2);assert.equal(g.state.player.x,x);assert.equal(g.state.player.y,y);assert.equal(g.state.player.pose,'sit');});
-check('Seated pointer interactions start the single ordered dinner without fake navigation',()=>{const g=new Game(undefined,true);go(g,'osaka-sushi');g.navigate({x:526,y:840},'translate');assert.equal(g.state.sequence,'sushi');assert.equal(g.line.text,g.content.dialogues.sushi.lines[0].text);});
-check('Phone translation uses exact source delivery and one attached handset through passing and long reads',()=>{
- const g=new Game(undefined,true);go(g,'osaka-sushi');g.activate('translate');
+check('Seated pointer interactions start the single ordered dinner without fake navigation',()=>{const g=new Game(undefined,true);go(g,'osaka-sushi');g.navigate({x:526,y:840},'sushi');assert.equal(g.state.sequence,'sushi');assert.equal(g.line.text,g.content.dialogues.sushi.lines[0].text);});
+check('Natsumi types on one phone while Naru steals sushi in three complete coordinated poses',()=>{
+ const g=new Game(undefined,true);go(g,'osaka-sushi');g.activate('sushi');
  assert.ok(g.content.dialogues.sushi.lines.some(l=>l.speaker==='Natsumi'&&l.delivery==='via translator'));
- assert.ok(g.content.dialogues.sushi.beats.some(b=>b.type==='direction'&&b.action==='phone'));
- for(let guard=0;guard<30&&g.scriptPresentation.meal.phase!=='phone-pass';guard++){
+ for(let guard=0;guard<200&&!g.scriptPresentation.sushiSteal;guard++){
   if(g.line){g.advance();g.advance();}else g.tick(20);
  }
- assert.equal(g.scriptPresentation.meal.phase,'phone-pass');
- assert.equal(mealSnapshot(g.scriptPresentation).phone.heldBy,'nur');
- assert.equal(mealFrame('nur',g.scriptPresentation),3);
- tick(g,.8);let phone=mealSnapshot(g.scriptPresentation).phone;
- assert.equal(phone.moving,true);assert.equal(phone.heldBy,null);assert.equal(mealFrame('nur',g.scriptPresentation),0);
- tick(g,.82);phone=mealSnapshot(g.scriptPresentation).phone;
- assert.equal(g.line.delivery,'via translator');assert.equal(phone.moving,false);assert.equal(phone.heldBy,'natsumi');
- assert.equal(mealFrame('family',g.scriptPresentation),1);
- const before=g.scriptPresentation.meal.elapsedMs;g.openJourney();tick(g,10);
- assert.equal(g.scriptPresentation.meal.elapsedMs,before);g.closeJourney();tick(g,10);
- assert.equal(g.scriptPresentation.meal.elapsedMs,g.scriptPresentation.meal.durationMs);
- phone=mealSnapshot(g.scriptPresentation).phone;assert.equal(phone.heldBy,'natsumi');
- assert.deepEqual(JSON.parse(JSON.stringify(phone.position)),JSON.parse(JSON.stringify(phone.to)));
+ assert.ok(g.scriptPresentation.sushiSteal);assert.equal(g.scriptPresentation.meal.phase,'phone-use');
+ assert.equal(mealSnapshot(g.scriptPresentation).phone.heldBy,'natsumi');
+ for(let frame=0;frame<3;frame++){
+  const snapshot=mealSnapshot(g.scriptPresentation),mother=snapshot.actors.find(a=>a.id==='natsumi'),child=snapshot.actors.find(a=>a.id==='naru');
+  assert.equal(mother.asset,'mealFamilySteal');assert.equal(child.asset,mother.asset);assert.equal(mother.frame,frame);
+  assert.equal(child.sharesCompletePoseWith,'natsumi');assert.equal(snapshot.phone.heldBy,'natsumi');
+  if(frame<2)tick(g,.8);
+ }
+ const before=g.scriptPresentation.sushiSteal.elapsedMs;g.openJourney();tick(g,10);
+ assert.equal(g.scriptPresentation.sushiSteal.elapsedMs,before);g.closeJourney();tick(g,.82);
+ assert.equal(g.line.text,'Naru!');g.advance();g.advance();assert.equal(g.line.text,'He also wants sushi.');
+ g.advance();g.advance();assert.equal(g.line.delivery,'via translator');
+ tick(g,10);assert.equal(mealSnapshot(g.scriptPresentation).phone.heldBy,'natsumi');
 });
 check('Phone transfer slides flat on the clear tabletop with a contact shadow and one handset',()=>{
  const presentation={phone:true,meal:{phase:'phone-pass',elapsedMs:0,durationMs:1600,speaker:'nur'}};
@@ -69,7 +70,7 @@ check('Dinner draws both protagonists and the complete guest family behind the t
  const images={};
  for(const id of ['mealNur','mealEnrico','mealYugo','mealFamily','sushiFront']){
   const png=fs.readFileSync('public/'+assets[id]);
-  images[id]={id,width:png.readUInt32BE(16),height:png.readUInt32BE(20)};
+  images[id]={id,...imageInfo(png)};
  }
  const draws=[],stack=[];let transform={x:0,y:0,sx:1,sy:1};
  const context={
@@ -105,20 +106,32 @@ check('Dinner draws both protagonists and the complete guest family behind the t
  assert.deepEqual([front.x,front.y,front.width,front.height],[0,0,1672,941]);
 });
 check('Natsumi care follows the authored Naru directions and then settles',()=>{const g=new Game(undefined,true);go(g,'osaka-sushi');tick(g,10);assert.equal(g.activity.care,0);g.activate('sushi');finish(g);assert.ok(g.activity.care>0);assert.ok(g.snapshot().script.directionLedger.some(d=>d.action==='care'&&d.status==='enacted'));tick(g,7);assert.equal(g.activity.care,0);});
-check('The child interaction preserves dinner order before enacting care',()=>{const g=new Game(undefined,true);go(g,'osaka-sushi');g.activate('naru');assert.equal(g.state.sequence,'sushi');assert.equal(g.line.text,g.content.dialogues.sushi.lines[0].text);finish(g);assert.ok(g.activity.care>0);});
-check('Dinner memory follows the complete ordered conversation including translation',()=>{const g=new Game(undefined,true);go(g,'osaka-sushi');g.activate('sushi');assert.equal(g.collectedMemories.length,0);finish(g);assert.ok(g.progress.memories.includes('osaka-table-memory'));assert.ok(g.snapshot().script.directionLedger.some(d=>d.action==='phone'));g.activate('translate');finish(g);assert.equal(g.progress.memories.filter(id=>id==='osaka-table-memory').length,1);});
-check('Closing dinner memories never starts Modena standing animation',()=>{const g=new Game(undefined,true);go(g,'osaka-sushi');g.activate('sushi');finish(g);g.activate('translate');finish(g);g.closeJourney();tick(g);assert.equal(g.state.stage,'together');assert.equal(g.state.player.pose,'sit');});
-check('Dinner exit does not require completing optional conversations',()=>{const g=new Game(undefined,true);go(g,'osaka-sushi');g.activate('toya');tick(g);assert.equal(g.location.id,'toya-lake');});
+check('Osaka exposes exactly one dinner point and retired child/translator aliases do nothing',()=>{const g=new Game();go(g,'osaka-sushi');assert.deepEqual(Array.from(g.location.interactions.map(i=>i.id)),['sushi']);for(const id of ['naru','translate']){g.activate(id);assert.equal(g.state.sequence,'');}g.activate('sushi');assert.equal(g.line.text,g.content.dialogues.sushi.lines[0].text);});
+check('Dinner completes ordered translator and care beats without adding a collectible',()=>{const g=new Game();go(g,'osaka-sushi');g.activate('sushi');finish(g);assert.deepEqual(Array.from(g.progress.memories),[]);assert.ok(g.progress.scenes['osaka-sushi'].scriptSections.includes('sushi'));assert.ok(g.snapshot().script.directionLedger.some(d=>d.action==='phone'));});
+check('Closing Journey after dinner preserves fixed seating',()=>{const g=new Game();go(g,'osaka-sushi');g.activate('sushi');finish(g);g.openJourney();g.closeJourney();tick(g);assert.equal(g.state.stage,'together');assert.equal(g.state.player.pose,'sit');});
+check('Dinner global next arrow works without completing its conversation',()=>{const g=new Game();go(g,'osaka-sushi');g.activate('@next');tick(g);assert.equal(g.location.id,'toya-lake');});
 check('Canoe E remembers the lake instead of unexpectedly travelling',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.action();assert.equal(g.state.sequence,'view');assert.equal(g.location.id,'toya-lake');});
-check('A judged canoe stroke moves the craft while its invisible follower stays seated',()=>{const g=new Game(undefined,true);go(g,'toya-lake');const x=g.state.player.x,cx=g.state.companion.x;g.startActivity();g.keyDown('a');g.keyUp('a');tick(g,1.7);g.keyDown('a');g.keyUp('a');tick(g,.4);assert.ok(g.state.player.x>x);assert.equal(g.state.companion.x,cx);assert.ok(g.timing.snapshot().flow>0);});
-check('Holding Shift or a direction cannot automatically paddle',()=>{const g=new Game(undefined,true);go(g,'toya-lake');const x=g.state.player.x;g.startActivity();g.keyDown('a');g.keyDown('shift');tick(g,6);assert.equal(g.timing.progress,0);assert.equal(g.state.player.x,x);});
-check('The wasp encounter is triggered by its master direction rather than invented paddle progress',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.startActivity();g.activityAction('assist');tick(g,12);assert.equal(g.activity.beeTriggered,false);g.clearActivity();g.activate('bees');finish(g);assert.ok(g.snapshot().script.directionLedger.some(d=>d.action==='wasp'&&d.status==='enacted'));assert.ok(g.activity.beeTriggered);});
-check('The scripted wasp moment expires without a failed state',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.activate('bees');finish(g);tick(g,10);assert.equal(g.activity.bees,0);assert.equal(g.state.mode,'world');});
+check('Alternating canoe strokes move the craft while its invisible follower stays seated',()=>{const g=new Game(undefined,true);go(g,'toya-lake');const x=g.state.player.x,cx=g.state.companion.x;g.startActivity();g.keyDown('a');g.keyUp('a');tick(g,.2);g.keyDown('l');g.keyUp('l');tick(g,.4);assert.ok(g.state.player.x>x);assert.equal(g.state.companion.x,cx);assert.ok(g.timing.snapshot().flow>0);});
+check('A animates Enrico right paddle and L animates Nur left paddle in the complete canoe artwork',()=>{
+ for(const key of ['a','l']){
+  const g=new Game(undefined,true);go(g,'toya-lake');g.startActivity();g.keyDown(key);g.keyUp(key);tick(g,.15);
+  const paddle={id:'paddle'},boat={id:'canoe',width:1000,height:500},draws=[],stack=[];let pose={x:0,angle:0};
+  const c={save(){stack.push({...pose});},restore(){pose=stack.pop();},translate(x){pose.x+=x;},scale(){},rotate(angle){pose.angle+=angle;},
+   beginPath(){},ellipse(){},stroke(){},moveTo(){},lineTo(){},fill(){},drawImage(image){if(image===paddle)draws.push({...pose});}};
+  new JapanStage(c,{canoe:boat,paddle},g).render();assert.equal(draws.length,2);
+  const left=draws[0],right=draws[1];assert.ok(left.x<right.x);
+  if(key==='a')assert.ok(right.angle>left.angle+.04,'Enrico is the right-hand occupant');
+  else assert.ok(left.angle>right.angle+.04,'Nur is the left-hand occupant');
+ }
+});
+check('Holding Shift or a paddle never repeats a physical stroke',()=>{const g=new Game(undefined,true);go(g,'toya-lake');const x=g.state.player.x;g.startActivity();g.keyDown('a');g.keyDown('shift');tick(g,6);assert.ok(g.timing.progress>0&&g.timing.progress<.04);assert.ok(g.state.player.x>x);assert.equal(g.timing.snapshot().canoe.streak,1);assert.equal(g.timing.score,100);});
+check('The wasp encounter is triggered by its master direction rather than invented paddle progress',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.startActivity();g.activityAction('assist');tick(g,12);assert.equal(g.activity.beeTriggered,false);g.clearActivity();g.activate('view');finish(g);assert.ok(g.snapshot().script.directionLedger.some(d=>d.action==='wasp'&&d.status==='enacted'));assert.ok(g.activity.beeTriggered);});
+check('The scripted wasp moment expires without a failed state',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.activate('view');finish(g);tick(g,10);assert.equal(g.activity.bees,0);assert.equal(g.state.mode,'world');});
 check('Every assisted craft contact stays inside the clear water area',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.startActivity();g.activityAction('assist');for(let i=0;i<1600;i++){g.tick(20);assert.ok(g.nav.walkable(g.state.player));assert.ok(g.state.player.y>=568);}assert.equal(g.timing.phase,'complete');});
-check('Journey pauses canoe motion and bee timers',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.activity.bees=5;g.keyDown('d');g.openJourney(true);const x=g.state.player.x;tick(g,4);assert.equal(g.state.player.x,x);assert.equal(g.activity.bees,5);});
-check('Canoe can go ashore without hunting a hidden foot-position target',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.navigate({x:220,y:650},'farm');tick(g);assert.equal(g.location.id,'toya-farm');});
-check('Ice cream unlocks a complete memory, no fragments',()=>{const g=new Game(undefined,true);go(g,'toya-farm');g.activate('icecream');finish(g);assert.ok(g.progress.memories.includes('toya-icecream-memory'));assert.ok(g.state.observations.has('icecream'));});
-check('All four Japan scene links are valid and usable',()=>{const g=new Game(undefined,true);go(g,'tokyo-night');g.activate('osaka');tick(g);g.activate('toya');tick(g);g.activate('farm');tick(g);g.activate('tokyo');tick(g);assert.equal(g.location.id,'tokyo-night');});
-check('Japan progress restores with schema-6 storage',()=>{const s=mem(),g=new Game(s,true);go(g,'toya-farm');g.activate('icecream');finish(g);g.closeJourney();g.persist();const resumed=new Game(s,true);assert.equal(resumed.location.id,'toya-farm');assert.ok(resumed.state.observations.has('icecream'));assert.ok(resumed.progress.memories.includes('toya-icecream-memory'));});
+check('Journey pauses canoe motion and bee timers',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.activity.bees=5;g.keyDown('d');g.openJourney();const x=g.state.player.x;tick(g,4);assert.equal(g.state.player.x,x);assert.equal(g.activity.bees,5);});
+check('Canoe global next arrow reaches the farm without a hidden target',()=>{const g=new Game();go(g,'toya-lake');g.activate('@next');tick(g);assert.equal(g.location.id,'toya-farm');});
+check('Ice cream completes its distinct source section without collectible fragments',()=>{const g=new Game();go(g,'toya-farm');g.activate('icecream');finish(g);assert.deepEqual(Array.from(g.progress.memories),[]);assert.ok(g.progress.scenes['toya-farm'].scriptSections.includes('icecream'));});
+check('Japan follows one forward/back route with no branch portals',()=>{const g=new Game();go(g,'tokyo-night');for(const id of ['osaka-sushi','toya-lake','toya-farm']){g.activate('@next');tick(g);assert.equal(g.location.id,id);}for(const id of ['toya-lake','osaka-sushi','tokyo-night']){g.activate('@previous');tick(g);assert.equal(g.location.id,id);}});
+check('Japan script sections and old schema6 IDs survive reload without new awards',()=>{const s=mem({version:6,sceneId:'toya-farm',visited:['toya-farm'],memories:['future-memory','osaka-table-memory'],scenes:{'toya-farm':{completedConversation:false,observations:['future-observation']}}}),g=new Game(s);g.activate('icecream');finish(g);g.persist();const resumed=new Game(s);assert.equal(resumed.location.id,'toya-farm');assert.ok(resumed.progress.scenes['toya-farm'].scriptSections.includes('icecream'));assert.ok(resumed.progress.scenes['toya-farm'].observations.includes('future-observation'));assert.deepEqual(Array.from(resumed.progress.memories),['future-memory','osaka-table-memory']);});
 check('No family photograph or uploaded child image is distributed as a runtime asset',()=>{for(const path of Object.values(assets))assert.ok(!/Screenshot|IMG_|DSC_/.test(path));});
 fs.mkdirSync('tests/results',{recursive:true});fs.writeFileSync('tests/results/japan-report.json',JSON.stringify({total:tests.length,passed:tests.filter(t=>t.pass).length,tests},null,2));if(tests.some(t=>!t.pass))process.exitCode=1;

@@ -47,8 +47,11 @@ export function bundle(entry) {
 /** The same HTML shell as Vite, with local assets and the shared standalone host. */
 export function buildPortable() {
   const { assets: assetPaths } = vm.runInNewContext(bundle('src/content/scenes.ts'));
-  const assets = Object.fromEntries(Object.entries(assetPaths).map(([id, file]) =>
-    [id, 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'public', file)).toString('base64')]));
+  const assets = Object.fromEntries(Object.entries(assetPaths).map(([id, file]) => {
+    const mime = file.endsWith('.webp') ? 'image/webp' : file.endsWith('.png') ? 'image/png' : null;
+    if (!mime) throw new Error(`Unsupported runtime image format: ${file}`);
+    return [id, `data:${mime};base64,` + fs.readFileSync(path.join(root, 'public', file)).toString('base64')];
+  }));
   const code = bundle('src/platform/standalone.ts').replaceAll('</script', '<\\/script');
   const stylesheet = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
   const template = fs.readFileSync(path.join(root, 'index.html'), 'utf8');

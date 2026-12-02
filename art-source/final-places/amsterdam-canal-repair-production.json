@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-27",
+  "brief": "docs/DECLUTTER_PASS.md",
+  "tool": "built-in image_gen",
+  "useCase": "precise-object-edit",
+  "editTarget": "public/assets/final-places/amsterdam-canal.png at pass start; retained as art-source/final-places/amsterdam-canal-before-repair-v1.png",
+  "prompt": "Use case: precise-object-edit.\nAsset type: NE Amsterdam canal game background repair, exact1672x941 composition.\nThe attached picture is the EDIT TARGET. Repair ONLY the bad person-shaped patch of paving in the left-centre walkway, approximately x498–660,y510–835 in the1672x941 canvas. A former foreground walker was removed incorrectly: paving in the shape of a head/body/legs is visibly a different tone and repeated texture. Replace that whole small affected patch with COMPLETE CONTINUOUS PAINTED COBBLESTONE PAVING, matching its neighbouring warm rose/tan stones, perspective, sunlight/shadow and varied natural stone texture. Extend the existing horizontal/diagonal paving courses through the repaired area without a person-shaped silhouette, smudge, blur, outline or repeated clone texture.\nLeave the walkway EMPTY there: do not restore a person or add any object. Preserve every healthy painted person elsewhere in the image at their exact position, the buildings/windows/storefronts, flower planters, two foreground bollards, tree/trunk, lanterns, canal/bridge/boats, railings and both bicycles. Keep all composition, geometry, crop, object positions, colours and original warm illustrated pixel-art style. NO wider redesign, no added people/props, no UI/text/watermark. Keep the same native landscape1672x941 dimensions and fully opaque RGB background. This is a small in-place scenery repair only.",
+  "generatedPath": "C:/Users/UHVZ/.codex/generated_images/01a218e1-5138-7631-813a-56d2e2c1521d/exec-7d6f7ce8-ffc2-439d-91ff-282175c2b63b.png",
+  "selectedSource": "art-source/final-places/amsterdam-canal-repaired-v1.png",
+  "runtime": "public/assets/final-places/amsterdam-canal.png",
+  "diagnosis": "The missing-person tonal silhouette was baked into the RGB PNG by build-final-places.py's person-shaped cloned paving patch, not runtime alpha or live masking.",
+  "review": "Fresh full image visually inspected: continuous paving courses across prior x498–660,y510–835 patch; no missing-person outline. Architecture, healthy painted people, tree, bicycles, bollards, bridge and canal composition retained. No new person/object added.",
+  "builder": "build-final-places.py copies selected source intact, without reapplying retired clone polygon. Original generated source and old removal mask retained unchanged."
+}

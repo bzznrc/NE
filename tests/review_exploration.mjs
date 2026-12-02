@@ -106,7 +106,7 @@ try {
   }, bytes);
   await fs.writeFile(`${output}/amsterdam-motion-filmstrip.png`, Buffer.from(strip, 'base64'));
   await review.close(); await page.bringToFront();
-  await check('The primary right arrow approaches its real exit and visits the existing apartment', async () => {
+  await check('The single right arrow visits the next apartment in the ordinary route', async () => {
     await click(1608, 500);
     await page.waitForFunction(() => window.__NE__.snapshot().scene === 'amsterdam-apartment' && !window.__NE__.snapshot().transitioning, null, { timeout: 10000 });
     assert.ok((await state()).interactions.some(action => action.kind === '<' && action.marker.x === 64 && action.marker.y === 500));
@@ -120,7 +120,7 @@ try {
   await check('640px view keeps arrows visible and blank old hit rectangles remain scenery', async () => {
     await page.setViewportSize({ width: 640, height: 720 }); await page.waitForTimeout(150);
     const texts = await page.evaluate(() => window.__explorationText);
-    const arrows = texts.filter(text => text.text === '>'); assert.equal(arrows.length, 2);
+    const arrows = texts.filter(text => text.text === '>'); assert.equal(arrows.length, 1);
     assert.ok(arrows.every(text => text.x === 1608 && text.size >= 64));
     await click(540, 812); await page.waitForTimeout(250);
     assert.equal((await state()).scene, 'amsterdam-canal'); assert.equal((await state()).sequence, '');
@@ -129,11 +129,12 @@ try {
   await check('Toya exposes its enabled Osaka return as a real left-edge arrow', async () => {
     await page.setViewportSize({ width: 1672, height: 941 });
     await page.keyboard.press('j'); await page.keyboard.press('Home');
-    for (let index = 0; index < 12; index++) await page.keyboard.press('ArrowDown');
+    for (let index = 0; index < 13; index++) await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => window.__NE__?.snapshot().scene === 'toya-lake' && !window.__NE__.snapshot().transitioning);
-    const action = (await state()).interactions.find(action => action.id === 'dinner');
+    const action = (await state()).interactions.find(action => action.id === '@previous');
     assert.ok(action); assert.equal(action.kind, '<');
+    assert.equal(action.enabled, true); assert.equal(action.target, 'osaka-sushi');
     assert.deepEqual(action.marker, { x: 64, y: 500 });
     await shot('05-toya-visible-osaka-return');
     await click(action.marker.x, action.marker.y);

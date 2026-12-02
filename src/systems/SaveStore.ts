@@ -39,11 +39,15 @@ export function decodeSave(value: unknown): SaveData | null {
     if (scriptSections) scenes[id].scriptSections = scriptSections;
   }
   const result: SaveData = { version: 6, sceneId: value.sceneId, visited, memories, scenes };
+  if (typeof value.storyFlowIndex === 'number' && Number.isSafeInteger(value.storyFlowIndex)
+    && value.storyFlowIndex >= 0 && value.storyFlowIndex < 1000) result.storyFlowIndex = value.storyFlowIndex;
+  const completedInterludes = stringList(value.completedInterludes);
+  if (completedInterludes) result.completedInterludes = completedInterludes;
   // Additive schema6 data: no migration/wipe is required for absent old records.
   // Malformed/unknown score fields cannot discard memories or story visits.
   if (isRecord(value.activityBests)) {
     const bests: NonNullable<SaveData['activityBests']> = {};
-    for (const kind of ['climb', 'canoe', 'surf', 'windsurf'] as const) {
+    for (const kind of ['climb', 'canoe', 'surf', 'windsurf', 'platformer'] as const) {
       if (!Object.hasOwn(value.activityBests, kind)) continue;
       const score = value.activityBests[kind];
       if (typeof score === 'number' && Number.isSafeInteger(score) && score >= 0 && score <= 1_000_000)

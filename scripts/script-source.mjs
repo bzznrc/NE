@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { parseDocument } from 'yaml';
 import { GAME_SLUG, SCRIPT_SCHEMA } from '../src/core/identity.ts';
 
-export const MASTER_SCRIPT_PATH = fileURLToPath(new URL('../src/content/story-script.yaml', import.meta.url));
+export const MASTER_SCRIPT_PATH = fileURLToPath(new URL('../src/content/story-script-v2.yaml', import.meta.url));
 export const scriptSourceHash = source => createHash('sha256').update(source, 'utf8').digest('hex');
 
 function requireValue(condition, where, message) {
@@ -17,13 +17,12 @@ function requireValue(condition, where, message) {
 const text = value => typeof value === 'string' && value.length > 0;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-export function parseMasterScript(source, filename = 'story-script.yaml', { requireBindings = true } = {}) {
+export function parseMasterScript(source, filename = 'story-script-v2.yaml') {
   const document = parseDocument(source, { uniqueKeys: true, strict: true, prettyErrors: true });
   if (document.errors.length) throw new Error(`${filename}: ${document.errors.map(error => error.message).join('\n')}`);
   const data = document.toJS({ maxAliasCount: 0 });
   requireValue(object(data), filename, 'expected a document mapping');
-  const legacyImport = !requireBindings && data.schema === 'no-expiration-date/dialogue-script/v1';
-  requireValue(data.schema === SCRIPT_SCHEMA || legacyImport, filename, 'unsupported script schema');
+  requireValue(data.schema === SCRIPT_SCHEMA, filename, 'unsupported script schema');
   for (const key of ['title', 'script', 'description', 'source_note']) requireValue(text(data[key]), filename, `missing ${key}`);
   requireValue(Array.isArray(data.acts) && data.acts.length > 0, filename, 'expected acts');
   const sceneIds = new Set(), runtimeIds = new Set();
@@ -37,22 +36,29 @@ export function parseMasterScript(source, filename = 'story-script.yaml', { requ
       requireValue(object(scene) && text(scene.id) && text(scene.title) && Number.isInteger(scene.number), scenePath, 'invalid scene');
       requireValue(!sceneIds.has(scene.id), scenePath, 'duplicate semantic scene ID');
       sceneIds.add(scene.id); sceneCount++;
-      if (requireBindings) {
-        requireValue(text(scene.runtime_id) && !runtimeIds.has(scene.runtime_id), scenePath, 'missing or duplicate runtime_id');
-        runtimeIds.add(scene.runtime_id);
+      requireValue(text(scene.runtime_id) && !runtimeIds.has(scene.runtime_id), scenePath, 'missing or duplicate runtime_id');
+      runtimeIds.add(scene.runtime_id);
+      if (scene.activity_completion !== undefined) {
+        const ending = scene.activity_completion;
+        requireValue(object(ending) && (ending.kind === 'platformer' && scene.runtime_id === 'vonder-apartment'
+          || ending.kind === 'climb' && scene.runtime_id === 'castle-top-rope'), scenePath, 'invalid activity completion');
+        if (ending.dialogue !== undefined) requireValue(object(ending.dialogue) && text(ending.dialogue.speaker)
+          && text(ending.dialogue.text), scenePath, 'invalid activity completion dialogue');
       }
       requireValue(Array.isArray(scene.sections) && scene.sections.length > 0, scenePath, 'expected sections');
       const sectionIds = new Set();
       for (const section of scene.sections) {
         const sectionPath = `${scenePath} / ${section?.id ?? section?.title ?? 'section'}`;
         requireValue(object(section) && text(section.title) && typeof section.optional === 'boolean', sectionPath, 'invalid section');
-        if (requireBindings) {
-          requireValue(text(section.id) && !sectionIds.has(section.id), sectionPath, 'missing or duplicate section ID');
-          sectionIds.add(section.id);
-          requireValue(Array.isArray(section.interactions) && section.interactions.length > 0 && section.interactions.every(text), sectionPath, 'expected interaction IDs');
-          requireValue(Array.isArray(section.memory_ids) && section.memory_ids.every(text), sectionPath, 'expected memory IDs (or an empty array)');
-        }
+        requireValue(['approved', 'provisional', 'wip', 'tbd'].includes(section.review_status), sectionPath, 'invalid review_status');
+        if (section.gameplay !== undefined) requireValue(object(section.gameplay)
+          && ['approved', 'provisional', 'wip', 'tbd'].includes(section.gameplay.status) && text(section.gameplay.kind), sectionPath, 'invalid gameplay brief');
+        requireValue(text(section.id) && !sectionIds.has(section.id), sectionPath, 'missing or duplicate section ID');
+        sectionIds.add(section.id);
+        requireValue(Array.isArray(section.interactions) && section.interactions.length === 1 && section.interactions.every(text), sectionPath, 'expected exactly one interaction ID');
+        requireValue(Array.isArray(section.memory_ids) && section.memory_ids.length === 0, sectionPath, 'picture collection rewards are retired; expected an empty memory_ids array');
         requireValue(Array.isArray(section.beats) && section.beats.length > 0, sectionPath, 'expected ordered beats');
+        if (['wip', 'tbd'].includes(section.review_status)) requireValue(section.beats.every(beat => beat.type === 'direction'), sectionPath, 'WIP/TBD sections cannot supply unapproved speech');
         for (const [index, beat] of section.beats.entries()) {
           const beatPath = `${sectionPath} / beat ${index + 1}`;
           requireValue(object(beat) && ['dialogue', 'direction'].includes(beat.type) && text(beat.text), beatPath, 'invalid beat');
@@ -73,6 +79,32 @@ export function parseMasterScript(source, filename = 'story-script.yaml', { requ
     }
   }
   requireValue(sceneCount === 17, filename, `expected all 17 existing settings, found ${sceneCount}`);
+  requireValue(data.revision === 'v2', filename, 'expected V2 revision');
+  requireValue(Array.isArray(data.interludes) && data.interludes.length === 1, filename, 'expected the authored non-explorable interlude');
+  const interludeIds = new Set();
+  for (const interlude of data.interludes) {
+    requireValue(object(interlude) && text(interlude.id) && text(interlude.title)
+      && interlude.kind === 'non_explorable' && Array.isArray(interlude.beats) && interlude.beats.length > 0,
+      filename, 'invalid interlude');
+    requireValue(!interludeIds.has(interlude.id), filename, 'duplicate interlude ID');
+    interludeIds.add(interlude.id);
+    for (const beat of interlude.beats) requireValue(object(beat) && ['dialogue','direction'].includes(beat.type)
+      && text(beat.text) && (beat.type !== 'dialogue' || text(beat.speaker)), filename, 'invalid interlude beat');
+  }
+  requireValue(Array.isArray(data.story_flow) && data.story_flow.length > 0, filename, 'missing story_flow');
+  const scenes = data.acts.flatMap(act => act.scenes), covered = new Set();
+  for (const step of data.story_flow) {
+    requireValue(object(step) && ['scene', 'interlude'].includes(step.type), filename, 'invalid story_flow step');
+    if (step.type === 'interlude') {
+      requireValue(interludeIds.has(step.id), filename, 'unknown story_flow interlude');
+      continue;
+    }
+    const scene = scenes.find(scene => scene.runtime_id === step.runtime_id);
+    requireValue(!!scene && Array.isArray(step.sections) && step.sections.length > 0, filename, 'unknown story_flow setting or missing sections');
+    covered.add(step.runtime_id);
+    for (const id of step.sections) requireValue(scene.sections.some(section => section.id === id), filename, `unknown story_flow section ${step.runtime_id}/${id}`);
+  }
+  requireValue(covered.size === 17, filename, 'story_flow must cover all 17 existing settings');
   return data;
 }
 

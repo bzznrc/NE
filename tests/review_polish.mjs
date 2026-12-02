@@ -1,3 +1,6 @@
+/** HISTORICAL pre-declutter collection/branch acceptance, retained as evidence.
+ * Current ordinary-play entrypoint: review_declutter.mjs (npm run test:browser).
+ * This file's former reward/gallery assumptions are not current requirements. */
 import { launchBrowser } from '../scripts/browser-tool.mjs';
 import { finishScript } from './story-driver.mjs';
 import fs from 'node:fs/promises';

@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-02",
+  "tool": "Built-in image_gen.imagegen, transparent identity-preserving edits",
+  "original_source_art_preserved": true,
+  "private_photographs_bundled": false,
+  "eye_edit": {
+    "reference": "walking-source.png",
+    "selected_output": "eye-retouch-reference.png",
+    "prompt": "Use case: identity-preserve / precise-object-edit. Edit target: the attached existing transparent eight-figure game character source sheet. Make one extremely small change only: add subtle visible dark-brown pupils/eyes behind the glasses on each of the eight standing characters. Currently the lenses are blank skin; give each visible lens a quiet narrow dark pupil/upper-eye mark oriented toward the right. Keep the existing glasses rims fully intact; eyes should be tiny and natural at this pixel-art scale, never large white cartoon eyeballs. ALL other pixels/art should remain as close to identical as possible: exact identities, faces, mouths, eyebrows, hair, cap, glasses, clothing colors/shapes, outlines, hand/leg/shoe anatomy, proportions, body poses and positions, source sheet dimensions and four-columns by two-rows layout, transparent margins and background. This is a conservative in-place retouch of the original full illustrations, not a redraw or redesigned sheet. Preserve genuine transparency. No text. Return the complete source sheet, not isolated face patches.",
+    "integration": "Generated whole-sheet drift is rejected. Only the six-by-eleven-pixel dark pupil detail is selected and registered into 33 empty near-lens interiors in the one cast compiler, using face-detail-retouches.json. No heads/faces, skin, rims or poses are replaced; source alpha is preserved exactly. Repeated gait frames and portraits inherit the same retouched source. Far lenses covered by the original nose/rim/reflection remain natural."
+  },
+  "book_edit": {
+    "reference": "enrico-reading-pair.png",
+    "selected_output": "enrico-reading-three-panel-reference.png",
+    "prompt": "Use case: precise-object-edit. Edit target: the attached transparent game-art sheet containing exactly two complete seated Enrico figures. Primary request: in the RIGHT OPEN-BOOK POSE, make the held Sapiens hardback read clearly as THREE physical segments from this camera angle: front cover, distinct narrow red-brown spine/binding in the middle, back cover, with cream page-block edges visible at the top. Keep the existing small open angle and natural finger grips and complete connected hands; this is only a clarification of the original book's three panels, no title or text. The existing left-hand CLOSED-BOOK pose must stay unchanged, as should the entire bodies/heads/faces/visible tiny eyes/glasses/hair, clothing, hands, shoes, seating proportions and posture of both figures. Preserve exact original two-figure layout and dimensions and especially the pelvis positions/pose scale; source is registered to an existing bench. Same restrained warm pixel-art illustration and opaque outlines. Keep transparency and blank margins. Do not introduce any extra objects, people or equipment. Return the complete two-figure transparent sheet, no isolated parts.",
+    "integration": "Only the generated spine surface is mapped into the original four spine corners. Original front/back outer cover geometry, cream pages, both hand grips, closed-book frame, complete bodies and alpha stay bit-identical. The unchanged ReadingAppearance pins/scale still register both whole poses to the same bench."
+  },
+  "audit": {
+    "retouched_figures": 33,
+    "selected_sources": ["walking-source.png", "seated.png", "couch-gaming.png", "water.png", "canoe.png", "meal-enrico.png", "enrico-arrival.png", "enrico-timelapse.png (first frame only)", "enrico-belay.png", "icecream-holding.png"],
+    "existing_eyes_preserved": ["enrico-reading-pair.png", "enrico-timelapse.png (later five frames)", "meal-nur.png", "canoe-capsize.png", "supporting-yingruo.png", "supporting-namrata.png", "supporting/friso-pixel.png", "supporting/meal-yugo-pixel.png", "supporting/meal-family-pixel.png", "meal-family-steal.png", "pixel/guests.png"],
+    "naturally_hidden_eyes_preserved": ["Flora's opaque sunglasses", "rear climbing view"],
+    "evidence": "tests/results/eye-audit/"
+  }
+}
