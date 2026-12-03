@@ -1,0 +1,7 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "Precisely repair the lower foreground stone paving of this existing opaque NE pixel-art illustration of the Piazza della Pomposa, Modena. Keep the wide landscape framing, camera and every architectural edge and item in its exact current position. Only replace old rectangular repeats and blurry/clumped cobbles in the EMPTY foreground (roughly below 77% of image height, under the café fence). Use continuous crisp irregular small cobbles aligned to original perspective, 2–3 restrained pixel tones per stone, aligned to the original violet/orange dusk lighting with no repeated rectangle, no large smooth brown islands, and no vertical/horizontal seam. Preserve the existing crisp ground-to-terrace contact edge and narrow shadows. Leave all façades, sky, Goblet sign, lamps, red canopy, fence, crowd, painted people and flowers unchanged. No new people, objects, text, table or chair. No glow, soft blur, surface sheen, photorealism or wholesale changes. Output an opaque image at the same aspect ratio and original framing, with local color continuity at the foreground edges.",
+  "reference": "art-source/environments/modena-backdrop-repaired-v1.png",
+  "source": "modena-paving-v2.png",
+  "purpose": "Foreground paving restoration. The environment compiler preserves the registered façade, terrace, painted crowds and furniture placement, compositing only new foreground stone pixels."
+}

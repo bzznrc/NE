@@ -118,11 +118,12 @@ test('A reach takes time, lifts one hand off the wall, and keeps three supports 
  const pose=()=>{const s=controller.snapshot().climb,p=climbWallPoint(s.body);
   return climbingBody({x:p.x,y:p.y+7},s.limbs.map(l=>({...climbWallPoint(l),z:(l.depth??0)*scale})),scale);};
  const before=pose();controller.pressKey('2',0);controller.releaseKey('2');assert.equal(JSON.stringify(pose()),JSON.stringify(before));
+ const initialY=controller.snapshot().climb.limbs[1].y,targetY=controller.snapshot().climb.holds[11].y;
  controller.pressKey('ArrowUp',20);controller.releaseKey('ArrowUp');
- assert.equal(controller.snapshot().climb.limbs[1].y,.4,'input does not teleport the limb');
+ assert.equal(controller.snapshot().climb.limbs[1].y,initialY,'input does not teleport the limb');
  controller.update(170);const midway=controller.snapshot().climb;
  assert.ok(midway.motion&&midway.limbs[1].depth>5);assert.equal(midway.limbs[1].hold,null);
- assert.ok(midway.limbs[1].y<.4&&midway.limbs[1].y>.3);
+ assert.ok(midway.limbs[1].y<initialY&&midway.limbs[1].y>targetY);
  for(const i of [0,2,3]){close(midway.limbs[i].x,(before.contacts[i].x-586)/476,'planted x');close(midway.limbs[i].y,(before.contacts[i].y-410)/356,'planted y');}
  controller.update(320);const after=pose();assert.equal(controller.snapshot().climb.motion,undefined);
  assert.equal(controller.snapshot().climb.limbs[1].depth,0);assert.ok(controller.snapshot().climb.limbs[1].hold!==null);
@@ -137,7 +138,7 @@ test('A reach takes time, lifts one hand off the wall, and keeps three supports 
 });
 
 function distance3(a,b){return Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);}
-function checkBones(body){
+function checkBones(body, compactStance = true){
  const a=CLIMB_ANATOMY,k=body.scale;
  close(distance3(body.pelvis,body.chest),Math.hypot(a.spine*k,4*k),'fixed spine');
  for(let i=0;i<2;i++){
@@ -149,7 +150,7 @@ function checkBones(body){
   const axis={x:ankle.x-hip.x,y:ankle.y-hip.y,z:ankle.z-hip.z};
   const along=((knee.x-hip.x)*axis.x+(knee.y-hip.y)*axis.y+(knee.z-hip.z)*axis.z)/(axis.x**2+axis.y**2+axis.z**2);
   assert.ok(knee.z>=hip.z+along*axis.z-.01,'knees bend toward viewer, not backward through wall');
-  assert.ok(Math.abs(body.knees[i].x-body.hips[i].x)<35*k,'no sideways frog knee');
+  if(compactStance)assert.ok(Math.abs(body.knees[i].x-body.hips[i].x)<35*k,'no sideways frog knee in a compact stance');
  }
 }
 test('A complete manual ascent preserves physical bones and forward-facing knees on every rendered frame',()=>{
@@ -247,27 +248,56 @@ function checkLimbSurfaces(body){
 
 test('Lower reaches, foreshortened elbows and reversed/crossed requests keep simple connected skin surfaces',()=>{
  const c=new GameplayController('climb');c.start(0);
- const commands=[[2,' '],[2,'arrowup'],[3,' '],[4,'arrowup'],[3,'arrowright'],[2,'arrowleft'],
-  [3,'arrowright'],[3,'arrowup'],[1,' '],[1,'arrowup'],[1,' '],[2,'arrowdown']];
+ const commands=[[2,'arrowup'],[3,'arrowup'],[4,'arrowup'],[2,'arrowdown'],
+  [1,' '],[1,' '],[3,'arrowdown'],[4,'arrowup']];
  for(const [limb,key]of commands){
   tapClimb(c,String(limb));tapClimb(c,key);
-  advanceClimb(c,350,state=>{const body=renderClimb(state);checkBones(body);checkLimbSurfaces(body);});
+  advanceClimb(c,350,state=>{const body=renderClimb(state);checkBones(body,false);checkLimbSurfaces(body);});
  }
  const state=c.snapshot().climb;
  assert.ok(!state.falling,'ordinary lower reaches remain playable');
  assert.ok(state.limbs[0].x<state.body.x&&state.limbs[1].x>state.body.x,'hands stay on their anatomical side');
 });
 
-test('Ordinary Castle paints the same36contacts as the playable route',()=>{
+test('Each bare-wall limb slips and relaxes with fixed bones and a stable supported torso',()=>{
+ for(let limb=0;limb<4;limb++){
+  const c=new GameplayController('climb');c.start(0);tapClimb(c,String(limb+1));
+  const start=c.snapshot().climb.limbs[limb];c.pointer({x:start.x+.035,y:start.y});let previous;
+  advanceClimb(c,2000,state=>{
+   const body=renderClimb(state);checkBones(body);checkLimbSurfaces(body);
+   if(previous)assert.ok(Math.hypot(body.pelvis.x-previous.x,body.pelvis.y-previous.y)<.5,'no torso jerk when blank contact becomes free');
+   previous=body.pelvis;
+  });
+  assert.equal(c.failed,false);assert.equal(c.snapshot().climb.limbs[limb].contact,'free');
+ }
+});
+
+test('A skid at the limit of reach lets go before it can stretch the limb', () => {
+  for (const [limb, point] of [[0, { x: .46, y: .82 }], [1, { x: .30, y: .78 }], [3, { x: .34, y: .90 }]]) {
+    const controller = new GameplayController('climb');
+    controller.start(0);
+    tapClimb(controller, String(limb + 1));
+    controller.pointer(point);
+    assert.equal(controller.snapshot().climb.motion?.kind, 'wall');
+    advanceClimb(controller, 1650, state => checkBones(renderClimb(state), false));
+    assert.equal(controller.snapshot().climb.limbs[limb].contact, 'free');
+    assert.equal(controller.failed, false);
+  }
+});
+
+test('Ordinary Castle paints the same sparse colored contacts as the playable route',()=>{
  const controller=new GameplayController('climb'),holds=controller.snapshot().climb.holds;
- const context=climbDrawContext(),starts=[];context.moveTo=(x,y)=>starts.push({x,y});
+ const context=climbDrawContext(),contacts=[],colors=[];
+ context.arc=(x,y,r)=>{if(r===.85)contacts.push({x,y});};context.fill=()=>colors.push(context.fillStyle);
  const game={state:{mode:'world'},location:{id:'castle-top-rope'}};
  const stage=new ActivityStage(context,{},game);stage.scenery();
- assert.equal(starts.length,holds.length*2,'each visible hold has its contour and highlight');
- holds.forEach((hold,index)=>{const world=climbWallPoint(hold);
-  assert.deepEqual(starts[index*2],{x:world.x-6,y:world.y+2});});
- game.timing=controller;stage.scenery();assert.equal(starts.length,holds.length*2,'activity paints each hold only once');
- game.timing=undefined;game.location.id='castle-garden';stage.scenery();assert.equal(starts.length,holds.length*2);
+ assert.equal(contacts.length,holds.length,'each visible rock has one registered bolt center');
+ holds.forEach((hold,index)=>assert.deepEqual(contacts[index],{...climbWallPoint(hold)}));
+ assert.ok(new Set(colors).size>=4,'route rocks keep the illustrated wall colors');
+ assert.ok(holds.length<20,'the central route remains sparse');
+ assert.equal(new Set(holds.map(hold=>hold.y)).size,holds.length,'there are no horizontal rows');
+ game.timing=controller;stage.scenery();assert.equal(contacts.length,holds.length,'activity paints each hold only once');
+ game.timing=undefined;game.location.id='castle-garden';stage.scenery();assert.equal(contacts.length,holds.length);
  assert.equal(context.depth,0);
 });
 

@@ -1,0 +1,117 @@
+{
+  "tool": "built-in image_gen",
+  "reference": "Current lossless Goblet plate cropped to plateBounds and enlarged three times with nearest-neighbor sampling.",
+  "source": "modena-left-terrace-retouch-v4.png",
+  "sourceDimensions": [
+    1414,
+    1113
+  ],
+  "plateBounds": [
+    740,
+    401,
+    994,
+    601
+  ],
+  "featherPixels": 1.05,
+  "prompt": "Use case: precise-object-edit. This is a magnified crop of the existing pixel-art game background for a surgical repair. Keep its exact composition, crop, scale and warm sunset colors. Keep all background people in a row, awnings, rail, plants, warm lamps, posts, paving, intact figures, and all other original details fixed. Change only the two damaged local regions below. (1) The large charcoal-clad pedestrian left of center, at about 28% across the image, is missing one lower leg. His dark trouser legs start at about 46% down. Keep his existing head, torso, arm positions, trouser hips, and current shoe exactly. Repair the amputated-looking dark trouser cuff on the viewer's right by continuing it naturally into a second narrow charcoal trouser calf and a small dark shoe angled slightly backward. He is taking a relaxed step, so one shoe can land a little higher in the picture than the other. The figure must read as one whole ordinary person. (2) Immediately behind the upper-left corner of the brown cafe rail, at about 43 to 63% across and 51 to 64% down, there is a broken peach face and several detached flesh-colored blotches spilling into the walkway. Remove the detached peach marks completely and restore the same small soft violet and warm peach cobblestone clusters on that exposed side to the left of the rail. Repaint the broken peach head directly above the rail as one believable cream-peach, dark-haired left-facing profile with one small eye, brow, nose, jaw, neck, and a dark brown jacket shoulder connected to it. Keep this low seated patron looking out toward the lane. The original plant stays in front of this patron, and the nearby rounded back of another patron in dark navy, the right-side seated patrons, upright wood post, and upper rail stay in place and preserve their contours. Preserve original low-resolution pixel-art clusters. Do not recast the scene, change camera, zoom, reshape the architecture, change the crowd, or add objects or text. Match the crisp magnified pixel texture of the original. Return the same opaque crop, same framing.",
+  "regions": [
+    {
+      "name": "pedestrian's lower trouser leg and shoe",
+      "outline": [
+        [
+          809,
+          493
+        ],
+        [
+          822,
+          493
+        ],
+        [
+          825,
+          506
+        ],
+        [
+          827,
+          526
+        ],
+        [
+          826,
+          532
+        ],
+        [
+          810,
+          532
+        ],
+        [
+          811,
+          519
+        ],
+        [
+          811,
+          507
+        ]
+      ]
+    },
+    {
+      "name": "left terrace patron and detached fragments",
+      "outline": [
+        [
+          833,
+          502
+        ],
+        [
+          855,
+          500
+        ],
+        [
+          862,
+          496
+        ],
+        [
+          878,
+          495
+        ],
+        [
+          892,
+          500
+        ],
+        [
+          896,
+          512
+        ],
+        [
+          892,
+          522
+        ],
+        [
+          889,
+          535
+        ],
+        [
+          884,
+          542
+        ],
+        [
+          873,
+          540
+        ],
+        [
+          864,
+          532
+        ],
+        [
+          854,
+          522
+        ],
+        [
+          841,
+          523
+        ],
+        [
+          833,
+          519
+        ]
+      ]
+    }
+  ]
+}

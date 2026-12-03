@@ -4,12 +4,17 @@ Reference: [current design brief](ART_REFINEMENT.md), Castle wall section.
 
 ## Current shared wall — 2 December 2026
 
-`castle-interior-sparse-v2.png` replaces the dense baked hold field with sparse
-outer-wall routes and a clear central wall. The building, wall volumes, mat,
-furniture, top clips and twelve paired ropes retain the previous composition.
-The 36 actual route holds are drawn in the ordinary room and activity from the
-same immutable `climbingHolds.ts` coordinates, behind the cast and live ropes.
-Scripted friends retain their four authored contacts and independent staging.
+`castle-interior-route-v4.png` places the clear front panel from the sparse v2
+painting at the painted wall corners and mat edge. The side walls and mat come
+from the full rope-corrected hall, which removes the previous visible rectangle
+from the old zoom artwork. The central playable route has
+16 irregularly placed rounded, colored and shaded rocks. `climbingHolds.ts`
+owns those same contacts for gameplay
+and both views. Scripted friends retain their four authored contacts and staging.
+
+Rock contact supplies stable support. Clicking the bare central wall reaches
+that spot but the limb slips. Any two limbs away from colored holds trigger a
+belayed fall. The original side wall holds remain part of the background.
 
 Both views now sample the same `castleHall` texture. The 1.9× camera reads source
 rectangle [411,330,880,495] and draws it at that identical world rectangle. There
@@ -18,18 +23,20 @@ rendering keeps the illustrated edges crisp; fresh full-size room and zoom
 captures were inspected together. The former close-up WebP is hash-verified in
 `.tools/archive/castle-cleanup-2026-12-02/`, while all original PNG sources remain.
 
-The two former Castle textures totalled 3,387,572 bytes. The single selected
-lossless WebP is 1,463,356 bytes, saving 1,924,216 delivered bytes and 6,286,720
-bytes of decoded RGBA upper bound. This change reduces active images from 55 to
-54. `build-environments.py --castle-only` reproduces the selected master using
-the shared physical-format contract; it creates no PNG or separate zoom copy.
+The two former Castle textures totalled 3,387,572 bytes. The single wall image
+saves 6,286,720 bytes of decoded RGBA upper bound. `build-environments.py --castle-only`
+reproduces the source composition and selected runtime image through the shared
+physical-format contract. It creates no runtime PNG or separate zoom copy.
 
-The exact built-in imagegen edit prompt and recipe are recorded in
+The exact composition polygon and source choices are recorded in
+[`castle-route-production.json`](../art-source/environments/castle-route-production.json).
+The retained sparse source's built-in imagegen prompt remains in
 [`castle-sparse-production.json`](../art-source/environments/castle-sparse-production.json).
-Fresh browser evidence is under `tests/results/castle-cleanup-2026-12-02/`:
-room, zoom, mid-reach and room-return captures, exact source-crop assertions and
-the before/after size/hash manifest. No dialogue, scene IDs or route topology
-changed.
+The source proof under `tests/results/castle-route-2026-12-02/` verifies 1,209,075
+unchanged pixels outside the front panel and RGBA-exact runtime encoding for
+the initial placement. The final staggered route was captured in
+`tests/results/climbing-stagger-pass/developer/`. Earlier sparse-side and 36-hold
+captures are under `tests/results/castle-cleanup-2026-12-02/`.
 
 ## Earlier wall refinement (historical)
 

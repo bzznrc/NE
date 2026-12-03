@@ -70,8 +70,9 @@ furniture and painted near people; review full silhouettes and both facings.
 
 ## Castle wall
 
-Preserve the exact hall composition, geometry and lighting. Use sparse decorative
-holds on the outer panels and the same 36 playable holds in both room and zoom.
+Preserve the exact hall composition, geometry and lighting. Keep the original
+dense decorative side walls and a sparse irregular central route. Draw the same
+16 rounded, colored playable holds in both room and zoom.
 Correct each
 painted top rope to two floor-reaching strands passing through its top clip;
 remove the floating bottom loops. Scripted friends keep their independent live

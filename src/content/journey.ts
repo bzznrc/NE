@@ -12,8 +12,8 @@ export interface JourneyStop {
 const places: Record<string, string> = {
   'modena-2019': 'Modena', 'windsor-town': 'Windsor', 'windsor-long-walk': 'Windsor',
   'turin-square': 'Turin', 'turin-apartment': 'Turin', 'wembley-olympic-way': 'London',
-  'vonder-apartment': 'London', 'vonder-common': 'London', 'castle-garden': 'London',
-  'castle-top-rope': 'London', 'tokyo-night': 'Japan · Tokyo', 'osaka-sushi': 'Japan · Osaka',
+  'vonder-apartment': 'London', 'vonder-common': 'London', 'castle-garden': 'London · The Castle',
+  'castle-top-rope': 'London · The Castle', 'tokyo-night': 'Vietnam · Hanoi', 'osaka-sushi': 'Japan · Osaka',
   'toya-lake': 'Japan · Toya', 'toya-farm': 'Japan · Toya', 'tenerife-coast': 'Tenerife',
   'amsterdam-canal': 'Amsterdam', 'amsterdam-apartment': 'Amsterdam',
 };

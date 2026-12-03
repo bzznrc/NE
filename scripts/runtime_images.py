@@ -6,6 +6,7 @@ Source/provenance PNGs and review PNGs keep their original names and pixels.
 from pathlib import Path
 import json
 import re
+from tempfile import NamedTemporaryFile
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,16 +29,28 @@ def runtime_path(path):
 def save_runtime_image(image, path, **png_options):
     destination = runtime_path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    if destination.suffix.lower() == '.webp':
-        rgba = image.convert('RGBA')
-        if destination.exists():
-            previous = Image.open(destination).convert('RGBA')
-            if previous.size == rgba.size and previous.tobytes() == rgba.tobytes():
-                return destination
-        rgba.save(destination, format='WEBP', lossless=True, quality=100, method=6, exact=True)
-        decoded = Image.open(destination).convert('RGBA')
-        if decoded.size != rgba.size or decoded.tobytes() != rgba.tobytes():
-            raise ValueError(f'Lossless image verification failed: {destination}')
-    else:
-        image.save(destination, **png_options)
+    webp = destination.suffix.lower() == '.webp'
+    rgba = image.convert('RGBA') if webp else None
+    if rgba is not None and destination.exists():
+        try:
+            with Image.open(destination) as previous:
+                if previous.size == rgba.size and previous.convert('RGBA').tobytes() == rgba.tobytes():
+                    return destination
+        except OSError:
+            pass  # An interrupted older encode can be replaced by a verified image.
+
+    # Keep the current asset readable until its complete replacement is ready.
+    with NamedTemporaryFile(dir=destination.parent, suffix=destination.suffix, delete=False) as file:
+        encoded = Path(file.name)
+    try:
+        if rgba is not None:
+            rgba.save(encoded, format='WEBP', lossless=True, quality=100, method=6, exact=True)
+            with Image.open(encoded) as decoded:
+                if decoded.size != rgba.size or decoded.convert('RGBA').tobytes() != rgba.tobytes():
+                    raise ValueError(f'Lossless image verification failed: {destination}')
+        else:
+            image.save(encoded, **png_options)
+        encoded.replace(destination)
+    finally:
+        encoded.unlink(missing_ok=True)
     return destination

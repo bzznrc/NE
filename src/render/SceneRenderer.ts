@@ -7,11 +7,14 @@ import { JapanStage } from './JapanStage';
 import { CoastStage } from './CoastStage';
 import { ActivityStage } from './ActivityStage';
 import { SupportingStage } from './SupportingStage';
-import { drawReadingCharacter } from '../actors/ReadingAppearance';
+import { drawReadingCharacter, drawReadingMotes } from '../actors/ReadingAppearance';
 import { drawIcecreamCharacter } from '../actors/IcecreamAppearance';
 import { Interface } from '../ui/Interface';
-import { interfaceTokens as theme, uiText } from '../ui/tokens';
+import { uiSurface } from '../ui/chrome';
+import { interfaceTokens as theme, uiText, type UiScrim } from '../ui/tokens';
 import { scaleReviewActors } from '../platform/scaleReview';
+import { effectOpacity } from '../systems/SceneEffects';
+import { drawModenaTable } from './ModenaTable';
 
 /** One layered scene renderer for both hosts. Content, actors and all interface
  * state remain independent of the background illustrations. */
@@ -30,7 +33,7 @@ export class SceneRenderer {
     this.ui = new Interface(ctx, assets, game);
   }
 
-  render(): void {
+  render(onBackground?: (scrims: () => readonly UiScrim[]) => void): void {
     const c = this.ctx, g = this.game, state = g.state, location = g.location;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = 1;
@@ -38,19 +41,22 @@ export class SceneRenderer {
     c.clearRect(0, 0, location.width, location.height);
     if (g.interlude) {
       c.fillStyle = '#08090b'; c.fillRect(0, 0, location.width, location.height);
+      onBackground?.(() => this.ui.scrims());
       const call = g.interlude;
       if (call.display) {
-        const shake = Math.sin(call.elapsedMs * .075) * 2.5;
-        c.save(); c.translate(836 + shake, 401);
+        const opacity = call.phoneOpacity;
+        const shake = opacity === 1 ? Math.sin(call.elapsedMs * .075) * 2.5 : 0;
+        c.save(); c.globalAlpha = opacity; c.translate(836 + shake, 401);
         c.strokeStyle = theme.muted; c.lineWidth = 3;
         c.strokeRect(-20, -43, 40, 72);
         c.fillStyle = theme.muted; c.fillRect(-6, 20, 12, 3);
-        c.globalAlpha = .35 + .2 * Math.sin(call.elapsedMs * .018);
+        c.globalAlpha *= .35 + .2 * Math.sin(call.elapsedMs * .018);
         for (const sign of [-1, 1]) {
           c.beginPath(); c.arc(sign * 28, -6, 12, sign < 0 ? 2 : -1.1, sign < 0 ? 4.2 : 1.1); c.stroke();
         }
         c.restore();
-        uiText(c, call.display, 836, 501, 29, theme.ink, 'center');
+        c.save(); c.globalAlpha = opacity;
+        uiText(c, call.display, 836, 501, 29, theme.ink, 'center'); c.restore();
       }
       this.ui.hud();
       if (state.mode === 'dialogue') this.ui.dialogue();
@@ -60,6 +66,7 @@ export class SceneRenderer {
     c.save();
     if (this.activity.activeClimbing) this.activity.applyCamera();
     if (!this.activity.background()) c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
+    onBackground?.(() => this.ui.scrims());
     this.activity.scenery();
     const staged = g.content.activity === 'seated-meal' || g.content.activity === 'canoe' || this.coast.active;
     if (staged) {
@@ -70,28 +77,25 @@ export class SceneRenderer {
       for (const actor of actors) this.shadow(actor);
       const layers = location.props.map(prop => ({
         depth: prop.depth,
-        draw: () => c.drawImage(this.assets[prop.asset], prop.x, prop.y, prop.w, prop.h),
+        draw: () => {
+          const image = this.assets[prop.asset];
+          if (location.id === 'modena-2019' && prop.id === 'table') {
+            drawModenaTable(c, image, prop, effectOpacity(g.scriptPresentation.effects, 'beers'));
+          } else c.drawImage(image, prop.x, prop.y, prop.w, prop.h);
+        },
       }));
       layers.push(...this.supporting.layers());
       for (const actor of [...actors].reverse()) layers.push({ depth: actor.y, draw: () => this.actor(actor) });
       layers.sort((a, b) => a.depth - b.depth).forEach(layer => layer.draw());
+      if (location.id === 'windsor-long-walk') drawReadingMotes(c, g);
     }
     this.activity.world();
     this.lighting();
     c.restore();
-    if (state.mode === 'world' && !staged && !g.timing && !scaleReviewActors(g) && !['seating', 'leaving'].includes(state.stage)) {
-      if (state.target) {
-        c.strokeStyle = '#ffe3a1'; c.lineWidth = 2;
-        c.beginPath(); c.ellipse(state.target.x, state.target.y, 10, 4, 0, 0, Math.PI * 2); c.stroke();
-      }
-    }
     this.ui.markers();
     this.ui.hud();
     this.activity.hud();
-    if (state.mode === 'dialogue') {
-      this.ui.dialogue();
-      if (g.line?.delivery === 'via translator') this.japan.translator(g.line);
-    }
+    if (state.mode === 'dialogue') this.ui.dialogue();
     if (state.mode === 'journey') this.ui.journey();
     if (state.debug && !this.activity.activeClimbing) this.debug();
     if (state.scaleGuide && state.mode === 'world' && !this.coast.active && !this.activity.activeClimbing) this.scaleStudy();
@@ -175,9 +179,7 @@ export class SceneRenderer {
   }
 
   private panel(rect: Rect): void {
-    const c = this.ctx;
-    c.fillStyle = theme.panel; c.strokeStyle = theme.border; c.lineWidth = 1.5;
-    c.beginPath(); c.roundRect(rect.x, rect.y, rect.w, rect.h, theme.radius); c.fill(); c.stroke();
+    uiSurface(this.ctx, rect, theme.panel);
   }
 
   private text(label: string, x: number, y: number, size: number, align: CanvasTextAlign): void {

@@ -18,7 +18,6 @@ export function attachMasterScript(definition: SceneDefinition): SceneContent {
   const memories = new Set(definition.memories.map(memory => memory.id));
   const bound = new Set<string>(), spokenSets = new Set<string>();
   for (const section of script.sections) {
-    if (section.interactions.length !== 1) throw new Error(`${script.runtime_id}/${section.id}: one point must own one source section`);
     const fingerprint = JSON.stringify(section.beats.filter(beat => beat.type === 'dialogue')
       .map(beat => [beat.speaker, beat.text, beat.delivery]));
     if (fingerprint !== '[]') {
@@ -33,6 +32,7 @@ export function attachMasterScript(definition: SceneDefinition): SceneContent {
     for (const id of section.memory_ids ?? []) if (!memories.has(id)) throw new Error(`${script.runtime_id}/${section.id}: unknown memory ${id}`);
   }
   for (const interaction of definition.location.interactions) {
+    if (interaction.action === 'activity') continue;
     const section = script.sections.find(candidate => candidate.interactions.includes(interaction.id));
     if (section) interaction.sequence = section.id;
     else throw new Error(`${script.runtime_id}: retired or unbound interaction ${interaction.id}`);
@@ -47,7 +47,6 @@ export function attachMasterScript(definition: SceneDefinition): SceneContent {
       id: section.id, title: section.title, optional: section.optional, beats: section.beats,
       lines: section.beats.filter(beat => beat.type === 'dialogue'),
     }])),
-    story: new ScriptedStory(script, masterScriptHash, storyFlow.filter(step => step.type === 'scene' && step.runtime_id === script.runtime_id)
-      .flatMap(step => step.type === 'scene' ? step.sections : [])),
+    story: new ScriptedStory(script, masterScriptHash),
   };
 }

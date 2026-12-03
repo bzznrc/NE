@@ -1,10 +1,10 @@
-import type {Assets,DialogueLine} from '../core/types';
+import type {Assets} from '../core/types';
 import type {Game} from '../core/Game';
 import {CANOE_POSE,CANOE_CAPSIZE_POSE} from '../actors/CharacterAppearance';
 import {activityContactScale} from '../content/scaleProfiles';
-import {uiText,uiWrap,uiLines} from '../ui/tokens';
 import {scaleReviewActors} from '../platform/scaleReview';
-import {drawMealCharacter,drawMealPhone} from '../actors/MealAppearance';
+import {drawMealCharacter,drawMealPhone,mealTableClearances} from '../actors/MealAppearance';
+import {effectOpacity} from '../systems/SceneEffects';
 
 /** Small presentation components for fixed-seated and canoe scenes.
  * They share the game's data/input/save systems; no second game implementation.
@@ -22,12 +22,41 @@ export class JapanStage {
   for(const who of ['nur','enrico','yugo','family'] as const){
    drawMealCharacter(c,this.assets,who,g.scriptPresentation);
   }
-  c.drawImage(this.assets.sushiFront,0,0,1672,941);
+  // Follow the painted furniture, rather than the old mask's bounding polygon:
+  // its strip of wall/chair pixels above the table cut every torso flat and
+  // its right wedge erased Naru well above his high-chair tray.
+  c.save();c.beginPath();
+  c.moveTo(705,609);c.lineTo(834,607);c.lineTo(1036,605);
+  c.lineTo(1198,604);c.lineTo(1295,600);
+  c.lineTo(1360,618);c.lineTo(1410,638);c.lineTo(1435,656);
+  c.lineTo(1450,941);c.lineTo(690,941);c.lineTo(690,625);c.closePath();
+  // The actual drinks rise above the table; their surrounding air stays clear.
+  c.moveTo(916,577);c.lineTo(949,574);c.lineTo(957,642);
+  c.lineTo(915,648);c.closePath();
+  c.moveTo(1132,575);c.lineTo(1164,576);c.lineTo(1172,645);
+  c.lineTo(1128,646);c.closePath();
+  // Only the near tray and chair frame occlude the child. The upholstered
+  // back is already in the room painting, naturally behind his complete pose.
+  c.moveTo(1345,658);c.lineTo(1380,650);c.lineTo(1450,671);
+  c.lineTo(1530,658);c.lineTo(1557,682);c.lineTo(1672,941);
+  c.lineTo(1320,941);c.closePath();
+  c.clip();
+  const clearances=mealTableClearances(g.scriptPresentation);
+  for(const polygon of clearances){
+   // Intersect the furniture silhouette with a second clip so overlapping
+   // table/chair shapes cannot cancel each other's winding around the hand.
+   c.beginPath();c.rect(0,0,1672,941);
+   c.moveTo(polygon[0].x,polygon[0].y);
+   for(const point of polygon.slice(1))c.lineTo(point.x,point.y);
+   c.closePath();
+   c.clip('evenodd');
+  }
+  c.drawImage(this.assets.sushiFront,0,0,1672,941);c.restore();
   drawMealPhone(c,g.scriptPresentation);
   c.restore();
  }
  private canoe():void {
-  const c=this.c,g=this.g,p=scaleReviewActors(g)?.[0]??g.state.player,a=g.activity;
+  const c=this.c,g=this.g,p=scaleReviewActors(g)?.[0]??g.state.player;
   const k=activityContactScale(g.location.id,'boat',p.y);
   const timing=g.timing?.snapshot(),canoe=timing?.canoe;
   const moving=p.moving,flow=canoe?Math.min(1,canoe.speed/3):0;
@@ -77,21 +106,17 @@ export class JapanStage {
   // The complete illustrated hands wrap the shaft. Draw the rigid paddles
   // behind this drawing so fingers and the near hull provide real occlusion.
   c.drawImage(boat,-pose.pivotX,-pose.pivotY,pose.width,pose.width*boat.height/boat.width);
-  if(a.bees>0){
+  const waspOpacity=effectOpacity(g.scriptPresentation.effects,'wasp');
+  if(waspOpacity>0){
+   c.save();c.globalAlpha*=waspOpacity;
    const phase=g.state.elapsed*3;
    const bx=125+Math.sin(phase)*28,by=-147+Math.cos(phase*.7)*12;
    c.fillStyle='#f5cd63';c.strokeStyle='#614331';c.lineWidth=1;
    c.beginPath();c.ellipse(bx,by,6,4,0,0,Math.PI*2);c.fill();c.stroke();
    c.strokeStyle='#59402e';c.beginPath();c.moveTo(bx-1,by-4);c.lineTo(bx-1,by+4);c.stroke();
    c.fillStyle='rgba(246,252,255,.82)';for(const ox of [-3,3]){c.beginPath();c.ellipse(bx+ox,by-5,3,5,ox*.15,0,Math.PI*2);c.fill();}
+   c.restore();
   }
   c.restore();
- }
- translator(line:DialogueLine):void {
-  const c=this.c;
-  c.save();c.fillStyle='#252528';c.strokeStyle='rgba(248,241,231,.4)';c.lineWidth=1;
-  c.beginPath();c.roundRect(375,265,300,365,19);c.fill();c.stroke();
-  uiText(c,'Translation',525,309,18,'#d5c7b8','center');
-  uiWrap(c,line.text,395,356,260,19,27,'#f8f1e7',uiLines(c,line.text,260,19).length);c.restore();
  }
 }

@@ -67,17 +67,31 @@ for filename, targets in details['targets'].items():
     for x, y, w, h, *_ in targets:
         allowed[y:y + h, x:x + w] = True
         populated.append(np.count_nonzero(difference[y:y + h, x:x + w]) >= 20)
-    check(f'{filename}: every missing near eye is visible inside its registered lens only',
+    for repair in details.get('lensRepairs', {}).get(filename, []):
+        for offset in repair['shiftX']:
+            _, (x, y), mask = compiler.lens_patch(Image.fromarray(original_detail), repair, offset)
+            allowed[y:y + mask.height, x:x + mask.width] |= np.asarray(mask) != 0
+    check(f'{filename}: every retouched eye stays inside its registered lens',
           all(populated) and not np.any(difference & ~allowed)
           and np.array_equal(original_detail[:, :, 3], retouched_detail[:, :, 3]))
+meal_art = compiler.prepare_sheet(compiler.retouched_source(compiler.SOURCE / 'meal-nur.png'))
+meal_runtime = open_art(ROOT / 'public/assets/characters/meal-nur.png').convert('RGBA')
+check('Osaka Nur: the four complete meal poses ship with the registered rounded eyes',
+      meal_art.size == meal_runtime.size and meal_art.tobytes() == meal_runtime.tobytes()
+      and all(np.any(np.all(np.asarray(meal_runtime.crop((x, y, x + w, y + h)))[:, :, :3]
+          < [140, 100, 75], axis=2)) for x, y, w, h in details['targets']['meal-nur.png']))
 book_original = np.array(Image.open(compiler.SOURCE / details['bookTarget']).convert('RGBA'))
 book_detail = np.array(compiler.retouched_source(compiler.SOURCE / details['bookTarget']))
 book_mask = Image.new('L', (book_original.shape[1], book_original.shape[0]))
-ImageDraw.Draw(book_mask).polygon([tuple(point) for point in details['bookSpineMask']], fill=255)
+for surface in details['bookSurfaces']:
+    ImageDraw.Draw(book_mask).polygon([tuple(point) for point in surface['polygon']], fill=255)
 book_difference = np.any(book_original != book_detail, axis=2)
-check('Reading book: distinct third spine panel preserves every original grip, page, body and alpha pixel',
+check('Reading book: teal front/back covers and ochre spine stay inside the registered book surfaces',
       np.count_nonzero(book_difference) > 500
       and not np.any(book_difference & (np.array(book_mask) == 0))
+      and all(book_detail[y, x, 0] + 30 < book_detail[y, x, 1]
+              for x, y in ((1530, 342), (1580, 350), (644, 375)))
+      and book_detail[350, 1553, 0] > book_detail[350, 1553, 1] + 40
       and np.array_equal(book_original[:, :, 3], book_detail[:, :, 3]))
 
 

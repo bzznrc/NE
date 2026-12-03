@@ -1,7 +1,7 @@
 ﻿import { assets } from '../content/scenes';
 import type { Assets, StorageLike } from '../core/types';
 import { Game } from '../core/Game';
-import { GAME_NAME } from '../core/identity';
+import { GAME_NAME, SAVE_KEY } from '../core/identity';
 import { SceneRenderer } from '../render/SceneRenderer';
 import { InputController } from '../input/InputController';
 import { setUiViewport } from '../ui/tokens';
@@ -9,6 +9,7 @@ import { spriteFrame } from '../actors/Actor';
 import { supportingAnimationActive, supportingFrame } from '../actors/SupportingCharacters';
 import { installScaleReview, scaleReviewActors } from './scaleReview';
 import { visibleInteractions, interactionMarkerKind } from '../ui/Interface';
+import { ViewportFill } from './ViewportFill';
 
 export const VIEW = { width: 1672, height: 941 } as const;
 
@@ -52,17 +53,17 @@ function visualState(game: Game): string {
       && presentation.meal.elapsedMs < presentation.meal.durationMs
     || supportingAnimationActive(support);
   const animatedWorld = s.mode !== 'journey' && (game.content.activity === 'canoe'
-    || game.coast.phase !== 'beach' || game.activity.care > 0);
+    || game.coast.phase !== 'beach' || game.activity.care > 0 || presentation.effects.motes !== undefined);
   return [game.reviewMode, innerWidth, innerHeight, game.location.id, s.mode, s.stage, game.fade,
     game.flowIndex, game.couchAfterGame, game.interlude?.beatIndex, game.interlude?.elapsedMs,
     ...actors.flatMap(actor => [actor.id, actor.x, actor.y, actor.direction, actor.pose, spriteFrame(actor).col]),
     s.companion.x, s.companion.y, s.companion.direction, s.companion.pose, spriteFrame(s.companion).col,
     s.target?.x, s.target?.y, s.nearest?.id, s.debug, s.scaleGuide,
     s.sequence, s.lineIndex, Math.floor(s.revealed), s.observations.size, game.scriptRevision,
-    support.revision, support.tableSeated, support.bags, support.bagsProgress,
+    support.revision,
     ...support.actors.flatMap(actor => [actor.id, actor.pose, actor.expression,
       actor.facing, supportingFrame(actor)?.column]),
-    presentation.reading, presentation.icecream, presentation.bagsProgress,
+    ...Object.entries(presentation.effects).flat(),
     presentation.readingPhase, presentation.readingElapsedMs,
     presentation.timelapse?.frame, presentation.timelapse?.elapsedMs, presentation.sushiSteal?.elapsedMs,
     presentation.meal.phase, presentation.meal.speaker,
@@ -88,15 +89,16 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   if (!context) throw new Error('Canvas 2D is unavailable.');
   const game = new Game(storage(), new URLSearchParams(location.search).has('review'));
   const renderer = new SceneRenderer(context, images, game);
+  const fill = inputCanvas.parentElement ? new ViewportFill(inputCanvas) : undefined;
   const input = new InputController(game, inputCanvas);
   const removeReview = installScaleReview(game);
   const rendering = { painted: 0, skipped: 0 };
   const diagnostics = { snapshot: () => ({ ...game.snapshot(),
     interactions: visibleInteractions(game).map(action => ({ id: action.id, sequence: action.sequence,
-      action: action.action, target: action.target, enabled: action.enabled, position: { ...action.position },
+      action: action.action, label: action.label, target: action.target, enabled: action.enabled, position: { ...action.position },
       marker: { ...action.marker! }, hit: { ...action.hit }, kind: interactionMarkerKind(game, action) })),
     rendering: { ...rendering } }), version };
-  let previous = '', disposed = false;
+  let previous = '', disposed = false, suspended = false;
   game.onAnnounce = announce;
   game.onScreenshot = () => screenshot(surface);
   window.__NE__ = diagnostics;
@@ -108,20 +110,45 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   const dispose = () => {
     if (disposed) return;
     disposed = true;
-    game.persist(); input.dispose(); removeReview();
-    window.removeEventListener('pagehide', dispose);
+    game.focusLost(performance.now());
+    game.persist(true); input.dispose(); removeReview(); fill?.dispose();
+    window.removeEventListener('pagehide', pageHide);
+    window.removeEventListener('pageshow', pageShow);
+    window.removeEventListener('storage', storageChanged);
     if (window.__NE__ === diagnostics) delete window.__NE__;
   };
-  window.addEventListener('pagehide', dispose, { once: true });
+  const pageHide = (event: PageTransitionEvent) => {
+    if (!event.persisted) { dispose(); return; }
+    suspended = true;
+    game.focusLost(performance.now());
+    game.persist(true);
+  };
+  const pageShow = (event: PageTransitionEvent) => {
+    if (!event.persisted || disposed || !suspended) return;
+    suspended = false;
+    if (!document.hidden) game.focusGained(performance.now());
+    previous = ''; // Repaint the restored canvas even if the world was idle.
+  };
+  const storageChanged = (event: StorageEvent) => {
+    if (disposed || event.key !== SAVE_KEY || event.newValue === null) return;
+    // Repair an overlapping write using live local progress, never the older
+    // event payload. Background reconciliation cannot claim another tab's place.
+    game.persist(true);
+    game.markScriptChanged();
+  };
+  window.addEventListener('pagehide', pageHide);
+  window.addEventListener('pageshow', pageShow);
+  window.addEventListener('storage', storageChanged);
   return {
     game, dispose,
     update(deltaMs: number, timestampMs: number): boolean {
-      if (disposed) return false;
+      if (disposed || suspended) return false;
       setUiViewport(Math.min(innerWidth, innerHeight * VIEW.width / VIEW.height));
       game.tick(deltaMs, timestampMs);
       const current = visualState(game);
       if (current === previous) { rendering.skipped++; return false; }
-      renderer.render(); previous = current; rendering.painted++; return true;
+      renderer.render(scrims => fill?.update(surface, game, scrims));
+      previous = current; rendering.painted++; return true;
     },
   };
 }

@@ -1,23 +1,40 @@
 import type { Game } from '../core/Game';
 import type { Assets, Rect, Interactable, Point } from '../core/types';
-import { distance } from '../core/types';
-import { actorScale } from '../actors/Actor';
+import { distance, inRect } from '../core/types';
 import { scenes } from '../content/scenes';
 import { journeyStops } from '../content/journey';
 import { scaleReviewActors } from '../platform/scaleReview';
-import { interfaceTokens as theme, uiText, uiWrap, uiLink, uiFade, uiImage, uiEllipsis, uiSize, uiFont, uiLines, uiMarker, type MarkerKind } from './tokens';
+import { chromeEdge, chromeGap, uiButton, uiIconButton, uiSurface } from './chrome';
+import { activityScrim, interfaceTokens as theme, uiText, uiWrap, uiFade, uiImage, uiEllipsis, uiSize, uiFont, uiLines, type MarkerKind, type UiScrim } from './tokens';
+
+const controlSize = 62;
+const rightControl = 1672 - chromeEdge - controlSize;
+const actionY = 838;
+const titleScrim: UiScrim = { y: 0, height: 154, top: .45, bottom: 0 };
+const dialogueWidth = 1192;
+
+function dialogueLayout(c: CanvasRenderingContext2D, text: string) {
+  const rows = uiLines(c, text, dialogueWidth, 29);
+  const leading = uiSize(29) * 1.3;
+  const textY = 893 - (rows.length - 1) * leading;
+  const speakerY = textY - uiSize(29) - 22;
+  const scrim: UiScrim = { y: Math.max(300, speakerY - 115), height: 1056 - speakerY, top: 0, bottom: .95 };
+  return { rows, leading, textY, speakerY, scrim };
+}
 
 export const LIVE_UI = {
-  journey: { x: 1484, y: 28, w: 156, h: 62 },
+  journey: { x: rightControl, y: chromeEdge, w: controlSize, h: controlSize },
+  replay: { x: rightControl - controlSize - chromeGap, y: chromeEdge, w: controlSize, h: controlSize },
   dialogue: { x: 0, y: 400, w: 1672, h: 541 },
-  scriptAction: { x: 586, y: 786, w: 500, h: 94 },
+  scriptAction: { x: 586, y: actionY, w: 500, h: controlSize },
 } satisfies Record<string, Rect>;
 
+const journeySheet = { x: 382, y: 37, w: 908, h: 867 };
 export const JOURNEY_UI = {
-  close: { x: 1500, y: 42, w: 104, h: 64 },
-  test: { x: 145, y: 817, w: 180, h: 60 },
+  close: { x: 1134, y: 69, w: 124, h: controlSize },
+  test: { x: 414, y: 810, w: 156, h: controlSize },
   roster: { x: 414, y: 188, w: 844, h: 602 },
-  visit: { x: 586, y: 813, w: 500, h: 60 },
+  visit: { x: 1018, y: 810, w: 240, h: controlSize },
 } satisfies Record<string, Rect>;
 
 export function journeyRows(scrollY: number) {
@@ -35,17 +52,8 @@ const contentHeight = journeyRows(0).at(-1)!.rect.y + 82 - JOURNEY_UI.roster.y;
 export const clampJourneyScroll = (scroll: number) => Math.max(0, Math.min(contentHeight - JOURNEY_UI.roster.h, scroll));
 
 export const TRAVEL_MARKERS = { left: 64, right: 1608, y: 500, hitRadius: 44 } as const;
-export const POINT_MARKERS = { hitRadius: 27 } as const;
+export const ACTION_ROW = { centerX: 836, y: actionY, buttonWidth: 336, height: controlSize, gap: chromeGap, maxWidth: 1400 } as const;
 export type VisibleInteraction = Interactable & { enabled: boolean };
-
-function authoredMarker(game: Game, action: Interactable): Point {
-  if (action.id === 'enrico') {
-    const actor = game.state.companion;
-    return { x: actor.x, y: actor.y - 222 * actorScale(actor) - 24 };
-  }
-  const anchor = action.marker ?? { x: action.hit.x + action.hit.w / 2, y: action.hit.y + action.hit.h / 2 };
-  return { x: anchor.x, y: anchor.y };
-}
 
 /** One previous/next mark per setting, including disabled route boundaries. */
 export function routeInteractions(game: Game): VisibleInteraction[] {
@@ -60,42 +68,38 @@ export function routeInteractions(game: Game): VisibleInteraction[] {
   });
 }
 
-/** Drawing and pointer dispatch consume these same marks. Authored source
- * anchors stay on their objects; one source section gets one ordinary point. */
+/** The choice group stays centered at the bottom. Its screen hit areas and
+ * the authored world approaches are independent. */
 export function visibleInteractions(game: Game): VisibleInteraction[] {
-  if (game.interlude || game.state.mode !== 'world' || scaleReviewActors(game)) return [];
+  if (game.interlude || game.state.mode === 'journey' || scaleReviewActors(game)) return [];
   const route = routeInteractions(game);
-  if (game.timing || ['seating', 'leaving'].includes(game.state.stage)) return route;
-  const seen = new Set<string>();
-  const actions = game.activeInteractions.filter(action => {
-    if (action.action === 'travel') return false;
-    const key = action.sequence ?? action.id;
-    if (seen.has(key)) return false;
-    seen.add(key); return true;
-  });
-  return [...route, ...actions.map(action => {
-    const marker = authoredMarker(game, action), radius = POINT_MARKERS.hitRadius;
-    return { ...action, enabled: true, marker,
-      hit: { x: marker.x - radius, y: marker.y - radius, w: radius * 2, h: radius * 2 } };
+  if (game.state.mode !== 'world' || game.timing || ['seating', 'leaving'].includes(game.state.stage)) return route;
+  const actions = game.activeInteractions;
+  if (!actions.length) return route;
+  const { centerX, y, buttonWidth, height, gap, maxWidth } = ACTION_ROW;
+  const spacing = (actions.length - 1) * gap;
+  const width = Math.min(buttonWidth, (maxWidth - spacing) / actions.length);
+  const left = centerX - (actions.length * width + spacing) / 2;
+  return [...route, ...actions.map((action, index) => {
+    const x = left + index * (width + gap);
+    return { ...action, enabled: true, marker: { x: x + width / 2, y: y + height / 2 },
+      hit: { x, y, w: width, h: height } };
   })];
-}
-export function interactionMarker(game: Game, action: Interactable): Point {
-  return visibleInteractions(game).find(candidate => candidate.id === action.id)?.marker ?? authoredMarker(game, action);
 }
 
 export function interactionMarkerKind(game: Game, action: Interactable): MarkerKind {
   if (action.id === '@previous') return '<';
   if (action.id === '@next') return '>';
   if (action.markerKind === 'activity') return 'activity';
-  return 'circle';
+  return 'choice';
 }
 export function interactionAt(game: Game, point: Point): VisibleInteraction | undefined {
   let closest: VisibleInteraction | undefined, closestDistance = Infinity;
   for (const action of visibleInteractions(game)) {
     const markerDistance = distance(point, action.marker!);
     const kind = interactionMarkerKind(game, action);
-    const radius = kind === '<' || kind === '>' ? TRAVEL_MARKERS.hitRadius : POINT_MARKERS.hitRadius;
-    if (markerDistance <= radius && markerDistance < closestDistance) {
+    const hit = kind === '<' || kind === '>' ? markerDistance <= TRAVEL_MARKERS.hitRadius : inRect(point, action.hit);
+    if (hit && markerDistance < closestDistance) {
       closest = action; closestDistance = markerDistance;
     }
   }
@@ -106,40 +110,56 @@ export function interactionAt(game: Game, point: Point): VisibleInteraction | un
 export class Interface {
   constructor(private c: CanvasRenderingContext2D, private assets: Assets, private g: Game) {}
 
+  /** Shared with the art outside the playfield, without sampling any UI pixels. */
+  scrims(): UiScrim[] {
+    const g = this.g, mode = g.state.mode;
+    if (mode === 'journey') return [];
+    const scrims = g.interlude ? [] : [titleScrim];
+    if (mode === 'world' && g.timing) scrims.push(activityScrim);
+    if (mode === 'dialogue' && g.line) scrims.push(dialogueLayout(this.c, g.line.text).scrim);
+    return scrims.reverse();
+  }
+
   hud(): void {
     const c = this.c, g = this.g;
     if (g.state.mode === 'journey') return;
     if (g.interlude) {
-      uiLink(c, LIVE_UI.journey, 'Journey', true, false, 21);
+      uiIconButton(c, LIVE_UI.journey, 'book');
       return;
     }
-    uiFade(c, { x: 0, y: 0, w: 1672, h: 174 }, .52, 0);
-    uiText(c, g.location.title, 836, 73, 52, theme.ink, 'center', true, true);
-    uiText(c, g.location.subtitle, 836, 73 + Math.max(37, uiSize(21) * 1.6), 21, theme.ink, 'center', false, true);
-    uiLink(c, LIVE_UI.journey, 'Journey', true, false, 21);
-    if (g.scriptAction && !g.line) uiLink(c, LIVE_UI.scriptAction, `E  ${g.scriptAction.label}`, true, false, 23);
+    uiFade(c, titleScrim);
+    uiText(c, g.location.title, 836, 73, 48, theme.ink, 'center', true, true);
+    uiText(c, g.location.subtitle, 836, 73 + Math.max(34, uiSize(21) * 1.48), 21, theme.ink, 'center', false, true);
+    uiIconButton(c, LIVE_UI.replay, 'replay');
+    uiIconButton(c, LIVE_UI.journey, 'book');
+    if (g.scriptAction && !g.line) uiButton(c, LIVE_UI.scriptAction, g.scriptAction.label, 'activity');
   }
 
   markers(): void {
     const g = this.g, c = this.c;
     for (const action of visibleInteractions(g)) {
-      uiMarker(c, action.marker!, interactionMarkerKind(g, action), g.state.nearest?.id === action.id, action.enabled);
+      const marker = action.marker!, kind = interactionMarkerKind(g, action);
+      if (kind === '<' || kind === '>') {
+        const side = controlSize / 2;
+        uiIconButton(c, { x: marker.x - side, y: marker.y - side, w: controlSize, h: controlSize },
+          kind === '<' ? 'previous' : 'next', action.enabled);
+      } else {
+        uiButton(c, action.hit, action.label, kind === 'activity' ? 'activity' : 'quiet', 21);
+      }
     }
   }
 
   dialogue(): void {
     const c = this.c, g = this.g, line = g.line;
     if (!line) return;
-    const textX = 280, width = 1192;
-    const rows = uiLines(c, line.text, width, 29);
-    const leading = uiSize(29) * 1.3;
-    const textY = 893 - (rows.length - 1) * leading;
-    const speakerY = textY - uiSize(29) - 22;
-    uiFade(c, { x: 0, y: Math.max(300, speakerY - 115), w: 1672, h: 1056 - speakerY }, 0, .95);
+    const textX = 280;
+    const { rows, leading, textY, speakerY, scrim } = dialogueLayout(c, line.text);
+    uiFade(c, scrim);
     const portrait = this.assets[line.speaker.toLowerCase() + 'Portrait'];
     if (portrait) {
-      c.save(); c.beginPath(); c.arc(196, textY + 8, 43, 0, Math.PI * 2); c.clip();
-      uiImage(c, portrait, { x: 153, y: textY - 40, w: 86, h: 101 }); c.restore();
+      const crop = { x: 155, y: textY - 42, w: 82, h: 82 };
+      c.save(); c.beginPath(); c.roundRect(crop.x, crop.y, crop.w, crop.h, theme.radius); c.clip();
+      uiImage(c, portrait, { ...crop, y: crop.y - 5, h: 92 }); c.restore();
     }
     uiText(c, line.speaker, textX, speakerY, 20, theme.accent);
     if (line.delivery) {
@@ -148,7 +168,7 @@ export class Interface {
       uiText(c, line.delivery, textX + nameWidth + 24, speakerY, 18, theme.muted);
     }
     const reveal = Math.floor(g.state.revealed);
-    uiWrap(c, Array.from(line.text).slice(0, reveal).join(''), textX, textY, width, 29, leading, theme.ink, rows.length);
+    uiWrap(c, Array.from(line.text).slice(0, reveal).join(''), textX, textY, dialogueWidth, 29, leading, theme.ink, rows.length);
   }
 
   journey(): void {
@@ -161,12 +181,16 @@ export class Interface {
       if (bottom > JOURNEY_UI.roster.y + g.journey.scrollY + JOURNEY_UI.roster.h) g.journey.scrollY = clampJourneyScroll(bottom - JOURNEY_UI.roster.y - JOURNEY_UI.roster.h);
       g.journey.revealSelection = false;
     }
-    c.save(); c.fillStyle = 'rgba(20,19,21,.94)'; c.fillRect(0, 0, 1672, 941);
-    uiText(c, 'Journey', 836, 104, 55, theme.ink, 'center', true);
-    uiLink(c, JOURNEY_UI.close, 'Close', true, false, 21);
-    uiLink(c, JOURNEY_UI.test, 'Test ' + (g.reviewMode ? 'on' : 'off'), true, g.reviewMode, 19);
+    c.save(); c.fillStyle = theme.overlay; c.fillRect(0, 0, 1672, 941);
+    uiSurface(c, journeySheet, theme.panel);
+    uiText(c, 'Journey', JOURNEY_UI.roster.x, 113, 48, theme.ink, 'left', true);
+    c.fillStyle = theme.hairline; c.fillRect(JOURNEY_UI.roster.x, 157, JOURNEY_UI.roster.w, 1);
+    uiButton(c, JOURNEY_UI.close, 'Close', 'quiet', 21);
+    uiButton(c, JOURNEY_UI.test, 'Test ' + (g.reviewMode ? 'on' : 'off'), g.reviewMode ? 'selected' : 'quiet', 19);
     this.roster();
-    uiLink(c, JOURNEY_UI.visit, g.journey.selectedSceneId === g.location.id && g.journey.selectedFlowIndex === (g.routeStop?.flowIndex ?? g.flowIndex) ? 'Resume' : 'Go', true, false, 26);
+    const currentStop = g.journey.selectedSceneId === g.location.id
+      && g.journey.selectedFlowIndex === (g.routeStop?.flowIndex ?? g.flowIndex);
+    uiButton(c, JOURNEY_UI.visit, currentStop ? 'Resume' : 'Go', 'primary', 23);
     c.restore();
   }
 
@@ -177,15 +201,22 @@ export class Interface {
       if (groupY !== undefined) uiText(c, stop.place, 434, groupY + 25, 19, theme.accent);
       if (rect.y + rect.h < viewport.y || rect.y > viewport.y + viewport.h) continue;
       const scene = scenes[stop.sceneId], selected = stop.flowIndex === g.journey.selectedFlowIndex;
-      c.save(); c.globalAlpha = selected ? 1 : .7;
+      if (selected) uiSurface(c, rect, theme.selection);
       const label = stop.visit ? scene.location.subtitle + ' · June 2026' : scene.location.subtitle;
       uiText(c, uiEllipsis(c, label, 740, 25), rect.x + 28, rect.y + 43, 25, selected ? theme.ink : theme.muted);
-      if (selected) { c.fillStyle = theme.accent; c.fillRect(rect.x + 10, rect.y + 17, 2, 34); }
-      c.restore();
     }
     c.restore();
+    const bottom = viewport.y + viewport.h;
+    if (g.journey.scrollY > 0) this.rosterEdge(viewport, viewport.y, viewport.y + 24);
+    if (g.journey.scrollY < contentHeight - viewport.h) this.rosterEdge(viewport, bottom, bottom - 24);
     const trackHeight = viewport.h, thumbHeight = trackHeight * viewport.h / contentHeight;
     const thumbY = viewport.y + (trackHeight - thumbHeight) * g.journey.scrollY / (contentHeight - viewport.h);
-    c.fillStyle = 'rgba(241,216,191,.22)'; c.fillRect(viewport.x + viewport.w - 2, thumbY, 2, thumbHeight);
+    uiSurface(c, { x: viewport.x + viewport.w - 4, y: thumbY, w: 3, h: thumbHeight }, theme.hairline);
+  }
+
+  private rosterEdge(viewport: Rect, edge: number, inner: number): void {
+    const c = this.c, shade = c.createLinearGradient(0, edge, 0, inner);
+    shade.addColorStop(0, theme.panel); shade.addColorStop(1, theme.panelClear);
+    c.fillStyle = shade; c.fillRect(viewport.x, Math.min(edge, inner), viewport.w, Math.abs(edge - inner));
   }
 }

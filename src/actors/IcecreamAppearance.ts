@@ -1,25 +1,26 @@
 import type { Actor, Assets } from '../core/types';
 import type { Game } from '../core/Game';
 import { actorScale } from './Actor';
+import { CHARACTERS } from './CharacterAppearance';
 
-/** Complete static bodies for V2's brief ice-cream pause. The illustrated
- * fingers wrap each cone; no separate cone, wrist or arm is composited. */
+/** Complete static bodies for V2's ice-cream pause. The naturally wrapped
+ * fingers and each cone share their original artwork. */
 export const ICECREAM_ART = {
-  asset: 'icecreamHolding', sourceToLogical: 208 / 464,
+  asset: 'icecreamHolding',
   poses: {
-    nur: { x: 0, floorX: 115 },
-    enrico: { x: 200, floorX: 104 },
+    nur: { x: 0, floorX: 112.5, bodyHeight: 459.5 },
+    enrico: { x: 200, floorX: 105.5, bodyHeight: 476.5 },
   },
-  width: 200, height: 512, floorY: 504.5,
+  width: 200, height: 512, floorY: 499,
 } as const;
 
 export function drawIcecreamCharacter(c: CanvasRenderingContext2D, assets: Assets,
   game: Game, actor: Actor): boolean {
-  if (game.location.id !== 'toya-farm' || !game.scriptPresentation.icecream) return false;
+  if (game.scriptPresentation.effects.icecream !== 'in-use') return false;
   const image = assets[ICECREAM_ART.asset];
   if (!image) throw new Error('Missing complete ice-cream poses.');
   const pose = ICECREAM_ART.poses[actor.id];
-  const scale = actorScale(actor) * ICECREAM_ART.sourceToLogical;
+  const scale = actorScale(actor) * CHARACTERS[actor.id].adultHeight / pose.bodyHeight;
   c.save(); c.translate(actor.x, actor.y);
   c.scale(actor.direction === 'left' ? -scale : scale, scale);
   c.imageSmoothingEnabled = false;

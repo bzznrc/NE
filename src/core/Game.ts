@@ -2,6 +2,7 @@ import type { GameState, Point, Mode, Interactable, StorageLike, SceneContent, S
 import { distance } from './types';
 import { scenes } from '../content/scenes';
 import { Navigation } from '../systems/Navigation';
+import { holdEffect, releaseEffect, updateEffects } from '../systems/SceneEffects';
 import { SaveStore } from '../systems/SaveStore';
 import { journeyStops, journeyStop } from '../content/journey';
 import { storyFlow, interludes } from '../content/masterScript';
@@ -17,7 +18,7 @@ import { mealSnapshot } from '../actors/MealAppearance';
 const FADE_HALF = .32;
 const VICTORY_BEAT = .65;
 type Transfer = { time: number; loaded: boolean } & (
-    { kind: 'travel'; id: string; flowIndex: number } |
+    { kind: 'travel' | 'replay'; id: string; flowIndex: number } |
     { kind: 'activity-return'; dialogue?: DialogueLine }
 );
 /** Shared simulation for the portable build and Phaser host. All scene-specific
@@ -49,6 +50,8 @@ export class Game {
     private followerClock = 0;
     private journeyReturn: Mode = 'world';
     private transfer: Transfer | null = null;
+    private readonly sectionsThisVisit = new Set<string>();
+    private readonly actionsThisVisit = new Set<string>();
     private activityLine?: DialogueLine;
     couchAfterGame = false;
     onAnnounce: (text: string) => void = () => { };
@@ -56,13 +59,10 @@ export class Game {
     constructor(storage?: StorageLike, public reviewMode = false) {
         this.save = new SaveStore(storage);
         this.progress = this.save.load() ?? this.emptyProgress();
-        const sceneId = Object.hasOwn(scenes, this.progress.sceneId) ? this.progress.sceneId : 'modena-2019';
-        const savedIndex = this.progress.storyFlowIndex;
-        const step = savedIndex === undefined ? undefined : storyFlow[savedIndex];
-        this.flowIndex = step?.type === 'scene' && step.runtime_id === sceneId || step?.type === 'interlude'
-            ? savedIndex! : journeyStop(sceneId)?.flowIndex ?? 0;
-        this.loadScene(sceneId, false, this.flowIndex);
-        if (step?.type === 'interlude') this.startInterlude(this.flowIndex);
+        // A fresh launch opens the original arrival with its starting choices.
+        // Journey/travel restores positions and keeps saved progress as history.
+        this.loadScene('modena-2019', false, journeyStop('modena-2019')!.flowIndex, false);
+        this.story.enter?.(this);
     }
     private emptyProgress(): SaveData { return { version: 6, sceneId: 'modena-2019', visited: [], memories: [], scenes: {} }; }
     get location(): LocationDefinition { return this.content.location; }
@@ -82,8 +82,7 @@ export class Game {
     pauseActivity(): void { this.timing?.setPaused(true, this.clockMs); }
     resumeActivity(): void { this.timing?.setPaused(!this.focused || this.state.mode !== 'world', this.clockMs); }
     private emptyScriptPresentation(): ScriptPresentation {
-        return { beers: false, phone: false, icecream: false, reading: false,
-            scriptedPaddling: false, bags: false, bagsProgress: 0,
+        return { effects: {}, scriptedPaddling: false,
             meal: { phase: 'idle', elapsedMs: 0, durationMs: 0, speaker: '' } };
     }
     get timing() { return this.activitySession?.timing ?? null; }
@@ -113,18 +112,30 @@ export class Game {
             debug: false, scaleGuide: false };
     }
     get routeStop() { return journeyStop(this.location.id, this.flowIndex) ?? journeyStop(this.location.id); }
-    scriptSectionAvailable(id: string): boolean {
+    get activeScriptSections(): readonly string[] {
         const step = storyFlow[this.flowIndex];
-        return step?.type === 'scene' && step.runtime_id === this.location.id && step.sections.includes(id);
+        return step?.type === 'scene' && step.runtime_id === this.location.id ? step.sections : [];
     }
-    private loadScene(id: string, save = true, flowIndex = journeyStop(id)?.flowIndex ?? 0): void {
+    scriptSectionAvailable(id: string): boolean { return this.activeScriptSections.includes(id); }
+    get completedScriptSections(): readonly string[] {
+        return [...this.sectionsThisVisit];
+    }
+    scriptSectionCompleted(id: string): boolean {
+        return this.sectionsThisVisit.has(id);
+    }
+    repeatActionCompleted(id: string): boolean { return this.actionsThisVisit.has(`repeat:${id}`); }
+    activityCompleted(kind: ActivityKind): boolean { return this.actionsThisVisit.has(`activity:${kind}`); }
+
+    private loadScene(id: string, save: boolean, flowIndex: number, restoreArrival: boolean): void {
         if (!Object.hasOwn(scenes, id)) return;
         const content = scenes[id];
         if (!content)
             return;
         this.keys.clear();
+        this.sectionsThisVisit.clear();
+        this.actionsThisVisit.clear();
         this.flowIndex = flowIndex;
-        this.progress.storyFlowIndex = flowIndex;
+        if (restoreArrival) this.progress.storyFlowIndex = flowIndex;
         this.interlude = null;
         this.pending = null;
         this.followerClock = 0;
@@ -142,17 +153,25 @@ export class Game {
         this.activity = { care: 0, nextCare: 9, bees: 0, beeTriggered: false };
         const s = this.state, stored = this.progress.scenes[id];
         s.observations = new Set(stored?.observations ?? []);
+        // Choices are usable once per visit. Saved completion only suppresses
+        // automatic openings on ordinary returns. Replay starts those again.
+        if (restoreArrival) {
+            for (const section of content.script.sections) {
+                if (section.trigger === 'entry' && this.scriptSectionAvailable(section.id)
+                    && stored?.scriptSections?.includes(section.id)) this.sectionsThisVisit.add(section.id);
+            }
+        }
         const firstSection = this.content.script.sections[0];
-        if (l.id === 'modena-2019' && (stored?.completedConversation
-            || stored?.scriptSections?.includes(firstSection.id))) {
+        if (restoreArrival && l.id === 'modena-2019' && (stored?.completedConversation
+            || firstSection && stored?.scriptSections?.includes(firstSection.id))) {
             s.stage = 'together';
             Object.assign(s.player, l.stand.nur);
             Object.assign(s.companion, l.stand.enrico);
         }
-        const p = stored?.player;
+        const p = restoreArrival ? stored?.player : undefined;
         if (p && Number.isFinite(p.x) && Number.isFinite(p.y) && this.nav.walkable(p))
             Object.assign(s.player, p);
-        if (stored?.player && content.companion && s.stage === 'together'
+        if (p && content.companion && s.stage === 'together'
             && content.activity !== 'seated-meal' && content.activity !== 'canoe') {
             const spacing = 100 * Math.max(actorScale(s.player), actorScale(s.companion));
             if (distance(s.player, s.companion) < spacing) {
@@ -163,7 +182,7 @@ export class Game {
                 face(s.companion, s.player);
             }
         }
-        this.progress.sceneId = id;
+        if (restoreArrival) this.progress.sceneId = id;
         if (!this.progress.visited.includes(id))
             this.progress.visited.push(id);
         this.journeyReturn = 'world';
@@ -174,13 +193,20 @@ export class Game {
             this.persist();
     }
     travel(id: string, flowIndex = journeyStop(id)?.flowIndex ?? 0): void {
-        if (!Object.hasOwn(scenes, id) || this.transfer)
-            return;
+        if (!Object.hasOwn(scenes, id)) return;
+        this.transferScene('travel', id, flowIndex);
+    }
+    replayScene(): void {
+        if (this.interlude || this.state.mode === 'journey') return;
+        this.transferScene('replay', this.location.id, this.flowIndex);
+    }
+    private transferScene(kind: 'travel' | 'replay', id: string, flowIndex: number): void {
+        if (this.transfer) return;
         this.timing?.setPaused(true, this.clockMs);
         this.story.synchronizeClock?.(this);
         this.persist();
         this.stop();
-        this.transfer = { kind: 'travel', id, time: 0, loaded: false, flowIndex };
+        this.transfer = { kind, id, time: 0, loaded: false, flowIndex };
     }
     private startInterlude(flowIndex: number): void {
         const step = storyFlow[flowIndex];
@@ -256,8 +282,10 @@ export class Game {
         else this.travel(this.journey.selectedSceneId, this.journey.selectedFlowIndex);
     }
     get activeInteractions(): Interactable[] {
-        const s = this.state;
-        return this.location.interactions.filter(h => h.action !== 'travel' && this.story.enabled(this, h.id))
+        const s = this.state, activity = this.availableActivity;
+        return this.location.interactions.filter(h => h.action === 'activity'
+            ? activity && !this.activityCompleted(activity) && s.mode === 'world' && !this.timing
+            : h.action !== 'travel' && this.story.enabled(this, h.id))
             .map(h => h.id === 'enrico' ? { ...h, position: { x: s.companion.x, y: s.companion.y } } : h);
     }
     notice(text: string): void { this.onAnnounce(text); }
@@ -271,11 +299,22 @@ export class Game {
         this.pending = null;
         this.state.target = null;
     }
-    stopReading(): void {
-        if (!this.scriptPresentation.reading) return;
-        this.scriptPresentation.reading = false;
+    /** Resume floor exploration. A carried/stowed prop follows its owner out
+     * of the stationary pose. The TV screen stays in the room to fade. */
+    endStationaryUse(): void {
+        const presentation = this.scriptPresentation;
+        const effects = presentation.effects;
+        if (this.couchAfterGame) {
+            this.couchAfterGame = false;
+            releaseEffect(effects, 'television');
+        }
+        delete effects.icecream;
+        if (effects.book !== 'in-use') return;
+        delete effects.book;
+        presentation.readingPhase = undefined;
+        presentation.readingElapsedMs = undefined;
         const reader = this.actors.find(actor => actor.id === 'enrico');
-        if (reader) { reader.pose = 'idle'; reader.moving = false; }
+        if (reader?.pose === 'sit') reader.pose = 'idle';
         this.markScriptChanged();
     }
     /** Finish a safe step aside before floor dialogue freezes ordinary following.
@@ -323,11 +362,14 @@ export class Game {
     activate(id: string): void {
         if (this.isTransitioning) return;
         if (id === '@previous' || id === '@next') {
-            if (this.state.mode !== 'world') return;
+            if (this.interlude || this.state.mode === 'journey') return;
             this.travelRoute(id === '@previous' ? -1 : 1);
             return;
         }
-        if (this.couchAfterGame && this.story.enabled(this, id)) this.couchAfterGame = false;
+        if (this.activeInteractions.some(interaction => interaction.id === id && interaction.action === 'activity')) {
+            this.startActivity();
+            return;
+        }
         this.story.interact(this, id);
     }
     seat(): void {
@@ -374,12 +416,17 @@ export class Game {
         const coastKind = this.coast.phase === 'surf' ? 'surf' : this.coast.phase === 'windsurf' ? 'windsurf' : undefined;
         if (kind !== this.availableActivity && kind !== coastKind)
             return;
+        if (this.activityCompleted(kind) && this.activitySession?.kind !== kind) return;
+        this.endStationaryUse();
         this.stop();
-        this.couchAfterGame = false;
+        if (kind === 'platformer') holdEffect(this.scriptPresentation.effects, 'television');
         this.activitySession = new ActivitySession(kind, this.clockMs);
         this.notice(this.activitySession.timing.settings.instruction);
     }
     clearActivity(): void {
+        const kind = this.activitySession?.kind;
+        if (kind === 'platformer' && !this.couchAfterGame) releaseEffect(this.scriptPresentation.effects, 'television');
+        if (kind === 'canoe') releaseEffect(this.scriptPresentation.effects, 'wasp');
         this.activitySession = null;
         this.stop();
     }
@@ -394,8 +441,9 @@ export class Game {
         transfer.time += dt;
         if (!transfer.loaded && transfer.time >= FADE_HALF) {
             transfer.loaded = true;
-            if (transfer.kind === 'travel') {
-                this.loadScene(transfer.id, true, transfer.flowIndex);
+            if (transfer.kind !== 'activity-return') {
+                const replay = transfer.kind === 'replay';
+                this.loadScene(transfer.id, true, transfer.flowIndex, !replay);
             } else {
                 transfer.time = FADE_HALF;
                 this.couchAfterGame = this.activitySession?.kind === 'platformer';
@@ -409,7 +457,11 @@ export class Game {
         }
         if (transfer.time < FADE_HALF * 2) return;
         this.transfer = null;
-        if (transfer.kind !== 'activity-return' || !transfer.dialogue) return;
+        if (transfer.kind !== 'activity-return') {
+            this.story.enter?.(this);
+            return;
+        }
+        if (!transfer.dialogue) return;
         this.activityLine = transfer.dialogue;
         this.state.mode = 'dialogue';
         this.state.revealed = 0;
@@ -453,11 +505,10 @@ export class Game {
         if (s.mode !== 'world' || this.isTransitioning || ['seating', 'leaving'].includes(s.stage))
             return;
         if (this.timing) return;
-        this.couchAfterGame = false;
         if (this.story.navigate?.(this, point, interactId))
             return;
-        this.stopReading();
         if (this.location.id === 'modena-2019' && s.player.pose === 'sit') {
+            if (!interactId && distance(point, s.player) <= .01) return;
             this.afterStanding = { point: { x: point.x, y: point.y }, id: interactId };
             this.standUp();
             return;
@@ -515,8 +566,6 @@ export class Game {
         if (key === 't' && this.state.mode === 'world') this.startActivity();
         if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
             if (this.state.mode === 'world') {
-                this.couchAfterGame = false;
-                this.stopReading();
                 if (this.location.id === 'modena-2019' && this.state.player.pose === 'sit' && this.state.stage === 'together') this.standUp();
                 this.keys.add(key);
             }
@@ -542,20 +591,36 @@ export class Game {
         }
         this.state.nearest = nearest;
     }
-    persist(): void {
+    /** Ordinary saves checkpoint this scene. Exit/cache reconciliation merges
+     * progress while retaining the canonical place and all saved positions. */
+    persist(preservePlace = false): void {
         const s = this.state;
-        this.progress.sceneId = this.location.id;
-        this.progress.storyFlowIndex = this.flowIndex;
+        if (!preservePlace) {
+            this.progress.sceneId = this.location.id;
+            this.progress.storyFlowIndex = this.flowIndex;
+        }
         const previous = this.progress.scenes[this.location.id];
         const sectionIds = previous?.scriptSections;
         const required = this.content.script.sections.filter(section => !section.optional);
         const complete = required.every(section => sectionIds?.includes(section.id));
         this.progress.scenes[this.location.id] = { completedConversation: previous?.completedConversation === true || complete,
             observations: [...s.observations], scriptSections: sectionIds,
+            ...(previous?.completedActions ? { completedActions: previous.completedActions } : {}),
             player: this.nav.walkable(s.player) ? { x: s.player.x, y: s.player.y } : undefined };
-        this.save.save(this.progress);
+        if (this.save.save(this.progress, { preservePlace }))
+            s.observations = new Set(this.progress.scenes[this.location.id]?.observations ?? s.observations);
     }
-    completeScriptSection(id: string): void {
+    private markActionCompleted(id: string): void {
+        this.actionsThisVisit.add(id);
+        const scene = this.progress.scenes[this.location.id] ?? { completedConversation: false, observations: [] };
+        scene.completedActions = [...new Set([...(scene.completedActions ?? []), id])];
+        this.progress.scenes[this.location.id] = scene;
+        this.markScriptChanged();
+    }
+    completeActivity(kind: ActivityKind): void { this.markActionCompleted(`activity:${kind}`); }
+    completeScriptSection(id: string, repeatedEntry = false): void {
+        this.sectionsThisVisit.add(id);
+        if (repeatedEntry) this.markActionCompleted(`repeat:${id}`);
         const scene = this.progress.scenes[this.location.id] ?? { completedConversation: false, observations: [] };
         scene.scriptSections = [...new Set([...(scene.scriptSections ?? []), id])];
         this.progress.scenes[this.location.id] = scene;
@@ -637,6 +702,7 @@ export class Game {
             return;
         }
         updateSupportingPresentation(this.supporting, dt);
+        updateEffects(this.scriptPresentation.effects, dt * 1000);
         const activityHandled = this.story.update?.(this, dt) ?? false;
         if (s.mode === 'dialogue') {
             const l = this.line;
@@ -669,6 +735,7 @@ export class Game {
                     s.stage = 'together';
                     s.player.pose = 'idle';
                     s.companion.pose = 'idle';
+                    releaseEffect(this.scriptPresentation.effects, 'beers');
                     face(s.companion, s.player);
                     this.persist();
                     const pending = this.afterStanding;
@@ -680,19 +747,21 @@ export class Game {
         }
         const dx = Number(this.keys.has('d') || this.keys.has('arrowright')) - Number(this.keys.has('a') || this.keys.has('arrowleft'));
         const dy = Number(this.keys.has('s') || this.keys.has('arrowdown')) - Number(this.keys.has('w') || this.keys.has('arrowup'));
-        const p = s.player;
+        const p = s.player, before = { x: p.x, y: p.y };
         if (dx || dy) {
             p.path = [];
             this.pending = null;
             s.target = null;
             face(p, { x: p.x + dx, y: p.y + dy });
-            const step = p.speed * perspective(p.y, p.calibration) * dt / Math.hypot(dx, dy), before = { x: p.x, y: p.y };
+            const step = p.speed * perspective(p.y, p.calibration) * dt / Math.hypot(dx, dy);
             Object.assign(p, this.nav.slide(p, dx * step, dy * step));
             recordTravel(p, before, dt);
-            p.pose = p.moving ? 'walk' : 'idle';
+            if (p.moving) p.pose = 'walk';
+            else if (p.pose !== 'sit') p.pose = 'idle';
         }
         else
             followPath(p, dt, (q, x, y) => this.nav.slide(q, x, y));
+        if (distance(p, before) > .01) this.endStationaryUse();
         if (!p.path.length)
             s.target = null;
         if (this.pending) {
@@ -703,7 +772,9 @@ export class Game {
                 return;
             }
         }
-        if (this.content.companion && s.stage === 'together' && this.content.activity !== 'canoe') {
+        if (this.content.companion && s.stage === 'together' && this.content.activity !== 'canoe'
+            && s.player.pose !== 'sit' && s.companion.pose !== 'sit'
+            && this.scriptPresentation.effects.icecream !== 'in-use' && !this.couchAfterGame) {
             this.followCompanion(dt);
         }
         this.refreshNearest();
@@ -718,6 +789,10 @@ export class Game {
             supporting: supportingSnapshot(this.supporting),
             mealPresentation: this.content.activity === 'seated-meal' ? mealSnapshot(this.scriptPresentation) : undefined,
             scriptPresentation: { ...this.scriptPresentation, meal: { ...this.scriptPresentation.meal },
+                effects: { ...this.scriptPresentation.effects },
+                reading: this.scriptPresentation.effects.book === 'in-use',
+                icecream: this.scriptPresentation.effects.icecream === 'in-use',
+                phone: this.scriptPresentation.effects.phone === 'in-use',
                 ...(this.scriptPresentation.timelapse ? { timelapse: { ...this.scriptPresentation.timelapse } } : {}),
                 ...(this.scriptPresentation.sushiSteal ? { sushiSteal: { ...this.scriptPresentation.sushiSteal } } : {}) },
             timing: this.timing?.snapshot() ?? null, activityBest: this.activityBest, activityContact: this.activityContact,

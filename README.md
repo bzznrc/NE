@@ -26,26 +26,38 @@ See [the visual asset audit](docs/VISUAL_ASSET_AUDIT.md) and
 
 ## Play
 
-WASD/arrows or click to walk; E/Space/Enter interacts and advances speech.
-The fixed < and > arrows follow the authored route. Journey (J/M/Escape) visits
-any place freely and contains a session-only Test toggle. The route has 17 maps,
+Each new launch starts at Modena's arrival with its greeting available. Journey
+opens any place, and visits, completed scenes, memories and best scores stay saved.
+
+WASD/arrows or click to walk. Choose an action from the bottom center of the
+screen, or press E/Space/Enter nearby. Click the dialogue or press E to advance.
+Completed actions leave the row for the current visit. Returning to a place
+brings back its choices. The replay icon restarts the current stop from its
+arrival while keeping saved progress and best scores.
+The fixed edge chevrons follow the authored route, including during scene dialogue.
+First arrivals with an opening sequence start automatically. The book icon opens
+Journey, which is also available with J/M/Escape. Journey visits any place freely
+and contains a session-only Test toggle. The route has 17 maps,
 a later Vonder revisit after Japan, and a black-screen Uniqlo call after Tenerife.
 Optional activities never gate travel, conversations or existing memories.
 
 - **Vonder gaming:** Nur uses A/D and W to jump; Enrico uses left/right and up.
   Stand on one another to reach the switch, raise the lift and reach the exit together.
   Reaching the exit together fades back to the apartment.
-- **Castle:** Nur climbs. 1/2 selects her hands; 3/4 her feet. Arrows reach a
-  neighbouring hold, or click a hold for the selected limb. Space releases/regrips.
+- **Castle:** Nur climbs. 1/2 selects her hands and 3/4 her feet. Use arrows to
+  reach a neighbouring hold or click any physically reachable point for the
+  selected limb. Space releases or regrips. Feet slip faster on the bare wall,
+  and taking two limbs off the colored holds triggers a belayed fall.
   When she reaches the top, the view returns to the hall and Enrico speaks.
   Maintain support and balance; Enrico catches falls on the top rope.
 - **Lake Toya:** Enrico presses A and Nur L, alternating to build momentum.
   Two consecutive strokes from one person wobble; three capsize the canoe.
-- **Tenerife:** two independent optional beach markers. Nur surfs with left/right
+- **Tenerife:** two independent optional beach actions. Nur surfs with left/right
   to lean and up/down to move along the wave. Enrico windsurfs with left/right
   steering and up/down sail trim. WASD also works for both sports.
 
-Enter begins an activity; R retries and X leaves. Journey/focus loss pauses it
+Click Start or press Enter to begin an activity. R retries and X leaves.
+Journey/focus loss pauses the activity
 and releases held inputs. Best scores are saved only after completed manual runs.
 
 ## Content and architecture
@@ -91,3 +103,7 @@ mechanics, failures, retries and navigation. Use `NE_URL` to select the develope
 or production URL; `NE_HOST_KIND=portable` selects the exact exported file.
 See [V2 implementation](docs/V2_IMPLEMENTATION.md), [script contract](docs/SCRIPT_INTEGRATION.md)
 and [verification scope](docs/TEST_REPORT.md). Earlier reports are historical.
+
+Run `npm run test:browser:smoke` with the game served locally for a quick check
+of Modena startup, travel, shared saves and browser Back. The smoke check also
+accepts a `file:` URL for the portable build through `NE_URL`.

@@ -37,6 +37,8 @@ export function decodeSave(value: unknown): SaveData | null {
     // scene, its memories, visits, observations or completed progression.
     const scriptSections = stringList(entry.scriptSections);
     if (scriptSections) scenes[id].scriptSections = scriptSections;
+    const completedActions = stringList(entry.completedActions);
+    if (completedActions) scenes[id].completedActions = completedActions;
   }
   const result: SaveData = { version: 6, sceneId: value.sceneId, visited, memories, scenes };
   if (typeof value.storyFlowIndex === 'number' && Number.isSafeInteger(value.storyFlowIndex)
@@ -81,6 +83,43 @@ function read(storage: StorageLike, key: string): unknown {
   try { return parse(storage.getItem(key)); } catch { return undefined; }
 }
 
+export interface SaveOptions {
+  /** Closing or suspending an old tab must not claim the active tab's place. */
+  preservePlace?: boolean;
+}
+
+/** Progress only accumulates. Current-tab navigation owns its own position;
+ * positions from other scenes, and all positions on page exit, stay canonical. */
+export function mergeSaveProgress(current: SaveData, incoming: SaveData, options: SaveOptions = {}): SaveData {
+  const union = (a: string[] = [], b: string[] = []) => [...new Set([...a, ...b])];
+  const place = options.preservePlace ? current : incoming;
+  const result: SaveData = { version: 6, sceneId: place.sceneId,
+    visited: union(current.visited, incoming.visited), memories: union(current.memories, incoming.memories),
+    scenes: Object.create(null) };
+  if (place.storyFlowIndex !== undefined) result.storyFlowIndex = place.storyFlowIndex;
+  if (current.completedInterludes || incoming.completedInterludes)
+    result.completedInterludes = union(current.completedInterludes, incoming.completedInterludes);
+  for (const id of union(Object.keys(current.scenes), Object.keys(incoming.scenes))) {
+    const before = current.scenes[id], after = incoming.scenes[id];
+    const scene: SceneProgress = { completedConversation: !!(before?.completedConversation || after?.completedConversation),
+      observations: union(before?.observations, after?.observations) };
+    if (before?.scriptSections || after?.scriptSections) scene.scriptSections = union(before?.scriptSections, after?.scriptSections);
+    if (before?.completedActions || after?.completedActions) scene.completedActions = union(before?.completedActions, after?.completedActions);
+    const point = !options.preservePlace && id === incoming.sceneId
+      ? after?.player ?? before?.player : before?.player ?? after?.player;
+    if (point) scene.player = { x: point.x, y: point.y };
+    result.scenes[id] = scene;
+  }
+  if (current.activityBests || incoming.activityBests) {
+    result.activityBests = { ...current.activityBests };
+    for (const [kind, score] of Object.entries(incoming.activityBests ?? {})) {
+      const key = kind as keyof NonNullable<SaveData['activityBests']>;
+      result.activityBests[key] = Math.max(result.activityBests[key] ?? 0, score);
+    }
+  }
+  return result;
+}
+
 export class SaveStore {
   constructor(readonly storage?: StorageLike) {}
   load(): SaveData | null {
@@ -98,8 +137,22 @@ export class SaveStore {
     // Quota/restriction failures still allow the recovered in-memory session.
     return recovered;
   }
-  save(data: SaveData): boolean {
-    try { this.storage?.setItem(SAVE_KEY, JSON.stringify(data)); return !!this.storage; }
+  save(data: SaveData, options: SaveOptions = {}): boolean {
+    if (!this.storage) return false;
+    // Re-read immediately before writing: another tab may have progressed since
+    // this session opened. An inaccessible read cannot safely overwrite it.
+    const raw = read(this.storage, SAVE_KEY);
+    if (raw === undefined) return false;
+    const current = decodeSave(raw), incoming = decodeSave(data);
+    if (!incoming) return false;
+    const merged = current ? mergeSaveProgress(current, incoming, options) : incoming;
+    const encoded = JSON.stringify(merged);
+    // A storage-event reconciliation that adds nothing must not emit another
+    // write. Keep ordering stable so all tabs converge on the same bytes.
+    try { if (JSON.stringify(raw) !== encoded) this.storage.setItem(SAVE_KEY, encoded); }
     catch { return false; }
+    Object.assign(data, merged);
+    if (merged.storyFlowIndex === undefined) delete data.storyFlowIndex;
+    return true;
   }
 }

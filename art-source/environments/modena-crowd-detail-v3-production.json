@@ -1,0 +1,32 @@
+{
+  "tool": "built-in image_gen",
+  "reference": "Rendered Modena plate before local detail repair, from modena-backdrop-repaired-v1.png and modena-paving-v2.png.",
+  "source": "modena-crowd-detail-v3.png",
+  "prompt": "Make TWO tiny local repairs to this exact full landscape image. Retain the framing, camera, scale, pixel style, lighting, sign, canopy, rails, plants, all intentional people and all other scene pixels. The image is logical 1671 × 941; I give pixel coordinates relative to the upper LEFT. REPAIR 1 near x=780,y=505, about 47% across and 54% down: a sickly pale translucent peach human-shaped ghost silhouette on the open cobblestones, immediately LEFT of the dark-haired man wearing dark charcoal at x=811. ERASE THE PALE SHAPE ENTIRELY, in the small area x=766..793,y=480..536. Replace it with naturally continuous little purple-peach cobblestones, and continuous distant crowd/ground where the very top of the shape meets it. Nothing standing there, no shadow of the ghost, no smudge, no clone seam. Keep the dark-clad man and surrounding people exactly where they are. REPAIR 2 near x=1477,y=517, about 88% across and 55% down: a dark blotch obscures the face of the short brown-haired café patron just to the LEFT of the far-right short-haired man in blue, under the red canopy and just above the right flower basket. Retain the patron’s height, short brown hair and seated pose. Replace the blotch where a face belongs with a clearly painted warm skin-toned RIGHT-FACING side profile directed toward the man in blue. Give the tiny profile one naturally shaded cheek, brow, nose and small eye matching the neighboring faces and original low-resolution pixel clusters. No dark mask shape or black patch. Preserve all surrounding people and props. Only those two local repairs, do not redesign the plaza, and keep this original full landscape edit opaque. Crisp authored pixel clusters, no painting blur.",
+  "regions": [
+    {
+      "name": "walkway",
+      "box": [
+        757,
+        470,
+        800,
+        544
+      ],
+      "feather": 4
+    },
+    {
+      "name": "café patron",
+      "box": [
+        1442,
+        479,
+        1505,
+        554
+      ],
+      "feather": 5
+    }
+  ],
+  "dimensions": [
+    1671,
+    941
+  ]
+}

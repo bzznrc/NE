@@ -22,10 +22,6 @@
       "sha256": "86e489b909502fb21d39c7d1b22089ceb687a13dcf9c2e5d0432bf59374b2776"
     },
     {
-      "file": "art-source/characters/likeness/enrico-arrival.png",
-      "sha256": "093018228b1621bde25d8317e3c01c645fff9c2c2d9c2bf5627a3a6fa7d83768"
-    },
-    {
       "file": "art-source/characters/likeness/enrico-timelapse.png",
       "sha256": "7d70034556a77666378ce7981eaf84fece6f3ab4023cfd8c70f93b928673b963"
     },
@@ -39,11 +35,11 @@
     },
     {
       "file": "art-source/characters/likeness/icecream-holding.json",
-      "sha256": "f52365a08acd0efb94119a3d42625e174ec092be881af870e304e9b039045a2a"
+      "sha256": "c224793a95ccd06be476325ded600fbce23cf4433a2a1228fa36369d885debda"
     },
     {
       "file": "art-source/characters/likeness/face-detail-retouches.json",
-      "sha256": "a9abee400088cf8655a26f16928dcae2df37dfbd9dfd7c9b6c1103952a63af4f"
+      "sha256": "79ba61cae1488ef59c74b4394b2e8317182bd0a136577f57a30d0353fea550dd"
     },
     {
       "file": "art-source/characters/likeness/couch-gaming.png",
@@ -102,16 +98,12 @@
       "sha256": "5b20ded26ea6cd0daa998537807f9b52fd1a318cdd5e714dd72d6707a49d026e"
     },
     {
-      "file": "art-source/characters/likeness/icecream-holding.png",
-      "sha256": "a2379847c5675be3b7a391e4a8b8a7b22541810b14aabb50397d08308634a703"
+      "file": "art-source/characters/likeness/icecream-holding-pixel-v2.png",
+      "sha256": "4a1ee3c24e412ce86481232c9cfb8c8f5096f9c7ee6a47fff324d3ac4dd7876a"
     },
     {
-      "file": "art-source/characters/likeness/eye-retouch-reference.png",
-      "sha256": "18e708c6c75db0f0a413e3b786156d69841ed77a08dcefcfe5f4703cb6bbbc84"
-    },
-    {
-      "file": "art-source/characters/likeness/enrico-reading-three-panel-reference.png",
-      "sha256": "56bae32aa262070bcaa4ae8199e9956905bb4321ae80c34d5728ae2f87d44afc"
+      "file": "art-source/characters/likeness/eye-rounded-reference.png",
+      "sha256": "0b3d85c53a7dca03a2c9007550439eb97bde3edfb0eabd5467eb4d6d4149d1fd"
     }
   ],
   "assets": [
@@ -127,53 +119,48 @@
     },
     {
       "file": "public/assets/characters/couch-gaming.webp",
-      "bytes": 423948,
-      "sha256": "b935294f194733c25bd474b13b149a294a0619d9612685a0cfa93f787250a476"
+      "bytes": 423902,
+      "sha256": "7cb797cd542f24cbf4ea010279d8c7339af285d5d20ee21feb21fc3ffad605a8"
     },
     {
       "file": "public/assets/characters/enrico-active.webp",
-      "bytes": 250976,
-      "sha256": "276c1d14e31d992f6785c0ba94f4cd6a43911248591e2f4b9042ea6be6cb53e0"
-    },
-    {
-      "file": "public/assets/characters/enrico-arrival.webp",
-      "bytes": 426904,
-      "sha256": "3621b86b51f188c9c3a3fd792edceb3bb99c6449ef93a74fee189585febca065"
+      "bytes": 252376,
+      "sha256": "1d63cc4022eb691f0154fad059dd612ff2181e039783fb3fc656c2fca4d9f4ee"
     },
     {
       "file": "public/assets/characters/enrico-belay.webp",
-      "bytes": 357672,
-      "sha256": "43f7ade54529be7994ae256d7438e0ecd3da9e4ffcd39c6534d87141403482a6"
+      "bytes": 358228,
+      "sha256": "8250efc7f1aa4a68cdd23ec2f58babaf4ee188da53bb1fd699ed62204322fdc9"
     },
     {
       "file": "public/assets/characters/enrico-city.webp",
-      "bytes": 240504,
-      "sha256": "5b92963b69624619b535420e6a2bd9186dc0d2f1e1164e1f8669a3e86a13d70e"
+      "bytes": 241532,
+      "sha256": "b1831e40651b8fdd70e5a9258b62bbe397ca88680948cb14e0aff211cf964d6b"
     },
     {
       "file": "public/assets/characters/enrico-reading.webp",
-      "bytes": 197256,
-      "sha256": "38985b0281911dff25ca8bd56f41c94cc6a467ce026a7fb1099ccfbe690a9a69"
+      "bytes": 196772,
+      "sha256": "1fec5e494dfde8b34c2d13cc40d2dccd858bf96a4a3c8c2b3633985e9603279d"
     },
     {
       "file": "public/assets/characters/enrico-timelapse.webp",
-      "bytes": 628692,
-      "sha256": "66d14348c6e1cc0bb19af78b034e6f72bce74e97d36f56905ad81321fdfca113"
+      "bytes": 627098,
+      "sha256": "b47b3ab5c536067c3d75a1b556b1e54fa83d8d5b7477c51328f94f09dee78c2c"
     },
     {
       "file": "public/assets/characters/enrico.webp",
-      "bytes": 243430,
-      "sha256": "8823eff06678271386e4b1c5bdb8333c062ed1a09445729caaa40559737e8598"
+      "bytes": 244220,
+      "sha256": "ab70870838975ecb143c0c88cb4db8acbed530ad8be6b48b525d3c6ca758da76"
     },
     {
       "file": "public/assets/characters/icecream-holding.webp",
-      "bytes": 125956,
-      "sha256": "a9bb6033fb97bcf1d8e7f31ce6ac1a54954fd777b2f84c80607e68778e0b227b"
+      "bytes": 122496,
+      "sha256": "141c0a3bb9bd1cc481689e9cd7c60b64ada30ea82a9eb3b13cc720b76c62c87f"
     },
     {
       "file": "public/assets/characters/meal-enrico.webp",
-      "bytes": 527526,
-      "sha256": "c7f3f4434f72a573fd5188c9c45dd705e9f5ee2032e11d7d134d0886c665acb3"
+      "bytes": 528492,
+      "sha256": "21cd9afad2586ff095f9a83c02399d41ce3a5818649bdba0a3e722de106d0c80"
     },
     {
       "file": "public/assets/characters/meal-family-steal.webp",
@@ -187,8 +174,8 @@
     },
     {
       "file": "public/assets/characters/meal-nur.webp",
-      "bytes": 591080,
-      "sha256": "875e1d3154c3acb58267062c5f59ea25092bc1f473b55318ab2df54a08281b57"
+      "bytes": 586190,
+      "sha256": "0c00d8bea1c7b1bc2eca6aa5635c2000271452d35bc5678c5a62c21d1df6951b"
     },
     {
       "file": "public/assets/characters/meal-yugo.webp",
@@ -197,18 +184,18 @@
     },
     {
       "file": "public/assets/characters/nur-active.webp",
-      "bytes": 233432,
-      "sha256": "f33deef7897372c64e5d92a0de0d5429129a0e28c64b88c31b3b239571a797e4"
+      "bytes": 234042,
+      "sha256": "bac096eaf1db74ab99c3628d9695d7ecaf49981616eb5231b957c3cb2389138f"
     },
     {
       "file": "public/assets/characters/nur-city.webp",
-      "bytes": 218132,
-      "sha256": "204e2119afaf6d2b1b026be683542823cbab958dbdcf51a1c70a42281e160c56"
+      "bytes": 217570,
+      "sha256": "602db866339ef73878291e0778919d1cdae172c9b1a118a6bb8edfe94c54b221"
     },
     {
       "file": "public/assets/characters/nur.webp",
-      "bytes": 218312,
-      "sha256": "dd486b5cc7fe0731f384283327163277c0a37f04502edfa921431f92d34dd743"
+      "bytes": 217788,
+      "sha256": "43901ec28f5e7f918cf30c6d592aa613dc51d70bf8e490e21281a68193552e6f"
     },
     {
       "file": "public/assets/characters/outfits.json",
@@ -247,13 +234,13 @@
     },
     {
       "file": "public/assets/final-places/enrico-windsurf.webp",
-      "bytes": 192090,
-      "sha256": "3e1a6cba61f4125f57c44e7e37eee36cd09b742cca25ddf46ec7c2fcdfb888bb"
+      "bytes": 192348,
+      "sha256": "d2ef7e23be5b7fdb83773cb9367d8ffd676c5af674e3502b08282bb69f115e13"
     },
     {
       "file": "public/assets/final-places/nur-surf.webp",
-      "bytes": 252378,
-      "sha256": "69a9b7a24d4569940c1c997e8277069c34d37c215640c3e7b94f8ca579bbd726"
+      "bytes": 252614,
+      "sha256": "ca4dd0a09668dbd6234d9e7db8e76bce82ba57006c39f82a0772b5804bc0cd04"
     },
     {
       "file": "public/assets/final-places/tenerife-beach.webp",
@@ -262,8 +249,8 @@
     },
     {
       "file": "public/assets/japan/canoe.webp",
-      "bytes": 589294,
-      "sha256": "cf4693265796c12caf5e10587925b71ae8c5ba9e7e6982a75b5019f90aa31ad6"
+      "bytes": 588986,
+      "sha256": "0325dc5bb02981ed07af703930ab2869a13d3a5666811fb1d27c5b165f022101"
     },
     {
       "file": "public/assets/japan/natsumi-portrait.webp",
@@ -272,8 +259,8 @@
     },
     {
       "file": "public/assets/japan/osaka-sushi.webp",
-      "bytes": 1250908,
-      "sha256": "72623f9ab90c500fc9b68247ed30ec5e4dfd7b1728779e636c951f26eb9a4ba9"
+      "bytes": 1249630,
+      "sha256": "1cd60919129af6470fbb8baf22de284ab028408b4992f634d49193d1e3e43e4b"
     },
     {
       "file": "public/assets/japan/paddle.webp",
@@ -286,19 +273,14 @@
       "sha256": "a2f41968eae7cad6ae0cf71067b8b5a19a59bad63b08d3fd3a0a37328bf001af"
     },
     {
-      "file": "public/assets/japan/tokyo-night.webp",
-      "bytes": 1802724,
-      "sha256": "345b9560b4ff75d413b429cf7f9598479a889fffd4bbbfe23149f52b9c4e8298"
-    },
-    {
       "file": "public/assets/japan/toya-farm.webp",
-      "bytes": 1954098,
-      "sha256": "4187412641359e4f7ffb299d78807d4625682874bc80c36510f023e661dcf533"
+      "bytes": 1945302,
+      "sha256": "429dbb5e0e2523b7694ef12d0080d126291269bce4ff82677f0664074c9a209b"
     },
     {
       "file": "public/assets/japan/toya-lake.webp",
-      "bytes": 1662228,
-      "sha256": "3f04cb7b531d1e496f1c2ff89cec360e173f8dab3aedb153dff0f46096a71f2e"
+      "bytes": 1655504,
+      "sha256": "6b7b3cea0b35825da65f8c7ef27fc7a9c76346339ed44289b4ee4185e8140b2b"
     },
     {
       "file": "public/assets/japan/yugo-portrait.webp",
@@ -326,24 +308,14 @@
       "sha256": "7f138203e5449cc81b6a1dd27202367b349e2a709cbd698166b6a647a56b4331"
     },
     {
-      "file": "public/assets/modena/foreground-flowers.webp",
-      "bytes": 73420,
-      "sha256": "4fbc32a22b8dcc7402a4f080b27b29e2e2ea03647472112d318b33717b3cf4c5"
-    },
-    {
       "file": "public/assets/modena/pomposa-backdrop.webp",
-      "bytes": 2254476,
-      "sha256": "f163d38441635b55292d56b7e99e40aa3ef00de63b3be897f8f1f6e9923e0460"
+      "bytes": 2320248,
+      "sha256": "ac827c022d708351ed085d23797d2960a9cab75751e8e282e7d7e760e9810e1d"
     },
     {
       "file": "public/assets/modena/table.webp",
       "bytes": 42960,
       "sha256": "ba3dadd224a54961487110738e4a309bbaa3c4da2b82e724dee89c298dfc6add"
-    },
-    {
-      "file": "public/assets/modena/terrace-foreground.webp",
-      "bytes": 142540,
-      "sha256": "4ba4d402a236107c3d9af17137d3492db7227a3c1bc95fcc704779dade67f114"
     },
     {
       "file": "public/assets/places/castle-garden.webp",
@@ -352,18 +324,23 @@
     },
     {
       "file": "public/assets/places/castle-interior.webp",
-      "bytes": 1463356,
-      "sha256": "981218c6543682325be9b1f92c61f67461f2be20a5d31cd8aa4b1e36897680fc"
+      "bytes": 1728486,
+      "sha256": "f231593a3aff0652bba5944b7880fa19462d6eefa26502d5edcd9d83ab47f797"
+    },
+    {
+      "file": "public/assets/places/hanoi-concon-house.webp",
+      "bytes": 2243134,
+      "sha256": "8a6b0ad78e524f4d24e6a488c874732283d417b76458c57119473cc6dfb72ed7"
     },
     {
       "file": "public/assets/places/long-walk.webp",
-      "bytes": 791672,
-      "sha256": "5008df83e3601c35564658207f8a5bb8a0f7e5d039ea21605b9b3c472b770fe2"
+      "bytes": 789160,
+      "sha256": "97c3b8eeda12c3e877df34c2b494b2977a846064d9acd96819d8bcf13c14f386"
     },
     {
       "file": "public/assets/places/olympic-way.webp",
-      "bytes": 758240,
-      "sha256": "a5ac7d96d1da43b482535cc55c0f17bb66f15e5d1331f8289c192f178b23311f"
+      "bytes": 754846,
+      "sha256": "07ca665a4123d491705638a86d70cc8f2cf53d6cf84ea22cc1f2920f8ea66a63"
     },
     {
       "file": "public/assets/places/turin-home.webp",
@@ -372,33 +349,33 @@
     },
     {
       "file": "public/assets/places/turin-square.webp",
-      "bytes": 740460,
-      "sha256": "5ff086f270a4789b37880c129d64a18cb9b9be7b66b0802c7428c403bc8f25df"
+      "bytes": 735212,
+      "sha256": "39f7dca5d565d94b0fa0c77a7b49f68f767240815f27c6efa3e09255b88e72af"
     },
     {
       "file": "public/assets/places/vonder-apartment.webp",
-      "bytes": 639162,
-      "sha256": "37e50fc367582881907055c900a9beab65bd80ed76cbb22cb0320b2f1cc60088"
+      "bytes": 634796,
+      "sha256": "baa1be74bf3eb81ac055410ca750213458fac7058cb9ec128660f20bb807a791"
     },
     {
       "file": "public/assets/places/vonder-common.webp",
-      "bytes": 727912,
-      "sha256": "1d725e7267d39ccde61812ae566d50e4c4166952d30c0399585c90cc8957ff01"
+      "bytes": 726270,
+      "sha256": "23c92fc20e3a5b94efba4a36d23e9e10fd44c9dfce05612922cfb5c7fdf8d136"
     },
     {
       "file": "public/assets/places/windsor-town.webp",
-      "bytes": 788984,
-      "sha256": "e0726052e9acca1abda361984bf6267a71869b2cf8f5570a93ee8bd197bbf713"
+      "bytes": 786130,
+      "sha256": "c0a7f4cfefcd4590dbfa8a4227b104ed7ffa9051fdfa459e13d8b7182139bc85"
     },
     {
       "file": "public/assets/ui/enrico-portrait.webp",
-      "bytes": 26610,
-      "sha256": "abb7ab6d11765cb3052667850b273305c4bd7f530c0b9c52060dae2414dacc15"
+      "bytes": 26616,
+      "sha256": "7693c2b89a54f1fe269541bffb042c6e64431587f4a57a10d97128000b37c32b"
     },
     {
       "file": "public/assets/ui/nur-portrait.webp",
-      "bytes": 27680,
-      "sha256": "fa8d2fd14deb03c660adf2229b30ba4ac41f262eb39236a5bd80977b7469d56e"
+      "bytes": 27678,
+      "sha256": "206252a4e8bb9a3461d1c7c881ae5dec777ab50b864a8430f37f63bb486ac437"
     }
   ]
 }

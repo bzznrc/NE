@@ -1,0 +1,11 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "Make one transparent sprite sheet for NE, a restrained warm pixel story game. Image 1 is the EXACT style, palette, facial proportions, clothing and character identity reference. Use its FIRST outfit column only: Nur (black tank, cropped plum trousers, sandals) and Enrico (pale blue Oxford, brown chinos, navy shoes). Image 2 is the ice cream action reference only. Reillustrate the two complete standing everyday characters from image 1, left Nur and right Enrico, same outline weight, large simplified heads, compact body proportions, broad flat pixel clusters with 2 or 3 shades, hard stepped pixel edges and no gradients or airbrush. Maintain the same three-quarter right-facing views and feet on the same baseline. The only pose change is one elbow bent and one closed hand actually wrapped around a small cream soft-serve cone, cone above and below visible fingers. Full body and both shoes, legs stationary, stance and face proportions as close as possible to the walking art. Leave wide clear spacing around both figures. The source must have clean fully transparent background, no aura, shade, furniture or labels. No painterly texture, realism, exaggerated grin, elongated legs, brushwork, or environment. Two separate complete bodies, no fragments.",
+  "references": [
+    "art-source/characters/likeness/walking-source.png",
+    "art-source/characters/likeness/icecream-holding.png"
+  ],
+  "source": "icecream-holding-pixel-v2.png",
+  "registration": "icecream-holding.json",
+  "purpose": "Whole contextual portraits matched to the current walking cast, with integral held ice creams."
+}

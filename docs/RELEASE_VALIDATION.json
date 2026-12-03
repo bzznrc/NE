@@ -1,9 +1,10 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
+  "pass": "Background cleanup and released-prop lifecycle",
   "authority": {
     "path": "src/content/story-script-v2.yaml",
-    "bytes": 41018,
-    "sha256": "96fd6cf46a6a8490f48dde152e68c5a70a2bb0a1d9fb757b36e12b9d6ffa9731"
+    "bytes": 40047,
+    "sha256": "63f8b304da0cb52a572cf98cd38455849972d8476ab1f7bee787322ca3060cbb"
   },
   "scope": {
     "settings": 17,
@@ -16,70 +17,82 @@
   },
   "checks": {
     "package": {
-      "passed": 526,
-      "log": "tests/results/return-polish/check.log"
+      "log": "tests/results/deep-pass/check.log",
+      "passed": 557
     },
     "production": {
-      "file": "dist/assets/index-CnMtrtV-.js",
-      "sha256": "e35f97bc403228f7306d768b1c00489b701c9af7ec67331341b0b5c87209ce62"
+      "file": "dist/assets/index-DBY84xIw.js",
+      "bytes": 1891455,
+      "sha256": "8ac0ce90f0085f85fe2215be2aeddf3ebd251936681bd1af917dd9299b542a9c"
     },
     "portable": {
       "file": "preview/PLAY.html",
-      "bytes": 49968213,
-      "sha256": "e7000496ac0ad867a49b71b46fdf842998477e632bcb734a49cce2a6d7bdc39f"
+      "bytes": 50109907,
+      "sha256": "ec31b9c24f6287fb69d6101ac95f154c9deacf26770dc86bae3777798f0ad7a5"
     },
-    "productionStory": {
-      "passed": 284,
-      "total": 284,
-      "path": "tests/results/return-polish/production/story/story-report.json"
-    },
-    "productionGameplay": {
-      "path": "tests/results/return-polish/production/gameplay/report.json",
-      "passed": 52,
-      "activities": [
-        "platformer",
-        "climb",
-        "canoe",
-        "surf",
-        "windsurf"
-      ]
-    },
-    "portableGameplay": {
-      "path": "tests/results/return-polish/portable/gameplay/report.json",
-      "passed": 25,
-      "activities": [
-        "platformer",
-        "climb"
-      ]
-    },
+    "smoke": [
+      {
+        "host": "production",
+        "log": "tests/results/deep-pass/smoke-production.log",
+        "passed": 4
+      },
+      {
+        "host": "portable",
+        "log": "tests/results/deep-pass/smoke-portable.log",
+        "passed": 4
+      }
+    ],
     "delivery": {
-      "passed": 113,
-      "total": 113,
-      "path": "tests/results/return-polish/delivery.json"
+      "path": "tests/results/deep-pass/delivery.json",
+      "passed": 107,
+      "total": 107
+    },
+    "freshStory": {
+      "path": "tests/results/deep-pass/production-story/story-report.json",
+      "passed": 332,
+      "total": 332
+    },
+    "offlineStory": {
+      "path": "tests/results/deep-pass/offline-story/story-report.json",
+      "passed": 46,
+      "total": 46
+    },
+    "focusedPropStory": {
+      "path": "tests/results/deep-pass/props-story/story-report.json",
+      "passed": 64,
+      "total": 64
+    },
+    "completedSaveChoices": {
+      "path": "tests/results/deep-pass/dev-choices/report.json",
+      "visits": 18,
+      "activities": 5
+    },
+    "offlineFraming": {
+      "path": "tests/results/deep-pass/offline-ui/report.json",
+      "passed": 11
+    },
+    "heldPropNavigation": {
+      "path": "tests/results/deep-pass/held-prop-navigation/report.json",
+      "passed": 2
     }
   },
   "images": {
-    "registered": 54,
-    "bytes": 37190866,
-    "castleBytesSaved": 1924216
+    "registered": 51,
+    "backgroundInventory": "tests/results/deep-pass/background-inventory.json",
+    "repairedBackgrounds": 11,
+    "modenaMovement": "tests/results/deep-pass/modena/browser-report.json",
+    "intactPublishAfterEncodeFailure": "tests/results/deep-pass/atomic-runtime-art.json"
   },
   "review": {
-    "eyeAndBook": "tests/results/return-polish/developer/art-story/art-visual-review.json",
-    "climbingAnatomy": "tests/results/climbing-edge-pass/developer/report.json",
-    "castleWall": "tests/results/castle-cleanup-2026-12-02/developer/report.json"
+    "exampleBeforeAfter": "tests/results/deep-pass/modena/goblet-before-after.png",
+    "runtimeScenes": [
+      "tests/results/deep-pass/dev-choices/scene-contact-1.jpg",
+      "tests/results/deep-pass/dev-choices/scene-contact-2.jpg"
+    ]
   },
   "lifecycle": {
-    "ports": [
-      {
-        "port": 5173,
-        "closed": true
-      },
-      {
-        "port": 4173,
-        "closed": true
-      }
-    ],
-    "managedStateExists": false
+    "productionPreviewStopped": true,
+    "developerChecksUsedExistingLoopback": true
   },
-  "previousRelease": "tests/results/visual-pass-20261202/prior-release-validation.json"
+  "previousRelease": "tests/results/deep-pass/previous-release-validation.json"
 }

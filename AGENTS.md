@@ -1,14 +1,39 @@
 # Current V2 and visual handoff - 2 December 2026
 
-Latest follow-up adds the book spine and small pupil details in the existing
-cast sheets. The one Castle wall texture supplies both the wide view and the
-activity crop. Shared route coordinates register the holds in both views.
+Every fresh launch opens at the original Modena arrival. Loaded visits,
+observations, sections, memories and bests remain available. Stage/window
+restoration from the browser Back cache keeps the current session active.
+Save writes merge accumulated progress. Suspension and close preserve the
+latest saved location and position checkpoints. Use real Journey input in
+browser fixtures for later scenes and `npm run test:browser:smoke` for startup,
+travel and save lifecycle checks.
+
+Latest director pass uses authored `trigger: entry` sections. They start on first
+entry and use normal dialogue advancement. Return visits keep optional action
+buttons, including Yingruo's repeat rope cue. Her `entry_only` line is excluded
+from repeats. The Turin square is a quiet crossing and the 240-square-metre
+exchange plays in the apartment, before the visit and timelapse. Turin's
+standing floor actors replace table seating and luggage staging.
+
+Room actions use one fixed, centered bottom row of labeled choices. The choices
+keep their authored world approaches, and route arrows stay visible and usable
+in dialogue. Osaka keeps the physical phone and regular dialogue caption.
+Castle's decorative walls surround the sparse colored route. All four limbs
+can target any physically reachable point. Feet skid faster than hands on the
+bare wall, and two unsecured limbs always cause a belayed fall. The rear body
+occludes hands and feet where they overlap its silhouette.
+
+The book has an ochre spine and two teal covers. The one Castle wall texture
+supplies both the wide view and the activity crop. Shared route coordinates
+register the holds in both views. Goblet uses the complete terrace painting and
+repaired paving. Temporary stove and timelapse effects fade when they finish.
 Successful Castle and Vonder activities fade back to the same room. Their V2
 `activity_completion` entries own the settings and Enrico's exact climb line.
 Vonder shows the seated gaming poses until a player moves or interacts.
 
 Current visual coverage: complete seated gaming grips, closed/open book poses,
-and transient whole-body ice-cream poses. Do not restore separate controller,
+and transient whole-body ice-cream poses in the current standing pixel style.
+Do not restore separate controller,
 book or cone overlays on empty hands. Canoe paddles draw behind the complete
 craft/people illustration so fingers occlude shafts. The free climbing model
 uses fixed 3D bones, tapered contours, depth-bending knees/elbows and timed

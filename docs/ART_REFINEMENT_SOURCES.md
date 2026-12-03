@@ -26,8 +26,9 @@ style; scripts/build-cast.py is still the single character compiler.
 | art-source/characters/supporting/meal-yugo-pixel.png | Three meal/gesture poses | [Yugo meal prompt](../art-source/characters/supporting/meal-yugo-pixel-production.json) |
 | art-source/characters/supporting/meal-family-pixel.png | Three coordinated Natsumi/Naru meal/phone/care drawings | [Family prompt](../art-source/characters/supporting/meal-family-pixel-production.json) |
 | art-source/characters/supporting/placement-pixel.png | Four complete reaching bodies | [Placement prompt](../art-source/characters/supporting/placement-pixel-production.json) |
-| art-source/environments/castle-interior-sparse-v2.png | Current sparse hall; same texture supplies the exact activity crop | [Castle sparse edit and registration](../art-source/environments/castle-sparse-production.json) |
-| art-source/environments/castle-interior-registered-v1.png | Historical dense hall, including downsample of former close-up | [Earlier Castle prompts and registration](../art-source/environments/castle-refinement-production.json) |
+| art-source/environments/castle-interior-route-v4.png | Current hall with smooth joins between the full side walls and clear front panel | [Castle composition and registration](../art-source/environments/castle-route-production.json) |
+| art-source/environments/castle-interior-sparse-v2.png | Selected clear front-wall source; earlier sparse side walls are superseded | [Castle sparse edit prompt](../art-source/environments/castle-sparse-production.json) |
+| art-source/environments/castle-interior-ropes-v1.png | Selected continuous side-wall, ceiling and floor source | [Earlier Castle prompts and registration](../art-source/environments/castle-refinement-production.json) |
 | art-source/environments/castle-closeup-v1.png | Historical separate wall crop; no longer shipped | [Earlier Castle prompts and registration](../art-source/environments/castle-refinement-production.json) |
 
 Runtime artwork is compiled into public/assets/characters, public/assets/ui,

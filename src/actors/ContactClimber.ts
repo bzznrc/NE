@@ -47,6 +47,13 @@ function joint(root: Joint3, end: Joint3, upper: number, lower: number, preferen
   const projection = dot(preference, axis);
   const bend = { x: preference.x - axis.x * projection, y: preference.y - axis.y * projection,
     z: preference.z - axis.z * projection };
+  if (bend.z < 0) {
+    // At a deep fold the sideways preference can otherwise turn a joint
+    // back into the wall. Project the camera-facing direction in that case.
+    bend.x = -axis.x * axis.z;
+    bend.y = -axis.y * axis.z;
+    bend.z = 1 - axis.z ** 2;
+  }
   // A preferred bend can become parallel to the chain at an extreme pose.
   // Keep a deterministic pole instead of collapsing or flipping the joint.
   if (length(bend) < .04) {
@@ -94,10 +101,10 @@ export function climbingReachable(body: ClimbingBody, margin = .985): boolean {
   const a = CLIMB_ANATOMY, k = body.scale;
   return body.shoulders.every((p, i) => {
     const distance = length(vector(p, body.wrists[i]));
-    return distance <= (a.upperArm + a.forearm) * k * margin && distance >= (a.upperArm + a.forearm) * k * .27;
+    return distance <= (a.upperArm + a.forearm) * k * margin && distance >= (a.upperArm - a.forearm) * k + .001;
   }) && body.hips.every((p, i) => {
     const distance = length(vector(p, body.ankles[i]));
-    return distance <= (a.thigh + a.shin) * k * margin && distance >= (a.thigh + a.shin) * k * .34;
+    return distance <= (a.thigh + a.shin) * k * margin && distance >= (a.thigh - a.shin) * k + .001;
   });
 }
 
@@ -276,6 +283,43 @@ export function paintContactClimber(c: CanvasRenderingContext2D, b: ClimbingBody
     crease([{ x: sleeveEnd.x + sleeveN.x * 7 * k, y: sleeveEnd.y + sleeveN.y * 7 * k },
       { x: sleeveEnd.x - sleeveN.x * 7 * k, y: sleeveEnd.y - sleeveN.y * 7 * k }], '#a19894');
   }
+  // Hands curve over the hold; the wrist is below the knuckles and the thumb
+  // meets the side. Shoes have a narrow ankle, heel counter and one grippy sole.
+  for (let side = 0; side < 2; side++) {
+    const hand = b.contacts[side], angle = b.handAngles[side];
+    const mirror = side ? -1 : 1;
+    const hp = (x: number, y: number) => rotated(hand, x * mirror, y, angle, k);
+    const grip = b.grips[side];
+    const closed = [[-3,12],[-5,7],[-5,1],[-4,-2],[-2,-3],[-1,-2],[0,-3],[2,-2],[3,-3],[5,-1],[5,3],[7,5],[6,8],[3,9],[3,12]];
+    const loose=b.looseness[side];
+    const open = [[-3,-8],[-5,-2],[-5,7],[-4,13],[-2,14],[-1,12],[0,15],[2,14],[3,12],[4,7],[6,4],[7,0],[5,-1],[3,2],[3,-8]]
+      .map(([x,y])=>[x,(7-y)*(1-loose)+y*loose]);
+    polygon(open.map(([x,y],i)=>hp(x+(closed[i][0]-x)*grip,y+(closed[i][1]-y)*grip)),skin);
+    if(grip>.5){
+      plane([hp(-5,2),hp(-3,4),hp(-3,9),hp(-1,12),hp(-3,12),hp(-5,7)], '#cf976a');
+      plane([hp(4,3),hp(6,5),hp(5,7),hp(3,6)], '#efbd8a');
+      crease([hp(3,4),hp(3,7),hp(1,8)], '#bf885f', 1.1);
+      for (const x of [-3,-1,1,3]) crease([hp(x,-.5),hp(x,2)], '#c08b62', .8);
+      crease([hp(-3,-1.7),hp(1,-1.7)], '#f6c89a', 1.2);
+      crease([hp(-2,9),hp(2,9)], '#d8a172', .8);
+    }else{
+      const op=(x:number,y:number)=>hp(x,(7-y)*(1-loose)+y*loose);
+      plane([op(-5,-1),op(-2,0),op(-2,8),op(-4,11),op(-5,7)],'#cf976a');
+      crease([op(-2,2),op(2,3),op(3,5)],'#c08b62',.9);
+      for(const x of [-2,0,2])crease([op(x,8),op(x,12)],'#c08b62',.8);
+      crease([op(3,1),op(5,2),op(5,4)],'#efbd8a',1);
+    }
+    const foot = b.contacts[side + 2], footAngle = b.footAngles[side];
+    const fp = (x: number, y: number) => rotated(foot, x, y, footAngle, k);
+    polygon([fp(-4,-13),fp(4,-13),fp(6,-8),fp(9,-5),fp(10,-1),fp(8,2),fp(-8,2),fp(-10,-1),fp(-7,-6)], '#565b66');
+    plane([fp(0,-11),fp(4,-10),fp(6,-6),fp(7,-3),fp(5,-1),fp(1,-2)], '#797e89');
+    plane([fp(-6,-7),fp(-2,-8),fp(-3,-4),fp(-6,-2),fp(-8,-2)], '#676c76');
+    crease([fp(-8,.5),fp(0,1.2),fp(8,.5)], '#252c34', 2.3);
+    crease([fp(-8,-1),fp(0,0),fp(8,-1)], '#d6cbb7', 1.7);
+    crease([fp(-3,-8),fp(3,-8)], '#b3b4af', 1.3);
+    crease([fp(-3,-6),fp(3,-6)], '#777b84', 1);
+  }
+  // These opaque shapes sit closest to the rear camera and occlude the wall-side limbs.
   // The sewn shorts and both hems sit over the connected hip/thigh roots.
   polygon([local(-20, -9), local(20, -9), local(24, 15), local(7, 20), local(0, 13),
     local(-7, 20), local(-24, 15)], '#41414b');
@@ -328,41 +372,5 @@ export function paintContactClimber(c: CanvasRenderingContext2D, b: ClimbingBody
   plane([h(-9,-47),h(-4,-50),h(2,-50),h(-3,-48),h(-7,-44),h(-11,-37),h(-12,-40)], '#70503f');
   plane([h(17,-39),h(20,-35),h(20,-28),h(18,-23),h(18,-31),h(16,-35)], '#6a4b3b');
   plane([h(-19,-18),h(-17,-14),h(-17,-9),h(-15,-4),h(-19,-7),h(-21,-13)], '#594034');
-  // Hands curve over the hold; the wrist is below the knuckles and the thumb
-  // meets the side. Shoes have a narrow ankle, heel counter and one grippy sole.
-  for (let side = 0; side < 2; side++) {
-    const hand = b.contacts[side], angle = b.handAngles[side];
-    const mirror = side ? -1 : 1;
-    const hp = (x: number, y: number) => rotated(hand, x * mirror, y, angle, k);
-    const grip = b.grips[side];
-    const closed = [[-3,12],[-5,7],[-5,1],[-4,-2],[-2,-3],[-1,-2],[0,-3],[2,-2],[3,-3],[5,-1],[5,3],[7,5],[6,8],[3,9],[3,12]];
-    const loose=b.looseness[side];
-    const open = [[-3,-8],[-5,-2],[-5,7],[-4,13],[-2,14],[-1,12],[0,15],[2,14],[3,12],[4,7],[6,4],[7,0],[5,-1],[3,2],[3,-8]]
-      .map(([x,y])=>[x,(7-y)*(1-loose)+y*loose]);
-    polygon(open.map(([x,y],i)=>hp(x+(closed[i][0]-x)*grip,y+(closed[i][1]-y)*grip)),skin);
-    if(grip>.5){
-      plane([hp(-5,2),hp(-3,4),hp(-3,9),hp(-1,12),hp(-3,12),hp(-5,7)], '#cf976a');
-      plane([hp(4,3),hp(6,5),hp(5,7),hp(3,6)], '#efbd8a');
-      crease([hp(3,4),hp(3,7),hp(1,8)], '#bf885f', 1.1);
-      for (const x of [-3,-1,1,3]) crease([hp(x,-.5),hp(x,2)], '#c08b62', .8);
-      crease([hp(-3,-1.7),hp(1,-1.7)], '#f6c89a', 1.2);
-      crease([hp(-2,9),hp(2,9)], '#d8a172', .8);
-    }else{
-      const op=(x:number,y:number)=>hp(x,(7-y)*(1-loose)+y*loose);
-      plane([op(-5,-1),op(-2,0),op(-2,8),op(-4,11),op(-5,7)],'#cf976a');
-      crease([op(-2,2),op(2,3),op(3,5)],'#c08b62',.9);
-      for(const x of [-2,0,2])crease([op(x,8),op(x,12)],'#c08b62',.8);
-      crease([op(3,1),op(5,2),op(5,4)],'#efbd8a',1);
-    }
-    const foot = b.contacts[side + 2], footAngle = b.footAngles[side];
-    const fp = (x: number, y: number) => rotated(foot, x, y, footAngle, k);
-    polygon([fp(-4,-13),fp(4,-13),fp(6,-8),fp(9,-5),fp(10,-1),fp(8,2),fp(-8,2),fp(-10,-1),fp(-7,-6)], '#565b66');
-    plane([fp(0,-11),fp(4,-10),fp(6,-6),fp(7,-3),fp(5,-1),fp(1,-2)], '#797e89');
-    plane([fp(-6,-7),fp(-2,-8),fp(-3,-4),fp(-6,-2),fp(-8,-2)], '#676c76');
-    crease([fp(-8,.5),fp(0,1.2),fp(8,.5)], '#252c34', 2.3);
-    crease([fp(-8,-1),fp(0,0),fp(8,-1)], '#d6cbb7', 1.7);
-    crease([fp(-3,-8),fp(3,-8)], '#b3b4af', 1.3);
-    crease([fp(-3,-6),fp(3,-6)], '#777b84', 1);
-  }
   c.restore();
 }

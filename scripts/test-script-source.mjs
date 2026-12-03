@@ -25,13 +25,10 @@ test('Both hosts compile the V2 YAML as the sole live dialogue source', () => {
   assert.equal(document.title, GAME_NAME); assert.equal(document.schema, SCRIPT_SCHEMA); assert.equal(document.revision, 'v2');
   assert.equal(loaded.sourceHash, scriptSourceHash(fs.readFileSync(MASTER_SCRIPT_PATH, 'utf8')));
 });
-test('V2 adds the two approved activity returns and preserves the earlier source byte for byte', () => {
+test('Both successful activities have the authored return and climb line', () => {
   assert.deepEqual(sourceScenes.filter(scene => scene.activity_completion).map(scene => scene.activity_completion), [
     { kind: 'platformer' }, { kind: 'climb', dialogue: { speaker: 'Enrico', text: 'Taaac brava!' } },
   ]);
-  const priorSource = loaded.source.replace(/        activity_completion:\r?\n          kind: platformer\r?\n/, '')
-    .replace(/        activity_completion:\r?\n          kind: climb\r?\n          dialogue:\r?\n            speaker: Enrico\r?\n            text: Taaac brava!\r?\n/, '');
-  assert.equal(scriptSourceHash(priorSource), '7a16af79086a6005874292a3e6329fa61259626397eac3c2b642c2b57fc48162');
 });
 test('All 17 runtime settings bind their exact V2 sections and retain all 18 legacy memory IDs', () => {
   assert.equal(sceneList.length, 17); assert.equal(new Set(sourceScenes.map(scene => scene.runtime_id)).size, 17);
@@ -43,10 +40,23 @@ test('All 17 runtime settings bind their exact V2 sections and retain all 18 leg
     for (const section of source.sections) {
       assert.deepEqual(plain(scene.dialogues[section.id].beats), section.beats);
       assert.deepEqual(plain(scene.dialogues[section.id].lines), section.beats.filter(beat => beat.type === 'dialogue'));
-      assert.equal(section.interactions.length, 1); assert.deepEqual(section.memory_ids, []);
-      assert.ok(scene.location.interactions.some(item => item.id === section.interactions[0]));
+      assert.deepEqual(section.memory_ids, []);
+      for (const id of section.interactions) assert.ok(scene.location.interactions.some(item => item.id === id));
     }
   }
+});
+test('Turin apartment and Castle entry staging are authored separately from player buttons', () => {
+  const scene = id => sourceScenes.find(item => item.runtime_id === id);
+  assert.deepEqual(scene('turin-square').sections, []);
+  const [welcome, stay] = scene('turin-apartment').sections.filter(section => section.trigger === 'entry');
+  assert.match(welcome.beats.find(beat => beat.speaker === 'Nur').text, /240 metri quadri/);
+  assert.match(stay.beats[0].text, /rimango qualche giorno/);
+  assert.ok([welcome, stay].every(section => section.trigger === 'entry' && section.interactions.length === 0));
+  const yingruo = scene('castle-top-rope').sections[0];
+  assert.equal(yingruo.trigger, 'entry');
+  assert.deepEqual(yingruo.interactions, ['ropes']);
+  assert.deepEqual(yingruo.beats.filter(beat => beat.entry_only).map(beat => beat.text), ['Trovata.']);
+  assert.ok(!loaded.source.includes('arrival-bags'));
 });
 test('WIP/TBD remains directional and optional activities never become story requirements', () => {
   for (const section of sections.filter(section => ['wip', 'tbd'].includes(section.review_status)))
@@ -75,6 +85,8 @@ test('The strict build boundary rejects duplicate keys, malformed speech, missin
     data => data.acts.at(-1).scenes.pop(),
     data => data.story_flow[0].sections = ['unknown-section'],
     data => data.story_flow[0].runtime_id = 'new-map',
+    data => data.acts[0].scenes[0].sections[0].interactions = [],
+    data => data.acts[0].scenes[0].sections[0].beats[1].entry_only = true,
     data => data.interludes[0].beats[3].speaker = '',
   ]) { const bad = structuredClone(document); mutate(bad); assert.throws(() => parseMasterScript(stringify(bad))); }
 });

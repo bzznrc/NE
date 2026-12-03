@@ -1,8 +1,8 @@
 import type { Direction, Point } from '../core/types';
 import { activityContactScale } from '../content/scaleProfiles';
 import { REFERENCE_BODY_HEIGHT, type ContactPlane } from '../systems/SceneScale';
+import { effectOpacity, holdEffect, releaseEffect, updateEffects, type SceneEffects } from '../systems/SceneEffects';
 import { supportingArt } from './supportingArt';
-import { arrivalSnapshot } from './ArrivalAppearance';
 
 export type SupportingCharacterId = 'yingruo' | 'flora' | 'namrata' | 'friso'
   | 'yingruo-belayer' | 'graduate-1' | 'graduate-2' | 'graduate-3'
@@ -139,11 +139,8 @@ export interface SupportingPresentation {
   actors: SupportingActor[];
   ropes: SupportingRope[];
   holds: { id: string; pin: 'leftHand' | 'rightHand' | 'leftFoot' | 'rightFoot'; position: Point; radius: number }[];
-  tableSeated: boolean;
-  arrivalVisible: boolean;
-  bagsProgress: number;
-  bags: boolean;
   stove: 'idle' | 'stirring' | 'off-heat';
+  effects: SceneEffects<'pan'>;
   elapsedMs: number;
   cueElapsedMs: number;
   lastCue: string;
@@ -152,21 +149,10 @@ export interface SupportingPresentation {
   revision: number;
 }
 
-export const TURIN_TABLE_CONTACTS = {
-  nur: { x: 1266, pelvisY: 600, floorY: 690, facing: 'right' as Direction, side: 'near' },
-  enrico: { x: 1492, pelvisY: 503, floorY: 605, facing: 'left' as Direction, side: 'far' },
-};
 export const TURIN_PAN = { x: 125, y: 475 };
 
-/** Listening changes the complete registered seated view around its chair pin.
- * It never moves the chair, ground height or a separately cut head. */
-export function turinTableFacing(state: SupportingPresentation, who: 'nur' | 'enrico'): Direction {
-  const chair = TURIN_TABLE_CONTACTS[who];
-  const speaker = state.speaker;
-  if (!speaker || speaker.toLowerCase() === who) return chair.facing;
-  const targetX = state.actors.find(actor => supportingCharacters[actor.id].name === speaker)?.position.x
-    ?? (speaker === 'Nur' ? TURIN_TABLE_CONTACTS.nur.x : speaker === 'Enrico' ? TURIN_TABLE_CONTACTS.enrico.x : undefined);
-  return targetX === undefined ? chair.facing : targetX < chair.x ? 'left' : 'right';
+export function stoveOpacity(state: SupportingPresentation): number {
+  return effectOpacity(state.effects, 'pan');
 }
 
 function actor(id: SupportingCharacterId, x: number, y: number, pose: SupportingPose,
@@ -178,8 +164,8 @@ function actor(id: SupportingCharacterId, x: number, y: number, pose: Supporting
 export const CASTLE_TOP_CLIPS = { yingruo: { x: 898, y: 206 }, flora: { x: 1162, y: 226 } } as const;
 
 export function createSupportingPresentation(sceneId: string): SupportingPresentation {
-  const state: SupportingPresentation = { sceneId, actors: [], ropes: [], holds: [], tableSeated: false,
-    arrivalVisible: false, bagsProgress: 0, bags: false, stove: 'idle', elapsedMs: 0, cueElapsedMs: 0, lastCue: '', lastActorId: null, speaker: null, revision: 0 };
+  const state: SupportingPresentation = { sceneId, actors: [], ropes: [], holds: [],
+    stove: 'idle', effects: {}, elapsedMs: 0, cueElapsedMs: 0, lastCue: '', lastActorId: null, speaker: null, revision: 0 };
   if (sceneId === 'castle-top-rope') {
     state.actors = [actor('yingruo', 916, 418, 'hanging', 'wall', 'harness'),
       // Mirror the complete rear pose so her downward shoulder glance points
@@ -224,22 +210,26 @@ export function updateSupportingPresentation(state: SupportingPresentation, delt
   const deltaMs = Math.max(0, Math.min(100, deltaSeconds * 1000));
   state.elapsedMs += deltaMs;
   state.cueElapsedMs += deltaMs;
+  updateEffects(state.effects, deltaMs);
+  if (state.stove !== 'idle' && state.effects.pan === undefined) {
+    state.stove = 'idle';
+    state.revision++;
+  }
   for (const actor of state.actors) {
     actor.elapsedMs += deltaMs;
     actor.gestureMs = Math.max(0, actor.gestureMs - deltaMs);
     if (actor.id === 'friso' && actor.pose === 'gesturing' && actor.gestureMs === 0) {
-      actor.pose = state.stove === 'stirring' ? 'cooking' : 'idle';
+      actor.pose = state.stove === 'stirring' && state.effects.pan === 'in-use' ? 'cooking' : 'idle';
     }
   }
   if (state.lastCue === 'rope-tighten') {
     const rope = state.ropes.find(rope => rope.climber === 'yingruo');
     if (rope) rope.tension = Math.min(1, .45 + state.cueElapsedMs / 1000);
   }
-  if (state.arrivalVisible && state.lastCue === 'arrival-bags') state.bagsProgress = Math.min(1, state.cueElapsedMs / 900);
 }
 
 export function supportingAnimationActive(state: SupportingPresentation): boolean {
-  return state.stove === 'stirring' || state.arrivalVisible && state.bagsProgress < 1
+  return state.stove === 'stirring' || typeof state.effects.pan === 'number'
     || state.lastCue === 'rope-tighten' && state.ropes.some(rope => rope.tension < 1)
     || state.actors.some(actor => actor.gestureMs > 0);
 }
@@ -255,7 +245,12 @@ export function cueSupporting(state: SupportingPresentation, cue: string, actorI
     found.gestureMs = durationMs; found.elapsedMs = 0;
   };
   switch (cue) {
-    case 'yingruo-hang': change('yingruo', 'hanging', 'concentrating'); break;
+    case 'yingruo-hang': {
+      const rope = state.ropes.find(rope => rope.climber === 'yingruo');
+      if (rope) rope.tension = .45;
+      change('yingruo', 'hanging', 'concentrating');
+      break;
+    }
     case 'rope-tighten': change('yingruo', 'hanging', 'reassuring'); break;
     case 'flora-squat': change('flora', 'squatting', 'worried'); change('namrata', 'belaying', 'concentrating'); break;
     case 'flora-look-down': change('flora', 'squatting', 'looking-down'); break;
@@ -267,30 +262,36 @@ export function cueSupporting(state: SupportingPresentation, cue: string, actorI
       change(actorId ?? '', preserveContact ? undefined : 'gesturing', 'speaking');
       break;
     }
-    case 'carbonara': state.tableSeated = true; state.stove = 'stirring'; change('friso', 'cooking', 'concentrating', 'left'); break;
-    case 'stir': state.stove = 'stirring'; change(actorId ?? 'friso', 'cooking', 'concentrating', 'left'); break;
-    case 'eggs-off-heat': state.stove = 'off-heat'; change('friso', 'gesturing', 'speaking', 'right'); break;
-    case 'dinner': state.tableSeated = true; break;
-    case 'arrival-bags': state.bags = true; state.tableSeated = false; state.arrivalVisible = true; state.bagsProgress = 0; break;
-    case 'bags-down': state.bags = true; state.bagsProgress = 1; state.arrivalVisible = true; state.tableSeated = false; break;
+    case 'carbonara':
+    case 'stir':
+      state.stove = 'stirring';
+      holdEffect(state.effects, 'pan');
+      change(cue === 'stir' ? actorId ?? 'friso' : 'friso', 'cooking', 'concentrating', 'left');
+      break;
+    case 'eggs-off-heat':
+      state.stove = 'off-heat';
+      holdEffect(state.effects, 'pan');
+      change('friso', 'gesturing', 'speaking', 'right');
+      break;
     case 'dramatic-entrance': change('paul', 'walking', 'speaking', 'left'); break;
     case 'serious-stare': change('paul', 'idle', 'concentrating', 'left'); break;
-    case 'section-end': state.tableSeated = false; state.arrivalVisible = false; state.speaker = null; break;
+    case 'section-end':
+      state.speaker = null;
+      if (state.effects.pan === 'in-use') {
+        // Friso's cue ends in his baseline pose. The pan is now unattended.
+        change('friso', 'idle', 'neutral', 'left');
+        releaseEffect(state.effects, 'pan');
+      }
+      break;
   }
 }
 export function setSupportingSpeaker(state: SupportingPresentation, speaker: string): void {
   state.speaker = speaker;
-  const speakerPosition = state.actors.find(actor => supportingCharacters[actor.id].name === speaker)?.position
-    ?? (speaker === 'Nur' ? { x: TURIN_TABLE_CONTACTS.nur.x } : speaker === 'Enrico' ? { x: TURIN_TABLE_CONTACTS.enrico.x } : undefined);
   for (const actor of state.actors) {
     const speaking = supportingCharacters[actor.id].name === speaker;
     if (speaking && !(actor.id === 'flora' && actor.expression === 'looking-down')) actor.expression = 'speaking';
     else if (actor.expression === 'speaking') actor.expression = 'neutral';
     if (speaking) actor.gestureMs = Math.max(actor.gestureMs, 1600);
-    else if (state.sceneId === 'turin-apartment' && actor.pose === 'seated') {
-      actor.expression = 'concentrating'; actor.elapsedMs = 0; actor.gestureMs = 1200;
-      if (speakerPosition) actor.facing = speakerPosition.x < actor.position.x ? 'left' : 'right';
-    }
     // Whole-body sheets keep their own contact geometry; looking uses a pose,
     // never a separately rotated or pasted head.
   }
@@ -304,10 +305,9 @@ export function supportingCueStatus(state: SupportingPresentation, cue: string):
     'yingruo-hang': ['yingruo'], 'rope-tighten': ['yingruo', 'yingruo-belayer'],
     'flora-squat': ['flora', 'namrata'], 'flora-look-down': ['flora'],
     carbonara: ['friso', 'graduate-1', 'graduate-2', 'graduate-3'],
-    stir: ['friso'], 'eggs-off-heat': ['friso'], dinner: ['graduate-1', 'graduate-2', 'graduate-3'],
+    stir: ['friso'], 'eggs-off-heat': ['friso'],
     'dramatic-entrance': ['paul'], 'serious-stare': ['paul'],
   };
-  if (cue === 'arrival-bags' || cue === 'bags-down') return { status: 'enacted' };
   const actorCues = ['shout', 'advise', 'react'];
   if (!Object.hasOwn(affected, cue) && !actorCues.includes(cue) && cue !== 'section-end') return { status: 'preserved-gap',
     detail: `Unsupported supporting-character cue: ${cue}. Its source beat is retained.` };
@@ -348,9 +348,7 @@ export function supportingPin(state: SupportingPresentation, actor: SupportingAc
 }
 export function supportingSnapshot(state: SupportingPresentation) {
   return { sceneId: state.sceneId, lastCue: state.lastCue, lastActorId: state.lastActorId, elapsedMs: state.elapsedMs, cueElapsedMs: state.cueElapsedMs,
-    tableSeated: state.tableSeated, arrivalVisible: state.arrivalVisible, bagsProgress: state.bagsProgress,
-    bags: state.bags, stove: state.stove, speaker: state.speaker, revision: state.revision,
-    arrival: state.sceneId === 'turin-apartment' ? arrivalSnapshot(state) : undefined,
+    stove: state.stove, stoveOpacity: stoveOpacity(state), speaker: state.speaker, revision: state.revision,
     actors: state.actors.map(actor => {
       const definition = supportingCharacters[actor.id];
       const source = supportingFrame(actor);
@@ -383,11 +381,6 @@ export function supportingSnapshot(state: SupportingPresentation) {
           { role: 'brake', from: device, to: brakeHand, rendered: belayerVisible },
         ] };
     }),
-    protagonists: state.tableSeated ? Object.entries(TURIN_TABLE_CONTACTS).map(([id, contact]) => ({
-      id, pose: 'seated', pelvis: { x: contact.x, y: contact.pelvisY },
-      floorContact: { x: contact.x, y: contact.pelvisY + (246 - 186) * activityContactScale(state.sceneId, 'floor', contact.floorY) },
-      scale: activityContactScale(state.sceneId, 'floor', contact.floorY),
-      facing: turinTableFacing(state, id as 'nur' | 'enrico'), tableSide: contact.side,
-    })) : [], pan: { ...TURIN_PAN },
+    pan: { ...TURIN_PAN },
   };
 }

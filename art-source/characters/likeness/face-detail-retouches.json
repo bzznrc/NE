@@ -1,23 +1,35 @@
 {
-  "method": "Only registered pupil pixels from the built-in-imagegen eye reference are transferred into empty lens interiors. Original source silhouettes, alpha, faces, glasses, head/body geometry and every registration pin stay intact. Existing illustrated eyes, opaque sunglasses and rear views are preserved.",
-  "eyeReference": "eye-retouch-reference.png",
-  "pupilCrop": [313, 84, 319, 95],
+  "method": "Only registered rounded eye artwork with its tiny enclosed warm highlight from the built-in-imagegen reference enters empty lens interiors. Original source silhouettes, alpha, faces, glasses, head/body geometry and every registration pin stay intact. Existing illustrated eyes, opaque sunglasses and rear views are preserved.",
+  "eyeReference": "eye-rounded-reference.png",
+  "pupilCrop": [499, 199, 520, 222],
   "pupilDarkLimit": [150, 110, 85],
-  "targets": {
-    "walking-source.png": [[311,85,6,11],[688,85,6,11],[1065,85,6,11],[1442,84,6,11],[306,525,6,12],[681,525,6,12],[1056,525,6,12],[1431,525,6,12]],
-    "seated.png": [[300,92,6,11],[688,92,6,11],[1078,92,6,11],[1468,92,6,11],[286,526,6,12],[677,526,6,12],[1064,526,6,12],[1460,526,6,12]],
-    "couch-gaming.png": [[505,199,9,18],[1258,171,10,19]],
-    "water.png": [[604,184,9,18],[1562,157,9,17,0,true]],
-    "canoe.png": [[664,171,10,21],[1338,165,10,21]],
-    "meal-enrico.png": [[383,190,10,22],[1063,190,10,22],[1788,190,10,22]],
-    "enrico-arrival.png": [[307,190,7,15],[804,233,7,14],[1280,318,7,14],[1676,190,7,15]],
-    "enrico-timelapse.png": [[244,160,6,13]],
-    "enrico-belay.png": [[510,269,10,20,-13]],
-    "icecream-holding.png": [[563,205,8,17],[993,151,8,17]]
+  "lensRepairs": {
+    "meal-nur.png": [
+      {"sample": [286, 201], "shiftX": [0, 482, 988, 1525], "polygon": [[272, 185], [282, 185], [288, 187], [293, 192], [295, 200], [293, 209], [290, 215], [285, 219], [276, 221], [268, 219], [264, 215], [261, 208], [261, 195], [265, 189]]},
+      {"sample": [325, 200], "shiftX": [0, 481, 987, 1525], "polygon": [[331, 185], [338, 185], [345, 187], [349, 189], [352, 193], [353, 201], [351, 208], [346, 214], [341, 218], [334, 220], [328, 217], [324, 212], [323, 206], [324, 195], [327, 190]]}
+    ]
   },
-  "bookReference": "enrico-reading-three-panel-reference.png",
+  "targets": {
+    "walking-source.png": [[310,87,8,7],[687,87,8,7],[1064,87,8,7],[1441,86,8,7],[305,527,8,8],[680,527,8,8],[1055,527,8,8],[1430,527,8,8]],
+    "seated.png": [[299,94,8,7],[687,94,8,7],[1077,94,8,7],[1467,94,8,7],[285,528,8,8],[676,528,8,8],[1063,528,8,8],[1459,528,8,8]],
+    "couch-gaming.png": [[504,202,12,11],[1257,174,13,12]],
+    "water.png": [[603,187,12,11],[1561,160,11,10,0,true]],
+    "canoe.png": [[663,175,13,12],[1337,169,13,12]],
+    "meal-nur.png": [[274,195,13,12],[330,195,10,11],[756,195,13,12],[811,195,10,11],[1262,195,13,12],[1317,195,10,11],[1799,195,13,12],[1855,195,10,11]],
+    "meal-enrico.png": [[382,194,13,13],[1062,194,13,13],[1787,194,13,13]],
+    "enrico-timelapse.png": [[243,162,8,8]],
+    "enrico-belay.png": [[509,273,12,12,-13]],
+    "icecream-holding-pixel-v2.png": [[559,226,11,11],[1008,197,11,11]]
+  },
   "bookTarget": "enrico-reading-pair.png",
-  "bookReferenceQuad": [[1559,307],[1583,307],[1566,398],[1545,398]],
-  "bookSpineMask": [[1560,307],[1575,307],[1544,390],[1531,390]],
-  "bookMethod": "The generated distinct spine pigment is registered inside the original narrow book spine only. Original front/back cover silhouettes, page edges, finger grips, both full bodies and original alpha remain exact."
+  "bookColors": {"cover": [57, 107, 103], "spine": [180, 112, 52]},
+  "bookSurfaces": [
+    {"material": "cover", "tone": 154, "polygon": [[596,364],[629,356],[653,360],[693,369],[705,375],[695,382],[640,394],[606,387],[612,380],[611,374]]},
+    {"material": "cover", "tone": 83, "polygon": [[640,421],[698,408],[697,414],[641,425]]},
+    {"material": "spine", "tone": 120, "polygon": [[591,388],[637,395],[638,401],[633,418],[638,424],[621,420],[625,413],[624,407],[612,402],[600,397]]},
+    {"material": "cover", "tone": 103, "polygon": [[1491,292],[1559,306],[1530,393],[1497,383],[1514,372],[1523,350],[1524,336],[1519,327],[1512,324],[1484,328]]},
+    {"material": "cover", "tone": 161, "polygon": [[1580,295],[1647,272],[1630,334],[1617,335],[1608,338],[1603,347],[1601,351],[1598,361],[1594,369],[1594,381],[1545,392]]},
+    {"material": "spine", "tone": 107, "polygon": [[1559,306],[1580,299],[1544,393],[1530,393]]}
+  ],
+  "bookMethod": "The two covers use the same teal fabric and the separate spine uses ochre. Measured polygons preserve the original grip, pages, body, outline and alpha. The source values supply local shading."
 }

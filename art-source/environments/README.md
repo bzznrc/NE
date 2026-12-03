@@ -5,10 +5,12 @@
   Vonder apartment, common room, indoor Castle top-rope hall.
 - turin-glass-table-v07.png: replaces the old Turin interior.
 - castle-garden-v07.png: London Castle arrival space.
-- castle-interior-sparse-v2.png: current Castle hall with sparse decorative
-  holds and clear space for the shared playable route. The activity camera crops
-  this same master exactly; there is no separate runtime close-up texture.
-  Exact built-in edit prompt and registration: castle-sparse-production.json.
+- castle-interior-route-v4.png: current Castle hall. Its center panel follows
+  the room geometry and joins the full rope-corrected side walls without the
+  old rectangular crop seam. Main and zoom share this one texture. Deterministic
+  composition recipe: castle-route-production.json.
+- castle-interior-sparse-v2.png: selected clear central-wall source; the earlier
+  sparse side-wall treatment is superseded. Built-in prompt: castle-sparse-production.json.
 - Earlier Castle rope/registered/closeup sources remain historical provenance.
 
 Run scripts/build-environments.py to rebuild the runtime plates, or add

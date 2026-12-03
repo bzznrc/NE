@@ -21,13 +21,14 @@ compiled assets, the production bundle or portable HTML.
 | enrico-climb-rear.png | Historical whole-pose source only; Enrico now uses his dedicated complete belay drawing | [Record](../art-source/characters/likeness/enrico-climb-rear-production.json) |
 | canoe.png | Complete craft and both occupants | [Record](../art-source/characters/likeness/canoe-production.json) |
 | water.png | Nur surf and Enrico windsurf bodies | [Record](../art-source/characters/likeness/water-production.json) |
-| enrico-arrival.png | Four complete carry/lower/release/return poses | [Record](../art-source/characters/likeness/enrico-arrival-production.json) |
-| meal-nur.png | Four complete meal/phone poses | [Record](../art-source/characters/likeness/meal-nur-production.json) |
+| enrico-arrival.png | Historical source only; Turin suitcase poses and the unused runtime sheet are retired | [Record](../art-source/characters/likeness/enrico-arrival-production.json) |
+| meal-nur.png | Four complete meal and phone poses with rounded eyes inside the original bronze rims | [Source record](../art-source/characters/likeness/meal-nur-production.json), [eye retouch](../art-source/characters/likeness/face-detail-retouches-production.json) |
 | meal-enrico.png | Three complete meal poses | [Record](../art-source/characters/likeness/meal-enrico-production.json) |
 | placement.png | Historical complete reaching source only; retired Amsterdam placement art is not shipped | [Record](../art-source/characters/likeness/placement-production.json) |
 | supporting-yingruo.png | Three helmet-free suspended poses | [Record](../art-source/characters/likeness/supporting-yingruo-production.json) |
 | supporting-flora.png | Three helmet-free wall poses | [Record](../art-source/characters/likeness/supporting-flora-production.json) |
 | supporting-namrata.png | Three helmet-free belaying/advice poses, warmer brown complexion | [Record](../art-source/characters/likeness/supporting-namrata-production.json) |
+| eye-rounded-reference.png + face-detail-retouches.json | Small rounded eyes with tiny highlights registered inside 29 original lens interiors; inherited by gait frames and portraits without changing faces or body geometry | [Record](../art-source/characters/likeness/face-detail-retouches-production.json) |
 
 Unchanged selected sources remain pixel/guests.png and the supporting pixel
 sheets for Friso, Yugo and Natsumi/Naru. No extra supporting-role outfits are

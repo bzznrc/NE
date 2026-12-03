@@ -36,7 +36,7 @@ one black-screen interlude, with no new map.
 
 ## Awaiting author input
 
-WIP departure wording; Tokyo dialogue/gameplay; Tenerife arrival dialogue;
+WIP departure wording; the Hanoi discussion; Tenerife arrival dialogue;
 murder-mystery clues, culprit, questions and accusation; the Lake Garda photograph;
 final personal message and approval of provisional Amsterdam lines. The source's
 Verdi/stout callback discrepancy remains untouched. The murder mystery has its

@@ -58,7 +58,7 @@ def preflight_sources():
     """Resolve every selected source before the compiler writes any output."""
     required = [SOURCE / name for name in [
         'walking-source.png', 'seated.json', 'water.png',
-        'canoe.png', 'enrico-arrival.png', 'enrico-timelapse.png',
+        'canoe.png', 'enrico-timelapse.png',
     ]]
     required += [GUEST_SOURCE, READING_METADATA, ICECREAM_METADATA, FACE_DETAIL_METADATA,
                  *(CHARACTER_SOURCE / path for path in SCRIPTED_SOURCES.values())]
@@ -72,7 +72,7 @@ def preflight_sources():
     icecream = json.loads(ICECREAM_METADATA.read_text())
     required += [SOURCE / icecream['source']]
     detail = json.loads(FACE_DETAIL_METADATA.read_text())
-    required += [SOURCE / detail['eyeReference'], SOURCE / detail['bookReference']]
+    required += [SOURCE / detail['eyeReference']]
     missing = [path for path in required if not path.is_file()]
     if missing:
         raise ValueError('Incomplete selected cast pose sources: ' + ', '.join(str(path) for path in missing))
@@ -84,13 +84,27 @@ def preflight_sources():
     return selected
 
 
+def lens_patch(source, repair, offset):
+    points = [(x + offset, y) for x, y in repair['polygon']]
+    left = min(x for x, _ in points)
+    top = min(y for _, y in points)
+    width = max(x for x, _ in points) - left + 1
+    height = max(y for _, y in points) - top + 1
+    mask = Image.new('L', (width, height))
+    ImageDraw.Draw(mask).polygon([(x - left, y - top) for x, y in points], fill=255)
+    x, y = repair['sample']
+    color = source.getpixel((x + offset, y))
+    return Image.new('RGBA', mask.size, color), (left, top), mask
+
+
 def retouched_source(path):
     """Integrate approved tiny art details without replacing faces or poses.
 
-    The generative reference proposes the pupil style; only its dark pupil
-    pixels enter authored empty lens interiors. No reference head, skin, rim,
+    The generative reference proposes a rounded eye with a tiny highlight.
+    Measured lens masks remove painted stripes using local colour samples.
+    Only the reference eye enters the cleaned lens interior. No head, rim,
     outline, body or registration is substituted. Book pigment stays inside
-    its original spine, clear of fingers, pages and silhouette. Alpha is exact.
+    the measured cover and spine surfaces, clear of fingers and pages.
     """
     path = Path(path).resolve()
     image = Image.open(path).convert('RGBA')
@@ -98,18 +112,30 @@ def retouched_source(path):
         return image
     recipe = json.loads(FACE_DETAIL_METADATA.read_text())
     original_alpha = image.getchannel('A')
+    repairs = recipe.get('lensRepairs', {}).get(path.name, [])
+    if repairs:
+        source = image.copy()
+        for repair in repairs:
+            for offset in repair['shiftX']:
+                image.paste(*lens_patch(source, repair, offset))
+        image.putalpha(original_alpha)
     targets = recipe['targets'].get(path.name, [])
     if targets:
         reference = Image.open(SOURCE / recipe['eyeReference']).convert('RGBA')
         pupil = reference.crop(tuple(recipe['pupilCrop']))
         pixels = np.array(pupil)
         dark = np.all(pixels[:, :, :3] < np.array(recipe['pupilDarkLimit']), axis=2)
-        pixels[:, :, 3][~dark] = 0
+        # Retain the tiny cream highlight enclosed by the generated round iris,
+        # while discarding all surrounding source skin. No eye is drawn by code.
+        outside = Image.fromarray((dark * 255).astype('uint8'))
+        ImageDraw.floodfill(outside, (0, 0), 128)
+        eye = np.array(outside) != 128
+        pixels[:, :, 3][~eye] = 0
         pupil = Image.fromarray(pixels)
         original = np.array(image)
         for target in targets:
             x, y, width, height, *options = target
-            detail = pupil.resize((width, height), Image.Resampling.NEAREST)
+            detail = pupil.resize((width, height), Image.Resampling.LANCZOS)
             angle = options[0] if options else 0
             if len(options) > 1 and options[1]:
                 detail = detail.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
@@ -124,23 +150,16 @@ def retouched_source(path):
             pixels[:, :, 3][~interior] = 0
             image.alpha_composite(Image.fromarray(pixels), (x, y))
     if path.name == recipe['bookTarget']:
-        reference = Image.open(SOURCE / recipe['bookReference']).convert('RGBA')
-        if reference.size != image.size:
-            raise ValueError('Registered book detail dimensions changed')
-        # Map only the generated spine surface to the original spine corners.
-        # Hands, cover silhouettes and the two seat registrations never move.
-        equations, values = [], []
-        for (x, y), (u, v) in zip(recipe['bookSpineMask'], recipe['bookReferenceQuad']):
-            equations += [[x, y, 1, 0, 0, 0, -u * x, -u * y],
-                          [0, 0, 0, x, y, 1, -v * x, -v * y]]
-            values += [u, v]
-        coefficients = np.linalg.solve(np.array(equations), np.array(values))
-        registered = reference.transform(image.size, Image.Transform.PERSPECTIVE,
-                                         coefficients, Image.Resampling.BICUBIC)
-        mask = Image.new('L', image.size)
-        ImageDraw.Draw(mask).polygon([tuple(point) for point in recipe['bookSpineMask']], fill=255)
-        # A pigment retouch, not a new cover silhouette: retain source alpha.
-        image.paste(registered, (0, 0), mask)
+        pixels = np.array(image)
+        luminance = np.array(image.convert('L'), dtype=float)
+        for surface in recipe['bookSurfaces']:
+            mask = Image.new('1', image.size)
+            ImageDraw.Draw(mask).polygon([tuple(point) for point in surface['polygon']], fill=1)
+            inside = np.array(mask) & (luminance >= 55) & (luminance < 187)
+            shade = np.clip((luminance[inside] - surface['tone']) * .6, -34, 30)[:, None]
+            pigment = np.array(recipe['bookColors'][surface['material']])
+            pixels[inside, :3] = np.clip(pigment + shade, 0, 255).astype('uint8')
+        image = Image.fromarray(pixels)
     image.putalpha(original_alpha)
     return image
 
@@ -464,7 +483,6 @@ def scripted_character_assets():
             packed.paste(image.crop((980, 0, 1570, 887)), (600, 0))
             image = packed
         save_runtime_image(image, OUT / destination, optimize=True)
-    save_runtime_image(prepare_sheet(retouched_source(SOURCE / 'enrico-arrival.png')), OUT / 'enrico-arrival.png', optimize=True)
     # Six complete illustrated bodies share one source scale and baseline.
     # Never paste a head patch or fit individual poses to different heights.
     save_runtime_image(prepare_sheet(retouched_source(SOURCE / 'enrico-timelapse.png')), OUT / 'enrico-timelapse.png', optimize=True)
@@ -490,6 +508,10 @@ def compile_reading():
     return compile_pose_pair(READING_METADATA)
 
 
+def compile_icecream():
+    return compile_pose_pair(ICECREAM_METADATA)
+
+
 def main():
     selected_sources = preflight_sources()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -507,7 +529,7 @@ def main():
     supporting_cast()
     scripted_character_assets()
     save_runtime_image(compile_reading(), OUT / 'enrico-reading.png', optimize=True)
-    save_runtime_image(compile_pose_pair(ICECREAM_METADATA), OUT / 'icecream-holding.png', optimize=True)
+    save_runtime_image(compile_icecream(), OUT / 'icecream-holding.png', optimize=True)
     metadata = {'frameWidth': W * D, 'frameHeight': H * D, 'columns': PACKED_COLUMNS, 'rows': 1,
                 'logicalToPacked': LOGICAL_TO_PACKED,
                 'logicalFrame': [W, H], 'density': D, 'footPivot': [88 * D, 246 * D],

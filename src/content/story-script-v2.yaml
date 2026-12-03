@@ -194,6 +194,7 @@ acts:
         sections:
           - title: 'The Long Walk — after the run'
             optional: false
+            trigger: entry
             beats:
               - type: direction
                 text: Enrico stops running, sits on a bench with a book; his phone vibrates.
@@ -211,8 +212,7 @@ acts:
                 speaker: Enrico
                 text: Dettagli.
             id: running
-            interactions:
-              - running
+            interactions: []
             memory_ids: []
             review_status: approved
           - id: book
@@ -236,40 +236,36 @@ acts:
       - number: 4
         id: turin-square
         title: Turin — The Square, Early 2020
+        sections: []
+        runtime_id: turin-square
+        gameplay_note: Explore the square and use the forward arrow to enter the apartment.
+      - number: 5
+        id: turin-giulia-apartment
+        title: Turin — Giulia's Apartment, 2020–2021
         sections:
           - title: 'The Lavazza apartment'
             optional: false
+            trigger: entry
             beats:
               - type: direction
                 text: Nur shows Enrico the enormous apartment she shares with Giulia, whom she met through 
                   Lavazza. The apartment overlooks this square.
-                action: phone
+                action: face-companion
               - type: dialogue
                 speaker: Nur
                 text: Beccati sti 240 metri quadri offerti gentilmente da Lavazza!
               - type: dialogue
                 speaker: Enrico
                 text: Il bagno è più grande di casa mia a Windsor lol
-              - type: direction
-                text: Nur looks up at the apartment windows; the existing apartment entrance can be used.
-                action: scenery
             id: news
-            interactions:
-              - fountains
+            interactions: []
             memory_ids: []
             review_status: approved
-        runtime_id: turin-square
-        gameplay_note: Explore the square and enter the apartment; no minigame.
-      - number: 5
-        id: turin-giulia-apartment
-        title: Turin — Giulia's Apartment, 2020–2021
-        sections:
           - title: 'Dinner with the Graduates'
             optional: false
             beats:
               - type: direction
-                text: The Graduates gather around the large glass dining table; Friso cooks carbonara at the 
-                  stove.
+                text: Friso cooks carbonara at the stove. Nur and Enrico stay on their feet.
                 action: supporting
                 action_options:
                   actor: friso
@@ -277,25 +273,15 @@ acts:
               - type: dialogue
                 speaker: Friso
                 text: La carbonara è quasi pronta!
-              - type: direction
-                text: Dinner continues; the stove can be interacted with separately.
-                action: supporting
-                action_options:
-                  cue: dinner
             id: dinner
             interactions:
               - dinner
             memory_ids: []
             review_status: approved
-          - title: Optional — just a few days
+          - title: Just a few days
             optional: true
+            trigger: entry
             beats:
-              - type: direction
-                text: Enrico arrives at the apartment and puts down his luggage.
-                action: supporting
-                action_options:
-                  actor: enrico
-                  cue: arrival-bags
               - type: dialogue
                 speaker: Enrico
                 text: Ok, direi che rimango qualche giorno.
@@ -307,7 +293,7 @@ acts:
                 text: Sì, che poi devo tornare a Windsor.
               - type: direction
                 text: 'Six-frame visual time-lapse covering March–September 2020: the seasons change outside the
-                  windows, everyday objects accumulate, and Enrico’s hair and beard grow progressively longer. No
+                  windows and Enrico’s hair and beard grow progressively longer. No
                   additional dialogue.'
                 action: timelapse
                 action_options:
@@ -317,10 +303,8 @@ acts:
                     - seasons outside windows
                     - Enrico hair gradually longer
                     - Enrico beard gradually longer
-                    - everyday-life details accumulate
             id: visit
-            interactions:
-              - together
+            interactions: []
             memory_ids: []
             review_status: approved
           - id: carbonara-heat
@@ -496,13 +480,11 @@ acts:
         sections:
           - title: 'Scene: Arriving for a climbing evening.'
             optional: false
+            trigger: entry
             beats:
               - type: direction
-                text: Enrico and Nur arrive with their climbing bags.
-                action: gap
-                action_options:
-                  detail: The existing actors can arrive and face each other; dedicated climbing-bag carrying 
-                    poses are not available.
+                text: Enrico and Nur arrive for their climbing evening.
+                action: face-companion
               - type: dialogue
                 speaker: Nur
                 text: Abbiamo tutto?
@@ -516,8 +498,7 @@ acts:
                 speaker: Enrico
                 text: Probabilmente è già dentro.
             id: arrival
-            interactions:
-              - building
+            interactions: []
             memory_ids: []
             review_status: approved
         runtime_id: castle-garden
@@ -528,6 +509,7 @@ acts:
         sections:
           - title: 'Scene A: Finding Yingruo.'
             optional: false
+            trigger: entry
             beats:
               - type: direction
                 text: Yingruo is halfway up a climbing wall, hanging from the rope.
@@ -553,6 +535,7 @@ acts:
               - type: dialogue
                 speaker: Enrico
                 text: Trovata.
+                entry_only: true
             id: yingruo
             interactions:
               - ropes
@@ -622,9 +605,8 @@ acts:
           kind: four-limb-top-rope-climbing
           player: Nur
           belayer: Enrico
-          summary: Move Nur’s two hands and two feet independently between holds; manage support/balance and 
-            reach the top. Loss of grip or balance causes a short fall caught by the top rope, followed by a 
-            retry.
+          summary: Move Nur’s hands and feet independently between the coloured holds. Blank wall contacts
+            slip. Two limbs off the holds cause a short fall caught by Enrico.
           controls: Choose intuitive limb selection and placement controls; exact mapping is an implementation
             decision, not an authored requirement.
           staging: Keep Yingruo/Flora/Namrata moments intact. Use consistent separate sprites; final likeness 
@@ -633,19 +615,17 @@ acts:
     title: ACT III — THE WORLD OUTSIDE
     scenes:
       - number: 11
-        id: tokyo-night-streets
-        title: Tokyo — Night Streets
+        id: hanoi-concon-house
+        title: Hanoi — Concon House
         sections:
-          - title: 'Tokyo exploration — dialogue and gameplay TBD'
+          - title: 'Difficult discussion — TBD'
             optional: false
             beats:
               - type: direction
-                text: Tokyo night streets are explorable. Dialogue and any special gameplay remain TBD; do not
-                  fall back to previous dialogue or invent new lines.
-                action: scenery
+                text: Nur and Enrico sit on the steps outside Concon House in Hanoi in the evening.
+                  The two have a difficult discussion. Its dialogue is TBD.
             id: night
-            interactions:
-              - lights
+            interactions: []
             memory_ids: []
             review_status: tbd
         runtime_id: tokyo-night
@@ -1006,14 +986,14 @@ story_flow:
       - book
   - type: scene
     runtime_id: turin-square
-    sections:
-      - news
+    sections: []
   - type: scene
     runtime_id: turin-apartment
     sections:
+      - news
+      - visit
       - dinner
       - carbonara-heat
-      - visit
   - type: scene
     runtime_id: wembley-olympic-way
     sections:

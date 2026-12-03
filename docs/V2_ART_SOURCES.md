@@ -13,13 +13,17 @@ registration notes are preserved in the linked production JSON files.
 | [Capsized canoe and swimmers](../art-source/characters/likeness/canoe-capsize.png) | [Production JSON](../art-source/characters/likeness/canoe-capsize-production.json) | public/assets/characters/canoe-capsize.png |
 | [Nur and Enrico holding controllers](../art-source/characters/likeness/couch-gaming.png) | [Production JSON](../art-source/characters/likeness/couch-gaming-production.json) | couchGaming: two complete static seated bodies with inward-facing controls and wrapped fingers |
 | [Enrico holding closed/open book](../art-source/characters/likeness/enrico-reading-pair.png) | [Production JSON](../art-source/characters/likeness/enrico-reading-pair-production.json), [registration](../art-source/characters/likeness/reading-pair.json) | enricoReading: two registered complete poses; the book is part of each illustration |
-| [Nur and Enrico holding ice creams](../art-source/characters/likeness/icecream-holding.png) | [Production JSON](../art-source/characters/likeness/icecream-holding-production.json), [registration](../art-source/characters/likeness/icecream-holding.json) | icecreamHolding: two static complete bodies for the brief authored pause; cones clear after they finish |
+| [Nur and Enrico holding ice creams](../art-source/characters/likeness/icecream-holding-pixel-v2.png) | [Production JSON](../art-source/characters/likeness/icecream-holding-pixel-v2-production.json), [registration](../art-source/characters/likeness/icecream-holding.json) | icecreamHolding packs two complete figures. The cones stay in their illustrated grips throughout the pause. |
+| [Modena foreground paving](../art-source/environments/modena-paving-v2.png) | [Production JSON](../art-source/environments/modena-paving-v2-production.json) | backdrop: new stone texture blended into the original empty foreground |
+| [Modena walkway and café details](../art-source/environments/modena-crowd-detail-v3.png) | [Exact prompt and patch bounds](../art-source/environments/modena-crowd-detail-v3-production.json) | backdrop: remove the pale walkway figure and restore the café patron's face within two bounded regions |
+| [Modena left terrace details](../art-source/environments/modena-left-terrace-retouch-v4.png) | [Exact prompt and patch contours](../art-source/environments/modena-left-terrace-retouch-v4-production.json) | backdrop: complete the pedestrian's second trouser leg and shoe, restore the adjacent seated patron, and clear the detached marks from the paving |
+| [Concon House exterior in Hanoi](../art-source/environments/hanoi-concon-house.png) | [Exact prompt and reference notes](../art-source/environments/hanoi-concon-house-production.json) | hanoiConconHouse: evening alley with clear stair treads for the two seated sprites |
 
 The single `scripts/build-cast.py` selects and prepares these whole sheets.
-It also registers small pupil details inside previously empty lenses and the open
-book's spine between its two covers. The source rectangles, silhouettes, hands
-and registration points remain intact. The precise edits are indexed in
-[face and book detail prompts](../art-source/characters/likeness/face-detail-retouches-production.json).
+It also registers small pupil details inside previously empty lenses. The reading
+book uses teal dye on both cloth covers and ochre on the spine in the two poses.
+The measured surfaces and registered pupil crops are in the
+[retouch recipe](../art-source/characters/likeness/face-detail-retouches.json).
 The wide Castle hall and climb zoom share the sparse wall from the
 [Castle wall source recipe](../art-source/environments/castle-sparse-production.json).
 

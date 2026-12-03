@@ -6,7 +6,7 @@ import { bundle } from './build-portable.mjs';
 const { supportingCharacters: cast, createSupportingPresentation: create, updateSupportingPresentation: update,
   cueSupporting: cue, setSupportingSpeaker: speaker, supportingSnapshot: snapshot,
   supportingFrame: frame, supportingActorScale: scale, supportingPin: pin,
-  supportingCueStatus: status, TURIN_PAN: pan, turinTableFacing: tableFacing,
+  supportingCueStatus: status, TURIN_PAN: pan,
   CASTLE_TOP_CLIPS: topClips } = vm.runInNewContext(bundle('src/actors/SupportingCharacters.ts'));
 const checks = [];
 function test(name, run) {
@@ -14,7 +14,6 @@ function test(name, run) {
   catch (error) { checks.push({ name, pass: false, error: String(error) }); console.error('FAIL', name, error); }
 }
 const plain = value => JSON.parse(JSON.stringify(value));
-const { arrivalSnapshot, drawArrivalCharacter } = vm.runInNewContext(bundle('src/actors/ArrivalAppearance.ts'));
 
 test('Supporting identities are stable and never alias either protagonist', () => {
   assert.equal(new Set(Object.values(cast).map(character => character.id)).size, Object.keys(cast).length);
@@ -137,54 +136,21 @@ test('Speaker changes select complete poses without losing the harness origin', 
   cue(state, 'flora-look-down', 'flora'); speaker(state, 'Flora');
   assert.equal(frame(flora).column, 2); assert.equal(flora.pose, 'squatting');
 });
-test('Dinner, cooking and arrival are transient inside the same apartment', () => {
-  const state = create('turin-apartment'); cue(state, 'carbonara');
-  assert.equal(state.tableSeated, true); assert.equal(state.stove, 'stirring');
-  const cook = state.actors.find(actor => actor.id === 'friso'), tool = pin(state, cook, 'tool');
-  assert.ok(((tool.x - pan.x) / 25) ** 2 + ((tool.y - pan.y) / 9) ** 2 <= 1,
-    'The complete stirring pose places the spoon inside the pan opening without moving the planted feet.');
-  assert.deepEqual(plain(snapshot(state).protagonists.map(actor => actor.id).sort()), ['enrico', 'nur']);
-  speaker(state, 'Friso');
-  for (const actor of state.actors.filter(actor => actor.id.startsWith('graduate-'))) {
-    assert.equal(actor.expression, 'concentrating'); assert.equal(actor.facing, 'left'); assert.ok(actor.gestureMs > 0);
-  }
-  cue(state, 'eggs-off-heat'); assert.equal(state.stove, 'off-heat');
-  for (let step = 0; step < 20; step++) update(state, .1);
-  assert.equal(state.actors.find(actor => actor.id === 'friso').pose, 'idle');
+test('Friso stirs from his fixed position and reacts without seating the couple', () => {
+  const state = create('turin-apartment');
+  cue(state, 'carbonara');
+  assert.equal(state.stove, 'stirring');
+  const cook = state.actors.find(actor => actor.id === 'friso');
+  const tool = pin(state, cook, 'tool'), feet = plain(pin(state, cook, 'feet'));
+  assert.ok(((tool.x - pan.x) / 25) ** 2 + ((tool.y - pan.y) / 9) ** 2 <= 1);
+  cue(state, 'eggs-off-heat');
   assert.equal(state.stove, 'off-heat');
-  cue(state, 'arrival-bags'); update(state, .1); assert.equal(state.arrivalVisible, true); assert.ok(state.bagsProgress > 0);
-  cue(state, 'bags-down'); cue(state, 'section-end'); assert.equal(state.tableSeated, false);
-  assert.equal(state.arrivalVisible, false); assert.equal(state.bags, true);
+  assert.deepEqual(plain(pin(state, cook, 'feet')), feet);
+  for (let step = 0; step < 20; step++) update(state, .1);
+  assert.equal(cook.pose, 'idle');
   assert.equal(status(state, 'carbonara').status, 'preserved-gap');
 });
-
-test('Arrival uses four complete registered bodies with held bags and a grounded release', () => {
-  const phases = [0, .3, .6, 1].map(bagsProgress => arrivalSnapshot({ arrivalVisible: true, bagsProgress }));
-  assert.deepEqual(phases.map(pose => pose.frame), [0, 1, 2, 3]);
-  for (const pose of phases) {
-    assert.deepEqual(plain(pose.feet), { x: 448, y: 837 });
-    assert.equal(pose.scale, phases[0].scale, 'one scale for all poses');
-    if (!pose.released) assert.deepEqual(plain(pose.bagGrip), plain(pose.hand), 'handle stays on its measured palm');
-  }
-  assert.ok(phases[0].bagBottom < phases[1].bagBottom && phases[1].bagBottom < phases[2].bagBottom, 'whole-body lowering carries the bags down');
-  assert.equal(phases[2].bagBottom, phases[2].floorY);
-  assert.equal(phases[3].bagBottom, phases[3].floorY);
-  assert.deepEqual(plain(phases[3].bagGrip), plain(phases[2].bagGrip), 'release stays put while body rises');
-  const image = { width: 1942, height: 809 }, draws = [], context = {
-    save(){},restore(){},translate(){},scale(){},drawImage(...args){draws.push(args);},
-  };
-  for (const bagsProgress of [0, .3, .6, 1]) assert.equal(drawArrivalCharacter(context, { arrivalEnrico: image }, { arrivalVisible: true, bagsProgress }), true);
-  assert.equal(draws.length, 4);assert.ok(draws.every(draw => draw[0] === image && draw.length === 9), 'one complete source region per frame');
-  const state=create('turin-apartment');
-  assert.equal(status(state,'arrival-bags').status,'enacted');assert.equal(status(state,'bags-down').status,'enacted');
-});
-test('Turin listeners face the actual speaker without moving their chair or floor contact', () => {
-  const state = create('turin-apartment'); cue(state, 'carbonara');
-  const contacts = plain(snapshot(state).protagonists.map(({ id, pelvis, floorContact, scale }) => ({ id, pelvis, floorContact, scale })));
-  speaker(state, 'Friso'); assert.equal(tableFacing(state, 'nur'), 'left'); assert.equal(tableFacing(state, 'enrico'), 'left');
-  speaker(state, 'Enrico'); assert.equal(tableFacing(state, 'nur'), 'right');
-  speaker(state, 'Nur'); assert.equal(tableFacing(state, 'enrico'), 'left');
-  assert.deepEqual(plain(snapshot(state).protagonists.map(({ id, pelvis, floorContact, scale }) => ({ id, pelvis, floorContact, scale }))), contacts);
+test('Speaking changes expression without moving protected Castle wall contacts', () => {
   const castle = create('castle-top-rope'), original = snapshot(castle).holds;
   speaker(castle, 'Namrata'); assert.deepEqual(plain(snapshot(castle).holds), plain(original));
 });

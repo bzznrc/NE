@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import { launchBrowser } from '../scripts/browser-tool.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
 import { readMasterScriptSource } from '../scripts/script-source.mjs';
-import { finishScript } from './story-driver.mjs';
+import { finishScript, visitJourney } from './story-driver.mjs';
 
 const url=new URL(process.env.NE_URL??'http://127.0.0.1:5173/');url.searchParams.delete('review');
 const phase=process.env.NE_V2_PHASE??(process.env.NE_HOST_KIND==='portable'?'portable':url.port==='4173'?'production':'developer');
@@ -17,7 +17,9 @@ const scope=process.env.NE_V2_SCOPE?.split(',')??[];
 const run=kind=>scope.length===0||scope.includes(kind)||(kind!=='story'&&scope.includes('activities'));
 const {journeyStops}=vm.runInNewContext(bundle('src/content/journey.ts'));
 const {sceneList,assets:runtimeAssets}=vm.runInNewContext(bundle('src/content/scenes.ts'));
+const {ACTIVITY_UI,CLIMB_VIEW,CLIMB_WALL,climbWallPoint}=vm.runInNewContext(bundle('src/render/ActivityStage.ts'));
 const {document:master,sourceHash}=readMasterScriptSource();
+const activityChoice = { platformer: 'games', climb: 'climb', canoe: 'view', surf: 'surf-marker', windsurf: 'windsurf-marker' };
 const artifactBytes=url.protocol==='file:'?await fs.readFile(fileURLToPath(url)):null;
 const artifact=artifactBytes?{bytes:artifactBytes.length,sha256:crypto.createHash('sha256').update(artifactBytes).digest('hex')}:undefined;
 await fs.mkdir(output,{recursive:true});
@@ -71,9 +73,10 @@ async function pageFor(sceneId,flowIndex=journeyStops.find(s=>s.sceneId===sceneI
   scenes:{[sceneId]:{completedConversation:false,observations:['future-observation']}},activityBests:{surf:13}});
  await page.goto(url.href);
  await page.waitForFunction(()=>window.__NE__||document.querySelector('#loading')?.textContent?.startsWith('Unable to start:'),null,{timeout:60000});
- const ready=await state(page);
- assert.equal(ready?.scene,sceneId,await page.locator('#loading').textContent());
- await page.bringToFront();return page;
+ await page.bringToFront();
+ assert.equal((await state(page))?.scene,'modena-2019',await page.locator('#loading').textContent());
+ await visitJourney(page,sceneId,flowIndex);
+ return page;
 }
 async function capture(page,name){
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -119,18 +122,22 @@ async function recordEnd(page,name){
 }
 async function activityPage(id,kind){
  const page=await pageFor(id);
- if(kind==='platformer'){
-  const marker=(await state(page)).interactions.find(item=>item.sequence==='games'&&item.enabled);
-  assert.ok(marker,'Vonder gaming is accessible through its authored marker');
-  await page.mouse.click(marker.marker.x,marker.marker.y);
-  await page.waitForFunction(()=>window.__NE__.snapshot().script.currentSectionId==='games');
-  await finishScript(page);
- }else if(kind==='surf'||kind==='windsurf'){
+ if((await state(page)).script.entering)await finishScript(page);
+ if(kind==='surf'||kind==='windsurf'){
   const fresh=await state(page),marks=fresh.interactions.filter(p=>['surf-marker','windsurf-marker'].includes(p.id)&&p.enabled);
   check(`${kind}: both independent optional beach markers are available`,marks.length===2);
-  const marker=marks.find(p=>p.id===(kind==='surf'?'surf-marker':'windsurf-marker'));
+  const marker=marks.find(p=>p.id===activityChoice[kind]);
   await page.mouse.click(marker.marker.x,marker.marker.y);
- }else await page.keyboard.press('t');
+ }else{
+  const actionId=activityChoice[kind];
+  const action=(await state(page)).interactions.find(item=>item.id===actionId&&item.enabled);
+  assert.ok(action?.label,kind+' is available through its labeled button');
+  await page.mouse.click(action.marker.x,action.marker.y);
+  if(action.sequence){
+   await page.waitForFunction(id=>window.__NE__.snapshot().script.currentSectionId===id,action.sequence);
+   await finishScript(page);
+  }
+ }
  await page.waitForFunction(kind=>window.__NE__.snapshot().timing?.kind===kind,kind,{timeout:25000});
  check(`${kind}: genuine activity starts without legacy dialogue`,(await state(page)).timing.phase==='practice');
  await capture(page,kind+'-ready');await recordStart(page);return page;
@@ -185,8 +192,15 @@ async function finishActivity(page,kind){
   await recordEnd(page,kind);
   await page.keyboard.press('x');await waitActivity(page,()=>window.__NE__.snapshot().timing===null);
  }
+ const options = (await state(page)).interactions;
+ check(`${kind}: completed activity is removed from the room choices`, !options.some(action => action.id === activityChoice[kind]));
+ if (kind === 'surf' || kind === 'windsurf') {
+  const other = kind === 'surf' ? 'windsurf' : 'surf';
+  check(`${kind}: the other water sport remains available`, options.some(action => action.id === activityChoice[other] && action.enabled));
+ }
  await collectAssetTrace(page);
  await page.reload();await page.waitForFunction(()=>!!window.__NE__);
+ check(`${kind}: a new launch starts in Modena`,(await state(page)).scene==='modena-2019');
  const saved=await page.evaluate(()=>({canonical:JSON.parse(localStorage.getItem('ne.v06')),legacy:localStorage.getItem('no-expiration-date.v06')}));
  check(`${kind}: schema6 canonical save and recoverable legacy backup remain`,saved.canonical.version===6&&!!saved.legacy&&saved.canonical.memories.includes('future-stable-id'));
  if(ending?.kind===kind)check(`${kind}: the return and line do not replay after loading`,!(await state(page)).activityDialogue&&saved.canonical.activityBests[kind]>=s.timing.score);
@@ -196,7 +210,10 @@ async function finishActivity(page,kind){
 try{
  // Platformer: head boost, switch, real lift and two separate exit arrivals.
  if(run('platformer')){
-  const page=await activityPage('vonder-apartment','platformer');await page.keyboard.press('Enter');
+  const page=await activityPage('vonder-apartment','platformer');
+  const start=ACTIVITY_UI.start;
+  await page.mouse.click(start.x+start.w/2,start.y+start.h/2);
+  check('platformer: the visible Start button begins the run',(await state(page)).timing.phase==='running');
   await page.keyboard.down('ArrowRight');await waitActivity(page,()=>window.__NE__.snapshot().timing.platformer.players[1].x>333);await page.keyboard.up('ArrowRight');await page.waitForTimeout(170);
   await page.keyboard.down('d');await page.keyboard.press('w');
   await waitActivity(page,()=>window.__NE__.snapshot().timing.platformer.players[0].standingOn===1,4000);await page.keyboard.up('d');await page.waitForTimeout(170);
@@ -220,6 +237,35 @@ try{
  // Four independently selected contacts; two unsupported limbs cause a real caught fall.
  if(run('climb')){
   const page=await activityPage('castle-top-rope','climb');await page.keyboard.press('Enter');
+  const wallScreen = contact => {
+   const point = climbWallPoint(contact);
+   return {
+    x: CLIMB_VIEW.centerX + (point.x - CLIMB_WALL.x - CLIMB_WALL.width / 2) * CLIMB_VIEW.zoom,
+    y: CLIMB_VIEW.centerY + (point.y - CLIMB_WALL.y - CLIMB_WALL.height / 2) * CLIMB_VIEW.zoom,
+   };
+  };
+  for (const [limb, contact, name] of [
+   [0, { x: .503, y: .49 }, 'hand'], [2, { x: .534, y: .52 }, 'foot'],
+  ]) {
+   await page.keyboard.press(String(limb + 1));
+   const target = wallScreen(contact);
+   await page.mouse.click(target.x, target.y);
+   await page.waitForFunction(index => window.__NE__.snapshot().timing.climb.limbs[index].contact === 'wall', limb);
+   const pose = (await state(page)).timing.climb;
+   check(`climb: cross-body ${name} reaches the clicked plain wall without moving the other limbs`,
+    Math.abs(pose.limbs[limb].x - contact.x) < .002 && pose.limbs.every((item, index) => index === limb || item.hold !== null));
+   const sample = await page.evaluate(({ x, y }) => {
+    const [red, green, blue] = window.__v2Surface.getContext('2d').getImageData(Math.round(x), Math.round(y), 1, 1).data;
+    return red > green && green > blue && red < 120 && green < 90;
+   }, target);
+   check(`climb: rear hair occludes the overlapping ${name} and its wall cue`, sample);
+   await capture(page, `climb-occluded-${name}`);
+   if (name === 'foot') {
+    await page.waitForFunction(() => window.__NE__.snapshot().timing.climb.grip < .9);
+    check('climb: a bare foot slides and weakens support', (await state(page)).timing.climb.limbs[limb].y > contact.y + .008);
+   }
+   await page.keyboard.press('r');await page.keyboard.press('Enter');
+  }
   const before=(await state(page)).timing.climb.limbs;
   await page.keyboard.press('ArrowUp');await page.waitForTimeout(180);let s=await state(page);
   check('climb: selected hand moves independently',s.timing.climb.limbs[0].y<before[0].y&&s.timing.climb.limbs.slice(1).every((p,i)=>p.hold===before[i+1].hold));
@@ -310,18 +356,21 @@ try{
    for(const sectionId of flow.sections){
     const section=scene.script.sections.find(section=>section.id===sectionId);
     const before=await state(page),point=before.interactions.find(p=>p.sequence===sectionId&&p.enabled);
-    if(!point){
+    const entering=section.trigger==='entry';
+    if(entering){
+     check(`${stop.sceneId}/${sectionId}: entry advances the scene without a trigger button`,before.script.entering&&before.script.currentSectionId===sectionId&&before.interactions.length===2);
+    }else if(!point){
      check(`${stop.sceneId}/${sectionId}: pending writing/photo has no fallback interaction`,section.beats.every(b=>b.type==='direction')
       &&(['wip','tbd'].includes(section.review_status)||section.beats.some(b=>b.action==='memory-photo')));continue;
     }
     const movie=['book','visit','carbonara-heat','birthday','sushi','yingruo','flora'].includes(sectionId);
     if(movie)await recordStart(page);
-    await page.mouse.click(point.marker.x,point.marker.y);
+    if(!entering)await page.mouse.click(point.marker.x,point.marker.y);
     await page.waitForFunction(id=>{const s=window.__NE__.snapshot();return s.script.currentSectionId===id||s.script.completedSectionIds.includes(id);},sectionId,{timeout:30000});
     const heard=new Map(),eventFrames=new Set(),deadline=Date.now()+45000;
     while(Date.now()<deadline){
      const now=await state(page);
-     if(!now.script.currentSectionId){
+     if(now.script.currentSectionId!==sectionId&&now.script.completedSectionIds.includes(sectionId)){
       const expected=section.beats.filter(b=>b.type==='dialogue');
       check(`${stop.sceneId}/${sectionId}: all exact ordered V2 lines played`,heard.size===expected.length);
       check(`${stop.sceneId}/${sectionId}: section completes without gating the route`,now.script.completedSectionIds.includes(sectionId));break;
@@ -337,7 +386,7 @@ try{
       heard.set(now.script.currentBeatIndex,actual);speech.push({scene:stop.sceneId,section:sectionId,beat:now.script.currentBeatIndex,...actual});await page.keyboard.press('e');
      }else await page.waitForTimeout(30);
     }
-    check(`${stop.sceneId}/${sectionId}: source cursor settles`,!(await state(page)).script.currentSectionId);
+    check(`${stop.sceneId}/${sectionId}: source cursor settles`,(await state(page)).script.currentSectionId!==sectionId);
     if((await state(page)).timing){await page.keyboard.press('x');await page.waitForTimeout(80);}
     if(movie)await recordEnd(page,`story-${stop.sceneId}-${sectionId}`);
    }
@@ -362,6 +411,15 @@ try{
   check('all 17 existing maps and all18 authored scene visits are traversed',new Set(visits.map(v=>v.scene)).size===17&&visits.length===18);
   check('Vonder gaming and later Barilla remain two separate visits',visits.filter(v=>v.scene==='vonder-apartment').length===2);
   check('route never grants or replaces saved personal memories',(await state(page)).memories.join(',')==='legacy-personal-memory,future-stable-id');
+  for(const stop of journeyStops.slice(0,-1).reverse()){
+   await page.mouse.click(64,500);
+   await page.waitForFunction(index=>{
+    const snapshot=window.__NE__.snapshot();
+    return snapshot.storyFlowIndex===index&&!snapshot.transitioning;
+   },stop.flowIndex);
+   check(`previous arrow returns to ${stop.sceneId}`, (await state(page)).scene===stop.sceneId);
+  }
+  check('the first scene visibly disables its previous arrow',(await state(page)).interactions.some(action=>action.id==='@previous'&&!action.enabled));
   await collectAssetTrace(page);await page.close();
  }
  check('no page exceptions or missing assets',errors.length===0);

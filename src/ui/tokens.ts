@@ -1,12 +1,20 @@
 import type { Point, Rect } from '../core/types';
 
+const panelRgb = '31, 27, 30';
+
 /** Shared type, color and drawing primitives in the 1672 × 941 design space. */
 export const interfaceTokens = {
-  ink: '#f8f1e7',
-  muted: '#d5c7b8',
-  accent: '#e4b78c',
-  panel: 'rgba(35, 30, 32, .94)',
-  border: 'rgba(241, 216, 191, .28)',
+  ink: '#fbf4eb',
+  muted: '#d6c9bd',
+  accent: '#ecc59e',
+  disabled: '#a3978c',
+  surface: 'rgba(26, 23, 26, .5)',
+  selection: 'rgba(197, 149, 112, .2)',
+  panel: `rgba(${panelRgb}, .96)`,
+  panelClear: `rgba(${panelRgb}, 0)`,
+  overlay: 'rgba(20, 17, 20, .72)',
+  hairline: 'rgba(236, 213, 192, .16)',
+  glow: '251, 198, 139',
   font: 'Segoe UI, Arial, sans-serif',
   radius: 14,
 } as const;
@@ -23,30 +31,7 @@ export function uiFont(size: number, display = false): string {
   return `${uiSize(size)}px ${display ? 'Georgia, Times New Roman, serif' : interfaceTokens.font}`;
 }
 
-export type MarkerKind = 'circle' | 'activity' | '<' | '>';
-
-/** One visible language for observations, optional activities and travel. */
-export function uiMarker(c: CanvasRenderingContext2D, point: Point, kind: MarkerKind, selected = false, enabled = true): void {
-  if (kind === '<' || kind === '>') {
-    c.save(); c.font = uiFont(64); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    c.strokeStyle = 'rgba(24,22,25,.8)'; c.lineWidth = 4; c.lineJoin = 'round';
-    const y = point.y + uiSize(64) * .31;
-    c.strokeText(kind, point.x, y);
-    c.fillStyle = enabled ? '#ffffff' : '#bcb1a2'; c.fillText(kind, point.x, y); c.restore();
-    return;
-  }
-  const radius = selected ? 12 : 10;
-  c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 4;
-  c.strokeStyle = '#ffffff'; c.lineWidth = 2;
-  c.beginPath(); c.arc(point.x, point.y, radius, 0, Math.PI * 2);
-  c.strokeStyle = 'rgba(26,24,27,.8)'; c.lineWidth = 6; c.stroke();
-  c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.stroke();
-  if (kind === 'activity') {
-    c.fillStyle = '#ffffff';
-    c.beginPath(); c.arc(point.x, point.y, 3.5, 0, Math.PI * 2); c.fill();
-  }
-  c.restore();
-}
+export type MarkerKind = 'choice' | 'activity' | '<' | '>';
 
 export function uiText(c: CanvasRenderingContext2D, label: string, x: number, y: number, size = 24,
   color: string = interfaceTokens.ink, align: CanvasTextAlign = 'left', display = false, shadow = false): void {
@@ -87,22 +72,14 @@ export function uiWrap(c: CanvasRenderingContext2D, label: string, x: number, y:
   }
 }
 
-/** Links have generous hit areas but no surrounding boxes. */
-export function uiLink(c: CanvasRenderingContext2D, rect: Rect, label: string, enabled = true, selected = false, size = 23): void {
-  const color = enabled ? interfaceTokens.ink : interfaceTokens.muted;
-  uiText(c, label, rect.x + rect.w / 2, rect.y + rect.h / 2 + uiSize(size) * .33, size, color, 'center', false, true);
-  if (selected && enabled) {
-    c.save(); c.font = uiFont(size);
-    const half = c.measureText(label).width / 2;
-    c.strokeStyle = interfaceTokens.accent; c.lineWidth = 1;
-    c.beginPath(); c.moveTo(rect.x + rect.w / 2 - half, rect.y + rect.h - 4); c.lineTo(rect.x + rect.w / 2 + half, rect.y + rect.h - 4); c.stroke(); c.restore();
-  }
-}
+export type UiScrim = { y: number; height: number; top: number; bottom: number };
+export const activityScrim: UiScrim = { y: 690, height: 251, top: 0, bottom: .77 };
+export const scrimColor = (opacity: number) => `rgba(20,17,20,${opacity})`;
 
-export function uiFade(c: CanvasRenderingContext2D, rect: Rect, top: number, bottom: number): void {
-  const fade = c.createLinearGradient(0, rect.y, 0, rect.y + rect.h);
-  fade.addColorStop(0, `rgba(18,18,20,${top})`); fade.addColorStop(1, `rgba(18,18,20,${bottom})`);
-  c.fillStyle = fade; c.fillRect(rect.x, rect.y, rect.w, rect.h);
+export function uiFade(c: CanvasRenderingContext2D, scrim: UiScrim): void {
+  const fade = c.createLinearGradient(0, scrim.y, 0, scrim.y + scrim.height);
+  fade.addColorStop(0, scrimColor(scrim.top)); fade.addColorStop(1, scrimColor(scrim.bottom));
+  c.fillStyle = fade; c.fillRect(0, scrim.y, 1672, scrim.height);
 }
 
 export function uiImage(c: CanvasRenderingContext2D, image: HTMLImageElement, rect: Rect): void {

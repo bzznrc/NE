@@ -6,6 +6,11 @@ There are **17 maps and 18 scene visits**, plus one non-explorable interlude.
 `journey.ts` derives the route and Journey list directly from that data.
 Every known place remains freely accessible; optional activities never gate travel.
 
+Journey gives **London · The Castle** its own chapter heading, containing the
+garden and top-rope hall, alongside the separate Vietnam · Hanoi and Japan · Osaka
+chapters. Hanoi visits Concon House at the same route position and stable scene ID
+that earlier saves used for Tokyo.
+
 | Visit | Existing setting | Stable scene ID |
 | --- | --- | --- |
 | 1 | Modena / Goblet | modena-2019 |
@@ -18,7 +23,7 @@ Every known place remains freely accessible; optional activities never gate trav
 | 8 | Vonder common room / birthday | vonder-common |
 | 9 | Castle garden | castle-garden |
 | 10 | Castle top-rope hall | castle-top-rope |
-| 11 | Tokyo night streets | tokyo-night |
+| 11 | Hanoi / Concon House | tokyo-night |
 | 12 | Osaka sushi restaurant | osaka-sushi |
 | 13 | Lake Toya / canoe | toya-lake |
 | 14 | Lake Hill Farm | toya-farm |

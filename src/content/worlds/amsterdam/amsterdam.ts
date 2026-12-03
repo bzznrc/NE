@@ -11,7 +11,7 @@ street.walkArea=[{x:474,y:936},{x:474,y:860},{x:498,y:817},{x:515,y:780},
 street.obstacles=[];
 street.spawn={x:535,y:900};street.companionSpawn={x:696,y:910};
 street.interactions=[
- {...observe('canal','A walk through the new city',535,845),marker:{x:585,y:760}}
+ {...observe('canal','Find the bakery',535,845),marker:{x:504,y:638}}
 ];
 // Canal rail and bicycles are scenery, outside the reachable paving.
 export const amsterdamCanal:SceneDefinition={location:street,protagonist:'nur',companion:true,

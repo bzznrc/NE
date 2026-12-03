@@ -49,11 +49,11 @@ inspectable X position, label and reference rationale used by F4.
 | Turin square | 715:127 -> 905:246 | Arcade openings about 170 px at floor Y725, with smaller visitors farther behind. Existing calibration retained. |
 | Turin apartment | 570:268 -> 905:335 | Tall balcony doors about 425 px at floor Y545; glass table roughly 175 px above its floor. Existing adult/table fit retained. |
 | Olympic Way | 600:90 -> 905:250 | Near planters about 100 px above paving around Y875. Modest increase; the stadium arch is not a human reference. |
-| Vonder apartment | 665:335 -> 905:440 | Kitchen counter about 160 px at floor Y635; blue sofa roughly 280 px at floor Y790. Middle adult grows from about 340 to 381 px. |
+| Vonder apartment | 665:300 -> 905:390 | Kitchen counter about 170 px near floor Y640. Middle adult is about 339 px at Y770. Both couch poses share the floor scale with hips set on the cushions and shoes near the rug. |
 | Vonder common room | 650:220 -> 905:400 | Rear door about 270 px at floor Y645 and foreground chair backs about 230 px. Modest increase at both ends. |
 | Castle garden | 655:148 -> 905:240 | Foreground bench about 120 px, distant entrance door about 160 px. Existing local fit retained. |
 | Castle top rope | 775:190 -> 910:280 | Low bench and wall-base cubbies establish adult scale. Existing floor retained; the very tall wall is not a room-height door. |
-| Tokyo | 595:155 -> 900:330 | Near bar stools about 180 px at floor Y860. The old near limit of 239 px made adults too short beside them; now about 307 px at Y860. |
+| Hanoi / Concon House | 708:210 -> 900:280 | Both actors use the shared 239 px upright-equivalent seating plane, with hips on the top step at Y726 and soles near Y795. |
 | Osaka | 700:270 -> 900:320 | Fixed seated composition uses the separate chair plane below. Floor calibration retained. |
 | Toya lake | 568:122 -> 835:208 | Pier posts and the craft waterline establish depth. Whole-canoe projection retained. |
 | Toya farm | 670:153 -> 905:247 | Cafe doorway about 160 px at floor Y560; distant festival adults about 55 px at feet Y525. Existing hierarchy retained. |
@@ -73,6 +73,11 @@ Only add a plane when artwork requires it. Each uses the same two-anchor rule:
 - **Chair:** Modena uses 205.5 px and Osaka 298 px upright-equivalent adults,
   constant across their fixed pelvis contacts. Do not sample a seated pelvis Y
   as a floor foot; retain chair registration and the table foreground mask.
+  Osaka's current whole-pose contacts meet the painted table and the separate
+  high-chair tray. JapanStage clips the existing foreground to the actual wood,
+  glasses and near tray; MealAppearance's source-space clearances keep the
+  sushi plate/reaching hand visible without drawing body fragments. Remeasure
+  these clearances if the coordinated family source changes.
 - **Wall:** Castle uses 190 px throughout the vertical route, matching the adult
   at its floor base. This replaces the old 178 px wall reference. Ascending does
   not shrink the body; body, hands, feet, holds and rope share route contacts.

@@ -1,3 +1,5 @@
+import type { SceneEffects } from '../systems/SceneEffects';
+
 export interface Point {
     x: number;
     y: number;
@@ -32,7 +34,7 @@ export interface ScriptBeatStaging {
     meal?: MealPhase;
     duration_ms?: number;
 }
-export interface ScriptDialogueBeat extends DialogueLine { type: 'dialogue'; stage?: ScriptBeatStaging }
+export interface ScriptDialogueBeat extends DialogueLine { type: 'dialogue'; stage?: ScriptBeatStaging; entry_only?: true }
 export type ScriptValue = string | number | boolean | ScriptValue[] | { [key: string]: ScriptValue };
 export type ReviewStatus = 'approved' | 'provisional' | 'wip' | 'tbd';
 export interface ScriptDirectionBeat {
@@ -47,6 +49,7 @@ export interface ScriptSection {
     id: string;
     title: string;
     optional: boolean;
+    trigger?: 'entry';
     interactions: string[];
     memory_ids: string[];
     beats: ScriptBeat[];
@@ -102,18 +105,13 @@ export interface DirectionRecord {
 }
 export interface ScriptAction { kind: string; label: string }
 export interface ScriptPresentation {
-    beers: boolean;
-    phone: boolean;
-    icecream: boolean;
-    reading: boolean;
+    effects: SceneEffects;
     readingPhase?: 'opening' | 'reading' | 'closing';
     readingElapsedMs?: number;
     sushiSteal?: { elapsedMs: number; durationMs: number };
     timelapse?: { frame: number; elapsedMs: number; durationMs: number; active: boolean };
     scriptedPaddling: boolean;
     meal: { phase: MealPhase; elapsedMs: number; durationMs: number; speaker: string };
-    bags: boolean;
-    bagsProgress: number;
 }
 export interface DialogueSequence {
     id: string;
@@ -185,6 +183,8 @@ export interface SceneProgress {
     player?: Point;
     /** Additive schema6 section completion; absent older saves replay the new script. */
     scriptSections?: string[];
+    /** Choices whose completion is separate from the authored section, e.g. game success. */
+    completedActions?: string[];
 }
 export interface SaveData {
     version: 6;
@@ -200,6 +200,7 @@ export interface SaveData {
 }
 export interface StoryScript {
     load?(g: import('./Game').Game): void;
+    enter?(g: import('./Game').Game): void;
     currentLine?(g: import('./Game').Game): DialogueLine | undefined;
     begin?(g: import('./Game').Game, id: string): void;
     advance?(g: import('./Game').Game): void;
@@ -216,6 +217,7 @@ export interface StoryScript {
 export interface SceneContent {
     script: RuntimeScript;
     activity?: 'seated-meal' | 'canoe' | 'coast';
+    fixedSeating?: boolean;
     coast?: {
         waterArea: Point[];
         surfSpawn: Point;
@@ -272,3 +274,4 @@ export interface CoastState {
     wind: BoardRider;
     elapsed: number;
 }
+

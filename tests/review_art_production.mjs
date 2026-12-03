@@ -39,7 +39,7 @@ try {
       image.onerror = reject; image.src = path;
     });
     return Promise.all(paths.map(inspect));
-  },[runtimeAssets.castleHall,runtimeAssets.arrivalEnrico,runtimeAssets.nur,runtimeAssets.supportingYingruo]);
+  },[runtimeAssets.castleHall,runtimeAssets.enricoBelay,runtimeAssets.nur,runtimeAssets.supportingYingruo]);
   assert.equal(assets[0].width, 1672); assert.ok(assets[0].height >= 940 && assets[0].height <= 941);
   assert.ok(assets.every(asset => asset.width > 0 && asset.height > 0));
   for (const path of [...assets.map(asset => asset.path), runtimeAssets.supportingNamrata,

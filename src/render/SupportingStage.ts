@@ -2,19 +2,18 @@ import type { Assets, Point } from '../core/types';
 import type { Game } from '../core/Game';
 import { drawCharacter } from '../actors/CharacterAppearance';
 import { drawCouchCharacter } from '../actors/CouchAppearance';
-import { actorScale, spriteFrame } from '../actors/Actor';
 import { activityContactScale } from '../content/scaleProfiles';
-import { arrivalPose, drawArrivalCharacter, TURIN_ARRIVAL } from '../actors/ArrivalAppearance';
+import { effectOpacity } from '../systems/SceneEffects';
 import { supportingCharacters, supportingActorScale, supportingFrame, supportingMirror, supportingPin,
-  TURIN_TABLE_CONTACTS, TURIN_PAN, turinTableFacing, type SupportingActor } from '../actors/SupportingCharacters';
+  stoveOpacity, TURIN_PAN, type SupportingActor } from '../actors/SupportingCharacters';
 
 interface Layer { depth: number; draw: () => void }
 
 /** Authored sofa contacts. One floor calibration projects both complete gaming
  * illustrations, whose hands and held controllers are integral source artwork. */
 export const VONDER_COOP_SEATS = [
-  { who: 'nur', x: 850, y: 640 },
-  { who: 'enrico', x: 1070, y: 625 },
+  { who: 'nur', x: 850, y: 650 },
+  { who: 'enrico', x: 1070, y: 635 },
 ] as const;
 
 /** Supporting actors use complete illustrated poses and the same depth planes as
@@ -26,11 +25,14 @@ export class SupportingStage {
     return this.game.location.id === 'vonder-apartment' && (this.game.state.sequence === 'games'
       || this.game.couchAfterGame || this.game.timing?.settings.kind === 'platformer');
   }
-  get hideOrdinaryActors(): boolean { return this.couchGaming || this.game.supporting.tableSeated || !!this.game.scriptPresentation.timelapse?.active; }
+  get hideOrdinaryActors(): boolean { return this.couchGaming || !!this.game.scriptPresentation.timelapse?.active; }
 
   layers(): Layer[] {
     const state = this.game.supporting;
+    const effects = this.game.scriptPresentation.effects;
     const layers: Layer[] = [];
+    const television = effectOpacity(effects, 'television');
+    if (television > 0) layers.push({ depth: 575, draw: () => this.television(television) });
     if (this.couchGaming) {
       layers.push({ depth: 780, draw: () => this.couchPlayers() });
       layers.push({ depth: 900, draw: () => this.couchForeground() });
@@ -48,23 +50,7 @@ export class SupportingStage {
       layers.push({ depth, draw: () => this.actor(actor) });
     }
     if (state.sceneId === 'turin-apartment') {
-      // Turin explores with Nur alone. Enrico's optional stove beat temporarily
-      // stages his own complete actor without changing the persistent cast.
-      if (this.game.state.sequence === 'carbonara-heat' && !this.game.content.companion) {
-        const enrico = this.game.state.player.id === 'enrico' ? this.game.state.player : this.game.state.companion;
-        layers.push({ depth: enrico.y, draw: () => drawCharacter(this.c, this.assets, {
-          who: 'enrico', outfit: 'everyday', frame: spriteFrame(enrico).col,
-          x: enrico.x, y: enrico.y, scale: actorScale(enrico), direction: enrico.direction,
-        }) });
-      }
-      if (this.game.scriptPresentation.timelapse?.active) layers.push({ depth: 900, draw: () => this.timelapse() });
-      if (state.tableSeated) {
-        layers.push({ depth: 670, draw: () => this.tableActors('far') });
-        layers.push({ depth: 700, draw: () => this.tableForeground() });
-        layers.push({ depth: 705, draw: () => this.tableActors('near') });
-      }
-      if (state.arrivalVisible) layers.push({ depth: 835, draw: () => this.arrivingEnrico() });
-      if (state.bags) layers.push({ depth: 841, draw: () => this.bags() });
+      if (effectOpacity(effects, 'seasons') > 0) layers.push({ depth: 900, draw: () => this.timelapse() });
       if (state.stove !== 'idle') layers.push({ depth: 645, draw: () => this.pan() });
     }
     return layers;
@@ -72,8 +58,16 @@ export class SupportingStage {
 
   private couchPlayers(): void {
     const c = this.c, scale = activityContactScale('vonder-apartment', 'floor', 790);
+    for (const seat of VONDER_COOP_SEATS) {
+      drawCouchCharacter(c, this.assets, seat.who, seat, scale);
+    }
+  }
+
+  private television(opacity: number): void {
+    const c = this.c;
     // The existing TV's lit screen stays inside its painted bezel.
-    c.save(); c.beginPath(); c.moveTo(1433, 416); c.lineTo(1629, 421);
+    c.save(); c.globalAlpha *= opacity;
+    c.beginPath(); c.moveTo(1433, 416); c.lineTo(1629, 421);
     c.lineTo(1628, 586); c.lineTo(1433, 557); c.closePath(); c.clip();
     const glow = c.createLinearGradient(1433, 416, 1629, 586);
     glow.addColorStop(0, '#425c76'); glow.addColorStop(1, '#243640');
@@ -81,9 +75,6 @@ export class SupportingStage {
     c.fillStyle = '#899582'; c.fillRect(1445, 523, 75, 6); c.fillRect(1560, 489, 70, 6);
     c.fillStyle = '#e6b778'; c.fillRect(1467, 507, 8, 16);
     c.fillStyle = '#acc5c3'; c.fillRect(1491, 507, 8, 16); c.restore();
-    for (const seat of VONDER_COOP_SEATS) {
-      drawCouchCharacter(c, this.assets, seat.who, seat, scale);
-    }
   }
 
   /** Restore only the authored foreground silhouettes over the complete seated
@@ -116,18 +107,19 @@ export class SupportingStage {
     c.clip(); c.drawImage(this.assets[this.game.location.background], 0, 0, 1672, 941); c.restore();
   }
 
-  /** Six authored whole-body frames share one scale, floor contact and timing.
-   * Windows and accumulating objects remain independent of the cast artwork. */
+  /** Six authored whole-body frames share one scale, floor contact and timing. */
   private timelapse(): void {
     const lapse = this.game.scriptPresentation.timelapse;
     const image = this.assets.enricoTimelapse;
-    if (!lapse?.active || !image) return;
+    if (!lapse) return;
     const c = this.c, frame = lapse.frame;
     c.save();
+    // Let the last seasonal light and particles settle back into the room.
+    const seasonOpacity = effectOpacity(this.game.scriptPresentation.effects, 'seasons');
     const tints = ['#7aa7bb', '#8ca989', '#aec786', '#e4c175', '#e6ae63', '#b57c62'];
     for (const x of [477, 819, 1170]) {
-      c.globalAlpha = .19; c.fillStyle = tints[frame]; c.fillRect(x, 129, 91, 284);
-      c.globalAlpha = .45;
+      c.globalAlpha = .19 * seasonOpacity; c.fillStyle = tints[frame]; c.fillRect(x, 129, 91, 284);
+      c.globalAlpha = .45 * seasonOpacity;
       if (frame < 2) {
         c.strokeStyle = '#d6e5e8'; c.lineWidth = 2;
         for (let i = 0; i < 10; i++) {
@@ -139,19 +131,8 @@ export class SupportingStage {
         for (let i = 0; i < 6; i++) c.fillRect(x + 9 + i * 19 % 76, 329 + i * 13 % 58, 5, 3);
       }
     }
+    if (!lapse.active || !image) { c.restore(); return; }
     c.globalAlpha = 1;
-    // A few books, cups and everyday objects collect during the long visit.
-    const colors = ['#536d7a', '#b28661', '#777d56', '#9c746c', '#d2bd8c', '#597a79'];
-    for (let i = 0; i <= frame; i++) {
-      const x = 1320 + i % 3 * 56, y = 484 - Math.floor(i / 3) * 10;
-      c.fillStyle = '#403b38'; c.fillRect(x, y, 44, 9);
-      c.fillStyle = colors[i]; c.fillRect(x + 1, y + 1, 42, 6);
-      c.fillStyle = '#e6d9bb'; c.fillRect(x + 4, y + 3, 34, 2);
-    }
-    if (frame >= 2) {
-      c.fillStyle = '#e5c9a0'; c.fillRect(1280, 462, 19, 20);
-      c.strokeStyle = '#d0b38b'; c.lineWidth = 3; c.strokeRect(1297, 466, 8, 10);
-    }
     const baseline = 785;
     const scale = activityContactScale('turin-apartment', 'floor', baseline);
     drawCharacter(c, this.assets, { who: 'nur', outfit: 'everyday', frame: 0,
@@ -244,61 +225,15 @@ export class SupportingStage {
     c.restore();
   }
 
-  private tableActors(side: 'near' | 'far'): void {
-    for (const who of ['nur', 'enrico'] as const) {
-      const contact = TURIN_TABLE_CONTACTS[who];
-      if (contact.side !== side) continue;
-      const scale = activityContactScale('turin-apartment', 'floor', contact.floorY);
-      drawCharacter(this.c, this.assets, { who, outfit: 'everyday', frame: 9,
-        x: contact.x, y: contact.pelvisY + (246 - 186) * scale, scale,
-        direction: turinTableFacing(this.game.supporting, who) });
-    }
-  }
-
-  /** Static foreground scenery is clipped from the unchanged background. This
-   * restores the existing glass tabletop over complete seated actors; no actor
-   * or moving scenery rectangle is extracted from a screenshot. */
-  private tableForeground(): void {
-    const c = this.c;
-    c.save(); c.beginPath();
-    c.moveTo(1157, 430); c.lineTo(1669, 491); c.lineTo(1671, 561);
-    c.lineTo(1305, 597); c.lineTo(1162, 485); c.closePath(); c.clip();
-    c.drawImage(this.assets[this.game.location.background], 0, 0, 1672, 941); c.restore();
-  }
-
-  private arrivingEnrico(): void {
-    const { x, y } = TURIN_ARRIVAL;
-    const scale = activityContactScale('turin-apartment', 'floor', y);
-    this.c.save(); this.c.fillStyle = 'rgba(38,29,34,.22)'; this.c.beginPath();
-    this.c.ellipse(x, y + 2, 26 * scale, 7 * scale, 0, 0, Math.PI * 2); this.c.fill(); this.c.restore();
-    drawArrivalCharacter(this.c, this.assets, this.game.supporting);
-  }
-
-  private bags(): void {
-    const state = this.game.supporting, c = this.c;
-    const { bagGrip, bagHeight, floorY } = arrivalPose(state);
-    const bagScale = bagHeight / 33;
-    c.save(); c.fillStyle = 'rgba(38,29,34,.18)'; c.beginPath(); c.ellipse(bagGrip.x + 13 * bagScale, floorY + 2, 30 * bagScale, 6 * bagScale, 0, 0, Math.PI * 2); c.fill();
-    c.translate(bagGrip.x, bagGrip.y); c.scale(bagScale, bagScale);
-    c.fillStyle = '#786958'; c.strokeStyle = '#493f37'; c.lineWidth = 2;
-    c.beginPath(); c.roundRect(-17, 6, 34, 27, 3); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(-7, 6); c.lineTo(-7, 0); c.lineTo(7, 0); c.lineTo(7, 6); c.stroke();
-    c.strokeStyle = '#b19d7c'; c.beginPath(); c.moveTo(-10, 8); c.lineTo(-10, 31); c.moveTo(10, 8); c.lineTo(10, 31); c.stroke();
-    // Both handles share his measured closed hand, then remain at that exact
-    // release position while the complete body returns upright.
-    c.strokeStyle = '#344e55'; c.beginPath(); c.moveTo(1, 0); c.lineTo(19, 16); c.moveTo(7, 0); c.lineTo(33, 16); c.stroke();
-    c.fillStyle = '#496268'; c.beginPath(); c.roundRect(17, 15, 22, 18, 3); c.fill();
-    c.restore();
-  }
-
   private pan(): void {
     const c = this.c, state = this.game.supporting;
     const x = TURIN_PAN.x + (state.stove === 'off-heat' ? 25 : 0), y = TURIN_PAN.y;
-    c.save(); c.lineWidth = 2; c.strokeStyle = '#433a36'; c.fillStyle = '#544c44';
+    c.save(); c.globalAlpha *= stoveOpacity(state);
+    c.lineWidth = 2; c.strokeStyle = '#433a36'; c.fillStyle = '#544c44';
     c.beginPath(); c.ellipse(x, y, 31, 9, 0, 0, Math.PI * 2); c.fill(); c.stroke();
     c.fillStyle = '#c9a85b'; c.beginPath(); c.ellipse(x, y - 2, 25, 5, 0, 0, Math.PI * 2); c.fill();
     c.strokeStyle = '#594b40'; c.lineWidth = 5; c.beginPath(); c.moveTo(x + 27, y); c.lineTo(x + 57, y + 6); c.stroke();
-    if (state.stove === 'stirring') {
+    if (state.stove === 'stirring' && state.effects.pan === 'in-use') {
       c.strokeStyle = 'rgba(238,225,199,.42)'; c.lineWidth = 1.4;
       for (let i = 0; i < 2; i++) {
         const drift = Math.sin(state.elapsedMs / 650 + i) * 4;

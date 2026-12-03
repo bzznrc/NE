@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {bundle} from './build-portable.mjs';
 const {sceneList,scenes}=vm.runInNewContext(bundle('src/content/scenes.ts'));
-const {calibrationHeight,validateCalibration}=vm.runInNewContext(bundle('src/systems/SceneScale.ts'));
+const {calibrationHeight,contactScale,validateCalibration}=vm.runInNewContext(bundle('src/systems/SceneScale.ts'));
 const {Game}=vm.runInNewContext(bundle('src/core/Game.ts'));
 const {Navigation}=vm.runInNewContext(bundle('src/systems/Navigation.ts'));
 const {activityForScene}=vm.runInNewContext(bundle('src/activities/settings.ts'));
@@ -47,17 +47,25 @@ for(const [id,actorFeet,paintedFeet,paintedHeight] of [
   assert.ok(calibrationHeight(actorFeet,scenes[id].location.calibration)>paintedHeight);
 });
 test('Long Walk adult has natural stature beside the measured bench seat',()=>assert.ok(calibrationHeight(790,scenes['windsor-long-walk'].location.calibration)>=215));
-test('Tokyo near adult is large enough beside the approximately180px bar stools',()=>assert.ok(calibrationHeight(865,scenes['tokyo-night'].location.calibration)>=300));
-test('Vonder adult fits the large nearby counter and sofa',()=>assert.ok(calibrationHeight(770,scenes['vonder-apartment'].location.calibration)>=375));
+test('Hanoi seated actors share the same plane and their hips meet the top step',()=>{
+ const {calibration,seats}=scenes['tokyo-night'].location;
+ for(const seat of Object.values(seats)) assert.ok(Math.abs(seat.y-60*contactScale(seat.y,calibration,'chair')-726)<2);
+});
+test('Vonder adult is about twice the height of the painted counter at middle depth',()=>{
+ const height=calibrationHeight(770,scenes['vonder-apartment'].location.calibration);
+ assert.ok(height>=325&&height<=355);
+});
 test('F4 toggles inspection without changing story or saved progress',()=>{
   const game=new Game();const before=JSON.stringify(game.progress);
   game.keyDown('f4');assert.equal(game.state.scaleGuide,true);
   game.keyDown('f4');assert.equal(game.state.scaleGuide,false);
   assert.equal(before,JSON.stringify(game.progress));
 });
-test('Castle remains London exploration with one optional shared timing activity',()=>{
+test('Castle remains London exploration with one labeled optional four-limb climbing marker',()=>{
   const scene=scenes['castle-top-rope'];assert.equal(scene.location.title,'London');
-  assert.ok(scene.location.interactions.every(interaction=>['inspect','travel'].includes(interaction.action)));
+  assert.ok(scene.location.interactions.every(interaction=>['inspect','travel','activity'].includes(interaction.action)));
+  const activities=scene.location.interactions.filter(interaction=>interaction.action==='activity');
+  assert.equal(activities.length,1);assert.equal(activities[0].id,'climb');assert.equal(activities[0].label,'Climb');assert.equal(activities[0].markerKind,'activity');
   assert.equal(activityForScene['castle-top-rope'],'climb');
 });
 fs.mkdirSync('tests/results',{recursive:true});

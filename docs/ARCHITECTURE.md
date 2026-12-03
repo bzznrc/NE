@@ -35,8 +35,12 @@ to the existing world contact planes and persists completed manual best scores.
 `ActivityStage` draws the original TV platformer and actual wall contacts/rope;
 `CoastStage` draws the two independent water sports; `JapanStage` draws actual
 paddle strokes and capsize. World actor identities stay readonly and navigation
-endpoints contain only x/y. `Interface` and `tokens` own responsive text, quiet
-Journey, rings and fixed edge arrows; activity UI has concise contextual controls.
+endpoints contain only x/y. `Interface` and `tokens` own responsive text, Journey,
+replay, bottom-centered action choices and fixed edge arrows. A screen choice
+routes to its authored world approach. Activity UI has concise contextual
+controls. `ViewportFill` extends the scene perimeter into the free viewport
+space outside the proportional playfield. That space is decorative and does
+not participate in pointer hit testing.
 
 `SceneScale` is the sole human/contact scale. Raster density is normalized once;
 body proportions never derive from a sail or a crouched bounding box. The single
@@ -44,14 +48,32 @@ body proportions never derive from a sail or a crouched bounding box. The single
 Supporting characters have stable roles, reference status and independent props.
 Missing likenesses remain invisible; replacing art does not rewrite story logic.
 
+`SceneEffects` tracks prop use separately from dialogue and animation playback.
+An effect stays fully visible while held or active. A cue that leaves the effect
+behind releases it to the scene and starts a three-second fade on the simulation
+clock. An owner that carries or stows a prop ends its stationary appearance at
+the change of pose. The same lifetime rules drive room effects, the stage pan
+and the incoming call display. Journey and blur pause the clock, and travel or
+replay creates fresh effect state for the next arrival.
+
 ## Save continuity
 
 SaveStore keeps schema 6 and prefers valid canonical `ne.v06`, then legacy v6,
 then explicit v4 migration. It writes only the canonical key and retains backups.
 Unknown stable scene/memory/observation/section IDs survive. Optional
-`activityBests`, `storyFlowIndex` and `completedInterludes` tolerate missing or
-malformed fields without discarding recoverable progress. Old rewards never
-complete new sections. Transient activity physics and UI state are not saved.
+`activityBests`, `storyFlowIndex`, `completedInterludes` and per-scene
+`completedActions` tolerate missing or malformed fields without discarding
+recoverable progress. `completedActions` records completed optional activities
+and user-selected entry repeats. Every arrival uses its own completion state
+for visible choices. Saved entry completion prevents automatic openings from
+repeating on ordinary travel. Replay begins from the authored spawn and plays
+the opening again. Save merges retain the accumulated progress.
+
+Fresh launches open the original Modena arrival and load progress independently
+of the saved location. Ordinary saves update scene checkpoints and merge the
+accumulated progress from disk. Lifecycle saves retain the existing checkpoints.
+A browser Back cache restore continues the live session, with input released on
+suspension and the frame loop resumed on return.
 
 Visible state participates in `platform/shared.visualState`; static views skip
 redundant canvas uploads. Both builds use these same modules and assets.

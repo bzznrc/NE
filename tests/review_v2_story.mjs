@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { launchBrowser } from '../scripts/browser-tool.mjs';
 import { readMasterScriptSource } from '../scripts/script-source.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
+import { visitJourney } from './story-driver.mjs';
 
 const base = new URL(process.env.NE_URL ?? 'http://127.0.0.1:5173/');base.searchParams.delete('review');
 const host = process.env.NE_HOST_KIND === 'portable' ? 'portable' : process.env.NE_HOST_KIND ?? (base.port==='4173'?'production':'developer');
@@ -69,7 +70,7 @@ await context.addInitScript(({assets,atlas,icecream})=>{
    section:snapshot.script.currentSectionId,beat:snapshot.script.currentBeatIndex,mode:snapshot.mode,
    activity:snapshot.timing?.kind??null,reading:snapshot.scriptPresentation.readingPhase??null,
    timelapse:snapshot.scriptPresentation.timelapse?.active?snapshot.scriptPresentation.timelapse.frame:null,
-   meal:snapshot.scriptPresentation.meal.phase,icecream:snapshot.scriptPresentation.icecream}:{};
+   meal:snapshot.scriptPresentation.meal.phase,icecream:snapshot.scriptPresentation.effects.icecream==='in-use'}:{};
  }return clear.apply(this,args);};
  CanvasRenderingContext2D.prototype.fillText=function(text,...args){
   if(this.canvas.width===1672){
@@ -81,7 +82,7 @@ await context.addInitScript(({assets,atlas,icecream})=>{
  };
  CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
   const result=draw.call(this,image,...args);
-  if(this.canvas.width!==1672)return result;
+  if(this.canvas.width!==1672||image instanceof HTMLCanvasElement)return result;
   const name=identify(image),matrix=this.getTransform(),source=args.length===8?args.slice(0,4):[0,0,image.width,image.height];
   const destination=args.length===8?args.slice(4):args.length===4?args:[args[0],args[1],image.width,image.height];
   const transform={a:matrix.a,b:matrix.b,c:matrix.c,d:matrix.d,e:matrix.e,f:matrix.f};
@@ -92,7 +93,7 @@ await context.addInitScript(({assets,atlas,icecream})=>{
   const traceKey=JSON.stringify([name.assetId,source,destination,transform,context]);
   const previous=window.__v2AssetDrawTrace.get(traceKey);if(previous)previous.draws++;else window.__v2AssetDrawTrace.set(traceKey,record);
   window.__v2CurrentImageDraws.push(record);
-  if(name.assetIds.includes(icecream.asset)&&window.__v2IcecreamQueued!==window.__v2FrameNumber){
+  if(context.icecream&&name.assetIds.includes(icecream.asset)&&window.__v2IcecreamQueued!==window.__v2FrameNumber){
    window.__v2IcecreamQueued=window.__v2FrameNumber;
    queueMicrotask(()=>{
     const bodies=window.__v2CurrentImageDraws.filter(draw=>draw.assetIds.includes(icecream.asset));
@@ -120,7 +121,8 @@ async function createPage(sceneId,flowIndex){
  page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
  page.on('response',response=>{if(response.status()>=400)missing.push({status:response.status(),url:response.url()});});
  await page.addInitScript(fixture=>{if(!sessionStorage.getItem('v2-story-fixture')){localStorage.setItem('ne.v06',JSON.stringify(fixture));sessionStorage.setItem('v2-story-fixture','1');}},{version:6,sceneId,storyFlowIndex:flowIndex,visited:[],memories:['future-memory'],activityBests:{climb:4321},scenes:sceneId==='toya-farm'?{'toya-farm':{completedConversation:false,observations:['icecream']}}:{}});
- await page.goto(base.href);await page.waitForFunction(({sceneId,flowIndex})=>{const s=window.__NE__?.snapshot();return s?.scene===sceneId&&s.storyFlowIndex===flowIndex&&!s.transitioning;},{sceneId,flowIndex},{timeout:20000});
+ await page.goto(base.href);
+ await visitJourney(page,sceneId,flowIndex);
  return page;
 }
 async function capture(page,name){const file=`${output}/${name}.png`;await page.screenshot({path:file});screenshots.push(file);}
@@ -150,7 +152,7 @@ async function finishMovie(page,name){
  },encoded);
  const strip=`${output}/${name}-filmstrip.png`;await fs.writeFile(strip,Buffer.from(film,'base64'));recordings.push({file,bytes:bytes.length,filmstrip:strip});await review.close();await page.bringToFront();await page.keyboard.press('Escape');
 }
-async function play(page,scene,section){
+async function play(page,scene,section,replay=false){
  if(scene.runtime_id==='toya-farm'){
   await page.waitForFunction(()=>window.__v2CurrentImageDraws.length>0);
   check('Legacy ice-cream observation does not create held cones on arrival',!(await state(page)).scriptPresentation.icecream&&!(await page.evaluate(()=>window.__v2CurrentImageDraws.some(draw=>draw.assetIds.includes('icecreamHolding')))));
@@ -158,14 +160,21 @@ async function play(page,scene,section){
  const before=await state(page),target=before.interactions.find(item=>item.sequence===section.id);
  const hidden=['wip','tbd'].includes(section.review_status)||section.beats.some(beat=>beat.action==='memory-photo');
  if(hidden){check(`${scene.runtime_id}/${section.id}: unapproved/pending content has no interaction marker`,!target);sections.push({sceneId:scene.runtime_id,sectionId:section.id,availability:'pending-no-marker',speech:[]});return;}
- check(`${scene.runtime_id}/${section.id}: one visible source interaction`,!!target&&target.enabled);
- await click(page,target.marker);
- await page.waitForFunction(id=>{const s=window.__NE__?.snapshot();return s?.script.currentSectionId===id||s?.script.completedSectionIds.includes(id);},section.id,{timeout:25000});
- const expected=section.beats.filter(beat=>beat.type==='dialogue').map(({speaker,text,delivery})=>({speaker,text,...(delivery?{delivery}:{})}));
+ if(section.trigger==='entry'&&!replay){
+  check(`${scene.runtime_id}/${section.id}: starts automatically with arrows and no action buttons`,before.script.entering&&before.script.currentSectionId===section.id&&before.interactions.length===2);
+ }else{
+  check(`${scene.runtime_id}/${section.id}: one visible labeled source action`,!!target?.label&&target.enabled);
+  await click(page,target.marker);
+ }
+ await page.waitForFunction(({id,replay})=>{
+  const script=window.__NE__?.snapshot().script;
+  return script?.currentSectionId===id||!replay&&script?.completedSectionIds.includes(id);
+ },{id:section.id,replay},{timeout:25000});
+ const expected=section.beats.filter(beat=>beat.type==='dialogue'&&(!replay||!beat.entry_only)).map(({speaker,text,delivery})=>({speaker,text,...(delivery?{delivery}:{})}));
  const speech=[],seenBeats=new Set();let until=Date.now()+65000;
  while(Date.now()<until){
   const s=await state(page);
-  if(!s.script.currentSectionId&&s.script.completedSectionIds.includes(section.id))break;
+  if(s.script.currentSectionId!==section.id&&s.script.completedSectionIds.includes(section.id))break;
   const line=s.script.currentLine;
   if(line){
    if(!seenBeats.has(s.script.currentBeatIndex)){
@@ -177,9 +186,14 @@ async function play(page,scene,section){
     const bounds=painted.bounds;
     const overflow=bounds.filter(item=>item.left<0||item.right>1672||item.top<0||item.bottom>941);
     check(`${scene.runtime_id}/${section.id} beat ${s.script.currentBeatIndex}: painted text fits ${viewport.width}x${viewport.height}`,overflow.length===0,overflow);
+    if(line.delivery==='via translator'){
+     check('Osaka translated dialogue uses the regular caption without a phone panel',
+      bounds.some(item=>item.text==='via translator')&&!bounds.some(item=>item.text==='Translation'));
+    }
     if(requested&&((section.id==='birthday'&&line.speaker==='Paul')||line.delivery==='via translator'))await capture(page,`${scene.runtime_id}-${section.id}-responsive-${speech.length}`);
     if(section.id==='birthday'&&line.speaker==='Paul')await capture(page,`party-paul-${speech.length}`);
     if(scene.runtime_id==='castle-top-rope')await capture(page,`castle-${section.id}-${speech.length}`);
+    if(section.id==='dinner')check('Friso cooks while Nur and Enrico are both standing',s.actorCount===2&&s.player.pose!=='sit'&&s.companion.pose!=='sit');
     if(section.id==='carbonara-heat')await capture(page,'turin-carbonara-reaction');
     if(section.id==='games'&&speech.length===1)await capture(page,'vonder-games-couch');
     const after=await state(page);
@@ -199,8 +213,32 @@ async function play(page,scene,section){
    const encoded=await page.evaluate(async({png,rect})=>{const image=new Image();image.src='data:image/png;base64,'+png;await image.decode();const canvas=document.createElement('canvas');canvas.width=Math.ceil(rect.w);canvas.height=Math.ceil(rect.h);canvas.getContext('2d').drawImage(image,rect.x,rect.y,rect.w,rect.h,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/png').split(',')[1];},{png:paint.held.png,rect});
    const path=`${output}/toya-icecream-${actor.id}-held-grip.png`;await fs.writeFile(path,Buffer.from(encoded,'base64'));screenshots.push(path);
   }
-  await page.waitForTimeout(100);
-  check('Finishing the ice cream restores empty-handed exploration',!final.scriptPresentation.icecream&&!(await page.evaluate(()=>window.__v2CurrentImageDraws.some(draw=>draw.assetIds.includes('icecreamHolding')))));
+  await page.waitForTimeout(3300);
+  check('The cones stay in hand after the conversation', (await state(page)).scriptPresentation.effects.icecream==='in-use');
+  await capture(page,'toya-icecream-held-after-dialogue');
+  const {player}=await state(page);
+  await click(page,{x:player.x+100,y:player.y});
+  await page.waitForFunction(()=>!window.__NE__.snapshot().scriptPresentation.icecream
+    &&!window.__v2CurrentImageDraws.some(draw=>draw.assetIds.includes('icecreamHolding')));
+  check('Actual pointer movement resumes empty-handed exploration',true);
+ }
+ if(section.id==='greet'){
+  await page.waitForTimeout(3300);
+  const seated=await state(page);
+  check('The Goblet beers stay while both characters remain seated',seated.scriptPresentation.effects.beers==='in-use'&&seated.player.pose==='sit'&&seated.companion.pose==='sit');
+  await capture(page,'modena-beers-in-use');
+  await page.keyboard.press('d');
+  await page.waitForFunction(()=>{
+   const state=window.__NE__.snapshot();
+   return state.stage==='together'&&typeof state.scriptPresentation.effects.beers==='number';
+  });
+  await page.waitForFunction(()=>{
+   const remaining=window.__NE__.snapshot().scriptPresentation.effects.beers;
+   return remaining<=1620&&remaining>=1380;
+  });
+  await capture(page,'modena-beers-released-mid-fade');
+  await page.waitForFunction(()=>window.__NE__.snapshot().scriptPresentation.effects.beers===undefined);
+  check('The Goblet beers clear after the characters finish standing',true);
  }
  if(section.id==='sushi'){
   const painted=await page.evaluate(()=>window.__v2SushiFrames);
@@ -214,12 +252,21 @@ async function play(page,scene,section){
   if(isBook)check('Reading phases draw the correct whole closed/open illustrations',painted.every(item=>{
    const expected=readingArt.frames[item.frame==='reading'?1:0].source;return JSON.stringify(item.source)===JSON.stringify([expected.x,expected.y,expected.w,expected.h]);
   }));
+  if(isBook){
+   await page.waitForTimeout(3300);
+   const seated=await state(page);
+   check('The closed book remains in hand on the bench',seated.player.pose==='sit'&&seated.scriptPresentation.effects.book==='in-use'&&seated.scriptPresentation.readingPhase==='closing');
+   await capture(page,'long-walk-book-closed-and-held');
+   await page.keyboard.press('d',{delay:150});
+   await page.waitForFunction(()=>window.__NE__.snapshot().scriptPresentation.effects.book===undefined);
+   check('Standing stows the book with its owner',true);
+  }
  }
  const ledger=final.script.directionLedger.filter(item=>item.sectionId===section.id),directions=section.beats.filter(beat=>beat.type==='direction');
  check(`${scene.runtime_id}/${section.id}: preserves all ordered stage directions`,JSON.stringify(ledger.map(item=>item.text))===JSON.stringify(directions.map(beat=>beat.text)));
  check(`${scene.runtime_id}/${section.id}: preserves existing memory IDs`,JSON.stringify(final.memories)===JSON.stringify(['future-memory']));
- sections.push({sceneId:scene.runtime_id,sectionId:section.id,availability:'played',speech,directions:ledger});
- await page.waitForTimeout(100);await capture(page,`post-${scene.runtime_id}-${section.id}`);
+ if(!replay)sections.push({sceneId:scene.runtime_id,sectionId:section.id,availability:'played',speech,directions:ledger});
+ await page.waitForTimeout(100);await capture(page,`post-${scene.runtime_id}-${section.id}${replay?'-replay':''}`);
  if(scene.runtime_id==='toya-lake'){
   const s=await state(page),k=activityContactScale('toya-lake','boat',s.player.y);
   await captureRegion(page,'toya-canoe-paddle-grips',{x:s.player.x-160*k,y:s.player.y-150*k,w:320*k,h:120*k});
@@ -229,26 +276,43 @@ async function play(page,scene,section){
    const k=activityContactScale('toya-farm','floor',actor.y);await captureRegion(page,`toya-icecream-${actor.id}-grip`,{x:actor.x-80*k,y:actor.y-135*k,w:160*k,h:120*k});
   }
   await collectDraws(page,scene.runtime_id,final.storyFlowIndex);collectedPages.delete(page);
-  await page.reload();await page.waitForFunction(()=>window.__NE__?.snapshot().scene==='toya-farm'&&window.__v2CurrentImageDraws.length>0);
+  await page.reload();await visitJourney(page,'toya-farm');
+  await page.waitForFunction(()=>window.__v2CurrentImageDraws.length>0);
   check('Reloaded legacy ice-cream observation preserves progress without held cones',(await state(page)).observations.includes('icecream')&&!(await state(page)).scriptPresentation.icecream&&!(await page.evaluate(()=>window.__v2CurrentImageDraws.some(draw=>draw.assetIds.includes('icecreamHolding')))));
   await capture(page,'toya-farm-reloaded-empty-hands');
  }
- if(final.timing){await page.keyboard.press('x');await page.waitForTimeout(120);check(`${scene.runtime_id}/${section.id}: optional activity exits freely`,!(await state(page)).timing);}
+ const sectionChoiceVisible = snapshot => snapshot.interactions.some(item => item.sequence === section.id && item.enabled);
+ if (final.timing) {
+  await page.keyboard.press('x');
+  await page.waitForFunction(() => !window.__NE__.snapshot().timing);
+  check(`${scene.runtime_id}/${section.id}: leaving an unfinished activity keeps its choice`, sectionChoiceVisible(await state(page)));
+ } else if (section.interactions.length && (section.trigger !== 'entry' || replay)) {
+  check(`${scene.runtime_id}/${section.id}: completed choice is removed`, !sectionChoiceVisible(final));
+ } else if (section.trigger === 'entry' && section.interactions.length) {
+  check(`${scene.runtime_id}/${section.id}: authored repeat is available after the opening`, sectionChoiceVisible(final));
+ }
 }
 try{
  for(const [flowIndex,step] of master.story_flow.entries()){
   if(step.type!=='scene')continue;
   if(requested&&!requested.includes(step.runtime_id))continue;
   const scene=sources.find(scene=>scene.runtime_id===step.runtime_id),page=await createPage(step.runtime_id,flowIndex);
+  const arrival=await state(page);
+  check(`${step.runtime_id}: both travel arrows are visible on arrival`,arrival.interactions.filter(item=>item.kind==='<'||item.kind==='>').length===2);
   await capture(page,`${String(flowIndex).padStart(2,'0')}-${step.runtime_id}-arrival`);
   const focused=['turin-apartment','windsor-long-walk','osaka-sushi','vonder-common','castle-top-rope'].includes(step.runtime_id);
   if(focused)await startMovie(page);
-  for(const id of step.sections)await play(page,scene,scene.sections.find(section=>section.id===id));
+  for(const id of step.sections){
+   const section=scene.sections.find(section=>section.id===id);
+   await play(page,scene,section);
+   if(section.beats.some(beat=>beat.entry_only))await play(page,scene,section,true);
+  }
+  await capture(page,`${String(flowIndex).padStart(2,'0')}-${step.runtime_id}-actions`);
   if(focused)await finishMovie(page,step.runtime_id+'-staged-story');
   await collectDraws(page,step.runtime_id,flowIndex);
   await page.close();
  }
- check('Every requested setting/source section renders in the actual browser',new Set(sections.map(item=>item.sceneId)).size===(requested?.length??17)&&sections.length===(requested?sources.filter(scene=>requested.includes(scene.runtime_id)).reduce((count,scene)=>count+scene.sections.length,0):28));
+ check('Every requested setting and source section renders in the actual browser',new Set(drawPages.map(item=>item.sceneId)).size===(requested?.length??17)&&sections.length===sources.filter(scene=>!requested||requested.includes(scene.runtime_id)).reduce((count,scene)=>count+scene.sections.length,0));
  if(!requested||requested.includes('turin-apartment'))check('Turin paints all six authored timelapse frames',JSON.stringify([...seenFrames.timelapse])===JSON.stringify([0,1,2,3,4,5]));
  if(!requested||requested.includes('windsor-long-walk'))check('Silent book paints opening, reading and closing',JSON.stringify([...seenFrames.reading])===JSON.stringify(['opening','reading','closing']));
  if(!requested||requested.includes('osaka-sushi'))check('Osaka paints all three complete coordinated sushi-steal poses',JSON.stringify([...seenFrames.sushi])===JSON.stringify([0,1,2]));

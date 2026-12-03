@@ -1,13 +1,12 @@
-/** Actual host scale inspection. Fresh pages seed test-only schema6 fixtures
- * before Game starts, so pagehide persistence cannot overwrite the next scene.
- * Render-only poses never alter story actors/rewards. Screens are labeled.
- */
+/** Actual host scale inspection. Journey opens each location and render-only
+ * poses leave the live actors and saved progress untouched. */
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {launchBrowser} from '../scripts/browser-tool.mjs';
 import {bundle} from '../scripts/build-portable.mjs';
+import {visitJourney} from './story-driver.mjs';
 
 const out=process.env.NE_SCALE_OUTPUT??'tests/results/models/scale';
 fs.mkdirSync(out,{recursive:true});
@@ -38,9 +37,9 @@ try{
     currentScene=location.id;
     page.on('pageerror',error=>errors.push(String(error)));
     page.on('response',response=>{if(response.status()>=400)errors.push(`${response.status()} ${response.url()}`);});
-    await page.addInitScript(({id})=>localStorage.setItem('ne.v06',JSON.stringify({version:6,sceneId:id,visited:[id],memories:[],scenes:{}})),{id:location.id});
     await page.goto(base+'/?review=scale');
-    await page.waitForFunction(id=>window.__NE__?.snapshot().scene===id&&!!window.__NE_SCALE_REVIEW__,location.id);
+    await visitJourney(page,location.id);
+    await page.waitForFunction(()=>!!window.__NE_SCALE_REVIEW__);
     if(scene.activity==='seated-meal'){
       const file=`${out}/${location.id}-seated-family.jpg`;
       await page.screenshot({path:file,type:'jpeg',quality:86});

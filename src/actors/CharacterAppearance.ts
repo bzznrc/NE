@@ -29,7 +29,7 @@ export const SCENE_OUTFITS: Record<string, Outfit> = {
   'vonder-common': 'everyday',
   'castle-garden': 'active',
   'castle-top-rope': 'active',
-  'tokyo-night': 'city',
+  'tokyo-night': 'everyday',
   'osaka-sushi': 'everyday',
   'toya-lake': 'water',
   'toya-farm': 'everyday',

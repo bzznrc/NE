@@ -1,7 +1,7 @@
 import type {LocationDefinition,Memory} from '../../../core/types';
 export const WIDTH=1672,HEIGHT=941;
 export const assets:Record<string,string>={
- bollardFront:'assets/modena/bollard-front.png',backdrop:'assets/modena/pomposa-backdrop.png',flowers:'assets/modena/foreground-flowers.png',terrace:'assets/modena/terrace-foreground.png',
+ bollardFront:'assets/modena/bollard-front.png',backdrop:'assets/modena/pomposa-backdrop.png',
  table:'assets/modena/table.png',chair:'assets/modena/chair.png',chairRight:'assets/modena/chair-right.png',
  nur:'assets/characters/nur.png',enrico:'assets/characters/enrico.png',
  nurPortrait:'assets/ui/nur-portrait.png',enricoPortrait:'assets/ui/enrico-portrait.png'
@@ -22,8 +22,6 @@ export const modena:LocationDefinition={
   {id:'left-chair',asset:'chair',x:827,y:622,w:77,h:115,depth:701},
   {id:'right-chair',asset:'chairRight',x:1058,y:622,w:77,h:115,depth:701},
   {id:'table',asset:'table',x:875,y:592,w:220,h:143,depth:738},
-  {id:'terrace',asset:'terrace',x:1115,y:550,w:523,h:185,depth:740},
-  {id:'flowers',asset:'flowers',x:0,y:742,w:229,h:199,depth:950}
  ],
  interactions:[
   {id:'enrico',label:'Say ciao to Enrico',position:{x:930,y:789},radius:145,hit:{x:903,y:548,w:133,h:238},action:'greet'},

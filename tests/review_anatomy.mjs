@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { launchBrowser } from '../scripts/browser-tool.mjs';
-import { finishScript } from './story-driver.mjs';
+import { finishScript, visitJourney } from './story-driver.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
 
 const portable = process.env.NE_HOST_KIND === 'portable';
@@ -16,7 +16,6 @@ const url = new URL(process.env.NE_URL ?? 'http://127.0.0.1:5173/');
 url.searchParams.set('review', '1');
 await fs.mkdir(output, { recursive: true });
 const {assets}=vm.runInNewContext(bundle('src/content/scenes.ts'));
-const {journeyStops}=vm.runInNewContext(bundle('src/content/journey.ts'));
 const assetNames = ['nur','enrico'].flatMap(who => [who, `${who}-city`, `${who}-active`]);
 async function assetFingerprints() {
   return Object.fromEntries(await Promise.all(assetNames.map(async name => [name,
@@ -42,7 +41,6 @@ const errors = [], missing = [], checks = [], captures = [];
 page.on('pageerror', error => errors.push(String(error)));
 page.on('response', response => { if (response.status() >= 400) missing.push(`${response.status()} ${response.url()}`); });
 await page.addInitScript(paths => {
-  localStorage.setItem('ne.v06', JSON.stringify({ version: 6, sceneId: 'castle-garden', visited: ['castle-garden'], memories: [], scenes: {} }));
   window.__spriteHistory = [];
   window.__spriteAssets = {};
   const clear=CanvasRenderingContext2D.prototype.clearRect;
@@ -122,7 +120,8 @@ async function atlasEvidence() {
 let fatal;
 try {
   await page.goto(url.href);
-  await page.waitForFunction(() => window.__NE__?.snapshot().scene === 'castle-garden' && !window.__NE__.snapshot().transitioning);
+  await visitJourney(page, 'castle-garden');
+  await finishScript(page);
   check('Actual expected host starts', (await page.evaluate(() => window.__NE__.version)).includes(portable ? '0.9.0' : 'phaser'));
   check('One game canvas', await page.locator('canvas').count() === 1);
   const initial = await state();
@@ -147,13 +146,7 @@ try {
   }
   await atlasEvidence();
   if (phase !== 'before') {
-    async function visit(sceneId) {
-      const index=journeyStops.findIndex(stop=>stop.sceneId===sceneId);
-      await page.keyboard.press('j'); await page.keyboard.press('Home');
-      for (let step = 0; step < index; step++) await page.keyboard.press('ArrowDown');
-      await page.keyboard.press('Enter');
-      await page.waitForFunction(id => window.__NE__.snapshot().scene === id && !window.__NE__.snapshot().transitioning, sceneId);
-    }
+    const visit = sceneId => visitJourney(page,sceneId);
     await visit('windsor-town');
     const cityStart = await state();
     check('Normal city scene selects Enrico without an identity override', cityStart.player.id === 'enrico');

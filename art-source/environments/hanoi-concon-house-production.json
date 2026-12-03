@@ -1,0 +1,17 @@
+{
+  "tool": "built-in image_gen",
+  "date": "2026-12-03",
+  "references": [
+    "User supplied exterior entrance and plant photograph",
+    "User supplied narrow alley and upper façade photograph"
+  ],
+  "source": "hanoi-concon-house.png",
+  "runtime": "assets/places/hanoi-concon-house.webp",
+  "dimensions": [
+    1672,
+    941
+  ],
+  "prompt": "Create an original LANDSCAPE 16:9 full-bleed pixel-art adventure-game background, using the two attached photos as architectural and botanical reference ONLY. Setting is the alley directly outside Concon House hotel, Hanoi, Vietnam, in the evening, recognizably based on the photos: a tall narrow set of modern pale gray/cream concrete volumes and stacked rectangular windows, wood underside and fascia, a dark green vertical-bar gate on the near left, warm glass lobby, reddish hanging tassel lantern, trailing climbing vines and thick groups of lush tropical potted plants, realistic Vietnamese narrow neighboring buildings and a few utility cables. A small simple warm sign above the doorway may read CONCON HOUSE, as a quiet real-sign detail. Bring blue-purple evening reflected light, subtle green/teal neon accents, warm amber hotel lights, quiet pink glow and wet muted stone. Lots of actual green leaves, no cyberpunk density. Park two or three ordinary unbranded Vietnamese scooters along the far left and right sides, facing along the narrow lane. Pixel game style: carefully drawn readable hard-edged pixel clusters and warm painterly palette akin to detailed 2D pixel-art narrative adventure backgrounds, compact highlights and dither texture, no photographic texture or smooth 3D rendering. Eye-level wide game camera across the narrow alley looking toward the hotel entry, architecture fills the canvas, small strip of evening sky and receding alley, place detail at the edges but avoid a fisheye or steep upward camera. CRITICAL PLAYABLE COMPOSITION: the hotel entry door is just right of center, with an unobstructed short, broad set of 3 exterior masonry steps in the lower middle/right, approximately x=820–1150 of a 1672px-wide image. One straight horizontal, clearly defined seat-height tread/front edge from x≈870 to x≈1130 at Y≈690–720 on a 941px-tall image. At least 270px clear width with timber doorway behind, where two grown adults can sit next to each other on a stair tread and their feet can reach a lower tread. Clear foreground paving below. Keep plants and scooters to sides of steps, do not hide the central horizontal tread or leg area. Close enough that the steps are an actual focal setting, with depth and warm glow on the ground, intimate bittersweet mood for a difficult private discussion. NO PEOPLE, no character shadows or silhouettes, no interface, no photo watermarks, no Google Maps controls, no captions. The game will add two existing full seated pixel sprites separately. Opaque background right to all four edges.",
+  "composition": "Three exterior stair treads with room for two independent seated sprites, a warm lobby and green gate, foliage, restrained neon and parked scooters. The runtime plate contains no people or navigation.",
+  "originalPhotosBundled": false
+}

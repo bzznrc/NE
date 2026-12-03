@@ -230,9 +230,16 @@ for runtime, source in compiler.SCRIPTED_SOURCES.items():
               all(image.getpixel(point)[3] >= 250 for point in [(400, 140), (1000, 140), (1720, 140)]))
 
 check('Rejected ambient walker assets remain absent', not list((ROOT / 'public/assets/characters').glob('citizen*')))
-check('Modena environment matches the selected complete repaired source',
+check('Retired Turin arrival art stays out of runtime while its original source is preserved',
+      (compiler.SOURCE / 'enrico-arrival.png').is_file()
+      and not list((ROOT / 'public/assets/characters').glob('enrico-arrival.*'))
+      and not any(path.name == 'enrico-arrival.png' for path in compiler.preflight_sources()))
+env_spec = importlib.util.spec_from_file_location('environment_compiler', ROOT / 'scripts/build-environments.py')
+environments = importlib.util.module_from_spec(env_spec)
+env_spec.loader.exec_module(environments)
+check('Modena environment matches the repaired plate compiled with its new paving',
       open_art(ROOT / 'public/assets/modena/pomposa-backdrop.png').convert('RGBA').tobytes()
-      == open_art(ROOT / 'art-source/environments/modena-backdrop-repaired-v1.png').convert('RGBA').tobytes())
+      == environments.modena_plate().convert('RGBA').tobytes())
 (ROOT / 'tests/results').mkdir(parents=True, exist_ok=True)
 (ROOT / 'tests/results/art-report.json').write_text(json.dumps({
     'total': len(checks), 'passed': sum(check['pass'] for check in checks),

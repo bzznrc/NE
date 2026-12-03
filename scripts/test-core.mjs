@@ -14,7 +14,17 @@ const results=[];
 function test(name,fn){try{fn();results.push({name,pass:true});console.log('PASS',name);}catch(error){results.push({name,pass:false,error:String(error)});console.error('FAIL',name,error);}}
 function tick(g,seconds){for(let i=0;i<Math.ceil(seconds*50);i++)g.tick(20);}
 function entry(g,sectionId){const section=sectionId?g.content.script.sections.find(section=>section.id===sectionId):g.content.script.sections.find(section=>!section.optional);assert.ok(section,'source section exists');const action=g.activeInteractions.find(action=>section.interactions.includes(action.id));assert.ok(action,'source section has an enabled point: '+section.id);return action;}
-function play(g,sectionId){const action=entry(g,sectionId);g.activate(action.id);finish(g);return action;}
+function play(g,sectionId){
+ const section=sectionId?g.content.script.sections.find(section=>section.id===sectionId):g.content.script.sections.find(section=>!section.optional);
+ assert.ok(section,'source section exists');
+ if(section.trigger==='entry'){
+  if(!g.scriptSectionCompleted(section.id)){
+   assert.ok(g.snapshot().script.currentSectionId,'an incomplete entry starts automatically');finish(g);
+  }
+  assert.ok(g.scriptSectionCompleted(section.id));return;
+ }
+ const action=entry(g,section.id);g.activate(action.id);finish(g);return action;
+}
 function completeTable(g){play(g,'greet');assert.ok(g.progress.scenes['modena-2019'].scriptSections.includes('greet'));if(g.state.mode!=='journey')g.openJourney();}
 const mem=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};};
 test('Starts in an explorable world as Nur, not a screenshot dialogue',()=>{const g=new Game();assert.equal(g.state.mode,'world');assert.equal(g.state.player.id,'nur');assert.equal(g.state.stage,'arrive');assert.equal(g.progress.memories.length,0);});
@@ -127,7 +137,8 @@ test('Restoring a saved player near the companion establishes free space before 
   assert.ok(Math.hypot(game.state.player.x-game.state.companion.x,game.state.player.y-game.state.companion.y)>80*actorScale(game.state.player));
   assert.ok(game.nav.walkable(game.state.companion));
  };
- checkSpace(new Game(store,true));
+ const restored=new Game(store,true);assert.equal(restored.location.id,'modena-2019');
+ restored.travel('amsterdam-apartment');tick(restored,1);checkSpace(restored);
  g.travel('tenerife-coast');tick(g,1);g.travel('amsterdam-apartment');tick(g,1);checkSpace(g);
 });
 test('Approved Modena meeting finishes while the WIP departure stays unspoken',()=>{
@@ -144,7 +155,7 @@ test('An unavailable departure does not falsely complete the meeting or create a
 test('Both Journey entry paths pause world simulation',()=>{const g=new Game();g.navigate({x:700,y:820});g.openJourney(true);const x=g.state.player.x;tick(g,4);assert.equal(g.state.player.x,x);g.closeJourney();g.openJourney();tick(g,4);assert.equal(g.state.player.x,x);g.openJourney();tick(g,.5);assert.ok(g.state.player.x>x);});
 test('A completed source section and pending departure survive a new runtime',()=>{
  const store=mem(),g=new Game(store);completeTable(g);const b=new Game(store);
- assert.equal(b.state.stage,'together');assert.ok(b.nav.walkable(b.state.player));
+ assert.equal(b.state.stage,'arrive');assert.equal(b.state.player.x,modena.spawn.x);assert.equal(b.state.player.y,modena.spawn.y);assert.ok(b.nav.walkable(b.state.player));
  assert.ok(b.progress.scenes['modena-2019'].scriptSections.includes('greet'));
  assert.ok(!b.progress.scenes['modena-2019'].scriptSections.includes('depart'));
  assert.ok(!b.activeInteractions.some(interaction=>interaction.sequence==='depart'));assert.deepEqual([...b.progress.memories],[]);
@@ -189,9 +200,11 @@ for(const c of sceneList){
   }
  });
 }
-test('Windsor uses Enrico alone; Turin switches to Nur alone',()=>{
+test('Windsor and Turin square retain their solo lead; Turin apartment has Nur and Enrico',()=>{
  const g=new Game(undefined,true);g.travel('windsor-town');tick(g,1);assert.equal(g.state.player.id,'enrico');assert.equal(g.actors.length,1);
  g.travel('turin-square');tick(g,1);assert.equal(g.state.player.id,'nur');assert.equal(g.actors.length,1);
+ g.travel('turin-apartment');tick(g,1);assert.equal(g.state.player.id,'nur');assert.equal(g.state.companion.id,'enrico');assert.equal(g.actors.length,2);
+ assert.ok(g.nav.walkable(g.state.player)&&g.nav.walkable(g.state.companion));
 });
 test('Travel fades and clears held keys rather than moving on arrival',()=>{
  const g=new Game(undefined,true);g.keyDown('d');g.travel('windsor-town');assert.equal(g.isTransitioning,true);tick(g,.2);assert.ok(g.fade>0);tick(g,1);
@@ -203,7 +216,7 @@ test('Finishing Modena leaves world play and the ordinary next arrow reaches Win
 
 test('Ordinary Journey visits do not create new collectible IDs',()=>{const g=new Game();const before=JSON.stringify(g.progress.memories);g.openJourney();g.selectJourneyScene('turin-apartment');g.visitJourneyScene();tick(g,1);assert.equal(g.location.id,'turin-apartment');assert.equal(JSON.stringify(g.progress.memories),before);});
 
-test('All17 required source timelines complete twice without awards and retain legacy IDs on reload',()=>{
+test('All 17 required timelines remain playable after reload without awards or lost legacy IDs',()=>{
  const store=mem(),legacy=['modena-evenings','windsor-independence','future-stable-picture'];
  store.setItem('ne.v06',JSON.stringify({version:6,sceneId:'modena-2019',visited:['modena-2019'],memories:legacy,
   scenes:{'modena-2019':{completedConversation:false,observations:['legacy-observation'],scriptSections:['future-stable-section']}}}));
@@ -212,6 +225,7 @@ test('All17 required source timelines complete twice without awards and retain l
   for(const stop of journeyStops){
    const scene=scenes[stop.sceneId];g.travel(stop.sceneId,stop.flowIndex);tick(g,1);
    assert.equal(g.location.id,scene.location.id);
+   assert.equal(g.flowIndex,stop.flowIndex);
    for(const section of g.content.script.sections.filter(section=>!section.optional&&g.scriptSectionAvailable(section.id)&&!['wip','tbd'].includes(section.review_status))){
     play(g,section.id);
     assert.ok(g.progress.scenes[scene.location.id].scriptSections.includes(section.id));
@@ -249,14 +263,17 @@ test('Fresh and previously visited saves both allow linear travel while legacy p
  assert.equal(ordinary.progress.scenes['castle-top-rope'],undefined);
 });
 
-test('Multi-location saves restore identity, observations and unchanged legacy picture IDs',()=>{
- const store=mem(),g=new Game(store);g.progress.memories=['windsor-independence','future-stable-picture'];g.travel('windsor-town');tick(g,1);play(g);g.travel('turin-apartment');tick(g,1);const action=play(g);g.persist();const b=new Game(store);
- assert.equal(b.location.id,'turin-apartment');assert.equal(b.state.player.id,'nur');assert.ok(b.state.observations.has(action.id));assert.equal(JSON.stringify(b.progress.memories),JSON.stringify(['windsor-independence','future-stable-picture']));
+test('Multi-location saves restore identity, entry completion, observations and unchanged legacy picture IDs',()=>{
+ const store=mem(),g=new Game(store);g.progress.memories=['windsor-independence','future-stable-picture'];g.travel('windsor-town');tick(g,1);play(g);
+ g.travel('turin-apartment');tick(g,1);finish(g);const action=play(g,'carbonara-heat');g.persist();const b=new Game(store);
+ assert.equal(b.location.id,'modena-2019');b.openJourney();b.selectJourneyScene('turin-apartment');b.visitJourneyScene();tick(b,1);
+ assert.equal(b.location.id,'turin-apartment');assert.equal(b.state.player.id,'nur');assert.equal(b.state.companion.id,'enrico');assert.equal(b.actors.length,2);
+ assert.ok(b.progress.scenes['turin-apartment'].scriptSections.includes('news'));assert.ok(b.state.observations.has(action.id));assert.equal(JSON.stringify(b.progress.memories),JSON.stringify(['windsor-independence','future-stable-picture']));
 });
 
 test('Legacy v0.4/v0.5 progress migrates without losing the Modena memory',()=>{
  const store=mem();store.setItem('no-expiration-date.v04',JSON.stringify({version:4,sceneId:'modena-2019',completedConversation:true,memories:['modena-evenings'],observations:['board']}));
- const g=new Game(store);assert.equal(g.progress.version,6);assert.equal(g.state.stage,'together');assert.deepEqual([...g.progress.memories],['modena-evenings']);assert.ok(g.state.observations.has('board'));
+ const g=new Game(store);assert.equal(g.progress.version,6);assert.equal(g.state.stage,'arrive');assert.deepEqual([...g.progress.memories],['modena-evenings']);assert.ok(g.state.observations.has('board'));
 });
 test('Unknown travel target has no effect',()=>{const g=new Game();g.travel('unknown');assert.equal(g.location.id,'modena-2019');assert.equal(g.isTransitioning,false);});
 test('Turin fountains and apartment furniture are out of bounds',()=>{
@@ -284,5 +301,53 @@ test('Read-only diagnostics cannot change V2 staging, route data or interlude so
  const call=g.snapshot();assert.equal(g.line.text,'Enrico...');call.interlude.line.text='changed';
  assert.equal(g.line.text,'Enrico...');
 });
+test('Cached pagehide pauses a live shared session; pageshow restores input and painting without duplicate listeners',()=>{
+ const target=()=>{const listeners=new Map();return {listeners,
+  addEventListener(name,fn){if(!listeners.has(name))listeners.set(name,new Set());listeners.get(name).add(fn);},
+  removeEventListener(name,fn){listeners.get(name)?.delete(fn);},
+  emit(name,event){for(const fn of [...listeners.get(name)??[]])fn(event);},
+  count(name){return listeners.get(name)?.size??0;}};};
+ const store=mem(),win=Object.assign(target(),{location:{search:''},localStorage:store});
+ const nodes=new Map(),doc=Object.assign(target(),{hidden:false,getElementById(id){if(!nodes.has(id))nodes.set(id,{});return nodes.get(id);}});
+ const surface=Object.assign(target(),{width:1672,height:941,style:{},setAttribute(){},focus(){}});
+ const gradient={addColorStop(){}};
+ const context=new Proxy({canvas:surface,measureText:text=>({width:String(text).length*12}),
+  createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
+  {get:(object,key)=>key in object?object[key]:()=>{}});
+ surface.getContext=()=>context;
+ let now=0;
+ const sandbox={window:win,document:doc,performance:{now:()=>now},location:win.location,
+  innerWidth:1672,innerHeight:941,URLSearchParams,console};
+ const {createSession}=vm.runInNewContext(bundle('src/platform/shared.ts'),sandbox);
+ const {assets:paths}=vm.runInNewContext(bundle('src/content/scenes.ts'));
+ const images=Object.fromEntries(Object.keys(paths).map(id=>[id,{width:2112,height:512}]));
+ const session=createSession(surface,images),game=session.game,diagnostics=win.__NE__;
+ now=20;assert.equal(session.update(20,now),true);
+ const listenerCount=win.count('keydown');assert.equal(listenerCount,1);
+ for(let cycle=0;cycle<3;cycle++){
+  game.keyDown('d');now+=20;session.update(20,now);const x=game.state.player.x,elapsed=game.state.elapsed;
+  win.emit('pagehide',{persisted:true});now+=10000;
+  assert.equal(session.update(10000,now),false);assert.equal(game.state.elapsed,elapsed);assert.equal(game.state.player.x,x);
+  assert.equal(win.__NE__,diagnostics);assert.equal(win.count('keydown'),listenerCount,'cached session keeps its handlers');
+  win.emit('pageshow',{persisted:true});now+=20;assert.equal(session.update(20,now),true);
+  assert.equal(game.state.player.x,x,'old held movement is released');
+  game.keyDown('d');now+=20;session.update(20,now);game.keyUp('d');assert.ok(game.state.player.x>x);
+  assert.equal(win.count('keydown'),listenerCount);assert.equal(win.count('pagehide'),1);assert.equal(win.count('pageshow'),1);
+ }
+ game.progress.memories.push('local-unflushed-memory');
+ const external=JSON.parse(store.getItem('ne.v06'));external.sceneId='tenerife-coast';external.storyFlowIndex=15;
+ external.memories=['external-memory'];store.setItem('ne.v06',JSON.stringify(external));
+ win.emit('storage',{key:'ne.v06',newValue:JSON.stringify(external)});
+ const merged=JSON.parse(store.getItem('ne.v06'));
+ assert.deepEqual(merged.memories,['external-memory','local-unflushed-memory']);
+ assert.equal(merged.sceneId,'tenerife-coast');assert.equal(merged.storyFlowIndex,15);
+ assert.ok(game.progress.memories.includes('external-memory'));assert.equal(game.location.id,'modena-2019');
+ const stable=store.getItem('ne.v06');win.emit('storage',{key:'ne.v06',newValue:stable});assert.equal(store.getItem('ne.v06'),stable);
+ win.emit('storage',{key:'ne.v06',newValue:null});win.emit('storage',{key:'unrelated',newValue:'{}'});assert.equal(store.getItem('ne.v06'),stable);
+ win.emit('pagehide',{persisted:false});assert.equal(win.__NE__,undefined);assert.equal(win.count('keydown'),0);
+ assert.equal(win.count('pagehide'),0);assert.equal(win.count('pageshow'),0);assert.equal(win.count('storage'),0);assert.equal(doc.count('visibilitychange'),0);
+ assert.equal(session.update(20,now+20),false);
+});
+
 fs.mkdirSync('tests/results',{recursive:true});fs.writeFileSync('tests/results/core-report.json',JSON.stringify({total:results.length,passed:results.filter(x=>x.pass).length,results},null,2));
 if(results.some(x=>!x.pass))process.exitCode=1;

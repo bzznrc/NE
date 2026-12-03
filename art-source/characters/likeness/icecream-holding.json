@@ -1,13 +1,23 @@
 {
-  "source": "icecream-holding.png",
+  "source": "icecream-holding-pixel-v2.png",
   "output": "icecream-holding.png",
   "sourceScale": 0.5,
-  "standingEquivalentSourceHeight": 928,
-  "runtimeReferenceHeight": 464,
   "runtimeCell": [200, 512],
   "frames": [
-    {"id": "nur", "crop": [320, 0, 720, 1024], "floorPin": [550, 1009]},
-    {"id": "enrico", "crop": [768, 0, 1168, 1024], "floorPin": [976, 1009]}
+    {"id": "nur", "crop": [320, 0, 720, 1024], "floorPin": [545, 998]},
+    {"id": "enrico", "crop": [768, 0, 1168, 1024], "floorPin": [979, 998]}
   ],
-  "method": "Two complete static figures, cone and curled fingers included. One common scale and baseline; transient V2 direction only, no walking variants."
+  "shirtPatches": {
+    "top": 174,
+    "height": 88,
+    "parts": [
+      {"sample": [131, 214], "outline": [[110, 178], [119, 177], [124, 184], [126, 191], [130, 195], [132, 200], [131, 207], [128, 211], [128, 216], [122, 218], [99, 218], [96, 214], [95, 205], [94, 201], [97, 193], [103, 187]]},
+      {"sample": [104, 250], "outline": [[106, 245], [119, 244], [122, 247], [121, 253], [116, 257], [106, 257], [104, 252]]},
+      {"sample": [335, 204], "outline": [[306, 176], [316, 175], [324, 179], [327, 187], [327, 191], [332, 194], [334, 200], [333, 207], [328, 210], [328, 216], [320, 217], [301, 217], [296, 215], [294, 209], [289, 204], [289, 198], [294, 191], [300, 185]]},
+      {"sample": [315, 260], "outline": [[308, 176], [311, 176], [313, 185], [313, 198], [315, 217], [312, 217], [311, 199], [311, 185]]},
+      {"sample": [293, 257], "outline": [[300, 245], [305, 245], [312, 245], [319, 244], [323, 247], [321, 254], [316, 261], [307, 261], [303, 258]]},
+      {"sample": [315, 260], "outline": [[314, 245], [317, 244], [320, 258], [319, 261], [316, 261]]}
+    ]
+  },
+  "method": "Two complete flat pixel figures with integral cones. Common raster density and floor baseline; whole poses match each character's normal standing height in the scene."
 }

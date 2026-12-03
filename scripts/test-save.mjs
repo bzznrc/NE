@@ -95,7 +95,7 @@ test('Optional activity Best records round trip without changing schema or story
   const value={...save(),activityBests:{climb:40000,canoe:1200,surf:0,windsurf:7300}};
   const map=new Map(),storage={getItem:key=>map.get(key)??null,setItem:(key,data)=>map.set(key,data)};
   const store=new SaveStore(storage);assert.equal(store.save(value),true);
-  assert.deepEqual(JSON.parse(JSON.stringify(store.load())),value);
+  assert.deepEqual(plain(store.load()),plain(value));
   assert.equal(store.load().version,6);
 });
 
@@ -269,13 +269,17 @@ test('A failed ordinary save preserves the last canonical value and all legacy b
   assert.deepEqual(plain(store.load()), save());
 });
 
-test('After migration, canonical saves stay authoritative across later loads and writes', () => {
+test('After migration, canonical progress accumulates across writes without rereading legacy backups', () => {
   const legacyRaw = JSON.stringify(completeSave());
   const storage = memoryStorage([[LEGACY_SCHEMA6_KEY, legacyRaw]]);
   const store = new SaveStore(storage);
   store.load();
   assert.equal(store.save(save()), true);
-  assert.deepEqual(plain(new SaveStore(storage).load()), save());
+  const result=plain(new SaveStore(storage).load());
+  assert.equal(result.sceneId,save().sceneId);
+  for(const id of completeSave().memories)assert.ok(result.memories.includes(id));
+  assert.ok(result.memories.includes('future-stable-memory'));
+  assert.equal(result.activityBests.climb,41000);
   assert.equal(storage.data.get(LEGACY_SCHEMA6_KEY), legacyRaw);
   assert.equal(storage.writes.every(key => key === SAVE_KEY), true);
   assert.deepEqual(storage.removals, []);
@@ -291,6 +295,88 @@ test('V2 route, interlude and platformer records are additive schema6 data', () 
     assert.deepEqual([...recovered.memories], data.memories); assert.deepEqual([...recovered.visited], data.visited);
   }
 });
+test('Interleaved writers retain both sets of stable IDs, completed sections and maximum records',()=>{
+  const storage=memoryStorage([[SAVE_KEY,JSON.stringify(save())]]),a=new SaveStore(storage),b=new SaveStore(storage);
+  const one=a.load(),two=b.load();
+  one.memories.push('future-a');one.visited.push('unknown-a');one.completedInterludes=['interlude-a'];
+  one.scenes['tenerife-coast'].scriptSections=['section-a'];one.scenes['tenerife-coast'].observations.push('observation-a');
+  one.scenes['tenerife-coast'].completedActions=['activity:surf'];
+  one.activityBests={surf:7000,climb:300};a.save(one);
+  two.memories.push('future-b');two.visited.push('unknown-b');two.completedInterludes=['interlude-b'];
+  two.scenes['tenerife-coast'].completedConversation=false;two.scenes['tenerife-coast'].scriptSections=['section-b'];
+  two.scenes['tenerife-coast'].completedActions=['activity:windsurf'];
+  two.scenes['tenerife-coast'].observations.push('observation-b');two.activityBests={surf:100,climb:800};b.save(two);
+  const merged=a.load();
+  for(const id of ['future-a','future-b'])assert.ok(merged.memories.includes(id));
+  for(const id of ['unknown-a','unknown-b'])assert.ok(merged.visited.includes(id));
+  assert.deepEqual(plain(merged.completedInterludes),['interlude-a','interlude-b']);
+  assert.deepEqual(plain(merged.scenes['tenerife-coast'].scriptSections),['section-a','section-b']);
+  assert.deepEqual(plain(merged.scenes['tenerife-coast'].completedActions),['activity:surf','activity:windsurf']);
+  assert.deepEqual(plain(merged.scenes['tenerife-coast'].observations),['boards','observation-a','observation-b']);
+  assert.equal(merged.scenes['tenerife-coast'].completedConversation,true);
+  assert.deepEqual(plain(merged.activityBests),{surf:7000,climb:800});
+  assert.ok(two.memories.includes('future-a'),'the writer also imports the merged progress');
+});
+
+test('A stale scene save cannot replace checkpoints in a different scene',()=>{
+  const value=save();value.scenes['amsterdam-apartment']={completedConversation:false,observations:[],player:{x:700,y:800}};
+  const storage=memoryStorage([[SAVE_KEY,JSON.stringify(value)]]),a=new SaveStore(storage),b=new SaveStore(storage);
+  const one=a.load(),two=b.load();one.sceneId='amsterdam-apartment';one.storyFlowIndex=18;
+  one.scenes['amsterdam-apartment'].player={x:1000,y:800};a.save(one);
+  two.scenes['tenerife-coast'].player={x:640,y:830};b.save(two);
+  const result=b.load();assert.deepEqual(plain(result.scenes['amsterdam-apartment'].player),{x:1000,y:800});
+  assert.deepEqual(plain(result.scenes['tenerife-coast'].player),{x:640,y:830});
+});
+
+test('A stale page-close save merges progress while retaining the latest place, visit and positions',()=>{
+  const storage=memoryStorage([[SAVE_KEY,JSON.stringify(save())]]),a=new SaveStore(storage),b=new SaveStore(storage);
+  const one=a.load(),two=b.load();one.sceneId='vonder-apartment';one.storyFlowIndex=14;
+  one.scenes['vonder-apartment']={completedConversation:false,observations:[],player:{x:420,y:850}};a.save(one);
+  two.memories.push('closed-tab-memory');two.scenes['tenerife-coast'].player={x:900,y:830};
+  b.save(two,{preservePlace:true});b.save(two,{preservePlace:true});
+  const result=a.load();assert.equal(result.sceneId,'vonder-apartment');assert.equal(result.storyFlowIndex,14);
+  assert.deepEqual(plain(result.scenes['vonder-apartment'].player),{x:420,y:850});
+  assert.deepEqual(plain(result.scenes['tenerife-coast'].player),save().scenes['tenerife-coast'].player);
+  assert.ok(result.memories.includes('closed-tab-memory'));
+});
+
+test('A later denied canonical read prevents every write, including recovered legacy sessions',()=>{
+  const storage=memoryStorage([[SAVE_KEY,JSON.stringify(completeSave())],[LEGACY_SCHEMA6_KEY,JSON.stringify(save())]]);
+  const original=storage.data.get(SAVE_KEY),getItem=storage.getItem;
+  storage.getItem=key=>{if(key===SAVE_KEY)throw Error('read denied');return getItem(key);};
+  const store=new SaveStore(storage),recovered=store.load();recovered.memories.push('session-only');
+  assert.equal(store.save(recovered),false);assert.equal(storage.data.get(SAVE_KEY),original);assert.equal(storage.writes.length,0);
+});
+
+test('Repeating an already converged merge emits no new storage write',()=>{
+  const storage=memoryStorage([[SAVE_KEY,JSON.stringify(save())]]),store=new SaveStore(storage),value=store.load();
+  assert.equal(store.save(value,{preservePlace:true}),true);assert.equal(storage.writes.length,0);
+  value.memories.push('new-stable-id');assert.equal(store.save(value,{preservePlace:true}),true);assert.equal(storage.writes.length,1);
+  for(let i=0;i<4;i++)assert.equal(store.save(value,{preservePlace:true}),true);
+  assert.equal(storage.writes.length,1);
+});
+
+test('Every launch restores the original Modena arrival and choices without erasing saves',()=>{
+  for(const review of [false,true]){
+    const data=completeSave();data.storyFlowIndex=18;data.completedInterludes=['uniqlo-call'];
+    data.scenes['modena-2019'].player={x:1100,y:800};
+    const raw=JSON.stringify(data),storage=memoryStorage([[SAVE_KEY,raw]]),game=new Game(storage,review);
+    assert.equal(game.location.id,'modena-2019');assert.equal(game.flowIndex,0);assert.equal(game.state.stage,'arrive');
+    assert.deepEqual({x:game.state.player.x,y:game.state.player.y},{x:340,y:850});
+    assert.deepEqual({x:game.state.companion.x,y:game.state.companion.y},{x:966,y:786});
+    assert.equal(game.state.player.pose,'idle');assert.equal(game.interlude,null);
+    assert.equal(storage.data.get(SAVE_KEY),raw,'startup alone does not rewrite the saved place');
+    assert.ok(game.activeInteractions.some(action=>action.id==='enrico'),'the original greeting appears at the fresh arrival');
+    assert.ok(game.progress.scenes['modena-2019'].scriptSections.includes('greet'));
+    game.persist(true);assert.equal(JSON.parse(storage.data.get(SAVE_KEY)).sceneId,'amsterdam-apartment');
+    game.replayScene();for(let i=0;i<50;i++)game.tick(20);
+    assert.ok(game.activeInteractions.some(action=>action.id==='enrico'),'the replay restores the original greeting');
+    game.openJourney();game.selectJourneyScene('amsterdam-apartment');game.visitJourneyScene();
+    for(let i=0;i<50;i++)game.tick(20);
+    assert.equal(game.location.id,'amsterdam-apartment');assert.deepEqual(plain(game.progress.activityBests),data.activityBests);
+  }
+});
+
 fs.mkdirSync('tests/results', { recursive: true });
 fs.writeFileSync('tests/results/save-report.json', JSON.stringify({ total: checks.length, passed: checks.filter(x => x.pass).length, checks }, null, 2));
 if (checks.some(x => !x.pass)) process.exitCode = 1;

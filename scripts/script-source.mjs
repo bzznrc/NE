@@ -45,7 +45,7 @@ export function parseMasterScript(source, filename = 'story-script-v2.yaml') {
         if (ending.dialogue !== undefined) requireValue(object(ending.dialogue) && text(ending.dialogue.speaker)
           && text(ending.dialogue.text), scenePath, 'invalid activity completion dialogue');
       }
-      requireValue(Array.isArray(scene.sections) && scene.sections.length > 0, scenePath, 'expected sections');
+      requireValue(Array.isArray(scene.sections), scenePath, 'expected sections');
       const sectionIds = new Set();
       for (const section of scene.sections) {
         const sectionPath = `${scenePath} / ${section?.id ?? section?.title ?? 'section'}`;
@@ -55,7 +55,11 @@ export function parseMasterScript(source, filename = 'story-script-v2.yaml') {
           && ['approved', 'provisional', 'wip', 'tbd'].includes(section.gameplay.status) && text(section.gameplay.kind), sectionPath, 'invalid gameplay brief');
         requireValue(text(section.id) && !sectionIds.has(section.id), sectionPath, 'missing or duplicate section ID');
         sectionIds.add(section.id);
-        requireValue(Array.isArray(section.interactions) && section.interactions.length === 1 && section.interactions.every(text), sectionPath, 'expected exactly one interaction ID');
+        requireValue(section.trigger === undefined || section.trigger === 'entry', sectionPath, 'invalid section trigger');
+        const allowsUnboundSection = section.trigger === 'entry' || section.review_status === 'tbd';
+        requireValue(Array.isArray(section.interactions) && section.interactions.every(text)
+          && (allowsUnboundSection ? section.interactions.length <= 1 : section.interactions.length === 1), sectionPath,
+          'expected one action, an automatic entry or an unbound TBD direction');
         requireValue(Array.isArray(section.memory_ids) && section.memory_ids.length === 0, sectionPath, 'picture collection rewards are retired; expected an empty memory_ids array');
         requireValue(Array.isArray(section.beats) && section.beats.length > 0, sectionPath, 'expected ordered beats');
         if (['wip', 'tbd'].includes(section.review_status)) requireValue(section.beats.every(beat => beat.type === 'direction'), sectionPath, 'WIP/TBD sections cannot supply unapproved speech');
@@ -63,6 +67,8 @@ export function parseMasterScript(source, filename = 'story-script-v2.yaml') {
           const beatPath = `${sectionPath} / beat ${index + 1}`;
           requireValue(object(beat) && ['dialogue', 'direction'].includes(beat.type) && text(beat.text), beatPath, 'invalid beat');
           if (beat.type === 'dialogue') requireValue(text(beat.speaker), beatPath, 'dialogue needs its exact speaker');
+          if (beat.entry_only !== undefined) requireValue(beat.entry_only === true && beat.type === 'dialogue'
+            && section.trigger === 'entry' && section.interactions.length === 1, beatPath, 'entry-only dialogue needs a replayable entry section');
           if (beat.delivery !== undefined) requireValue(text(beat.delivery), beatPath, 'invalid delivery note');
           if (beat.optional !== undefined) requireValue(typeof beat.optional === 'boolean', beatPath, 'invalid optional flag');
           if (beat.action !== undefined) requireValue(beat.type === 'direction' && text(beat.action), beatPath, 'action must be a direction action ID');
@@ -100,7 +106,7 @@ export function parseMasterScript(source, filename = 'story-script-v2.yaml') {
       continue;
     }
     const scene = scenes.find(scene => scene.runtime_id === step.runtime_id);
-    requireValue(!!scene && Array.isArray(step.sections) && step.sections.length > 0, filename, 'unknown story_flow setting or missing sections');
+    requireValue(!!scene && Array.isArray(step.sections) && (step.sections.length > 0 || scene.sections.length === 0), filename, 'unknown story_flow setting or missing sections');
     covered.add(step.runtime_id);
     for (const id of step.sections) requireValue(scene.sections.some(section => section.id === id), filename, `unknown story_flow section ${step.runtime_id}/${id}`);
   }

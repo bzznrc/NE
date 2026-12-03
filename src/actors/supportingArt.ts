@@ -48,7 +48,6 @@ export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>
 export const supportingArtAssets: Record<string, string> = {
   enricoBelay: 'assets/characters/enrico-belay.png',
   enricoTimelapse: 'assets/characters/enrico-timelapse.png',
-  arrivalEnrico: 'assets/characters/enrico-arrival.png',
   supportingYingruo: 'assets/characters/supporting-yingruo.png',
   supportingNamrata: 'assets/characters/supporting-namrata.png',
   supportingFriso: 'assets/characters/supporting-friso.png',

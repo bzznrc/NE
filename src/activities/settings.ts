@@ -3,12 +3,15 @@ import type { Navigation } from '../systems/Navigation';
 
 export interface ActivitySettings { kind: ActivityKind; title: string; instruction: string }
 
+/** One useful wave shoulder, shared by the catch rule and its painted width. */
+export const surfWave = { positionScale: 260, catchRadius: 42 / 260 } as const;
+
 /** Controls describe the actual simulation. Story wording stays in the V2 YAML. */
 export const activitySettings: Record<ActivityKind, ActivitySettings> = {
   platformer: { kind: 'platformer', title: 'Together to the exit',
     instruction: 'Nur: A/D + W to jump. Enrico: ←/→ + ↑ to jump. Jump on one another; reach the switch to raise the lift. Both reach the exit.' },
   climb: { kind: 'climb', title: 'Nur / on the wall',
-    instruction: '1 / 2: hands · 3 / 4: feet. Arrows move the selected limb to a hold. Space releases / regrips. Keep three points of support; Enrico belays.' },
+    instruction: '1 / 2: hands · 3 / 4: feet. Arrows or click: reach. Space: release / grip. Keep three limbs on holds; bare wall slips. Enrico belays.' },
   canoe: { kind: 'canoe', title: 'A shared paddle',
     instruction: 'Enrico: A · Nur: L. Alternate A → L to build speed. Two presses in a row wobble; three capsize. Release between strokes.' },
   surf: { kind: 'surf', title: 'Nur / finding the wave',

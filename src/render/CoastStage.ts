@@ -3,7 +3,7 @@ import type {Game} from '../core/Game';
 import {activityContactScale} from '../content/scaleProfiles';
 import {ACTIVITY_POSES,CHARACTERS,windBoomContacts} from '../actors/CharacterAppearance';
 import {interfaceTokens} from '../ui/tokens';
-import {routePoint} from '../activities/settings';
+import {routePoint,surfWave} from '../activities/settings';
 
 /** Small layered sea vignette. Both body poses are rigid isolated artwork;
  * sail, shadows, wakes and interaction UI are independent draw operations. */
@@ -25,15 +25,16 @@ export class CoastStage {
    const s=state.surf,contact=a.surf;
    // The bright shoulder is the actual useful part of this wave. It changes
    // with the simulation target, so moving along it has a visible purpose.
-   const targetX=contact.x+(s.wave-s.position)*260;
+   const targetX=contact.x+(s.wave-s.position)*surfWave.positionScale;
+   const halfWidth=surfWave.catchRadius*surfWave.positionScale;
    c.save();c.lineCap='round';
    c.strokeStyle='rgba(136,210,210,.48)';c.lineWidth=16;
    c.beginPath();c.moveTo(950,contact.y+19);c.bezierCurveTo(1080,contact.y-24,1350,contact.y+39,1510,contact.y-2);c.stroke();
    c.strokeStyle='rgba(245,253,245,.87)';c.lineWidth=3;
-   c.beginPath();c.moveTo(targetX-42,contact.y+7);c.quadraticCurveTo(targetX,contact.y-3,targetX+42,contact.y+11);c.stroke();
+   c.beginPath();c.moveTo(targetX-halfWidth,contact.y+7);c.quadraticCurveTo(targetX,contact.y-3,targetX+halfWidth,contact.y+11);c.stroke();
    for(let i=0;i<8;i++){
     c.fillStyle=`rgba(244,254,250,${.35+(i%3)*.1})`;
-    const x=targetX-42+i*12+Math.sin(phase*2+i)*3;
+    const x=targetX-halfWidth+i*halfWidth*2/7+Math.sin(phase*2+i)*3;
     c.fillRect(x,contact.y+15+Math.sin(i+phase)*3,3,2);
    }
    c.restore();

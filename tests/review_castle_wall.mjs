@@ -4,8 +4,9 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { launchBrowser } from '../scripts/browser-tool.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
+import { finishScript } from './story-driver.mjs';
 
-const output=process.env.NE_CASTLE_WALL_OUTPUT??'tests/results/castle-cleanup-2026-12-02/developer';
+const output=process.env.NE_CASTLE_WALL_OUTPUT??'tests/results/castle-route-2026-12-02/developer';
 const url=process.env.NE_URL??'http://127.0.0.1:5173/';
 const {assets}=vm.runInNewContext(bundle('src/content/scenes.ts'));
 await fs.mkdir(output,{recursive:true});
@@ -36,13 +37,18 @@ async function capture(name){
 }
 try{
   await page.goto(url);await page.waitForFunction(()=>window.__NE__?.snapshot().scene==='castle-top-rope',{},{timeout:60000});
+  await page.waitForTimeout(100);await finishScript(page);
   const hall=await capture('castle-room');assert.equal(hall.draws.length,1);assert.deepEqual(hall.draws[0].args,[0,0,1672,941]);
-  await page.keyboard.press('t');await page.waitForFunction(()=>window.__NE__.snapshot().timing?.kind==='climb');
+  const marker=hall.snapshot.interactions.find(item=>item.id==='climb'&&item.enabled);
+  assert.ok(marker,'the authored central wall marker starts climbing');
+  await page.mouse.click(marker.marker.x,marker.marker.y);
+  await page.waitForFunction(()=>window.__NE__.snapshot().timing?.kind==='climb');
   // Let the authored camera transition finish before comparing its crop.
   await page.waitForTimeout(700);const zoom=await capture('castle-zoom');
   assert.equal(zoom.draws.length,1);assert.deepEqual(zoom.draws[0].args,[411,330,880,495,411,330,880,495]);
   assert.equal(zoom.draws[0].width,1672);assert.equal(zoom.draws[0].height,941);
-  assert.equal(zoom.snapshot.timing.climb.holds.length,36);
+  assert.equal(zoom.snapshot.timing.climb.holds.length,16);
+  assert.equal(new Set(zoom.snapshot.timing.climb.holds.map(hold=>hold.y)).size,16);
   await page.keyboard.press('Enter');await page.keyboard.press('ArrowUp');await page.waitForTimeout(200);await capture('castle-reach');
   await page.waitForFunction(()=>!window.__NE__.snapshot().timing.climb.motion);
   await page.keyboard.press('x');await page.waitForFunction(()=>!window.__NE__.snapshot().timing);await page.waitForTimeout(700);
@@ -50,5 +56,5 @@ try{
   assert.equal(returned.draws.length,1);assert.deepEqual(returned.draws[0].args,[0,0,1672,941]);
   assert.deepEqual(errors,[]);
   await fs.writeFile(`${output}/report.json`,JSON.stringify({passed:true,url,asset:assets.castleHall,errors,captures},null,2));
-  console.log('PASS shared Castle master, exact crop,36interactive holds, reach,room return');
+  console.log('PASS shared Castle master, exact crop,16irregular colored holds, reach,room return');
 }finally{await browser.close();}

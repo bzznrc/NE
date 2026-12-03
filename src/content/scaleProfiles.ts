@@ -40,9 +40,9 @@ export const scaleProfiles: Record<string, SceneCalibration> = {
     reference: 'Foreground planters stand about100px above the paving near875; an adult should clearly exceed twice that height. Use shop entrances and planters, never the stadium arch.',
   },
   'vonder-apartment': {
-    far: { feetY: 665, adultHeight: 335, x: 546, label: 'kitchen floor' },
-    near: { feetY: 905, adultHeight: 440, x: 535, label: 'front floor' },
-    reference: 'The kitchen counter is roughly160px high at floor635; the blue sofa rises around280px at floor790. The old340px middle adult looked too small beside that furniture.',
+    far: { feetY: 665, adultHeight: 300, x: 546, label: 'kitchen floor' },
+    near: { feetY: 905, adultHeight: 390, x: 535, label: 'front floor' },
+    reference: 'The kitchen counter is roughly 170px high near floor 640. The floor projection puts nearby standing actors at about twice that height and seated hips on the blue cushions.',
   },
   'vonder-common': {
     far: { feetY: 650, adultHeight: 220, x: 602, label: 'rear doorway' },
@@ -64,9 +64,13 @@ export const scaleProfiles: Record<string, SceneCalibration> = {
     } },
   },
   'tokyo-night': {
-    far: { feetY: 595, adultHeight: 155, x: 782, label: 'rear clear lane' },
-    near: { feetY: 900, adultHeight: 330, x: 765, label: 'front stools' },
-    reference: 'The near bar stools rise about180px from floor860. An adult should be almost twice that height, rather than the old239px near limit. Painted visitors at feet480 remain distant.',
+    far: { feetY: 708, adultHeight: 210, x: 1014, label: 'hotel doorway' },
+    near: { feetY: 900, adultHeight: 280, x: 1014, label: 'alley paving' },
+    reference: 'The hotel entrance establishes scale at the top landing. The seated actors use their own step contact at the shallower doorway depth.',
+    planes: { chair: {
+      far: { feetY: 756, adultHeight: 239 }, near: { feetY: 835, adultHeight: 239 },
+      reference: 'Hips rest on the top step near Y726 and the seated soles meet the lowest tread near Y795.',
+    } },
   },
   'osaka-sushi': {
     far: { feetY: 700, adultHeight: 270, x: 650, label: 'table-side adult' },

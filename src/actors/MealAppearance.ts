@@ -3,9 +3,10 @@ import { activityContactScale } from '../content/scaleProfiles';
 import { definePoseSheet } from './supportingArt';
 import type { RawFrame } from './supportingArt';
 import type { SupportingArt, SupportingFrame } from './SupportingCharacters';
+import { effectOpacity } from '../systems/SceneEffects';
 
 type MealActor = 'nur' | 'enrico' | 'yugo' | 'family';
-type Presentation = Pick<ScriptPresentation, 'meal' | 'phone' | 'sushiSteal'>;
+type Presentation = Pick<ScriptPresentation, 'meal' | 'effects' | 'sushiSteal'>;
 
 function frames(columns: number, pelvis: readonly (readonly [number, number])[],
   tool?: { column: number; point: readonly [number, number] },
@@ -43,9 +44,11 @@ export const MEAL_SEATS: Record<MealActor, Point & { adultHeight: number }> = {
   // Nur sits beside Natsumi so the authored phone pass is a short shared-table
   // gesture, rather than an object travelling across the other two adults.
   nur: { x: 1136, y: 630, adultHeight: 208 },
-  enrico: { x: 968, y: 605, adultHeight: 222 },
-  yugo: { x: 784, y: 605, adultHeight: 222 },
-  family: { x: 1370, y: 662, adultHeight: 208 },
+  // Whole-pose registrations put relaxed hands at the real wood edge. The
+  // family uses the lower high-chair tray contact, independently of that edge.
+  enrico: { x: 968, y: 625, adultHeight: 222 },
+  yugo: { x: 784, y: 617, adultHeight: 222 },
+  family: { x: 1356, y: 682, adultHeight: 208 },
 };
 
 function scale(who: MealActor): number {
@@ -57,6 +60,29 @@ function pin(who: MealActor, frame: SupportingFrame, name: 'pelvis' | 'tool'): P
   const origin = frame.pins.pelvis!, local = frame.pins[name] ?? origin;
   const seat = MEAL_SEATS[who], size = scale(who);
   return { x: seat.x + (local.x - origin.x) * size, y: seat.y + (local.y - origin.y) * size };
+}
+
+/** Furniture occlusion leaves the complete drawing's plate and reaching hand
+ * on top of the table. These are source-space clearances, not extra body draws. */
+export function mealTableClearances(presentation: Presentation): Point[][] {
+  if (!stealing(presentation)) return [];
+  const index = mealFrame('family', presentation), frame = stealArt.frames[index];
+  const unit = frame.width / frame.source.w, origin = frame.pins.pelvis!;
+  const seat = MEAL_SEATS.family, size = scale('family');
+  const project = ([x, y]: readonly number[]): Point => ({
+    x: seat.x + ((x + index * 724 - frame.source.x) * unit - origin.x) * size,
+    y: seat.y + (y * unit - origin.y) * size,
+  });
+  // The small plate belongs to the coordinated mother/child source. Its oval
+  // boundary keeps the mother's blouse behind the table in all three poses.
+  const plate = [[173, 639], [181, 626], [211, 616], [218, 607], [255, 602],
+    [288, 614], [322, 623], [339, 638], [323, 652], [287, 663], [222, 664], [188, 652]];
+  const clearances = [plate];
+  if (index === 1) clearances.push([
+    [188, 574], [208, 552], [252, 535], [309, 532], [357, 514], [392, 490],
+    [432, 505], [444, 549], [406, 561], [355, 576], [299, 598], [255, 607], [214, 598],
+  ]);
+  return clearances.map(polygon => polygon.map(project));
 }
 
 /** Exactly one phone: held in a complete pose at either end, one independent
@@ -78,10 +104,10 @@ export function mealPhone(presentation: Presentation) {
   const lift = ease((transfer - .82) / .18), tableY = 674;
   const onTable = transfer >= .18 && transfer <= .82;
   const contact = transfer < .18 ? lower : transfer > .82 ? 1 - lift : 1;
-  const visible = presentation.phone;
-  return { visible, passing, progress, from, to,
-    heldBy: !visible ? null : passing && progress < .16 ? 'nur' : passing && progress < .84 ? null : 'natsumi',
-    moving: visible && passing && progress >= .16 && progress < .84,
+  const inUse = presentation.effects.phone === 'in-use';
+  return { visible: presentation.effects.phone !== undefined, passing, progress, from, to,
+    heldBy: !inUse ? null : passing && progress < .16 ? 'nur' : passing && progress < .84 ? null : 'natsumi',
+    moving: inUse && passing && progress >= .16 && progress < .84,
     onTable, contact, tableY,
     position: { x: from.x + (to.x - from.x) * slide,
       y: transfer < .18 ? from.y + (tableY - from.y) * lower
@@ -118,15 +144,20 @@ export function drawMealCharacter(c: CanvasRenderingContext2D, assets: Assets,
 }
 
 export function drawMealPhone(c: CanvasRenderingContext2D, presentation: Presentation): void {
+  const opacity = effectOpacity(presentation.effects, 'phone');
+  if (opacity === 0) return;
   const phone = mealPhone(presentation);
-  if (!phone.moving) return;
+  if (phone.heldBy) return;
+  const position = phone.moving ? phone.position : { x: 1304, y: 635 };
   c.save(); c.fillStyle = 'rgba(39,25,18,.22)';
-  c.globalAlpha = phone.contact; c.shadowColor = 'rgba(39,25,18,.22)'; c.shadowBlur = 4;
-  c.beginPath(); c.ellipse(phone.position.x, phone.tableY + 2, 25, 4, 0, 0, Math.PI * 2); c.fill(); c.restore();
-  c.save(); c.translate(phone.position.x, phone.position.y); c.rotate(phone.rotation);
+  c.globalAlpha *= opacity * (phone.moving ? phone.contact : 1);
+  c.shadowColor = 'rgba(39,25,18,.22)'; c.shadowBlur = 4;
+  c.beginPath(); c.ellipse(position.x, (phone.moving ? phone.tableY : position.y) + 2, 25, 4, 0, 0, Math.PI * 2); c.fill(); c.restore();
+  c.save(); c.globalAlpha *= opacity; c.translate(position.x, position.y);
+  if (phone.moving) c.rotate(phone.rotation); else { c.rotate(.15); c.scale(.72, .6); }
   c.fillStyle = '#292a2d'; c.strokeStyle = '#aeaaa1'; c.lineWidth = 1;
   c.beginPath(); c.roundRect(-23, -11, 46, 22, 4); c.fill(); c.stroke();
-  c.fillStyle = '#d8dfd8'; c.fillRect(-17, -7, 34, 14); c.restore();
+  c.fillStyle = phone.moving ? '#d8dfd8' : '#66696b'; c.fillRect(-17, -7, 34, 14); c.restore();
 }
 
 export function mealSnapshot(presentation: Presentation) {
@@ -137,7 +168,7 @@ export function mealSnapshot(presentation: Presentation) {
       scale: scale(who), uprightEquivalentHeight: 208 * scale(who),
     })),
     { id: 'naru', asset: stealing(presentation) ? stealArt.asset : 'mealFamily', sharesCompletePoseWith: 'natsumi',
-      frame: mealFrame('family', presentation), pelvis: { x: 1472, y: 662 },
+      frame: mealFrame('family', presentation), pelvis: { x: MEAL_SEATS.family.x + 102, y: MEAL_SEATS.family.y },
       scale: scale('family'), uprightEquivalentHeight: 94 * scale('family') },
   ] };
 }

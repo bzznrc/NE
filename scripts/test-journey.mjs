@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { bundle } from './build-portable.mjs';
+import { finishSection } from './test-story-helpers.mjs';
 
 const { journeyStops, journeyUnlocked, journeyStop } = vm.runInNewContext(bundle('src/content/journey.ts'));
 const { Game } = vm.runInNewContext(bundle('src/core/Game.ts'));
-const { setUiViewport, uiSize, uiFont, uiLines, uiMarker } = vm.runInNewContext(bundle('src/ui/tokens.ts'));
+const { setUiViewport, uiSize, uiFont, uiLines, interfaceTokens } = vm.runInNewContext(bundle('src/ui/tokens.ts'));
 const { Interface, JOURNEY_UI, journeyRows, clampJourneyScroll, interactionAt, interactionMarkerKind,
-  visibleInteractions, TRAVEL_MARKERS, POINT_MARKERS } = vm.runInNewContext(bundle('src/ui/Interface.ts'));
+  visibleInteractions, TRAVEL_MARKERS, ACTION_ROW } = vm.runInNewContext(bundle('src/ui/Interface.ts'));
 const { InputController } = vm.runInNewContext(bundle('src/input/InputController.ts'));
 const { ActivityStage, activityActionAt, ACTIVITY_UI } = vm.runInNewContext(bundle('src/render/ActivityStage.ts'));
 const { sceneList } = vm.runInNewContext(bundle('src/content/scenes.ts'));
@@ -29,13 +30,15 @@ function settleRoute(game) {
 const copy = value => JSON.parse(JSON.stringify(value));
 function context() {
   const stack = [];
-  return { arcs: [], labels: [], outlines: [], images: [], fills: 0, globalAlpha: 1, font: '', fillStyle: '',
+  return { arcs: [], labels: [], strokes: [], surfaces: [], images: [], fills: 0, globalAlpha: 1, font: '', fillStyle: '',
     save() { stack.push({ alpha: this.globalAlpha, fill: this.fillStyle, font: this.font }); },
     restore() { const state = stack.pop(); this.globalAlpha = state.alpha; this.fillStyle = state.fill; this.font = state.font; },
-    beginPath() {}, stroke() {}, rect() {}, clip() {}, fillRect() {},
+    beginPath() {}, rect() {}, clip() {}, fillRect() {}, translate() {}, scale() {}, moveTo() {}, lineTo() {},
+    stroke() { this.strokes.push({ color: this.strokeStyle, width: this.lineWidth }); },
+    roundRect(x, y, w, h, radius) { this.surfaces.push({ x, y, w, h, radius }); },
+    createLinearGradient() { return { addColorStop() {} }; },
     arc(x, y, radius) { this.arcs.push({ x, y, radius }); }, fill() { this.fills++; },
     fillText(text, x, y) { this.labels.push({ text, x, y, color: this.fillStyle }); },
-    strokeText(text, x, y) { this.outlines.push({ text, x, y, color: this.strokeStyle, width: this.lineWidth }); },
     drawImage(...args) { this.images.push(args); },
     measureText(text) { return { width: parseFloat(this.font) * text.length / 2 }; },
   };
@@ -72,7 +75,7 @@ test('Every setting renders exactly two fixed arrows, with disabled boundaries a
     assert.deepEqual(copy(arrows.map(action => action.target ?? null)), [expectedRoute[index - 1] ?? null, expectedRoute[index + 1] ?? null]);
     assert.deepEqual(copy(arrows.map(action => action.enabled)), [index > 0, index < expectedRoute.length - 1]);
     const c = context(); new Interface(c, {}, game).markers();
-    assert.deepEqual(c.labels.map(label => label.text), ['<', '>'], id);
+    assert.deepEqual(c.strokes.map(stroke => stroke.color), Array.from(arrows, arrow => arrow.enabled ? interfaceTokens.ink : interfaceTokens.disabled), id);
     for (const action of actions) assert.equal(interactionAt(game, action.marker)?.id, action.id, id + '/' + action.id);
   }
 });
@@ -106,44 +109,91 @@ test('Actual arrow pointer dispatch traverses the complete route both ways in or
   assert.equal(JSON.stringify(game.progress.memories), legacy);
 });
 
-test('Fresh and completed scenes show one point per source outcome at its authored anchor', () => {
+test('Edge arrows interrupt entry dialogue without completing it, and returning retries the same source',()=>{
+  const game=new Game();visit(game,'windsor-long-walk');
+  assert.equal(game.state.mode,'dialogue');assert.equal(game.snapshot().script.currentSectionId,'running');
+  const arrows=visibleInteractions(game);assert.deepEqual(copy(arrows.map(action=>action.id)),['@previous','@next']);
+  const c=context();new Interface(c,{},game).markers();assert.equal(c.strokes.length,2);assert.equal(c.labels.length,0);
+  const sectionState=()=>game.progress.scenes['windsor-long-walk']?.scriptSections??[];
+  assert.ok(!sectionState().includes('running'));
+  InputController.prototype.click.call({game},arrows.find(action=>action.id==='@next').marker);settleRoute(game);
+  assert.equal(game.location.id,'turin-square');assert.ok(!sectionState().includes('running'));
+  InputController.prototype.click.call({game},visibleInteractions(game).find(action=>action.id==='@previous').marker);settleRoute(game);
+  assert.equal(game.location.id,'windsor-long-walk');assert.equal(game.state.mode,'dialogue');
+  assert.equal(game.snapshot().script.currentSectionId,'running');assert.ok(!sectionState().includes('running'));
+  finishSection(game);assert.ok(sectionState().includes('running'));
+});
+
+test('Fresh and completed scenes show one bottom-centered choice per available source outcome', () => {
   const audit = [];
   for (const scene of sceneList) {
-    const game = new Game(); visit(game, scene.location.id);
-    for (let prefix = 0; prefix <= game.content.script.sections.length; prefix++) {
-      game.progress.scenes[scene.location.id] = { completedConversation: prefix === game.content.script.sections.length,
-        observations: [], scriptSections: game.content.script.sections.slice(0, prefix).map(section => section.id) };
+    for (let prefix = 0; prefix <= scene.script.sections.length; prefix++) {
+      const fixture={version:6,sceneId:scene.location.id,memories:[],visited:[],scenes:{[scene.location.id]:{
+        completedConversation:prefix===scene.script.sections.length,observations:[],scriptSections:scene.script.sections.slice(0,prefix).map(section=>section.id)}}};
+      const game = new Game({getItem:key=>key==='ne.v06'?JSON.stringify(fixture):null,setItem(){}});visit(game,scene.location.id);
       const ordinary = visibleInteractions(game).filter(action => action.action !== 'travel');
       assert.equal(new Set(ordinary.map(action => action.sequence ?? action.id)).size, ordinary.length);
-      const expected = new Set(game.activeInteractions.filter(action => action.action !== 'travel').map(action => action.sequence ?? action.id));
+      const expected = new Set((game.state.mode==='world'?game.activeInteractions:[]).filter(action => action.action !== 'travel').map(action => action.sequence ?? action.id));
       assert.deepEqual([...new Set(ordinary.map(action => action.sequence ?? action.id))].sort(), [...expected].sort(),
-        scene.location.id + ': every distinct enabled outcome has a visible point');
+        scene.location.id + ': every distinct enabled outcome has a visible choice');
+      if (ordinary.length) {
+        const first = ordinary[0].hit, last = ordinary.at(-1).hit;
+        assert.equal((first.x + last.x + last.w) / 2, ACTION_ROW.centerX, 'the group stays horizontally centered');
+      }
       for (const action of ordinary) {
         const original = game.activeInteractions.find(candidate => candidate.id === action.id);
         assert.ok(original && original.action !== 'travel');
-        if (action.id !== 'enrico') {
-          const anchor = original.marker ?? { x: original.hit.x + original.hit.w / 2, y: original.hit.y + original.hit.h / 2 };
-          assert.deepEqual(copy(action.marker), copy(anchor), scene.location.id + '/' + action.id);
-        }
-        assert.equal(action.hit.w, POINT_MARKERS.hitRadius * 2);
-        assert.equal(action.hit.h, POINT_MARKERS.hitRadius * 2);
+        assert.deepEqual(copy(action.position), copy(original.position), 'choosing still uses the authored world approach');
+        assert.equal(action.hit.y, ACTION_ROW.y);
+        assert.equal(action.hit.h, ACTION_ROW.height);
+        assert.ok(action.label.length > 0);
         assert.equal(interactionAt(game, action.marker)?.id, action.id);
+        assert.equal(interactionAt(game, { x: action.hit.x + 8, y: action.hit.y + 8 })?.id, action.id,
+          'the full visible button is clickable');
+        if (original.marker && original.marker.y < ACTION_ROW.y) {
+          assert.equal(interactionAt(game, original.marker)?.id === action.id, false, 'no hit remains at the old dot');
+        }
       }
+      const c=context();new Interface(c,{},game).markers();
+      assert.deepEqual(c.labels.map(label=>label.text),copy(ordinary.map(action=>action.label)),'one visible label per authored outcome');
+      assert.equal(c.strokes.length,2,'only the arrow glyphs use a stroke');
+      assert.ok(c.surfaces.every(surface=>surface.radius===interfaceTokens.radius),'all button backgrounds share a corner radius');
       for (let a = 0; a < ordinary.length; a++) for (let b = a + 1; b < ordinary.length; b++) {
         const one = ordinary[a], two = ordinary[b];
-        assert.ok(Math.hypot(one.marker.x - two.marker.x, one.marker.y - two.marker.y) >= POINT_MARKERS.hitRadius * 2,
-          scene.location.id + ': separate pointer targets for ' + one.id + ' / ' + two.id);
+        assert.ok(one.hit.x + one.hit.w < two.hit.x, scene.location.id + ': separate button targets');
       }
       audit.push({ scene: scene.location.id, completedSectionPrefix: prefix,
         points: ordinary.map(action => ({ id: action.id, sequence: action.sequence, marker: action.marker })) });
     }
   }
-  fs.mkdirSync('tests/results/declutter/ui', { recursive: true });
-  fs.writeFileSync('tests/results/declutter/ui/all17-marker-audit.json', JSON.stringify(audit, null, 2));
+  fs.mkdirSync('tests/results', { recursive: true });
+  fs.writeFileSync('tests/results/interaction-choice-audit.json', JSON.stringify(audit, null, 2));
+});
+
+test('Completed saves offer the same choices as fresh arrivals at all 18 route stops', () => {
+  const completedActions = ['activity:climb', 'activity:platformer', 'activity:canoe', 'activity:surf', 'activity:windsurf'];
+  const savedScenes = Object.fromEntries(sceneList.map(scene => [scene.location.id, {
+    completedConversation: true, observations: ['legacy-observation'],
+    scriptSections: scene.script.sections.map(section => section.id),
+    completedActions: [...completedActions, ...scene.script.sections.map(section => `repeat:${section.id}`)],
+  }]));
+  const fixture = JSON.stringify({ version: 6, sceneId: 'amsterdam-apartment',
+    memories: ['legacy-memory'], visited: expectedRoute, scenes: savedScenes });
+  const fresh = new Game(), saved = new Game({ getItem: key => key === 'ne.v06' ? fixture : null, setItem() {} });
+  for (const stop of journeyStops) {
+    for (const game of [fresh, saved]) {
+      visit(game, stop.sceneId, stop.flowIndex);
+      if (game.state.mode === 'dialogue') finishSection(game);
+    }
+    const choices = game => visibleInteractions(game).filter(item => item.action !== 'travel').map(item => item.id);
+    assert.deepEqual(choices(saved), choices(fresh), `${stop.sceneId}/${stop.flowIndex} keeps its full choice row`);
+    assert.deepEqual(copy(saved.progress.scenes[stop.sceneId].scriptSections), copy(savedScenes[stop.sceneId].scriptSections));
+    assert.deepEqual(copy(saved.progress.scenes[stop.sceneId].completedActions), copy(savedScenes[stop.sceneId].completedActions));
+  }
 });
 
 test('Route arrows remain available during an optional activity and leave it safely', () => {
-  const game = new Game(); visit(game, 'castle-top-rope'); game.startActivity();
+  const game = new Game(); visit(game, 'castle-top-rope');finishSection(game);game.startActivity();
   assert.ok(game.timing);
   const actions = visibleInteractions(game); assert.equal(actions.length, 2);
   InputController.prototype.click.call({ game }, actions.find(action => action.id === '@next').marker);
@@ -192,24 +242,23 @@ test('Responsive type and wrapping use the same measured font', () => {
   setUiViewport(1672);
 });
 
-test('Only activity markers use a central dot; unavailable arrows keep a muted fill and clear outline', () => {
-  const c = context(); uiMarker(c, { x: 500, y: 500 }, 'circle'); assert.equal(c.arcs.length, 1); assert.equal(c.fills, 0);
-  c.arcs = []; uiMarker(c, { x: 500, y: 500 }, 'activity', true); assert.equal(c.arcs.length, 2); assert.equal(c.fills, 1);
-  uiMarker(c, { x: 64, y: 500 }, '<', false, false); uiMarker(c, { x: 1608, y: 500 }, '>');
-  assert.equal(c.labels[0].text, '<'); assert.equal(c.labels[1].text, '>');
-  assert.notEqual(c.labels[0].color, c.labels[1].color);
-  assert.equal(c.labels[0].color, '#bcb1a2');
-  assert.equal(c.outlines.length, 2); assert.ok(c.outlines.every(outline => outline.width >= 3));
-});
-
-test('Activities use their visible start action and never expose a Remember collection control', () => {
+test('Authored activity markers are the only room start controls; active games keep their own controls', () => {
   assert.equal(ACTIVITY_UI.remember, undefined);
   for (const scene of ['castle-top-rope', 'toya-lake']) {
-    const game = new Game(); visit(game, scene);
+    const game = new Game(); visit(game, scene);finishSection(game);
     const c = context(); new ActivityStage(c, {}, game).hud();
-    const marker = c.arcs[0]; assert.equal(activityActionAt(game, marker), 'start');
-    assert.equal(activityActionAt(game, { x: ACTIVITY_UI.start.x - 1, y: marker.y }), null);
-    game.startActivity(); game.activityAction('skip');
+    assert.equal(c.labels.length,0);assert.equal(c.arcs.length,0,'no duplicate startup HUD dot');
+    assert.equal(activityActionAt(game,{x:836,y:830}),null,'no invisible retired startup HUD hit');
+    const activities=visibleInteractions(game).filter(action=>interactionMarkerKind(game,action)==='activity');assert.equal(activities.length,1,scene);
+    const marker=activities[0];assert.equal(interactionMarkerKind(game,marker),'activity');
+    const labels=context();new Interface(labels,{},game).markers();assert.equal(labels.labels.filter(label=>label.text===marker.label).length,1);
+    assert.equal(labels.arcs.length, 0, 'activity choices use an inset glow without drawing a ring or dot');
+    InputController.prototype.click.call({game},marker.marker);
+    for(let frame=0;!game.timing&&frame<1000;frame++){
+      if(game.snapshot().script.currentSectionId)finishSection(game);else game.tick(20);
+    }
+    assert.ok(game.timing,scene+': the one authored control reaches its activity through any source prelude');
+    assert.equal(game.timing.phase,'practice');game.activityAction('start');assert.equal(game.timing.phase,'running');
     assert.equal(activityActionAt(game, { x: ACTIVITY_UI.retry.x + 50, y: ACTIVITY_UI.retry.y + 15 }), 'retry');
   }
 });
@@ -250,9 +299,11 @@ test('Optional schema6 route and interlude fields survive saves without deleting
   const values = new Map(), storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
   let game = new Game(storage); const revisit = journeyStops.find(stop => stop.visit);
   visit(game, revisit.sceneId, revisit.flowIndex); game.progress.memories.push('unknown-legacy-memory'); game.persist();
-  game = new Game(storage); assert.equal(game.flowIndex, revisit.flowIndex); assert.equal(game.scriptSectionAvailable('barilla'), true);
+  game = new Game(storage);assert.equal(game.location.id,'modena-2019');assert.equal(game.progress.storyFlowIndex,revisit.flowIndex);
+  visit(game,revisit.sceneId,revisit.flowIndex);assert.equal(game.flowIndex, revisit.flowIndex); assert.equal(game.scriptSectionAvailable('barilla'), true);
   visit(game, 'tenerife-coast'); game.activate('@next');
-  game = new Game(storage); assert.equal(game.interlude.source.id, 'uniqlo-call');
+  game = new Game(storage);assert.equal(game.location.id,'modena-2019');assert.equal(game.interlude,null);
+  visit(game,'tenerife-coast');game.activate('@next');assert.equal(game.interlude.source.id, 'uniqlo-call');
   assert.deepEqual([...game.progress.memories], ['unknown-legacy-memory']); assert.equal(game.progress.version, 6);
 });
 
