@@ -91,16 +91,23 @@ async function capture(page,name){
  await fs.writeFile(`${output}/${name}.png`,Buffer.from(saved.png,'base64'));captures.push({name,snapshot:saved.snapshot});
 }
 async function recordStart(page){
- await page.evaluate(()=>{
-  const chunks=[],recorder=new MediaRecorder(window.__v2Surface.captureStream(30),{mimeType:'video/webm',videoBitsPerSecond:1800000});
-  window.__v2Capture={recorder,ready:new Promise(resolve=>{
+ await page.evaluate(async()=>{
+  const surface=window.__v2Surface, movie=document.createElement('canvas');
+  movie.width=surface.width;movie.height=surface.height;
+  const context=movie.getContext('2d'),copy=()=>context.drawImage(surface,0,0);
+  const chunks=[],recorder=new MediaRecorder(movie.captureStream(30),{mimeType:'video/webm',videoBitsPerSecond:1800000});
+  const started=new Promise(resolve=>{recorder.onstart=resolve;});
+  // Sample the painted frame without forcing the runtime to repaint an idle canvas.
+  window.__v2Capture={recorder,timer:setInterval(copy,1000/30),ready:new Promise(resolve=>{
    recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
    recorder.onstop=()=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(new Blob(chunks,{type:'video/webm'}));};
-  })};recorder.start();
+  })};recorder.start();await started;copy();
  });
 }
 async function recordEnd(page,name){
- const bytes=Buffer.from(await page.evaluate(()=>{window.__v2Capture.recorder.stop();return window.__v2Capture.ready;}),'base64');
+ const bytes=Buffer.from(await page.evaluate(()=>{
+  const {recorder,timer,ready}=window.__v2Capture;clearInterval(timer);recorder.stop();return ready;
+ }),'base64');
  await fs.writeFile(`${output}/${name}.webm`,bytes);
  const review=await context.newPage();
  const strip=await review.evaluate(async base64=>{
@@ -236,7 +243,12 @@ try{
  }
  // Four independently selected contacts; two unsupported limbs cause a real caught fall.
  if(run('climb')){
-  const page=await activityPage('castle-top-rope','climb');await page.keyboard.press('Enter');
+  const page=await activityPage('castle-top-rope','climb');
+  await page.mouse.click(435, 405);
+  const preview=await state(page);
+  check('climb: the visible right-foot control changes the reach preview before starting',
+   preview.timing.phase==='practice'&&preview.timing.climb.selected===3&&preview.timing.climb.limbs.every(limb=>limb.hold!==null));
+  await page.keyboard.press('Enter');
   const wallScreen = contact => {
    const point = climbWallPoint(contact);
    return {
@@ -247,7 +259,8 @@ try{
   for (const [limb, contact, name] of [
    [0, { x: .503, y: .49 }, 'hand'], [2, { x: .534, y: .52 }, 'foot'],
   ]) {
-   await page.keyboard.press(String(limb + 1));
+   if(limb===2) await page.mouse.click(260, 405);
+   else await page.keyboard.press(String(limb + 1));
    const target = wallScreen(contact);
    await page.mouse.click(target.x, target.y);
    await page.waitForFunction(index => window.__NE__.snapshot().timing.climb.limbs[index].contact === 'wall', limb);

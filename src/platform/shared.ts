@@ -1,5 +1,7 @@
 ﻿import { assets } from '../content/scenes';
 import type { Assets, StorageLike } from '../core/types';
+import { storyFlow } from '../content/masterScript';
+import { MusicPlayer, MUSIC_MUTE_KEY } from '../audio/MusicPlayer';
 import { Game } from '../core/Game';
 import { GAME_NAME, SAVE_KEY } from '../core/identity';
 import { SceneRenderer } from '../render/SceneRenderer';
@@ -44,7 +46,7 @@ export function showError(error: unknown): void {
 
 /** Only values that can change the image. Idle world/menu clocks do not paint.
  * Both hosts use this same test; live strokes, dialogue and travel stay smooth. */
-function visualState(game: Game): string {
+function visualState(game: Game, musicMuted: boolean): string {
   const s = game.state, menu = game.journey, timing = game.timing;
   const actors = scaleReviewActors(game) ?? game.actors;
   const contacts = game.activityContact;
@@ -54,7 +56,7 @@ function visualState(game: Game): string {
     || supportingAnimationActive(support);
   const animatedWorld = s.mode !== 'journey' && (game.content.activity === 'canoe'
     || game.coast.phase !== 'beach' || game.activity.care > 0 || presentation.effects.motes !== undefined);
-  return [game.reviewMode, innerWidth, innerHeight, game.location.id, s.mode, s.stage, game.fade,
+  return [game.reviewMode, musicMuted, innerWidth, innerHeight, game.location.id, s.mode, s.stage, game.fade,
     game.flowIndex, game.couchAfterGame, game.interlude?.beatIndex, game.interlude?.elapsedMs,
     ...actors.flatMap(actor => [actor.id, actor.x, actor.y, actor.direction, actor.pose, spriteFrame(actor).col]),
     s.companion.x, s.companion.y, s.companion.direction, s.companion.pose, spriteFrame(s.companion).col,
@@ -73,7 +75,7 @@ function visualState(game: Game): string {
     menu.selectedSceneId, menu.scrollY, menu.revealSelection,
     timing?.settings.kind, timing?.phase, timing?.elapsedMs, timing?.progress, timing?.flow,
     timing?.lastJudgment, timing?.lastKey, timing?.assisted, timing?.paused,
-    timing?.score, game.activityBest,
+    timing?.score, timing?.climbSelection, game.activityBest,
     contacts?.x, contacts?.y, contacts?.progress,
     game.coast.phase, game.coast.surf.x, game.coast.surf.y, game.coast.surf.direction,
     game.coast.wind.x, game.coast.wind.y, game.coast.wind.direction,
@@ -87,17 +89,23 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   inputCanvas = surface, version = '0.9.0') {
   const context = surface.getContext('2d', { alpha: false });
   if (!context) throw new Error('Canvas 2D is unavailable.');
-  const game = new Game(storage(), new URLSearchParams(location.search).has('review'));
-  const renderer = new SceneRenderer(context, images, game);
+  const persistence = storage();
+  const game = new Game(persistence, new URLSearchParams(location.search).has('review'));
+  const music = new MusicPlayer(persistence);
+  const scoreScene = () => music.setScene(game.location.worldId, game.state.mode,
+    storyFlow[game.flowIndex]?.type === 'interlude', game.sceneTransition);
+  scoreScene();
+  music.setForeground(!document.hidden && (document.hasFocus?.() ?? true));
+  const renderer = new SceneRenderer(context, images, game, music);
   const fill = inputCanvas.parentElement ? new ViewportFill(inputCanvas) : undefined;
-  const input = new InputController(game, inputCanvas);
+  const input = new InputController(game, inputCanvas, music);
   const removeReview = installScaleReview(game);
   const rendering = { painted: 0, skipped: 0 };
   const diagnostics = { snapshot: () => ({ ...game.snapshot(),
     interactions: visibleInteractions(game).map(action => ({ id: action.id, sequence: action.sequence,
       action: action.action, label: action.label, target: action.target, enabled: action.enabled, position: { ...action.position },
       marker: { ...action.marker! }, hit: { ...action.hit }, kind: interactionMarkerKind(game, action) })),
-    rendering: { ...rendering } }), version };
+    rendering: { ...rendering }, music: music.snapshot() }), version };
   let previous = '', disposed = false, suspended = false;
   game.onAnnounce = announce;
   game.onScreenshot = () => screenshot(surface);
@@ -111,7 +119,7 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
     if (disposed) return;
     disposed = true;
     game.focusLost(performance.now());
-    game.persist(true); input.dispose(); removeReview(); fill?.dispose();
+    game.persist(true); input.dispose(); music.dispose(); removeReview(); fill?.dispose();
     window.removeEventListener('pagehide', pageHide);
     window.removeEventListener('pageshow', pageShow);
     window.removeEventListener('storage', storageChanged);
@@ -120,6 +128,7 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   const pageHide = (event: PageTransitionEvent) => {
     if (!event.persisted) { dispose(); return; }
     suspended = true;
+    music.setForeground(false);
     game.focusLost(performance.now());
     game.persist(true);
   };
@@ -127,10 +136,13 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
     if (!event.persisted || disposed || !suspended) return;
     suspended = false;
     if (!document.hidden) game.focusGained(performance.now());
+    music.setForeground(!document.hidden && (document.hasFocus?.() ?? true));
     previous = ''; // Repaint the restored canvas even if the world was idle.
   };
   const storageChanged = (event: StorageEvent) => {
-    if (disposed || event.key !== SAVE_KEY || event.newValue === null) return;
+    if (disposed) return;
+    if (event.key === MUSIC_MUTE_KEY) { music.applyStoredPreference(event.newValue); return; }
+    if (event.key !== SAVE_KEY || event.newValue === null) return;
     // Repair an overlapping write using live local progress, never the older
     // event payload. Background reconciliation cannot claim another tab's place.
     game.persist(true);
@@ -145,7 +157,8 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
       if (disposed || suspended) return false;
       setUiViewport(Math.min(innerWidth, innerHeight * VIEW.width / VIEW.height));
       game.tick(deltaMs, timestampMs);
-      const current = visualState(game);
+      scoreScene();
+      const current = visualState(game, music.muted);
       if (current === previous) { rendering.skipped++; return false; }
       renderer.render(scrims => fill?.update(surface, game, scrims));
       previous = current; rendering.painted++; return true;

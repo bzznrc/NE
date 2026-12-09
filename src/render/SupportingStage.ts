@@ -1,9 +1,12 @@
 import type { Assets, Point } from '../core/types';
 import type { Game } from '../core/Game';
-import { drawCharacter } from '../actors/CharacterAppearance';
+import { drawCharacter, outfitForScene } from '../actors/CharacterAppearance';
 import { drawCouchCharacter } from '../actors/CouchAppearance';
+import { drawRegisteredPose } from '../actors/supportingArt';
 import { activityContactScale } from '../content/scaleProfiles';
 import { effectOpacity } from '../systems/SceneEffects';
+import { createVonderTelevision, VONDER_SCREEN } from './VonderStage';
+import { drawContactShadow } from './SceneContacts';
 import { supportingCharacters, supportingActorScale, supportingFrame, supportingMirror, supportingPin,
   stoveOpacity, TURIN_PAN, type SupportingActor } from '../actors/SupportingCharacters';
 
@@ -19,6 +22,8 @@ export const VONDER_COOP_SEATS = [
 /** Supporting actors use complete illustrated poses and the same depth planes as
  * the leads. Scene actions change pose/state; this class contains no story words. */
 export class SupportingStage {
+  private televisionPreview?: HTMLCanvasElement;
+
   constructor(private c: CanvasRenderingContext2D, private assets: Assets, private game: Game) {}
 
   get couchGaming(): boolean {
@@ -39,9 +44,8 @@ export class SupportingStage {
     }
     if (state.sceneId === 'castle-top-rope') {
       layers.push({ depth: 734, draw: () => this.holds() });
-      // The tie-in strand must stay visible down to the harness, rather than
-      // disappearing behind the body and appearing to attach to the helmet.
-      layers.push({ depth: 821, draw: () => this.ropes() });
+      layers.push({ depth: 735, draw: () => this.ropes(false) });
+      layers.push({ depth: 821, draw: () => this.ropes(true) });
     }
     for (const actor of state.actors) {
       const definition = supportingCharacters[actor.id];
@@ -51,7 +55,7 @@ export class SupportingStage {
     }
     if (state.sceneId === 'turin-apartment') {
       if (effectOpacity(effects, 'seasons') > 0) layers.push({ depth: 900, draw: () => this.timelapse() });
-      if (state.stove !== 'idle') layers.push({ depth: 645, draw: () => this.pan() });
+      if (state.stove !== 'idle') layers.push({ depth: 605, draw: () => this.pan() });
     }
     return layers;
   }
@@ -59,22 +63,23 @@ export class SupportingStage {
   private couchPlayers(): void {
     const c = this.c, scale = activityContactScale('vonder-apartment', 'floor', 790);
     for (const seat of VONDER_COOP_SEATS) {
+      drawContactShadow(c, seat.x + 14, seat.y + 1, 38, 9, .34);
       drawCouchCharacter(c, this.assets, seat.who, seat, scale);
     }
   }
 
   private television(opacity: number): void {
-    const c = this.c;
+    if (typeof document === 'undefined') return;
+    const c = this.c, screen = VONDER_SCREEN;
+    this.televisionPreview ??= createVonderTelevision(this.assets, outfitForScene(this.game.location.id));
     // The existing TV's lit screen stays inside its painted bezel.
     c.save(); c.globalAlpha *= opacity;
-    c.beginPath(); c.moveTo(1433, 416); c.lineTo(1629, 421);
-    c.lineTo(1628, 586); c.lineTo(1433, 557); c.closePath(); c.clip();
-    const glow = c.createLinearGradient(1433, 416, 1629, 586);
-    glow.addColorStop(0, '#425c76'); glow.addColorStop(1, '#243640');
-    c.fillStyle = glow; c.fillRect(1433, 416, 196, 170);
-    c.fillStyle = '#899582'; c.fillRect(1445, 523, 75, 6); c.fillRect(1560, 489, 70, 6);
-    c.fillStyle = '#e6b778'; c.fillRect(1467, 507, 8, 16);
-    c.fillStyle = '#acc5c3'; c.fillRect(1491, 507, 8, 16); c.restore();
+    c.beginPath(); c.moveTo(screen.x, screen.y);
+    c.lineTo(screen.x + screen.w, screen.y + screen.rightTop);
+    c.lineTo(screen.x + screen.w - 1, screen.y + screen.h);
+    c.lineTo(screen.x, screen.y + screen.leftBottom); c.closePath(); c.clip();
+    c.drawImage(this.televisionPreview, screen.x, screen.y);
+    c.restore();
   }
 
   /** Restore only the authored foreground silhouettes over the complete seated
@@ -118,7 +123,10 @@ export class SupportingStage {
     const seasonOpacity = effectOpacity(this.game.scriptPresentation.effects, 'seasons');
     const tints = ['#7aa7bb', '#8ca989', '#aec786', '#e4c175', '#e6ae63', '#b57c62'];
     for (const x of [477, 819, 1170]) {
-      c.globalAlpha = .19 * seasonOpacity; c.fillStyle = tints[frame]; c.fillRect(x, 129, 91, 284);
+      c.save(); c.beginPath(); c.rect(x, 132, 89, 271); c.clip();
+      const wash = c.createLinearGradient(0, 132, 0, 403);
+      wash.addColorStop(0, tints[frame]); wash.addColorStop(1, 'rgba(242,218,191,0)');
+      c.globalAlpha = .29 * seasonOpacity; c.fillStyle = wash; c.fillRect(x, 132, 89, 271);
       c.globalAlpha = .45 * seasonOpacity;
       if (frame < 2) {
         c.strokeStyle = '#d6e5e8'; c.lineWidth = 2;
@@ -130,11 +138,13 @@ export class SupportingStage {
         c.fillStyle = frame === 5 ? '#b9793b' : '#73915a';
         for (let i = 0; i < 6; i++) c.fillRect(x + 9 + i * 19 % 76, 329 + i * 13 % 58, 5, 3);
       }
+      c.restore();
     }
     if (!lapse.active || !image) { c.restore(); return; }
     c.globalAlpha = 1;
     const baseline = 785;
     const scale = activityContactScale('turin-apartment', 'floor', baseline);
+    for (const x of [760, 980]) drawContactShadow(c, x, baseline + 1, 32 * scale, 9 * scale, .43);
     drawCharacter(c, this.assets, { who: 'nur', outfit: 'everyday', frame: 0,
       x: 760, y: baseline, scale, direction: 'right' });
     const edges = [0, 380, 735, 1084, 1431, 1780, 2172];
@@ -159,20 +169,13 @@ export class SupportingStage {
     const scale = supportingActorScale(state, actor), c = this.c;
     const origin = frame.pins[actor.contact];
     if (!origin) return;
-    c.save();
     if (actor.plane === 'floor' && actor.contact === 'feet') {
-      c.fillStyle = 'rgba(38,29,34,.22)'; c.beginPath();
-      c.ellipse(actor.position.x, actor.position.y + 2, 26 * scale, 7 * scale, 0, 0, Math.PI * 2); c.fill();
+      drawContactShadow(c, actor.position.x, actor.position.y + 1, 34 * scale, 9 * scale, .40);
     }
-    c.translate(actor.position.x, actor.position.y);
-    c.scale(scale * supportingMirror(actor), scale);
-    c.imageSmoothingEnabled = false;
-    c.drawImage(image, frame.source.x, frame.source.y, frame.source.w, frame.source.h,
-      -origin.x, -origin.y, frame.width, frame.height);
-    c.restore();
+    drawRegisteredPose(c, image, frame, actor.position, origin, scale, supportingMirror(actor));
   }
 
-  private ropes(): void {
+  private ropes(attachments: boolean): void {
     const state = this.game.supporting;
     for (const rope of state.ropes) {
       const climber = state.actors.find(actor => actor.id === rope.climber)!;
@@ -180,10 +183,21 @@ export class SupportingStage {
       const climberArt = supportingCharacters[climber.id].art;
       const belayerArt = supportingCharacters[belayer.id].art;
       const c = this.c;
-      c.save(); c.strokeStyle = '#486575'; c.lineWidth = 2.4; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.save();
+      c.strokeStyle = rope.climber === 'yingruo' ? '#3d617b' : '#687942';
+      c.lineWidth = 2.5; c.lineCap = 'round'; c.lineJoin = 'round';
       if (climberArt && this.assets[climberArt.asset]) {
         const harness = supportingPin(state, climber, 'harness');
-        this.ropeSegment(rope.anchor, harness, (1 - rope.tension) * 19);
+        const sag = (1 - rope.tension) * 19;
+        if (attachments) {
+          // The upper strand passes behind the head. Only its last few
+          // centimetres reappear over the illustration at the tie-in pin.
+          const ratio = .06, lead = (rope.anchor.x + harness.x) / 2 + sag;
+          c.beginPath();
+          c.moveTo(harness.x + (lead - harness.x) * ratio * 2,
+            harness.y + (rope.anchor.y - harness.y) * ratio);
+          c.lineTo(harness.x, harness.y); c.stroke();
+        } else this.ropeSegment(rope.anchor, harness, sag);
       }
       if (belayerArt && this.assets[belayerArt.asset]) {
         const device = supportingPin(state, belayer, 'harness');
@@ -192,13 +206,11 @@ export class SupportingStage {
         const guide = supportingFrame(belayer)?.pins.guideHand
           ? supportingPin(state, belayer, 'guideHand') : device;
         const brake = supportingPin(state, belayer, 'brakeHand');
-        this.ropeSegment(rope.anchor, guide, 5);
-        c.beginPath(); c.moveTo(guide.x, guide.y); c.lineTo(device.x, device.y);
-        c.lineTo(brake.x, brake.y); c.lineTo(brake.x + 12, belayer.position.y + 1); c.stroke();
-        c.fillStyle = '#a4b7bc'; c.beginPath(); c.ellipse(device.x, device.y, 4, 6, -.3, 0, Math.PI * 2); c.fill();
-      }
-      if (climberArt || belayerArt) {
-        c.fillStyle = '#9faaa9'; c.beginPath(); c.arc(rope.anchor.x, rope.anchor.y, 4, 0, Math.PI * 2); c.fill();
+        if (attachments) {
+          c.beginPath(); c.moveTo(guide.x, guide.y); c.lineTo(device.x, device.y);
+          c.lineTo(brake.x, brake.y); c.lineTo(brake.x + 12, belayer.position.y + 1); c.stroke();
+          c.fillStyle = '#a4a8a2'; c.beginPath(); c.ellipse(device.x, device.y, 3, 5, -.3, 0, Math.PI * 2); c.fill();
+        } else this.ropeSegment(rope.anchor, guide, 5);
       }
       c.restore();
     }
@@ -227,12 +239,27 @@ export class SupportingStage {
 
   private pan(): void {
     const c = this.c, state = this.game.supporting;
-    const x = TURIN_PAN.x + (state.stove === 'off-heat' ? 25 : 0), y = TURIN_PAN.y;
+    const offHeat = state.stove === 'off-heat';
+    const x = TURIN_PAN.x + (offHeat ? 29 : 0), y = TURIN_PAN.y - (offHeat ? 7 : 0);
     c.save(); c.globalAlpha *= stoveOpacity(state);
-    c.lineWidth = 2; c.strokeStyle = '#433a36'; c.fillStyle = '#544c44';
-    c.beginPath(); c.ellipse(x, y, 31, 9, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = '#c9a85b'; c.beginPath(); c.ellipse(x, y - 2, 25, 5, 0, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#594b40'; c.lineWidth = 5; c.beginPath(); c.moveTo(x + 27, y); c.lineTo(x + 57, y + 6); c.stroke();
+    drawContactShadow(c, x, y + 7, 37, 7, .48);
+    c.lineCap = 'round';
+    c.strokeStyle = '#332621'; c.lineWidth = 7; c.beginPath();
+    c.moveTo(x + 27, y + 1); c.lineTo(x + 53, y - 6); c.stroke();
+    c.strokeStyle = '#966d51'; c.lineWidth = 2; c.beginPath();
+    c.moveTo(x + 32, y - 1); c.lineTo(x + 48, y - 6); c.stroke();
+    const metal = c.createLinearGradient(0, y, 0, y + 12);
+    metal.addColorStop(0, '#9b6b48'); metal.addColorStop(.63, '#52352c'); metal.addColorStop(1, '#302321');
+    c.fillStyle = metal; c.beginPath(); c.moveTo(x - 31, y);
+    c.bezierCurveTo(x - 30, y + 16, x + 24, y + 17, x + 31, y);
+    c.closePath(); c.fill();
+    c.lineWidth = 2; c.strokeStyle = '#785742'; c.fillStyle = '#3e332b';
+    c.beginPath(); c.ellipse(x, y, 31, 8, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#b58d50'; c.beginPath(); c.ellipse(x - 1, y + 1, 24, 5, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#dfb86e';
+    for (const [dx, dy, length] of [[-17, 0, 7], [-8, 3, 5], [-4, -2, 8], [5, 1, 9], [13, -1, 6]]) {
+      c.fillRect(x + dx, y + dy, length, 1);
+    }
     if (state.stove === 'stirring' && state.effects.pan === 'in-use') {
       c.strokeStyle = 'rgba(238,225,199,.42)'; c.lineWidth = 1.4;
       for (let i = 0; i < 2; i++) {

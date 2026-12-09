@@ -5,7 +5,8 @@ import { scenes } from '../content/scenes';
 import { journeyStops } from '../content/journey';
 import { scaleReviewActors } from '../platform/scaleReview';
 import { chromeEdge, chromeGap, uiButton, uiIconButton, uiSurface } from './chrome';
-import { activityScrim, interfaceTokens as theme, uiText, uiWrap, uiFade, uiImage, uiEllipsis, uiSize, uiFont, uiLines, type MarkerKind, type UiScrim } from './tokens';
+import { activityScrimFor } from './ActivityInterface';
+import { interfaceTokens as theme, uiText, uiFade, uiImage, uiEllipsis, uiSize, uiFont, uiLineLayout, type MarkerKind, type UiScrim } from './tokens';
 
 const controlSize = 62;
 const rightControl = 1672 - chromeEdge - controlSize;
@@ -14,7 +15,7 @@ const titleScrim: UiScrim = { y: 0, height: 154, top: .45, bottom: 0 };
 const dialogueWidth = 1192;
 
 function dialogueLayout(c: CanvasRenderingContext2D, text: string) {
-  const rows = uiLines(c, text, dialogueWidth, 29);
+  const rows = uiLineLayout(c, text, dialogueWidth, 29);
   const leading = uiSize(29) * 1.3;
   const textY = 893 - (rows.length - 1) * leading;
   const speakerY = textY - uiSize(29) - 22;
@@ -25,6 +26,7 @@ function dialogueLayout(c: CanvasRenderingContext2D, text: string) {
 export const LIVE_UI = {
   journey: { x: rightControl, y: chromeEdge, w: controlSize, h: controlSize },
   replay: { x: rightControl - controlSize - chromeGap, y: chromeEdge, w: controlSize, h: controlSize },
+  music: { x: rightControl - 2 * (controlSize + chromeGap), y: chromeEdge, w: controlSize, h: controlSize },
   dialogue: { x: 0, y: 400, w: 1672, h: 541 },
   scriptAction: { x: 586, y: actionY, w: 500, h: controlSize },
 } satisfies Record<string, Rect>;
@@ -87,7 +89,7 @@ export function visibleInteractions(game: Game): VisibleInteraction[] {
   })];
 }
 
-export function interactionMarkerKind(game: Game, action: Interactable): MarkerKind {
+export function interactionMarkerKind(_game: Game, action: Interactable): MarkerKind {
   if (action.id === '@previous') return '<';
   if (action.id === '@next') return '>';
   if (action.markerKind === 'activity') return 'activity';
@@ -106,16 +108,29 @@ export function interactionAt(game: Game, point: Point): VisibleInteraction | un
   return closest;
 }
 
+export interface MusicControls {
+  readonly muted: boolean;
+  toggle(): void;
+  unlock(): void;
+  setForeground?(active: boolean): void;
+}
+
 /** One quiet canvas interface for both hosts. The Game owns all selection state. */
 export class Interface {
-  constructor(private c: CanvasRenderingContext2D, private assets: Assets, private g: Game) {}
+  constructor(private c: CanvasRenderingContext2D, private assets: Assets, private g: Game,
+    private music?: Pick<MusicControls, 'muted'>) {}
+
+  private musicButton(rect: Rect): void {
+    if (this.music) uiIconButton(this.c, rect, this.music.muted ? 'music-muted' : 'music');
+  }
 
   /** Shared with the art outside the playfield, without sampling any UI pixels. */
   scrims(): UiScrim[] {
     const g = this.g, mode = g.state.mode;
     if (mode === 'journey') return [];
     const scrims = g.interlude ? [] : [titleScrim];
-    if (mode === 'world' && g.timing) scrims.push(activityScrim);
+    const activityScrim = activityScrimFor(g);
+    if (activityScrim) scrims.push(activityScrim);
     if (mode === 'dialogue' && g.line) scrims.push(dialogueLayout(this.c, g.line.text).scrim);
     return scrims.reverse();
   }
@@ -124,12 +139,14 @@ export class Interface {
     const c = this.c, g = this.g;
     if (g.state.mode === 'journey') return;
     if (g.interlude) {
+      this.musicButton(LIVE_UI.music);
       uiIconButton(c, LIVE_UI.journey, 'book');
       return;
     }
     uiFade(c, titleScrim);
     uiText(c, g.location.title, 836, 73, 48, theme.ink, 'center', true, true);
     uiText(c, g.location.subtitle, 836, 73 + Math.max(34, uiSize(21) * 1.48), 21, theme.ink, 'center', false, true);
+    this.musicButton(LIVE_UI.music);
     uiIconButton(c, LIVE_UI.replay, 'replay');
     uiIconButton(c, LIVE_UI.journey, 'book');
     if (g.scriptAction && !g.line) uiButton(c, LIVE_UI.scriptAction, g.scriptAction.label, 'activity');
@@ -168,7 +185,10 @@ export class Interface {
       uiText(c, line.delivery, textX + nameWidth + 24, speakerY, 18, theme.muted);
     }
     const reveal = Math.floor(g.state.revealed);
-    uiWrap(c, Array.from(line.text).slice(0, reveal).join(''), textX, textY, dialogueWidth, 29, leading, theme.ink, rows.length);
+    for (const [index, row] of rows.entries()) {
+      if (row.start >= reveal) break;
+      uiText(c, Array.from(row.text).slice(0, reveal - row.start).join(''), textX, textY + index * leading, 29);
+    }
   }
 
   journey(): void {

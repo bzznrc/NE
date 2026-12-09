@@ -300,7 +300,7 @@ try{
   const arrival=await state(page);
   check(`${step.runtime_id}: both travel arrows are visible on arrival`,arrival.interactions.filter(item=>item.kind==='<'||item.kind==='>').length===2);
   await capture(page,`${String(flowIndex).padStart(2,'0')}-${step.runtime_id}-arrival`);
-  const focused=['turin-apartment','windsor-long-walk','osaka-sushi','vonder-common','castle-top-rope'].includes(step.runtime_id);
+  const focused=['modena-2019','turin-apartment','windsor-long-walk','osaka-sushi','vonder-common','castle-top-rope'].includes(step.runtime_id);
   if(focused)await startMovie(page);
   for(const id of step.sections){
    const section=scene.sections.find(section=>section.id===id);

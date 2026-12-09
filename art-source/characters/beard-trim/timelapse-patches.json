@@ -1,0 +1,46 @@
+{
+  "enrico-timelapse.png": [
+    {
+      "patch": "timelapse/cheek-1-v2.png",
+      "at": [
+        195,
+        173
+      ]
+    },
+    {
+      "patch": "timelapse/cheek-2-v2.png",
+      "at": [
+        552,
+        173
+      ]
+    },
+    {
+      "patch": "timelapse/cheek-3-v2.png",
+      "at": [
+        893,
+        173
+      ]
+    },
+    {
+      "patch": "timelapse/cheek-4-v2.png",
+      "at": [
+        1238,
+        174
+      ]
+    },
+    {
+      "patch": "timelapse/cheek-5-v2.png",
+      "at": [
+        1587,
+        173
+      ]
+    },
+    {
+      "patch": "timelapse/cheek-6-v2.png",
+      "at": [
+        1936,
+        173
+      ]
+    }
+  ]
+}

@@ -59,7 +59,9 @@ def garment_fraction(image, box, predicate):
 # silhouettes or grips. Repeated gait frames inherit the one corrected source.
 details = json.loads(compiler.FACE_DETAIL_METADATA.read_text())
 for filename, targets in details['targets'].items():
-    original_detail = np.array(Image.open(compiler.SOURCE / filename).convert('RGBA'))
+    source = Image.open(compiler.SOURCE / filename).convert('RGBA')
+    compiler.apply_beard_trim(source, filename)
+    original_detail = np.array(source)
     retouched_detail = np.array(compiler.retouched_source(compiler.SOURCE / filename))
     difference = np.any(original_detail != retouched_detail, axis=2)
     allowed = np.zeros(difference.shape, dtype=bool)
@@ -74,13 +76,19 @@ for filename, targets in details['targets'].items():
     check(f'{filename}: every retouched eye stays inside its registered lens',
           all(populated) and not np.any(difference & ~allowed)
           and np.array_equal(original_detail[:, :, 3], retouched_detail[:, :, 3]))
-meal_art = compiler.prepare_sheet(compiler.retouched_source(compiler.SOURCE / 'meal-nur.png'))
+meal_art = compiler.compile_scripted_pose('meal-nur.png')
 meal_runtime = open_art(ROOT / 'public/assets/characters/meal-nur.png').convert('RGBA')
-check('Osaka Nur: the four complete meal poses ship with the registered rounded eyes',
-      meal_art.size == meal_runtime.size and meal_art.tobytes() == meal_runtime.tobytes()
-      and all(np.any(np.all(np.asarray(meal_runtime.crop((x, y, x + w, y + h)))[:, :, :3]
-          < [140, 100, 75], axis=2)) for x, y, w, h in details['targets']['meal-nur.png']))
-book_original = np.array(Image.open(compiler.SOURCE / details['bookTarget']).convert('RGBA'))
+meal_source = compiler.retouched_source(compiler.SOURCE / 'meal-nur.png')
+meal_crops = compiler.SCRIPTED_CROPS['meal-nur.png']
+check('Osaka Nur: only the complete eating and handset drawings ship with their registered eyes',
+      meal_runtime.size == meal_art.size == (1124, 724) and meal_art.tobytes() == meal_runtime.tobytes()
+      and all(any(left <= x < right for left, _, right, _ in meal_crops)
+              and np.count_nonzero(np.all(np.asarray(meal_source.crop((x, y, x + w, y + h)))[:, :, :3]
+                                           < [140, 100, 75], axis=2)) >= 20
+              for x, y, w, h in details['targets']['meal-nur.png']))
+book_source = Image.open(compiler.SOURCE / details['bookTarget']).convert('RGBA')
+compiler.apply_beard_trim(book_source, details['bookTarget'])
+book_original = np.array(book_source)
 book_detail = np.array(compiler.retouched_source(compiler.SOURCE / details['bookTarget']))
 book_mask = Image.new('L', (book_original.shape[1], book_original.shape[0]))
 for surface in details['bookSurfaces']:
@@ -93,6 +101,23 @@ check('Reading book: teal front/back covers and ochre spine stay inside the regi
               for x, y in ((1530, 342), (1580, 350), (644, 375)))
       and book_detail[350, 1553, 0] > book_detail[350, 1553, 1] + 40
       and np.array_equal(book_original[:, :, 3], book_detail[:, :, 3]))
+
+for filename, patches in compiler.beard_patches().items():
+    source = Image.open(compiler.SOURCE / filename).convert('RGBA')
+    trimmed = source.copy()
+    compiler.apply_beard_trim(trimmed, filename)
+    difference = np.any(np.asarray(trimmed) != np.asarray(source), axis=2)
+    allowed = np.zeros(difference.shape, dtype=bool)
+    changes = []
+    for edit in patches:
+        x, y = edit['at']
+        with Image.open(compiler.BEARD_SOURCE / edit['patch']) as patch:
+            area = allowed[y:y + patch.height, x:x + patch.width]
+            area |= np.asarray(patch.getchannel('A')) > 0
+            changes.append(np.any(difference[y:y + patch.height, x:x + patch.width] & area))
+    check(f'{filename}: every cheek edit stays inside its measured patch and keeps the original silhouette',
+          all(changes) and not np.any(difference & ~allowed)
+          and source.getchannel('A').tobytes() == trimmed.getchannel('A').tobytes())
 
 
 if compiler.SOURCE_FAMILY == 'likeness':

@@ -1,5 +1,20 @@
 # Current V2 and visual handoff - 2 December 2026
 
+## Reuse and activity design
+
+Use the shared cast, complete pose registry, scale, rendering primitives, UI,
+input and save lifecycle as the starting point for every scene and activity.
+Keep a scene variant only when a specific action needs a silhouette or contact
+the shared pose cannot express. Record that contact with its whole source.
+Osaka and the Vonder television share the floor-atlas cast. Osaka retains
+whole eating, drinking and phone gestures to meet prop and furniture contacts.
+
+Concentrate play in the five approved V2 activities. Give each a visible goal,
+readable cause and effect, and motion tied to its own rules. Share controls and
+presentation code where behavior is genuinely shared. Keep the platformer lift
+and exit, climbing supports, paddle handoff, wave shoulder and sail course
+readable in their own scenes. Keep retries short and travel available.
+
 Every fresh launch opens at the original Modena arrival. Loaded visits,
 observations, sections, memories and bests remain available. Stage/window
 restoration from the browser Back cache keeps the current session active.

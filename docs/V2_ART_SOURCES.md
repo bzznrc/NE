@@ -17,6 +17,8 @@ registration notes are preserved in the linked production JSON files.
 | [Modena foreground paving](../art-source/environments/modena-paving-v2.png) | [Production JSON](../art-source/environments/modena-paving-v2-production.json) | backdrop: new stone texture blended into the original empty foreground |
 | [Modena walkway and café details](../art-source/environments/modena-crowd-detail-v3.png) | [Exact prompt and patch bounds](../art-source/environments/modena-crowd-detail-v3-production.json) | backdrop: remove the pale walkway figure and restore the café patron's face within two bounded regions |
 | [Modena left terrace details](../art-source/environments/modena-left-terrace-retouch-v4.png) | [Exact prompt and patch contours](../art-source/environments/modena-left-terrace-retouch-v4-production.json) | backdrop: complete the pedestrian's second trouser leg and shoe, restore the adjacent seated patron, and clear the detached marks from the paving |
+| [Modena Goblet chairs and drinks](../art-source/environments/modena-goblet-furniture-v1.png) | [Exact prompt and crop registration](../art-source/environments/modena-goblet-furniture-v1-production.json) | The two chairs reuse one drawing. The glass and candle are separate cuts in the table atlas. |
+| [Modena Goblet pavement-bar table](../art-source/environments/modena-goblet-bar-table-v2.png) | [Exact prompt and crop registration](../art-source/environments/modena-goblet-bar-table-v2-production.json) | The thin enamel top and narrow iron pedestal fit the existing seating and drink contacts. |
 | [Concon House exterior in Hanoi](../art-source/environments/hanoi-concon-house.png) | [Exact prompt and reference notes](../art-source/environments/hanoi-concon-house-production.json) | hanoiConconHouse: evening alley with clear stair treads for the two seated sprites |
 
 The single `scripts/build-cast.py` selects and prepares these whole sheets.
@@ -24,6 +26,13 @@ It also registers small pupil details inside previously empty lenses. The readin
 book uses teal dye on both cloth covers and ochre on the spine in the two poses.
 The measured surfaces and registered pupil crops are in the
 [retouch recipe](../art-source/characters/likeness/face-detail-retouches.json).
+Enrico's beard grades from short cheek hair into the fuller chin and moustache.
+The [floor and portrait source](../art-source/characters/beard-trim/floor-gradient-production.json)
+records the built-in image edit and its registration at native sprite scale.
+The three floor atlases also supply Enrico's moving Vonder avatar.
+The [contextual poses](../art-source/characters/beard-trim/context/gradient/production.json)
+and [six Turin frames](../art-source/characters/beard-trim/timelapse/cheek-side-density-v2-production.json)
+have their own registered cheek detail to match their face angles and lighting.
 The wide Castle hall and climb zoom share the sparse wall from the
 [Castle wall source recipe](../art-source/environments/castle-sparse-production.json).
 

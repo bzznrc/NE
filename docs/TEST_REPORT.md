@@ -1,5 +1,188 @@
 # NE visual and V2 verification
 
+## Enrico's graduated beard
+
+- Short, warm-brown cheek hair now blends into the fuller moustache and chin
+  across Enrico's portrait, walking and seated outfits, nine contextual faces
+  and six Turin shots. The new artwork follows the original beard contour.
+  [Outfit comparison](../tests/results/enrico-beard-blend/enrico-before-after.png)
+  · [Contextual comparison](../tests/results/beard-trim/context/gradient-context-game-size.png)
+  · [Turin comparison](../tests/results/beard-pass/timelapse-before-after-v2.png)
+- The runtime pixel audit found changes in all 13 Enrico images. Across the
+  26 audited images, dimensions and alpha stayed exact.
+  [Runtime art audit](../tests/results/enrico-beard-blend/runtime-art-audit.json)
+- `npm run check` passed. Production and offline builds shipped matching asset
+  bytes and passed startup, travel and save smoke checks. Edge captured the
+  revised beard through ten places, including timed and playable poses, in each
+  build. The paired Modena seating captures show pixel changes confined to
+  Enrico's cheek, with the same result in both hosts.
+  [Core and artwork checks](../tests/results/enrico-beard-blend/check.log)
+  · [Delivery check](../tests/results/enrico-beard-blend/delivery.json)
+  · [Production comparison](../tests/results/enrico-beard-blend/browser/production/live-cheek-comparison.png)
+  · [Offline comparison](../tests/results/enrico-beard-blend/browser/portable/live-cheek-comparison.png)
+
+## Enrico's moustache, chin beard and cheek stubble
+
+- Sparse cheek stubble now appears in the standing and seated outfits,
+  dialogue portrait, nine contextual faces and six Turin shots. The opening
+  and closing reading poses each use their own registered detail. Turin still
+  shows the hair and chin beard growing over the six poses.
+  [Outfit comparison](../tests/results/enrico-beard/enrico-before-after.png)
+  · [Contextual comparison](../tests/results/beard-trim/context/registered-context-review.png)
+  · [Turin comparison](../tests/results/beard-pass/timelapse-before-after.png)
+- The cast compiler updated 13 runtime images. The 26-image audit retained
+  every original dimension and alpha value and identified only the expected
+  pixel changes. Osaka's drink pose and both reading poses match the final
+  registered source. Production and portable deliver the same registered bytes.
+  [Runtime art audit](../tests/results/enrico-beard/runtime-art-audit.json)
+  · [Delivery check](../tests/results/enrico-beard/delivery.json)
+- `npm run check` passed. Edge verified startup, travel and save continuity in
+  both builds. A separate Journey run captured 42 live pose crops in each,
+  including the TV avatar, all six Turin frames, capsize and windsurfing.
+  [Core and artwork checks](../tests/results/enrico-beard/check.log)
+  · [Production smoke](../tests/results/enrico-beard/production-smoke.log)
+  · [Portable smoke](../tests/results/enrico-beard/portable-smoke.log)
+  · [Production captures](../tests/results/enrico-beard/browser/production/live-heads.png)
+  · [Portable captures](../tests/results/enrico-beard/browser/portable/live-heads.png)
+
+## Theme, travel fades and Pomposa terrace — 9 December 2026
+
+- Italy introduces an eight-bar F-major piano tune with a repeated opening
+  phrase and a clear cadence. Each regional version plays the full tune.
+  The Edge audio render captured six complete loops with peaks below −5 dBFS.
+  [Regional sampler](../tests/results/theme-and-terrace/ne-score-sampler.wav)
+  · [Mix measurements and cue times](../tests/results/theme-and-terrace/mix-audit.json)
+- Edge recorded the score dipping with the scene fade and returning on arrival.
+  Modena to Turin kept a single running loop. Turin to Windsor changed to the
+  UK arrangement, with a short quiet interval on the first render. Developer,
+  production and portable checks also covered the silent Uniqlo call and mute.
+  [Developer trace](../tests/results/theme-and-terrace/developer-score.json)
+  · [Production trace](../tests/results/theme-and-terrace/production-score.json)
+  · [Portable trace](../tests/results/theme-and-terrace/portable-score.json)
+- Pomposa uses a small round outdoor table with a thin enamel top and three
+  cast-iron feet registered to the cobblestones. Edge captured the seated
+  greeting, the glasses fading after the couple stands, and Nur walking in
+  front of the table. The sprite check matched the retained drink and candle
+  pixels to their source.
+  [Table before and after](../tests/results/theme-and-terrace/modena/table-before-after.png)
+  · [Source and exact prompt](../art-source/environments/modena-goblet-bar-table-v2-production.json)
+  · [Production story check](../tests/results/theme-and-terrace/production-modena/story-report.json)
+  · [Table atlas check](../tests/results/theme-and-terrace/modena/bar-table-atlas-check.json)
+- `npm run check` passed. The production build and portable file ship the same
+  registered artwork. Edge verified startup, travel and save continuity in both.
+  [Core checks](../tests/results/theme-and-terrace/check.log)
+  · [Delivery check](../tests/results/theme-and-terrace/delivery.json)
+  · [Production smoke](../tests/results/theme-and-terrace/production-smoke.log)
+  · [Portable smoke](../tests/results/theme-and-terrace/portable-smoke.log)
+
+## Regional score and scene compositing — 9 December 2026
+
+- The upbeat Italy arrangement runs at 96 BPM. The UK has a minor-key waltz,
+  Hanoi uses sparse 5/4 plucks, Japan starts with 6/8 chimes, Tenerife uses
+  syncopated nylon, and Amsterdam settles into wider, slower chords. The
+  five-note motif recurs in distinct openings, keys and forms. A real offline
+  Edge session played all six and verified the quiet Uniqlo call and mute state.
+  [Score sampler](../tests/results/music-refresh/ne-score-sampler.wav)
+  · [Mix and cue measurements](../tests/results/music-refresh/mix-audit.json)
+  · [Portable playback checks](../tests/results/music-refresh/portable.json)
+- Reviewed all 17 scene paintings with the cast and props in the live game.
+  Street, square, garden and common-room walks were checked around flags,
+  planters, fountains, benches and furniture. The compact offline audit
+  covered both Vonder visits, four opening replays and all five activity choices.
+  [All 18 visit captures](../tests/results/deep-polish/portable-route/contact-sheet.jpg)
+  · [Route checks](../tests/results/deep-polish/portable-route/report.json)
+- Pomposa uses a new matched walnut table and chairs, grounded by measured
+  foot and pedestal contacts. The built-in imagegen source has separate cuts
+  for the glasses and candle. Edge captured the seated greeting and the
+  two glasses fading after the couple stands.
+  [Before and after](../tests/results/deep-furniture/modena/table-before-after.png)
+  · [Source and exact prompt](../art-source/environments/modena-goblet-furniture-v1-production.json)
+  · [Goblet motion](../tests/results/deep-polish/production-detail/modena-2019-staged-story.webm)
+- The Long Walk bench rail, Osaka table and high-chair tray, and Amsterdam
+  bollards and dining furniture now reuse the exact paint under their
+  foreground contours. The Vonder TV follows the screen’s perspective and
+  its sofa has cushion contact. Castle’s live ropes pass behind the climbers
+  and meet their measured harness points.
+  [Osaka](../tests/results/deep-polish/production-detail/osaka-sushi-staged-story-filmstrip.png)
+  · [Canal](../tests/results/deep-environment/canal-before-after.jpg)
+  · [Dining chair](../tests/results/deep-environment/dining-chair-before-after.jpg)
+  · [Vonder](../tests/results/deep-environment/vonder-before-after.jpg)
+  · [Castle](../tests/results/deep-environment/castle-before-after.jpg)
+- Turin’s stove pan sits on the counter plane and the season effects stay in
+  the window openings. Hanoi’s seated pose meets the step with separate hip
+  and sole contact shadows. Lake Toya’s canoe and both Tenerife boards sit on
+  their waterlines, and the farm path stays clear of the foreground flowers.
+  [Turin motion](../tests/results/deep-polish/production-detail/turin-apartment-staged-story.webm)
+  · [Tenerife waterline](../tests/results/deep-environment/waterline-before-after.jpg)
+- The full check suite, both builds and both startup and save smoke runs passed.
+  The served production assets and portable embeds matched the 50 registered
+  files. The production build used Vite’s runner config loader.
+  [Checks](../tests/results/deep-polish/check.log)
+  · [Production story evidence](../tests/results/deep-polish/production-detail/story-report.json)
+  · [Delivery verification](../tests/results/deep-polish/delivery.json)
+
+## First score pass — 9 December 2026
+
+- One original 16-bar piano theme supplies the melody, harmony and reprise for
+  Italy, the UK, Vietnam, Japan, Tenerife and Amsterdam. The arrangements run
+  49 to 60 seconds and share the same playback in both hosts.
+  [Score source](../src/audio/score.ts)
+- The sampler presents four bars per arrangement in route order. Italy starts
+  at 0:00, the UK at 0:14, Vietnam at 0:30, Japan at 0:44, Tenerife at 0:58,
+  and Amsterdam at 1:11. The stereo renders have peak headroom and continuous
+  loop seams. [WAV sampler](../tests/results/music-pass/ne-score-sampler.wav)
+  · [Mix measurements and cue times](../tests/results/music-pass/mix-audit.json)
+- Real Edge input selected all six arrangements on both builds and confirmed
+  that same-region travel carries the existing loop. The live audio bus was
+  quieter during dialogue and silent during the Uniqlo call. The production
+  host resumed the cached Amsterdam loop on browser Back. The portable host
+  used a fresh load and waited for input again. Both passed focus recovery,
+  mute persistence and save smoke checks.
+  [Production score checks](../tests/results/music-pass/production.json)
+  · [Portable score checks](../tests/results/music-pass/portable.json)
+  · [Delivery verification](../tests/results/music-pass/delivery.json)
+
+## Design and reuse pass — 9 December 2026
+
+- Osaka reuses the shared seated atlas for Nur and Enrico. The complete prop
+  gestures carry the registered eyes, hand contacts and physical phone. Packing
+  only the three needed protagonist gestures saves 643,420 delivered image bytes.
+  The pose renderer is shared with reading and supporting characters.
+  [Eye comparison](../tests/results/design-pass/osaka/nur-osaka-eye-review.png)
+  · [Dinner recording](../tests/results/design-pass/osaka/story/osaka-sushi-staged-story.webm)
+- Vonder uses the same rooftop artwork, character atlases and gait on the
+  apartment TV and in the active level. The lift waits for its rider and the
+  ledge checkpoint returns both players after a missed final jump. The exit
+  indicates both arrivals separately.
+  [Vonder recording](../tests/results/design-pass/final-activities/platformer.webm)
+- Castle shows actual load-bearing contacts, reachable holds and the two
+  finishing grips. Nur’s belayed drop tightens the line and moves Enrico’s
+  braced pose around his feet. The rope stays attached to the measured pins.
+  [Climb recording](../tests/results/design-pass/final-activities/climb.webm)
+- Canoe strokes, wave alignment and sail/course corrections drive their own
+  movement and share water effects driven by physical contacts and speed.
+  Reviewed motion filmstrips from successful runs, including the canoe capsize
+  and the last part of the approach to the buoy.
+  [Canoe](../tests/results/design-pass/final-activities/canoe-filmstrip.png)
+  · [Surf](../tests/results/design-pass/final-activities/surf-filmstrip.png)
+  · [Windsurf](../tests/results/design-pass/final-activities/windsurf-filmstrip.png)
+- Dialogue wraps from the complete source line before it reveals. The compact
+  localhost audit used all 18 authored visits, entry replays and the real
+  Start, Again and Leave buttons. The portable captures exercised the games
+  through Journey and checked the painted labels at 640 pixels wide.
+  [Compact route audit](../tests/results/design-pass/compact-local/report.json)
+  · [Compact Vonder capture](../tests/results/design-pass/portable-visuals/platformer-small.png)
+  · [Compact Castle capture](../tests/results/design-pass/final-compact-climb/climb-small.png)
+- The full check suite, portable build and production build with Vite’s runner
+  config loader passed. Edge traversed all authored stops and played their exact
+  lines, including the Uniqlo call. All five activities reached manual completion
+  on the production build. Both hosts passed the startup, travel and save smoke
+  checks. The served assets and offline embeds matched their registered files.
+  [Core and art checks](../tests/results/design-pass/check.log)
+  · [Story traversal](../tests/results/design-pass/production-story/report.json)
+  · [Activity acceptance](../tests/results/design-pass/final-activities/report.json)
+  · [Delivery verification](../tests/results/design-pass/delivery.json)
+
 ## Background and prop lifecycle review - 3 December 2026
 
 - Reviewed all 17 background paintings and repaired 11. The Modena retouch

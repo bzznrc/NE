@@ -1,0 +1,152 @@
+{
+  "method": "Retain the original illustrated beard footprint. Reuse the earlier built-in ImageGen cheek pigment recorded in ../production.json. Apply a seven-pixel median filter solely to that pigment. Mix the original textured beard with the filtered pigment through the original registered cheek weights. Start at 45 percent original beard over the short cheek, then increase toward the existing full chin and lower jaw. Keep original alpha and the original source RGB wherever the cheek mask is clear.",
+  "formula": "min(.97, .45 + .44 * pow(towardChin, 3) + .08 * pow(towardJaw, 4)) original beard weight before registered alpha",
+  "medianFilterPixels": 7,
+  "registry": "../../context-patches.json",
+  "poses": [
+    {
+      "pose": "couch",
+      "source": "couch-gaming.png",
+      "at": [
+        1178,
+        198
+      ],
+      "dimensions": [
+        91,
+        83
+      ],
+      "changedPixels": 3370,
+      "priorImagegenPatch": "context/couch-cheek.png",
+      "productionPatch": "context/gradient/couch-cheek.png",
+      "faceOrientation": "right"
+    },
+    {
+      "pose": "meal",
+      "source": "meal-enrico.png",
+      "at": [
+        992,
+        206
+      ],
+      "dimensions": [
+        83,
+        90
+      ],
+      "changedPixels": 2787,
+      "priorImagegenPatch": "context/meal-cheek.png",
+      "productionPatch": "context/gradient/meal-cheek.png",
+      "faceOrientation": "right"
+    },
+    {
+      "pose": "book-closed",
+      "source": "enrico-reading-pair.png",
+      "at": [
+        530,
+        159
+      ],
+      "dimensions": [
+        64,
+        78
+      ],
+      "changedPixels": 2128,
+      "priorImagegenPatch": "context/book-closed-cheek.png",
+      "productionPatch": "context/gradient/book-closed-cheek.png",
+      "faceOrientation": "right"
+    },
+    {
+      "pose": "book-open",
+      "source": "enrico-reading-pair.png",
+      "at": [
+        1439,
+        158
+      ],
+      "dimensions": [
+        65,
+        79
+      ],
+      "changedPixels": 2170,
+      "priorImagegenPatch": "context/book-open-cheek.png",
+      "productionPatch": "context/gradient/book-open-cheek.png",
+      "faceOrientation": "right"
+    },
+    {
+      "pose": "belay",
+      "source": "enrico-belay.png",
+      "at": [
+        440,
+        307
+      ],
+      "dimensions": [
+        128,
+        90
+      ],
+      "changedPixels": 4603,
+      "priorImagegenPatch": "context/belay-cheek.png",
+      "productionPatch": "context/gradient/belay-cheek.png",
+      "faceOrientation": "right"
+    },
+    {
+      "pose": "icecream",
+      "source": "icecream-holding-pixel-v2.png",
+      "at": [
+        929,
+        217
+      ],
+      "dimensions": [
+        95,
+        76
+      ],
+      "changedPixels": 3256,
+      "priorImagegenPatch": "context/icecream-cheek.png",
+      "productionPatch": "context/gradient/icecream-cheek.png",
+      "faceOrientation": "right"
+    },
+    {
+      "pose": "canoe",
+      "source": "canoe.png",
+      "at": [
+        1248,
+        191
+      ],
+      "dimensions": [
+        101,
+        90
+      ],
+      "changedPixels": 3779,
+      "priorImagegenPatch": "context/canoe-cheek.png",
+      "productionPatch": "context/gradient/canoe-cheek.png",
+      "faceOrientation": "right"
+    },
+    {
+      "pose": "capsize",
+      "source": "canoe-capsize.png",
+      "at": [
+        1316,
+        223
+      ],
+      "dimensions": [
+        71,
+        58
+      ],
+      "changedPixels": 1781,
+      "priorImagegenPatch": "context/capsize-cheek.png",
+      "productionPatch": "context/gradient/capsize-cheek.png",
+      "faceOrientation": "right"
+    },
+    {
+      "pose": "windsurf",
+      "source": "water.png",
+      "at": [
+        1548,
+        180
+      ],
+      "dimensions": [
+        93,
+        67
+      ],
+      "changedPixels": 2321,
+      "priorImagegenPatch": "context/windsurf-cheek.png",
+      "productionPatch": "context/gradient/windsurf-cheek.png",
+      "faceOrientation": "left"
+    }
+  ]
+}

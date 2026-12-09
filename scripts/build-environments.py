@@ -120,7 +120,36 @@ def modena_plate():
 
 
 def compile_modena():
-    write(modena_plate(), ROOT / 'public/assets/modena/pomposa-backdrop.png')
+    destination = ROOT / 'public/assets/modena'
+    write(modena_plate(), destination / 'pomposa-backdrop.png')
+    recipe = json.loads((SOURCE / 'modena-goblet-furniture-v1-production.json').read_text(encoding='utf-8'))
+    with Image.open(SOURCE / recipe['source']) as furniture:
+        if furniture.size != tuple(recipe['dimensions']) or furniture.mode != 'RGBA':
+            raise ValueError('Goblet furniture source no longer matches its registered alpha sheet')
+        pieces = {
+            key: furniture.crop(tuple(crop)).resize(tuple(recipe['sizes'][key]), Image.Resampling.LANCZOS)
+            for key, crop in recipe['crops'].items() if key != 'table'
+        }
+    bar = json.loads((SOURCE / 'modena-goblet-bar-table-v2-production.json').read_text(encoding='utf-8'))
+    with Image.open(SOURCE / bar['source']) as furniture:
+        if furniture.size != tuple(bar['dimensions']) or furniture.mode != 'RGBA':
+            raise ValueError('Goblet bar table no longer matches its registered alpha cut')
+        table = furniture.crop(tuple(bar['crop'])).resize(tuple(bar['size']), Image.Resampling.LANCZOS)
+    table.putalpha(table.getchannel('A').point(lambda alpha: alpha if alpha >= bar['alphaNoiseFloor'] else 0))
+    beer, candle = (pieces[key] for key in ('beer', 'candle'))
+    # Keep the separate drinks in the table atlas, with clear gutters between
+    # complete cuts. Reuse the one glass drawing for the two place settings.
+    slot_width, slot_height = recipe['sizes']['table']
+    if table.width > slot_width or table.height != slot_height:
+        raise ValueError('Goblet bar table does not fit the world-space table registration')
+    atlas = Image.new('RGBA', (slot_width + 2 + beer.width, slot_height))
+    atlas.paste(table, ((slot_width - table.width) // 2, 0))
+    atlas.paste(beer, (slot_width + 2, 0))
+    atlas.paste(candle, (slot_width + 2, beer.height + 2))
+    chair = pieces['chair']
+    for label, image in [('table', atlas), ('chair', chair), ('chair-right', chair.transpose(Image.Transpose.FLIP_LEFT_RIGHT))]:
+        asset = save_runtime_image(image, destination / f'{label}.png', optimize=True)
+        print(f'Wrote {asset.relative_to(ROOT)}')
 
 
 def compile_hanoi():

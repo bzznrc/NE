@@ -50,30 +50,29 @@ export function uiEllipsis(c: CanvasRenderingContext2D, label: string, width: nu
   c.restore(); return result.trimEnd() + '\u2026';
 }
 
-/** Returns the exact wrapped rows used by both layout and rendering. */
-export function uiLines(c: CanvasRenderingContext2D, label: string, width: number, size = 24): string[] {
+/** Wrap once from the full caption so revealing a word cannot move text already on screen. */
+export function uiLineLayout(c: CanvasRenderingContext2D, label: string, width: number, size = 24) {
   c.save(); c.font = uiFont(size);
-  const rows: string[] = []; let line = '';
-  for (const word of label.split(/\s+/)) {
-    const next = line ? `${line} ${word}` : word;
-    if (line && c.measureText(next).width > width) { rows.push(line); line = word; }
-    else line = next;
+  const rows: { text: string; start: number }[] = [];
+  let start = 0, end = 0;
+  for (const word of label.matchAll(/\S+/gu)) {
+    const nextEnd = word.index + word[0].length;
+    if (end === 0) start = word.index;
+    if (end > start && c.measureText(label.slice(start, nextEnd)).width > width) {
+      rows.push({ text: label.slice(start, end), start: Array.from(label.slice(0, start)).length });
+      start = word.index;
+    }
+    end = nextEnd;
   }
-  if (line) rows.push(line);
+  if (end > start) rows.push({ text: label.slice(start, end), start: Array.from(label.slice(0, start)).length });
   c.restore(); return rows;
 }
 
-export function uiWrap(c: CanvasRenderingContext2D, label: string, x: number, y: number, width: number,
-  size = 24, lineHeight = 32, color: string = interfaceTokens.ink, maxLines = 3): void {
-  const rows = uiLines(c, label, width, size), leading = Math.max(lineHeight, uiSize(size) * 1.24);
-  for (let row = 0; row < Math.min(rows.length, maxLines); row++) {
-    const text = row === maxLines - 1 ? uiEllipsis(c, rows.slice(row).join(' '), width, size) : rows[row];
-    uiText(c, text, x, y + row * leading, size, color);
-  }
+export function uiLines(c: CanvasRenderingContext2D, label: string, width: number, size = 24): string[] {
+  return uiLineLayout(c, label, width, size).map(row => row.text);
 }
 
 export type UiScrim = { y: number; height: number; top: number; bottom: number };
-export const activityScrim: UiScrim = { y: 690, height: 251, top: 0, bottom: .77 };
 export const scrimColor = (opacity: number) => `rgba(20,17,20,${opacity})`;
 
 export function uiFade(c: CanvasRenderingContext2D, scrim: UiScrim): void {

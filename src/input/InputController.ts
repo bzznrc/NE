@@ -1,8 +1,10 @@
 ﻿import type { Game } from '../core/Game';
 import { GAME_NAME } from '../core/identity';
 import { inRect, type Point } from '../core/types';
-import { LIVE_UI, JOURNEY_UI, journeyRows, clampJourneyScroll, interactionAt } from '../ui/Interface';
-import { activityActionAt, activityPointer } from '../render/ActivityStage';
+import { LIVE_UI, JOURNEY_UI, journeyRows, clampJourneyScroll, interactionAt, type MusicControls } from '../ui/Interface';
+import { climbPointerCursor } from '../render/ClimbStage';
+import { activityActionAt } from '../ui/ActivityInterface';
+import { activityPointer } from '../render/ActivityStage';
 
 /** One explicit input context. A timing key never leaks into movement, and all
  * listeners are released with their host. Pointer coordinates stay in world units. */
@@ -10,38 +12,58 @@ export class InputController {
   private removers: (() => void)[] = [];
   private returnFocus: HTMLElement | null = null;
 
-  constructor(readonly game: Game, readonly canvas: HTMLCanvasElement) {
+  constructor(readonly game: Game, readonly canvas: HTMLCanvasElement, private music?: MusicControls) {
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-label', `${GAME_NAME}. Arrows or WASD to walk, E to interact nearby, or choose an action at the bottom of the screen. The left and right edge arrows visit the previous and next place. J, M or Escape opens Journey. In Journey use up/down to select a place and Enter to visit. Page Up/Down moves five places. T toggles the session Test control.`);
+    const musicHint = music ? ' Press V to toggle music.' : '';
+    canvas.setAttribute('aria-label', `${GAME_NAME}. Arrows or WASD to walk, E to interact nearby, or choose an action at the bottom of the screen. The left and right edge arrows visit the previous and next place. J, M or Escape opens Journey. In Journey use up/down to select a place and Enter to visit. Page Up/Down moves five places. T toggles the session Test control.${musicHint}`);
     this.on(window, 'keydown', (event: KeyboardEvent) => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'F3', 'F4', 'Tab', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) event.preventDefault();
+      if (music && event.isTrusted && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        const toggle = event.key.toLowerCase() === 'v';
+        if (toggle) this.toggleMusic(music);
+        music.unlock();
+        if (toggle) return;
+      }
       this.withFocus(() => game.keyDown(event.key, event.repeat, event.timeStamp));
     });
     this.on(window, 'keyup', (event: KeyboardEvent) => game.keyUp(event.key));
-    this.on(window, 'blur', () => game.focusLost(performance.now()));
-    this.on(window, 'focus', () => game.focusGained(performance.now()));
+    this.on(window, 'blur', () => {
+      game.focusLost(performance.now());
+      music?.setForeground?.(false);
+    });
+    this.on(window, 'focus', () => {
+      game.focusGained(performance.now());
+      music?.setForeground?.(!document.hidden);
+    });
     this.on(document, 'visibilitychange', () => {
       if (document.hidden) game.focusLost(performance.now());
       else game.focusGained(performance.now());
+      music?.setForeground?.(!document.hidden && document.hasFocus());
     });
     this.on(canvas, 'pointerdown', (event: PointerEvent) => {
       game.inputTimestamp(event.timeStamp);
       canvas.focus({ preventScroll: true });
       this.withFocus(() => this.click(this.point(event)));
     });
+    if (music) this.on(canvas, 'click', (event: MouseEvent) => {
+      if (event.isTrusted) music.unlock();
+    });
     this.on(canvas, 'pointermove', (event: PointerEvent) => {
       const point = this.point(event);
       const menu = game.state.mode === 'journey';
       const book = !menu && inRect(point, LIVE_UI.journey);
       const replay = !menu && !game.interlude && inRect(point, LIVE_UI.replay);
-      const interfaceHit = menu
+      const musicHit = !!music && !menu && inRect(point, LIVE_UI.music);
+      const interfaceHit = musicHit || (menu
         ? [JOURNEY_UI.test, JOURNEY_UI.close, JOURNEY_UI.visit].some(rect => inRect(point, rect))
           || inRect(point, JOURNEY_UI.roster) && journeyRows(game.journey.scrollY).some(row => inRect(point, row.rect))
         : book || replay || (!!game.scriptAction && !game.line && inRect(point, LIVE_UI.scriptAction))
-          || (game.state.mode === 'dialogue' && inRect(point, LIVE_UI.dialogue)) || !!activityActionAt(game, point);
-      canvas.title = replay ? 'Replay this scene' : book ? 'Journey' : '';
+          || (game.state.mode === 'dialogue' && inRect(point, LIVE_UI.dialogue)) || !!activityActionAt(game, point));
+      canvas.title = musicHit ? (music?.muted ? 'Unmute music (V)' : 'Mute music (V)')
+        : replay ? 'Replay this scene' : book ? 'Journey' : '';
       const hotspot = interactionAt(game, point);
-      canvas.style.cursor = !game.isTransitioning && (hotspot ? hotspot.enabled : interfaceHit) ? 'pointer' : 'default';
+      canvas.style.cursor = musicHit ? 'pointer' : game.isTransitioning ? 'default'
+        : (hotspot ? hotspot.enabled : interfaceHit) ? 'pointer' : climbPointerCursor(game, point);
     });
     this.on(canvas, 'wheel', (event: WheelEvent) => {
       if (game.state.mode !== 'journey') return;
@@ -72,8 +94,14 @@ export class InputController {
     return { x: (event.clientX - rect.left) * 1672 / rect.width, y: (event.clientY - rect.top) * 941 / rect.height };
   }
 
+  private toggleMusic(music: MusicControls): void {
+    music.toggle();
+    this.game.notice(music.muted ? 'Music off.' : 'Music on.');
+  }
+
   click(point: Point): void {
     const g = this.game, state = g.state;
+    if (this.music && state.mode !== 'journey' && inRect(point, LIVE_UI.music)) { this.toggleMusic(this.music); return; }
     if (g.isTransitioning) return;
     if (state.mode === 'journey') { this.journeyClick(point); return; }
     if (inRect(point, LIVE_UI.journey)) { g.openJourney(); return; }

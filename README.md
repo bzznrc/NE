@@ -41,24 +41,37 @@ and contains a session-only Test toggle. The route has 17 maps,
 a later Vonder revisit after Japan, and a black-screen Uniqlo call after Tenerife.
 Optional activities never gate travel, conversations or existing memories.
 
-- **Vonder gaming:** Nur uses A/D and W to jump; Enrico uses left/right and up.
+- In the **Vonder** game, Nur uses A/D to move and W to jump. Enrico uses
+  left/right to move and up to jump.
   Stand on one another to reach the switch, raise the lift and reach the exit together.
-  Reaching the exit together fades back to the apartment.
-- **Castle:** Nur climbs. 1/2 selects her hands and 3/4 her feet. Use arrows to
+  Get both players onto the ledge to establish a checkpoint before the final jump.
+- At **Castle**, Nur climbs. Select hands with 1/2 or feet with 3/4, or tap a
+  limb in the stance controls. Use the arrows to
   reach a neighbouring hold or click any physically reachable point for the
   selected limb. Space releases or regrips. Feet slip faster on the bare wall,
   and taking two limbs off the colored holds triggers a belayed fall.
   When she reaches the top, the view returns to the hall and Enrico speaks.
   Maintain support and balance; Enrico catches falls on the top rope.
-- **Lake Toya:** Enrico presses A and Nur L, alternating to build momentum.
-  Two consecutive strokes from one person wobble; three capsize the canoe.
-- **Tenerife:** two independent optional beach actions. Nur surfs with left/right
-  to lean and up/down to move along the wave. Enrico windsurfs with left/right
-  steering and up/down sail trim. WASD also works for both sports.
+- On **Lake Toya**, Enrico presses A and Nur L, alternating to build momentum.
+  The screen shows whose stroke comes next. Two consecutive strokes from one
+  person rock the boat, and three capsize it.
+- In **Tenerife**, each beach sport has its own action. Nur surfs with left/right
+  to lean and up/down to move into the bright shoulder. Enrico windsurfs with
+  left/right steering and up/down sail trim to follow the course to the buoy.
+  WASD also works for both sports.
 
 Click Start or press Enter to begin an activity. R retries and X leaves.
 Journey/focus loss pauses the activity
 and releases held inputs. Best scores are saved only after completed manual runs.
+
+## Music
+
+Italy introduces the eight-bar piano theme. The UK, Vietnam, Japan, Tenerife
+and Amsterdam play the same tune with their own rhythm, harmony and instruments.
+Music starts on a click or keypress, fades with scene travel and keeps its
+place across scenes in the same region. The music note beside Replay and Journey
+toggles the score. Press V to toggle it from anywhere, including Journey.
+The game remembers that choice independently of progress.
 
 ## Content and architecture
 
@@ -107,3 +120,6 @@ and [verification scope](docs/TEST_REPORT.md). Earlier reports are historical.
 Run `npm run test:browser:smoke` with the game served locally for a quick check
 of Modena startup, travel, shared saves and browser Back. The smoke check also
 accepts a `file:` URL for the portable build through `NE_URL`.
+
+`npm run test:browser:score` follows the route through the six arrangements and
+checks the audible output, quiet interlude, focus recovery and mute preference.

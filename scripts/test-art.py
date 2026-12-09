@@ -193,24 +193,20 @@ for runtime, source in compiler.SCRIPTED_SOURCES.items():
     solid_subject = sum(histogram[250:]) > image.width * image.height * .15 if runtime == 'enrico-belay.png' else histogram[255] > 0
     check(f'{runtime}: complete pose sheet has genuine transparency, not a white background',
           sum(histogram[:32]) > image.width * image.height * .12 and solid_subject)
-    # Approved tiny lens retouches are part of the selected source recipe.
-    # test-appearance separately proves they cannot change any body/alpha pixel
-    # outside those exact lens regions, or any book pixel outside its spine.
+    # test-appearance checks each approved eye, cheek and book detail against
+    # the original pose before the compiler prepares the transparent edges.
     approved_source = compiler.retouched_source(source_path)
-    original = np.array(approved_source)
-    prepared = compiler.prepare_sheet(approved_source)
-    if runtime == 'couch-gaming.png':
-        original = np.concatenate((original[:, 200:800], original[:, 980:1570]), axis=1)
-        prepared = Image.fromarray(np.concatenate((np.array(prepared)[:, 200:800], np.array(prepared)[:, 980:1570]), axis=1))
+    original = np.array(compiler.pack_scripted_poses(approved_source, runtime))
+    prepared = compiler.pack_scripted_poses(compiler.prepare_sheet(approved_source), runtime)
     pixels = np.array(image)
+    same_size = pixels.shape == original.shape
     retained = pixels[:, :, 3] > 0
     opaque_source = original[:, :, 3] >= 192
     check(f'{runtime}: opaque approved source colours are never erased',
-          np.array_equal(pixels[opaque_source], original[opaque_source]))
+          same_size and np.array_equal(pixels[opaque_source], original[opaque_source]))
     check(f'{runtime}: whole approved source composition and all retained drawing pixels stay exact',
-          image.size == (original.shape[1], original.shape[0])
-          and np.array_equal(pixels[retained], original[retained]))
-    check(f'{runtime}: only documented lens retouch and transparent-edge preparation change the source',
+          same_size and np.array_equal(pixels[retained], original[retained]))
+    check(f'{runtime}: only documented detail retouches and transparent-edge preparation change the source',
           image.tobytes() == prepared.tobytes())
     if runtime == 'enrico-belay.png':
         bounds = image.getbbox()

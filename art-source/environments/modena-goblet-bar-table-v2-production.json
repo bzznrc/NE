@@ -1,0 +1,25 @@
+{
+  "source": "modena-goblet-bar-table-v2.png",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "generator": "built-in image_gen (transparent image edit)",
+  "prompt": "Use case: precise-object-edit. Asset type: one isolated game environment prop on genuinely transparent alpha, an empty Italian pavement-bar bistro table. Image 1 shows the existing Piazza della Pomposa game scene and the target table position. Replace only the basic type of that table in the new isolated prop, using the pictured wooden table only to understand the slightly downward view height, placement between seats, and tabletop height. Image 2 is the nearby terrace painting and is the authoritative style/lighting reference.\nPaint a compact, real street-bar bistro table, the sort placed outside an Italian aperitivo bar on old cobblestones. A small circular weathered taupe-gray enamel metal top, a thin folded charcoal iron rim, subtle dappled worn metal texture, and a slender dark powder-coated cast-iron pedestal with a simple splayed three-foot base. Practical commercial furniture scaled to hold two drinks and a small candle. The visible front camera looks slightly down: a shallow horizontal elliptic top with about one quarter of its width visible in depth, one central slender metal column, with small curved iron feet visibly reaching a single ground plane. The table silhouette should be roughly 1.6 times as wide as tall, with the three practical feet well inside the tabletop width. Deliberate sharp illustrated pixel-art edges, warm umber and bronze highlights from the café lighting, muted mauve-brown iron shadows that match the surrounding painting, naturally worn restrained surface marks. The recognizable street-furniture silhouette should read at approximately 180 by 108 pixels. Keep complete isolated prop inside ample clear alpha margin. No wood, no heavy decorative turned wood carving, no marble dining furniture. No chair, person, hand, glass, candle, lettering, scenery, floor, contact-shadow pixels, border card or other elements. The whole table and only the table on genuine transparency.",
+  "references": [
+    "Deployed Modena Goblet seating frame, before the pavement-bar table replacement",
+    "Deployed Pomposa backdrop, terrace crop [755,520,1225,786]"
+  ],
+  "crop": [
+    348,
+    169,
+    1181,
+    897
+  ],
+  "size": [
+    184,
+    108
+  ],
+  "alphaNoiseFloor": 8,
+  "note": "Compact projected table art centers in the existing 220 by 108 atlas slot. The original seating, glasses and candle register against the same stage points and the source alpha is preserved. The runtime removes faint alpha noise beyond the silhouette."
+}

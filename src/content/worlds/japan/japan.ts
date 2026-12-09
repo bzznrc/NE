@@ -30,7 +30,7 @@ toyaLake.observations={view:true,bees:true,paddled:true};
 toyaLake.memories=[{id:'toya-water-memory',title:'Perfectly calm. Almost.',subtitle:'Lake Toya / August 2026',caption:'Canoeing, that view, and the occasional bee-induced burst of speed. The gentle paddle activity is optional; this memory never depends on timing skill.',asset:'toyaLake',placeholder:true}];
 
 const farm=baseLocation('toya-farm','japan','Toya','Ice cream & a summer festival','Hokkaido / August 2026','toyaFarm');
-farm.walkArea=[{x:276,y:899},{x:349,y:822},{x:520,y:775},{x:717,y:723},{x:904,y:671},{x:1071,y:677},{x:1126,y:732},{x:1276,y:799},{x:1394,y:899}];
+farm.walkArea=[{x:553,y:899},{x:528,y:830},{x:475,y:770},{x:717,y:723},{x:904,y:671},{x:1071,y:677},{x:1126,y:732},{x:1276,y:799},{x:1394,y:899}];
 farm.spawn={x:727,y:842};farm.companionSpawn={x:926,y:833};
 farm.interactions=[
  {...observe('icecream','Get ice cream',608,774),marker:{x:584,y:652}}
@@ -39,4 +39,4 @@ export const toyaFarm=study(farm);
 toyaFarm.observations={icecream:true,festival:true,flowers:true};
 toyaFarm.memories=[{id:'toya-icecream-memory',title:'Another scoop?',subtitle:'Toya / the ice-cream park',caption:'The shop, flower garden and festival grounds are based on your references, not a surveyed site plan.',asset:'toyaFarm',placeholder:true}];
 export const japanScenes=[osakaSushi,toyaLake,toyaFarm];
-export const japanAssets={osakaSushi:'assets/japan/osaka-sushi.png',toyaLake:'assets/japan/toya-lake.png',toyaFarm:'assets/japan/toya-farm.png',yugoPortrait:'assets/japan/yugo-portrait.png',natsumiPortrait:'assets/japan/natsumi-portrait.png',sushiFront:'assets/japan/sushi-table-front.png',canoe:'assets/japan/canoe.png',paddle:'assets/japan/paddle.png'};
+export const japanAssets={osakaSushi:'assets/japan/osaka-sushi.png',toyaLake:'assets/japan/toya-lake.png',toyaFarm:'assets/japan/toya-farm.png',yugoPortrait:'assets/japan/yugo-portrait.png',natsumiPortrait:'assets/japan/natsumi-portrait.png',canoe:'assets/japan/canoe.png',paddle:'assets/japan/paddle.png'};

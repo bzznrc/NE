@@ -37,7 +37,6 @@ export class ActivitySession {
     } else if (this.kind === 'surf' || this.kind === 'windsurf') {
       const rider = this.kind === 'surf' ? game.coast.surf : game.coast.wind;
       rider.x = this.contact.x; rider.y = this.contact.y; rider.moving = travelled > .01;
-      if (Math.abs(this.contact.x - before.x) > .05) rider.direction = this.contact.x < before.x ? 'left' : 'right';
     }
     if (state.phase === 'complete' && !this.announcedCompletion) {
       this.announcedCompletion = true;

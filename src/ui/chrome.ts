@@ -5,7 +5,7 @@ export const chromeEdge = 32;
 export const chromeGap = 12;
 
 type ButtonVariant = 'quiet' | 'primary' | 'activity' | 'selected' | 'disabled';
-type Icon = 'book' | 'replay' | 'previous' | 'next';
+type Icon = 'book' | 'replay' | 'previous' | 'next' | 'music' | 'music-muted';
 
 const fills: Record<ButtonVariant, string> = {
   quiet: theme.surface,
@@ -61,9 +61,16 @@ export function uiIconButton(c: CanvasRenderingContext2D, rect: Rect, icon: Icon
     c.quadraticCurveTo(6, 7, 13, 9); c.lineTo(13, -10);
     c.quadraticCurveTo(6, -12, 0, -8);
     c.lineTo(0, 11);
-  } else {
+  } else if (icon === 'replay') {
     c.arc(0, 0, 10, -Math.PI * .84, Math.PI * .9);
     c.moveTo(-11, -11); c.lineTo(-11, -4.8); c.lineTo(-5, -4.8);
+  } else {
+    c.moveTo(2, 6); c.lineTo(2, -11); c.quadraticCurveTo(7, -7, 11, -7);
+    c.moveTo(2, 6); c.bezierCurveTo(2, 11, -8, 12, -8, 8);
+    c.bezierCurveTo(-8, 4, 2, 2, 2, 6);
+    if (icon === 'music-muted') {
+      c.moveTo(-11, -11); c.lineTo(11, 11);
+    }
   }
   c.stroke(); c.restore();
 }

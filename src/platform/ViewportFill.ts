@@ -25,7 +25,7 @@ export class ViewportFill {
     const mode = game.state.mode;
     const climb = mode === 'world' && game.timing?.settings.kind === 'climb';
     const artKey = [innerWidth, innerHeight, game.location.background, Boolean(game.interlude), climb].join('|');
-    const shadeKey = [artKey, mode, Boolean(game.timing), game.line?.text].join('|');
+    const shadeKey = [artKey, mode, game.timing?.kind, game.activityReturning, game.line?.text].join('|');
     if (artKey === this.artKey && shadeKey === this.shadeKey) return;
 
     const root = this.backdrop.getBoundingClientRect();
@@ -37,10 +37,12 @@ export class ViewportFill {
 
     if (shadeKey !== this.shadeKey && spans.some(span => span >= .5)) {
       const top = frame.top - root.top, scale = frame.height / source.height;
-      const shading = mode === 'journey' ? solid(interfaceTokens.overlay) : uiScrims().map(scrim => {
+      const shades = uiScrims().map(scrim => {
         const start = top + scrim.y * scale;
         return `linear-gradient(${scrimColor(scrim.top)} ${start}px, ${scrimColor(scrim.bottom)} ${start + scrim.height * scale}px)`;
-      }).join(',');
+      });
+      if (mode === 'world' && game.timing?.kind === 'platformer') shades.push(solid(interfaceTokens.overlay));
+      const shading = mode === 'journey' ? solid(interfaceTokens.overlay) : shades.join(',');
       this.backdrop.style.setProperty('--viewport-fill-shading', shading || solid('transparent'));
     }
     this.shadeKey = shadeKey;
@@ -63,7 +65,7 @@ export class ViewportFill {
       this.strip.height = horizontal ? crossSize : margin;
       const ctx = this.strip.getContext('2d');
       if (!ctx) return;
-      const depth = horizontal ? 44 : 18;
+      const depth = horizontal ? 72 : 54;
       const sample = (x: number) => depth * (1 - Math.exp(-x * worldSpan / (margin * depth)));
       // Stay at the original scale where the pieces meet, then gradually
       // soften the extension away from the playfield instead of repeating it.
@@ -86,7 +88,7 @@ export class ViewportFill {
         }
       }
 
-      if (worldSpan > depth * 2) this.softenEdge(ctx, horizontal, index, depth / worldSpan);
+      if (worldSpan > depth) this.softenEdge(ctx, horizontal, index, Math.min(.25, depth / worldSpan));
 
       // Extend underneath the canvas to close fractional layout gaps.
       const size = `${span + .75}px`;
@@ -113,7 +115,7 @@ export class ViewportFill {
     const seam = index === 0 ? size : 0, outer = size - seam;
     const blend = horizontal ? soft.createLinearGradient(seam, 0, outer, 0) : soft.createLinearGradient(0, seam, 0, outer);
     blend.addColorStop(inner, 'transparent');
-    blend.addColorStop(1, 'black');
+    blend.addColorStop(.8, 'black');
     soft.fillStyle = blend; soft.fillRect(0, 0, width, height);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(this.softStrip, 0, 0);

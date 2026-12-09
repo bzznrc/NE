@@ -1,6 +1,6 @@
 {
   "version": "0.9.0",
-  "pass": "declutter-and-exploration",
+  "pass": "enrico-beard-blend",
   "personal_photographs_bundled": false,
   "character_raster_density": 2,
   "character_source_family": "likeness",
@@ -39,7 +39,7 @@
     },
     {
       "file": "art-source/characters/likeness/face-detail-retouches.json",
-      "sha256": "79ba61cae1488ef59c74b4394b2e8317182bd0a136577f57a30d0353fea550dd"
+      "sha256": "dbbaf2b70980b6aae22490e0d5abda976b4b835ddda96773f65e6b226b8da6de"
     },
     {
       "file": "art-source/characters/likeness/couch-gaming.png",
@@ -90,6 +90,18 @@
       "sha256": "3bc1c390c2b33319129b4d62276c965a90b6c01c1b6cf5c0208cadc21a0d8fba"
     },
     {
+      "file": "art-source/characters/beard-trim/floor-patches.json",
+      "sha256": "a7ff470c98d0e9cf9bf291b24cec1d797370829a94089549acad16b274c1c4e8"
+    },
+    {
+      "file": "art-source/characters/beard-trim/context-patches.json",
+      "sha256": "b420fa876df34175f7474fa7e4135540bb65dcc84973251d3ce61fb76ec956d8"
+    },
+    {
+      "file": "art-source/characters/beard-trim/timelapse-patches.json",
+      "sha256": "251540416e174e055604fc35476d85cc488a23a2590408f71471e0ba309e6ce4"
+    },
+    {
       "file": "art-source/characters/likeness/seated.png",
       "sha256": "b6358e542b6aa675f60aa5f28775405d4158256520fa7086eee09b5a62693f36"
     },
@@ -104,6 +116,98 @@
     {
       "file": "art-source/characters/likeness/eye-rounded-reference.png",
       "sha256": "0b3d85c53a7dca03a2c9007550439eb97bde3edfb0eabd5467eb4d6d4149d1fd"
+    },
+    {
+      "file": "art-source/characters/beard-trim/floor/gradient/walking-source-1.png",
+      "sha256": "6740c0d73681a467c88a4a2af49c3595f4f80e701a09bbd7c085edef6768b62c"
+    },
+    {
+      "file": "art-source/characters/beard-trim/floor/gradient/walking-source-2.png",
+      "sha256": "ced056255187212accdc434f1c57e888755d53f9aa837a963f95e39552a2a8be"
+    },
+    {
+      "file": "art-source/characters/beard-trim/floor/gradient/walking-source-3.png",
+      "sha256": "15064c012447115d20cb0f62d3ac064815027ebac5c7d1ece1411449828cba82"
+    },
+    {
+      "file": "art-source/characters/beard-trim/floor/gradient/walking-source-4.png",
+      "sha256": "7066ddd4bc79f2cb6589a53428f503c6313fc98ee048a8e981b0585cd4b99cc8"
+    },
+    {
+      "file": "art-source/characters/beard-trim/floor/gradient/seated-1.png",
+      "sha256": "22cb3450bd01e3987a29bba549321d5ebe87e6b076665494298f0573d73d60e1"
+    },
+    {
+      "file": "art-source/characters/beard-trim/floor/gradient/seated-2.png",
+      "sha256": "b0069724914202c28e60ff9cbccc0faa4cb6bd9496b0e75a8d7f0ff76ff81fdf"
+    },
+    {
+      "file": "art-source/characters/beard-trim/floor/gradient/seated-3.png",
+      "sha256": "ea5f4573c9ead765d3bbafa35fb83e401963c6cb89a67f3db01cea080fbb428b"
+    },
+    {
+      "file": "art-source/characters/beard-trim/floor/gradient/seated-4.png",
+      "sha256": "e324d62f8697e83f48727231e1014710dc9e7163d10eeb0747fe3e07babf42e2"
+    },
+    {
+      "file": "art-source/characters/beard-trim/context/gradient/couch-cheek.png",
+      "sha256": "b220c441ca168dbcdc5fc1950ee9ac4ed78e5ec99c2c7007beebc04c1731accb"
+    },
+    {
+      "file": "art-source/characters/beard-trim/context/gradient/meal-cheek.png",
+      "sha256": "fa60bc86cf28ba6f4d3ab62f34b8726a29b00f4971fe4d312aa619af6919e8d0"
+    },
+    {
+      "file": "art-source/characters/beard-trim/context/gradient/book-closed-cheek.png",
+      "sha256": "2b3ff00d8691226fd9bf66125aa951ccb67b10ab7791236493aa452d8684e5c6"
+    },
+    {
+      "file": "art-source/characters/beard-trim/context/gradient/book-open-cheek.png",
+      "sha256": "8366d30ee17d26eaadd16d43eda58b7d7590a681dfcffdd5aacf9daa839f3202"
+    },
+    {
+      "file": "art-source/characters/beard-trim/context/gradient/belay-cheek.png",
+      "sha256": "543b6cb8a2e0b2ceda259611a342dc3f33e155c49a534e2dade0889522061379"
+    },
+    {
+      "file": "art-source/characters/beard-trim/context/gradient/icecream-cheek.png",
+      "sha256": "61575edf1a5b888f7e2a3c6af3af6b24580fa9bdf6ce1f7ed28f6ad2a8d6946a"
+    },
+    {
+      "file": "art-source/characters/beard-trim/context/gradient/canoe-cheek.png",
+      "sha256": "28efa5eb57aa2b901ed9d7a44dbba993f1ed95e8e6dc02b83f41313ee83d049a"
+    },
+    {
+      "file": "art-source/characters/beard-trim/context/gradient/capsize-cheek.png",
+      "sha256": "324b60f6063b4b4ba80ef60f1a63fbc22c4d2fb07dfd79c5ce35d812aafec78a"
+    },
+    {
+      "file": "art-source/characters/beard-trim/context/gradient/windsurf-cheek.png",
+      "sha256": "496b921dffdb6d6c36df54c37b00cce90c9f0e8df4d95350283bb930347d2ccf"
+    },
+    {
+      "file": "art-source/characters/beard-trim/timelapse/cheek-1-v2.png",
+      "sha256": "906495a946ac190b61e9869864fae6b44df5ef991bb5068aa44b93d5d3d5a854"
+    },
+    {
+      "file": "art-source/characters/beard-trim/timelapse/cheek-2-v2.png",
+      "sha256": "ba4ae06e67c18332193ed7efa28c1a025a5de9890faf71ba969a2c0b4f975272"
+    },
+    {
+      "file": "art-source/characters/beard-trim/timelapse/cheek-3-v2.png",
+      "sha256": "e0a50feb6b9b27d7f3be9cd224f8feff3cf9e2787bd6e2f1ae5e05ada09569a5"
+    },
+    {
+      "file": "art-source/characters/beard-trim/timelapse/cheek-4-v2.png",
+      "sha256": "e743e63fe6a629b313e5bff272c3232e357c1b1f15be141a6cd03b15d1c3a078"
+    },
+    {
+      "file": "art-source/characters/beard-trim/timelapse/cheek-5-v2.png",
+      "sha256": "83d2b0c4b85eab979c98428d696fe8dcf8532761c85ea3d87d1d13dd85cec37b"
+    },
+    {
+      "file": "art-source/characters/beard-trim/timelapse/cheek-6-v2.png",
+      "sha256": "0828b308b4ef253bf399f1da1fc6a6f055a6f90a30c746a282ffab339b7db54c"
     }
   ],
   "assets": [
@@ -114,53 +218,53 @@
     },
     {
       "file": "public/assets/characters/canoe-capsize.webp",
-      "bytes": 779916,
-      "sha256": "0e1908cc5770041f7b548e133f9ed5c28d5c5e3cf2d12c3333efaf9b725d4f4c"
+      "bytes": 780066,
+      "sha256": "152522a1004b44fbbc4b375cbd1b65a17ed292e649714c95418ff4a6154e05e8"
     },
     {
       "file": "public/assets/characters/couch-gaming.webp",
-      "bytes": 423902,
-      "sha256": "7cb797cd542f24cbf4ea010279d8c7339af285d5d20ee21feb21fc3ffad605a8"
+      "bytes": 423816,
+      "sha256": "da2dc832531f2ad6115098f4305550b559455e3de5fb81cc188ca5f3297b8f4a"
     },
     {
       "file": "public/assets/characters/enrico-active.webp",
-      "bytes": 252376,
-      "sha256": "1d63cc4022eb691f0154fad059dd612ff2181e039783fb3fc656c2fca4d9f4ee"
+      "bytes": 252828,
+      "sha256": "6bcb6387d7279388b29613978b8203c8ef565103cda1f7bfbbda4f56137f97f2"
     },
     {
       "file": "public/assets/characters/enrico-belay.webp",
-      "bytes": 358228,
-      "sha256": "8250efc7f1aa4a68cdd23ec2f58babaf4ee188da53bb1fd699ed62204322fdc9"
+      "bytes": 357736,
+      "sha256": "8333e4f221993a9ffcdd7be0e5fada91b679aee5205425efd2dd4b7f93056000"
     },
     {
       "file": "public/assets/characters/enrico-city.webp",
-      "bytes": 241532,
-      "sha256": "b1831e40651b8fdd70e5a9258b62bbe397ca88680948cb14e0aff211cf964d6b"
+      "bytes": 242150,
+      "sha256": "7c6ec00d7ae9dd9c998889f024166819f4bcf5bd54a0fc4f6d7ace02b6dc1897"
     },
     {
       "file": "public/assets/characters/enrico-reading.webp",
-      "bytes": 196772,
-      "sha256": "1fec5e494dfde8b34c2d13cc40d2dccd858bf96a4a3c8c2b3633985e9603279d"
+      "bytes": 196372,
+      "sha256": "1cf0940757fd19bd3bd97cde540135b9cf8ff40c26dcb26ed6d30ace0bf551a3"
     },
     {
       "file": "public/assets/characters/enrico-timelapse.webp",
-      "bytes": 627098,
-      "sha256": "b47b3ab5c536067c3d75a1b556b1e54fa83d8d5b7477c51328f94f09dee78c2c"
+      "bytes": 627334,
+      "sha256": "9e3674007b98a2b3564226901f87108f43984a66e927bb062a31373ab419ea2b"
     },
     {
       "file": "public/assets/characters/enrico.webp",
-      "bytes": 244220,
-      "sha256": "ab70870838975ecb143c0c88cb4db8acbed530ad8be6b48b525d3c6ca758da76"
+      "bytes": 244336,
+      "sha256": "1f64277790655063a80025a63b9a159b59d9f1e2fcb6da6d3c7e44e83550d392"
     },
     {
       "file": "public/assets/characters/icecream-holding.webp",
-      "bytes": 122496,
-      "sha256": "141c0a3bb9bd1cc481689e9cd7c60b64ada30ea82a9eb3b13cc720b76c62c87f"
+      "bytes": 122538,
+      "sha256": "a4fcf8710c9267630fc8d0178e3134f640449f81e8b5a1bf33d3c6e56b72f030"
     },
     {
       "file": "public/assets/characters/meal-enrico.webp",
-      "bytes": 528492,
-      "sha256": "21cd9afad2586ff095f9a83c02399d41ce3a5818649bdba0a3e722de106d0c80"
+      "bytes": 175738,
+      "sha256": "7ad88cb79367dad3f0f18f1120e328a49f628c4be635a3adf8b01bf639d139f1"
     },
     {
       "file": "public/assets/characters/meal-family-steal.webp",
@@ -174,8 +278,8 @@
     },
     {
       "file": "public/assets/characters/meal-nur.webp",
-      "bytes": 586190,
-      "sha256": "0c00d8bea1c7b1bc2eca6aa5635c2000271452d35bc5678c5a62c21d1df6951b"
+      "bytes": 295208,
+      "sha256": "cc313016cff4e1649961f03bf89c068a41fa73deb2f440458629378bcb56fbd0"
     },
     {
       "file": "public/assets/characters/meal-yugo.webp",
@@ -234,8 +338,8 @@
     },
     {
       "file": "public/assets/final-places/enrico-windsurf.webp",
-      "bytes": 192348,
-      "sha256": "d2ef7e23be5b7fdb83773cb9367d8ffd676c5af674e3502b08282bb69f115e13"
+      "bytes": 192200,
+      "sha256": "b3c92ce7bd8b7612699b1916d40f604ea2888d3b9817004688405ae0d48cbe52"
     },
     {
       "file": "public/assets/final-places/nur-surf.webp",
@@ -249,8 +353,8 @@
     },
     {
       "file": "public/assets/japan/canoe.webp",
-      "bytes": 588986,
-      "sha256": "0325dc5bb02981ed07af703930ab2869a13d3a5666811fb1d27c5b165f022101"
+      "bytes": 589774,
+      "sha256": "d3b8e065313bcddecd1a7b169a2d184c51f6019a26383d4cf6733bfdb29ccb74"
     },
     {
       "file": "public/assets/japan/natsumi-portrait.webp",
@@ -266,11 +370,6 @@
       "file": "public/assets/japan/paddle.webp",
       "bytes": 158,
       "sha256": "00a12f350b21bf8421e70ded8cacba80bbdef8b6f11d1f39343407d1018803d7"
-    },
-    {
-      "file": "public/assets/japan/sushi-table-front.webp",
-      "bytes": 1255422,
-      "sha256": "a2f41968eae7cad6ae0cf71067b8b5a19a59bad63b08d3fd3a0a37328bf001af"
     },
     {
       "file": "public/assets/japan/toya-farm.webp",
@@ -299,13 +398,13 @@
     },
     {
       "file": "public/assets/modena/chair-right.webp",
-      "bytes": 12720,
-      "sha256": "e1dc011c6efe46921ad3fe4c396433f5ab5f513f3caa1f9d1932a92327154826"
+      "bytes": 10484,
+      "sha256": "03a1284f5e7e2f40a8c7462bf30dfcb78e730f05b7338e355434a00ed82af6d5"
     },
     {
       "file": "public/assets/modena/chair.webp",
-      "bytes": 12784,
-      "sha256": "7f138203e5449cc81b6a1dd27202367b349e2a709cbd698166b6a647a56b4331"
+      "bytes": 10430,
+      "sha256": "54a5b2639704fd7e16f3170265d3a88e509b48d02f2027f92c6763f1e302e816"
     },
     {
       "file": "public/assets/modena/pomposa-backdrop.webp",
@@ -314,8 +413,8 @@
     },
     {
       "file": "public/assets/modena/table.webp",
-      "bytes": 42960,
-      "sha256": "ba3dadd224a54961487110738e4a309bbaa3c4da2b82e724dee89c298dfc6add"
+      "bytes": 15044,
+      "sha256": "7f29462a8f2ff0de272f662af2c5cc1742216f28e736a8a4ebb1306a6d7fc99a"
     },
     {
       "file": "public/assets/places/castle-garden.webp",
@@ -369,8 +468,8 @@
     },
     {
       "file": "public/assets/ui/enrico-portrait.webp",
-      "bytes": 26616,
-      "sha256": "7693c2b89a54f1fe269541bffb042c6e64431587f4a57a10d97128000b37c32b"
+      "bytes": 26688,
+      "sha256": "7a3be938199f406232ba6a9aa5d206c6a8baa06f55372003c0c836e267fc72cf"
     },
     {
       "file": "public/assets/ui/nur-portrait.webp",

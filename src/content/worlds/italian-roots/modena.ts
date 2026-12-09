@@ -19,9 +19,9 @@ export const modena:LocationDefinition={
  obstacles:[{x:386,y:653,w:63,h:52},{x:345,y:589,w:43,h:31},{x:520,y:603,w:99,h:56},{x:759,y:598,w:73,h:124},{x:886,y:691,w:190,h:64},{x:1130,y:685,w:505,h:49}],
  props:[
   {id:'bollard-front',asset:'bollardFront',x:386,y:562,w:66,h:139,depth:681},
-  {id:'left-chair',asset:'chair',x:827,y:622,w:77,h:115,depth:701},
-  {id:'right-chair',asset:'chairRight',x:1058,y:622,w:77,h:115,depth:701},
-  {id:'table',asset:'table',x:875,y:592,w:220,h:143,depth:738},
+  {id:'left-chair',asset:'chair',x:827,y:622,w:77,h:116,depth:701},
+  {id:'right-chair',asset:'chairRight',x:1058,y:622,w:77,h:116,depth:701},
+  {id:'table',asset:'table',x:875,y:627,w:220,h:108,depth:738},
  ],
  interactions:[
   {id:'enrico',label:'Say ciao to Enrico',position:{x:930,y:789},radius:145,hit:{x:903,y:548,w:133,h:238},action:'greet'},

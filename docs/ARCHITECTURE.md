@@ -25,22 +25,28 @@ Journey remains freely navigable and its Test toggle is session-only.
 
 ## Gameplay and rendering
 
-`activities/GameplayController.ts` contains five small physical simulations:
-local cooperative platforming, four-limb climbing, alternating two-player canoeing,
-surf balance/position, and windsurf steering/trim. They share timestamp/pause/input
-lifecycle, not game rules. Substeps stabilize integration. OS key repeat cannot
+`activities/GameplayController.ts` runs the five physical activities on one
+clock with shared input, pause, failure and retry. `VonderPlatformer` owns the
+local two-player level and lift. Climbing has four independent contacts, canoeing
+has alternating strokes, surfing has balance and wave position, and windsurfing
+has course and sail trim. Substeps stabilize integration. OS key repeat cannot
 produce extra jumps, grips or paddle strokes. `ActivitySession` maps real progress
 to the existing world contact planes and persists completed manual best scores.
 
-`ActivityStage` draws the original TV platformer and actual wall contacts/rope;
-`CoastStage` draws the two independent water sports; `JapanStage` draws actual
-paddle strokes and capsize. World actor identities stay readonly and navigation
-endpoints contain only x/y. `Interface` and `tokens` own responsive text, Journey,
-replay, bottom-centered action choices and fixed edge arrows. A screen choice
-routes to its authored world approach. Activity UI has concise contextual
-controls. `ViewportFill` extends the scene perimeter into the free viewport
-space outside the proportional playfield. That space is decorative and does
-not participate in pointer hit testing.
+`VonderStage` draws the TV level with the shared cast and gait. `ClimbStage`
+draws the wall, contacts and rope from the simulated stance. `CoastStage` and
+`JapanStage` share water effects driven by speed, paddle contacts and falls.
+The renderer takes one activity snapshot per painted frame. `ActivityInterface`
+owns the common Start, Again and Leave controls. `Interface` and `tokens` own
+responsive dialogue, Journey, replay, bottom-centered choices and fixed route
+arrows. A screen choice routes to its authored world approach. Actor identities
+stay readonly and navigation endpoints contain only x/y. `ViewportFill` extends
+the scenery into decorative space around the proportional playfield.
+
+`SceneForeground` draws a depth-sorted silhouette from the original room
+painting when the cast passes behind a painted prop. The same clipping helper
+handles Osaka’s table, glasses and high-chair tray. `SceneContacts` draws
+feathered shadows at the measured furniture, cushion, floor and water contacts.
 
 `SceneScale` is the sole human/contact scale. Raster density is normalized once;
 body proportions never derive from a sail or a crouched bounding box. The single
@@ -55,6 +61,20 @@ clock. An owner that carries or stows a prop ends its stationary appearance at
 the change of pose. The same lifetime rules drive room effects, the stage pan
 and the incoming call display. Journey and blur pause the clock, and travel or
 replay creates fresh effect state for the next arrival.
+
+## Music
+
+`audio/score.ts` defines Italy's eight-bar theme and the five variations of the
+complete melody. The variations adapt the harmony, instrumentation and meter.
+`renderScore.ts` renders stereo loops through Web Audio and carries room tails
+across the loop boundary. The shared session selects the arrangement from the
+scene’s world ID. Italy combines Modena and Turin, and the UK combines Windsor,
+Wembley and Castle. Scene changes and replays in the same region share one
+continuous music clock. `MusicPlayer` eases the score down during departure
+and back up during arrival using the visual transition's timing. It prepares
+a new regional loop during departure and fades it in when ready. Music sits
+lower during dialogue and Journey, and the Uniqlo interlude is silent.
+Both hosts use the same playback and persist mute separately from schema 6.
 
 ## Save continuity
 

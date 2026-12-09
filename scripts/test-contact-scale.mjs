@@ -72,7 +72,7 @@ test('Windsurf boom contacts register both source hands through mirror and scale
   quadraticCurveTo(_controlX,_controlY,x,y){vertices.push({x,y});}};
  // Exercise the actual equipment renderer, so leaving correct metadata unused
  // would fail this contact regression as the original disconnected path did.
- new CoastStage(context,{},{}).sail(0);
+ new CoastStage(context,{},{}).sail(0,.5,1);
  for(const grip of [boom.front,boom.rear])assert.ok(vertices.some(vertex=>vertex.x===grip.x&&vertex.y===grip.y));
 });
 
@@ -83,8 +83,9 @@ function climbDrawContext(){
  return {draws,globalAlpha:1,get depth(){return stack.length;},
   save(){stack.push([...matrix]);},restore(){matrix=stack.pop();},
   translate(x,y){multiply([1,0,0,1,x,y]);},scale(x,y){multiply([x,0,0,y,0,0]);},
+  rotate(angle){const sin=Math.sin(angle),cos=Math.cos(angle);multiply([cos,sin,-sin,cos,0,0]);},
   drawImage(image,...args){draws.push({image,args,matrix:[...matrix],alpha:this.globalAlpha});},
-  beginPath(){},closePath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},bezierCurveTo(){},clip(){},fill(){},stroke(){},fillRect(){},arc(){},fillText(){},
+  beginPath(){},closePath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},bezierCurveTo(){},clip(){},fill(){},stroke(){},fillRect(){},arc(){},ellipse(){},fillText(){},
  };
 }
 function close(a,b,message){assert.ok(Math.abs(a-b)<1e-8,`${message}: ${a} != ${b}`);}
@@ -107,8 +108,11 @@ test('Four-limb climbing draws one whole registered belay sprite and a connected
  new ActivityStage(context,{enricoBelay:enrico},game).world();
  assert.equal(context.draws.length,1,'one entire belay source, no raster limbs');
  const draw=context.draws[0];assert.equal(draw.image,enrico);
- close(draw.matrix[0],-activityContactScale('castle-top-rope','floor',794)*222/208,'whole source facing left');
- close(draw.matrix[3],-draw.matrix[0],'Enrico uniform aspect');
+ const [xx,xy,yx,yy]=draw.matrix,scale=activityContactScale('castle-top-rope','floor',794)*222/208;
+ assert.ok(xx*yy-xy*yx<0,'the whole source is mirrored left');
+ close(Math.hypot(xx,xy),scale,'Enrico horizontal scale through the brace');
+ close(Math.hypot(yx,yy),scale,'Enrico vertical scale through the brace');
+ close(xx*yx+xy*yy,0,'the brace does not shear the source');
  assert.equal(draw.args[2],enricoBelayArt.frames[0].source.w,'whole registered source width');
  assert.equal(context.depth,0);
 });

@@ -1,3 +1,4 @@
+import type { Point } from '../core/types';
 import type { ContactPin, SupportingArt, SupportingFrame, SupportingCharacterId } from './SupportingCharacters';
 import { REFERENCE_BODY_HEIGHT } from '../systems/SceneScale';
 
@@ -7,8 +8,8 @@ export type RawFrame = {
   pins: Partial<Record<ContactPin, readonly [number, number]>>;
 };
 
-/** Whole source drawings only. Measured pixel pins are converted uniformly to
- * a208px upright-equivalent adult; scene scale and relative height apply once. */
+/** Whole source drawings only. Pixel pins are converted to the reference
+ * adult's height; scene scale and relative height apply once at the contact. */
 export function definePoseSheet(asset: string, facing: 'left' | 'right', adultPixels: number, raw: RawFrame[]): SupportingArt {
   const scale = REFERENCE_BODY_HEIGHT / adultPixels;
   const frames: SupportingFrame[] = raw.map(({ crop: [x, y, right, bottom], pins, facing: frameFacing }, column) => ({
@@ -18,6 +19,18 @@ export function definePoseSheet(asset: string, facing: 'left' | 'right', adultPi
       { x: (point![0] - x) * scale, y: (point![1] - y) * scale }])),
   }));
   return { asset, facing, uprightSourceHeight: adultPixels, frames };
+}
+
+/** Draw a whole pose with a measured source pin on its world contact. */
+export function drawRegisteredPose(c: CanvasRenderingContext2D, image: CanvasImageSource, frame: SupportingFrame,
+  contact: Point, origin: Point, scale: number, mirror = 1): void {
+  const { x, y, w, h } = frame.source;
+  c.save();
+  c.translate(contact.x, contact.y);
+  c.scale(scale * mirror, scale);
+  c.imageSmoothingEnabled = false;
+  c.drawImage(image, x, y, w, h, -origin.x, -origin.y, frame.width, frame.height);
+  c.restore();
 }
 
 export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>> = {

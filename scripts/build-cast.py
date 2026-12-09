@@ -3,7 +3,8 @@
 The source sheets are kept intact. Extraction removes only the generation matte
 outside each silhouette; each complete drawing keeps its own connected head/body.
 Walking pivots intact source legs around their hips. Seating and contextual
-poses use dedicated whole-body drawings. No per-frame fitting, head pasting or recolouring.
+poses use dedicated whole-body drawings. The compiler avoids per-frame body
+fitting, head replacements and outfit recolouring.
 """
 from pathlib import Path
 import json
@@ -25,6 +26,9 @@ GUEST_SOURCE = CHARACTER_SOURCE / 'pixel/guests.png'
 READING_METADATA = SOURCE / 'reading-pair.json'
 ICECREAM_METADATA = SOURCE / 'icecream-holding.json'
 FACE_DETAIL_METADATA = SOURCE / 'face-detail-retouches.json'
+BEARD_SOURCE = CHARACTER_SOURCE / 'beard-trim'
+BEARD_RECIPES = tuple(BEARD_SOURCE / f'{group}-patches.json'
+                      for group in ('floor', 'context', 'timelapse'))
 SCRIPTED_SOURCES = {
     'couch-gaming.png': 'likeness/couch-gaming.png',
     'enrico-belay.png': 'likeness/enrico-belay.png',
@@ -39,6 +43,13 @@ SCRIPTED_SOURCES = {
     'meal-family.png': 'supporting/meal-family-pixel.png',
     'meal-family-steal.png': 'likeness/meal-family-steal.png',
 }
+# Keep only complete gestures that need their own artwork; ordinary seated
+# bodies are already in the floor atlases. These crops keep source resolution.
+SCRIPTED_CROPS = {
+    'couch-gaming.png': [(200, 0, 800, 887), (980, 0, 1570, 887)],
+    'meal-nur.png': [(543, 0, 1075, 724), (1580, 0, 2172, 724)],
+    'meal-enrico.png': [(724, 0, 1448, 724)],
+}
 OUT = ROOT / 'public/assets/characters'
 REVIEW = ROOT / 'tests/results/cast'
 ATLAS_LAYOUT = (ROOT / 'src/actors/atlasLayout.ts').read_text(encoding='utf-8')
@@ -47,7 +58,8 @@ def layout_number(name):
 W, H, D = (layout_number(name) for name in ['ATLAS_CELL_WIDTH', 'ATLAS_CELL_HEIGHT', 'ATLAS_DENSITY'])
 PACKED_COLUMNS = layout_number('ATLAS_COLUMNS')
 LOGICAL_TO_PACKED = json.loads(re.search(r'export const LOGICAL_TO_PACKED = (\[[^\]]+\])', ATLAS_LAYOUT)[1])
-PIVOT = (88, 246)
+PIVOT = (layout_number('ATLAS_PIVOT_X'), layout_number('ATLAS_FOOT_PIVOT_Y'))
+SEAT = (PIVOT[0], layout_number('ATLAS_SEAT_PIVOT_Y'))
 OUTFITS = ['everyday', 'city', 'active', 'water']
 RUNTIME_OUTFITS = ['everyday', 'city', 'active']
 HEIGHT = {'nur': 208, 'enrico': 222}
@@ -62,6 +74,8 @@ def preflight_sources():
     ]]
     required += [GUEST_SOURCE, READING_METADATA, ICECREAM_METADATA, FACE_DETAIL_METADATA,
                  *(CHARACTER_SOURCE / path for path in SCRIPTED_SOURCES.values())]
+    if SOURCE_FAMILY == 'likeness':
+        required += [*BEARD_RECIPES]
     missing = [path for path in required if not path.is_file()]
     if missing:
         raise ValueError('Incomplete selected cast source family: ' + ', '.join(str(path) for path in missing))
@@ -73,6 +87,11 @@ def preflight_sources():
     required += [SOURCE / icecream['source']]
     detail = json.loads(FACE_DETAIL_METADATA.read_text())
     required += [SOURCE / detail['eyeReference']]
+    if SOURCE_FAMILY == 'likeness':
+        for filename, patches in beard_patches().items():
+            if SOURCE / filename not in required:
+                raise ValueError(f'Unregistered Enrico cheek source: {filename}')
+            required += [BEARD_SOURCE / patch['patch'] for patch in patches]
     missing = [path for path in required if not path.is_file()]
     if missing:
         raise ValueError('Incomplete selected cast pose sources: ' + ', '.join(str(path) for path in missing))
@@ -97,6 +116,31 @@ def lens_patch(source, repair, offset):
     return Image.new('RGBA', mask.size, color), (left, top), mask
 
 
+def beard_patches():
+    if SOURCE_FAMILY != 'likeness':
+        return {}
+    return {name: patches for recipe in BEARD_RECIPES
+            for name, patches in json.loads(recipe.read_text(encoding='utf-8')).items()}
+
+
+def apply_beard_trim(image, filename):
+    """Lay the pose's registered cheek paint into its original source pixels."""
+    edits = beard_patches().get(filename, [])
+    if not edits:
+        return
+    alpha = image.getchannel('A')
+    for edit in edits:
+        x, y = edit['at']
+        with Image.open(BEARD_SOURCE / edit['patch']) as source:
+            patch = source.convert('RGBA')
+        right, bottom = x + patch.width, y + patch.height
+        if x < 0 or y < 0 or right > image.width or bottom > image.height:
+            raise ValueError(f'Enrico cheek patch leaves its source drawing: {edit}')
+        opacity = alpha.crop((x, y, right, bottom)).point(lambda value: 255 if value >= 192 else 0)
+        image.paste(patch, (x, y), ImageChops.multiply(patch.getchannel('A'), opacity))
+    image.putalpha(alpha)
+
+
 def retouched_source(path):
     """Integrate approved tiny art details without replacing faces or poses.
 
@@ -105,6 +149,7 @@ def retouched_source(path):
     Only the reference eye enters the cleaned lens interior. No head, rim,
     outline, body or registration is substituted. Book pigment stays inside
     the measured cover and spine surfaces, clear of fingers and pages.
+    Enrico's cheek art is masked to each pose at native source resolution.
     """
     path = Path(path).resolve()
     image = Image.open(path).convert('RGBA')
@@ -160,6 +205,7 @@ def retouched_source(path):
             pigment = np.array(recipe['bookColors'][surface['material']])
             pixels[inside, :3] = np.clip(pigment + shade, 0, 255).astype('uint8')
         image = Image.fromarray(pixels)
+    apply_beard_trim(image, path.name)
     image.putalpha(original_alpha)
     return image
 
@@ -413,6 +459,8 @@ def compile_seated(who, outfit, source_path=None):
     pose; knees, hands, head and shoes are never cut apart or refitted.
     """
     configuration = json.loads((SOURCE / 'seated.json').read_text())
+    if tuple(configuration['seatContact']) != SEAT:
+        raise ValueError(f'Seated art contact must match the runtime atlas: {SEAT}')
     character = configuration['characters'][who]
     source = retouched_source(source_path or SOURCE / configuration['source'])
     column = OUTFITS.index(outfit)
@@ -424,7 +472,7 @@ def compile_seated(who, outfit, source_path=None):
     sized = complete.resize(tuple(round(value * scale) for value in complete.size),
                             Image.Resampling.LANCZOS)
     offset = tuple(round(target * D - origin * scale)
-                   for target, origin in zip(configuration['seatContact'], character['seatPins'][outfit]))
+                   for target, origin in zip(SEAT, character['seatPins'][outfit]))
     pose = Image.new('RGBA', (W * D, H * D))
     pose.alpha_composite(sized, offset)
     bounds = pose.getchannel('A').getbbox()
@@ -467,22 +515,32 @@ def supporting_cast():
     print(f'Canoe raster size: {canoe.size}')
 
 
+def pack_scripted_poses(image, destination):
+    crops = SCRIPTED_CROPS.get(destination)
+    if not crops:
+        return image
+    poses = [image.crop(crop) for crop in crops]
+    packed = Image.new('RGBA', (sum(pose.width for pose in poses), max(pose.height for pose in poses)))
+    x = 0
+    for pose in poses:
+        packed.paste(pose, (x, 0))
+        x += pose.width
+    return packed
+
+
+def compile_scripted_pose(destination):
+    image = prepare_sheet(retouched_source(CHARACTER_SOURCE / SCRIPTED_SOURCES[destination]))
+    return pack_scripted_poses(image, destination)
+
+
 def scripted_character_assets():
     """Copy complete reference-based pose sheets; registration stays in typed pins.
 
     No heads, hands or other body fragments are cut, stretched or recoloured.
     Source photographs are references only and never copied into public assets.
     """
-    for destination, origin in SCRIPTED_SOURCES.items():
-        image = prepare_sheet(retouched_source(CHARACTER_SOURCE / origin))
-        if destination == 'couch-gaming.png':
-            # Two complete bodies with integral fingers/controllers; discard only
-            # their unused sheet margins and gap, never parts of a person.
-            packed = Image.new('RGBA', (1190, 887))
-            packed.paste(image.crop((200, 0, 800, 887)), (0, 0))
-            packed.paste(image.crop((980, 0, 1570, 887)), (600, 0))
-            image = packed
-        save_runtime_image(image, OUT / destination, optimize=True)
+    for destination in SCRIPTED_SOURCES:
+        save_runtime_image(compile_scripted_pose(destination), OUT / destination, optimize=True)
     # Six complete illustrated bodies share one source scale and baseline.
     # Never paste a head patch or fit individual poses to different heights.
     save_runtime_image(prepare_sheet(retouched_source(SOURCE / 'enrico-timelapse.png')), OUT / 'enrico-timelapse.png', optimize=True)
@@ -532,23 +590,23 @@ def main():
     save_runtime_image(compile_icecream(), OUT / 'icecream-holding.png', optimize=True)
     metadata = {'frameWidth': W * D, 'frameHeight': H * D, 'columns': PACKED_COLUMNS, 'rows': 1,
                 'logicalToPacked': LOGICAL_TO_PACKED,
-                'logicalFrame': [W, H], 'density': D, 'footPivot': [88 * D, 246 * D],
+                'logicalFrame': [W, H], 'density': D, 'footPivot': [coordinate * D for coordinate in PIVOT],
                 'idle': 0, 'walk': list(range(1, 9)), 'seated': 9,
-                'seatedArt': {'method': 'complete-body illustration', 'seatContact': [88, 186]},
+                'seatedArt': {'method': 'complete-body illustration', 'seatContact': list(SEAT)},
                 'sourceFacing': 'right', 'leftFacing': 'render-time mirror',
                 'walkDistancePerFrame': 7, 'characters': list(HEIGHT), 'ambientActors': 0,
                 'sourceFamily': SOURCE_FAMILY, 'runtimeOutfits': RUNTIME_OUTFITS,
                 'rig': {who: {'independentLegs': 2, 'perFrameScale': False,
                              'wholeLegHipPivot': True, 'maxAngleDegrees': MAX_WALK_ANGLE_DEGREES,
                              'rigHeight': height,
-                             'footPivot': [88, 246]} for who, height in HEIGHT.items()}}
+                             'footPivot': list(PIVOT)} for who, height in HEIGHT.items()}}
     (OUT / 'atlas.json').write_text(json.dumps(metadata, indent=2))
     (OUT / 'outfits.json').write_text(json.dumps({'presets': OUTFITS, 'density': D,
         'method': 'complete source heads/bodies; intact walking legs; whole-body seated illustrations',
         'frameWidth': W * D, 'frameHeight': H * D, 'logicalFrame': [W, H],
-        'pivot': [88, 246], 'activityArtStatus': 'photo-referenced restrained pixel cast'}, indent=2))
+        'pivot': list(PIVOT), 'activityArtStatus': 'photo-referenced restrained pixel cast'}, indent=2))
     (ROOT / 'docs/ASSET_MANIFEST.json').write_text(json.dumps({
-        'version': '0.9.0', 'pass': 'declutter-and-exploration', 'personal_photographs_bundled': False,
+        'version': '0.9.0', 'pass': 'enrico-beard-blend', 'personal_photographs_bundled': False,
         'character_raster_density': D,
         'character_source_family': SOURCE_FAMILY,
         'character_sources': [{'file': path.relative_to(ROOT).as_posix(),

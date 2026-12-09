@@ -1,0 +1,12 @@
+{
+  "generator": "Built-in image_gen, edit mode",
+  "source": "floor-cheek-donor-v1.png",
+  "input": "../../../tests/results/enrico-beard/floor-portrait-originals.png",
+  "originals": [
+    "../likeness/walking-source.png",
+    "../likeness/seated.png"
+  ],
+  "prompt": "Use case: identity-preserve. Asset type: registration proof of eight pixel-art game sprite head crops on one contact sheet. Image 1 is the actual edit target. Keep the two rows of four pictures, exact cell placement, scale, canvas, outline, hair, hats, head shape, neck, ear, glasses, skin palette, orange light, eyes, nose, mouth and expression. For all eight existing heads, make exactly one change in the local lower cheek: replace the continuous medium-brown lower-cheek beard patch with warm peach skin that blends directly into the cheek above it, plus a small handful of tiny widely spaced light muted brown stubble clusters of one to two original pixel units. Retain the existing dense brown moustache hugging the upper lip and the existing dense short goatee-like chin beard directly below the lower lip and on the point of the chin. Visibly break the dense beard connection between ear and chin, showing warm skin on the broad jaw area immediately in front of the ear. Retain the sideburn immediately in contact with the hair next to the top of the ear. Show light sparse stubble on the newly exposed area, gentle and natural. Preserve the dark existing outer contour and the existing glasses exactly to match the game poses. Same grounded crisp low resolution pixel rendering as the source, with no smoothing or glossy style. Preserve framing and every detail outside the shaded cheek for faithful registration.",
+  "registration": "floor-stubble-patches.json",
+  "method": "Downsample each generated face to its original pixel scale. Align unchanged facial landmarks, balance the local skin tone and keep pixels within the measured cheek shapes. All source alpha and positions are preserved by the cast compiler."
+}

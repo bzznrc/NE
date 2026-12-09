@@ -1,0 +1,12 @@
+{
+  "generator": "Built-in image_gen, edit mode",
+  "source": "floor-cheek-donor-v2.png",
+  "input": "../../../tests/results/enrico-beard/floor-portrait-originals.png",
+  "originals": [
+    "../likeness/walking-source.png",
+    "../likeness/seated.png"
+  ],
+  "prompt": "Use case: identity-preserve. Edit Image 1, an existing two-row, four-column contact sheet of eight pixel-art game sprite heads. Preserve exact cell positions, scale, face geometry, expression, hair, hats, glasses, ear, mouth, silhouette, colors and the existing moustache and chin beard. Change only the beard graduation. KEEP the original full-beard footprint continuous across cheek, jaw and chin. Make the hair on the broad cheeks in front of the ears and the sides of the jaw look closely clipped, represented by continuous warm taupe-brown short-beard shading, roughly halfway in tone between his actual peach skin and the original solid dark beard. The cheek beard reads as a short uniform growth across the area, with very subtle fine texture and softly graded shading. Make the sides blend progressively into the darker, fuller chin and moustache hair over several original pixel steps. The sideburn should flow down through the very short cheek hair. Keep the original mouth border and length and fullness of the central chin hair and upper lip moustache. No clean-shaven gaps, no individual dark speckle dots, no new line outlining a ring around the mouth, no abrupt skin-to-goatee boundary. Keep the original high beard boundary at the top of the cheek as a gentle change in tone. Same crisp existing pixel-game brushwork and lighting. Keep every detail outside the beard pixel area intact.",
+  "registration": "floor-patches.json",
+  "method": "Register the generated gradients at native pixel size. Match nearby original skin tones and feather the measured cheek shapes into the retained sideburn, mouth, chin and jaw paint. The compiler preserves source alpha and positions."
+}

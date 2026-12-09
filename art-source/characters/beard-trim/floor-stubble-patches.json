@@ -1,0 +1,62 @@
+{
+  "walking-source.png": [
+    {
+      "patch": "floor/walking-source-1.png",
+      "at": [
+        268,
+        539
+      ]
+    },
+    {
+      "patch": "floor/walking-source-2.png",
+      "at": [
+        643,
+        539
+      ]
+    },
+    {
+      "patch": "floor/walking-source-3.png",
+      "at": [
+        1018,
+        539
+      ]
+    },
+    {
+      "patch": "floor/walking-source-4.png",
+      "at": [
+        1393,
+        539
+      ]
+    }
+  ],
+  "seated.png": [
+    {
+      "patch": "floor/seated-1.png",
+      "at": [
+        247,
+        540
+      ]
+    },
+    {
+      "patch": "floor/seated-2.png",
+      "at": [
+        638,
+        540
+      ]
+    },
+    {
+      "patch": "floor/seated-3.png",
+      "at": [
+        1025,
+        540
+      ]
+    },
+    {
+      "patch": "floor/seated-4.png",
+      "at": [
+        1421,
+        540
+      ]
+    }
+  ]
+}

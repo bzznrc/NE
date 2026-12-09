@@ -149,7 +149,7 @@ export interface SupportingPresentation {
   revision: number;
 }
 
-export const TURIN_PAN = { x: 125, y: 475 };
+export const TURIN_PAN = { x: 125, y: 466 };
 
 export function stoveOpacity(state: SupportingPresentation): number {
   return effectOpacity(state.effects, 'pan');

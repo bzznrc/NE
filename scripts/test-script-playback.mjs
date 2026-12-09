@@ -125,10 +125,13 @@ test('Vonder gaming and Barilla are separate visits, and direct late access neve
 });
 test('Vonder gaming renders two complete illustrated grips with no controller overlays or moved floor contacts',()=>{
   const game=new Game(undefined,true);visit(game,'vonder-apartment');const floor=plain(game.actors.map(({id,x,y})=>({id,x,y})));
-  game.beginDialogue('games');const draws=[],seats=[],scales=[];let overlays=0;
-  const context=new Proxy({drawImage:(...args)=>draws.push(args),fill:()=>overlays++,createLinearGradient:()=>({addColorStop(){}}),
-    translate:(x,y)=>seats.push({x,y}),scale:(x,y)=>scales.push({x,y})},{get:(target,key)=>target[key]??(()=>{})});
+  game.beginDialogue('games');const draws=[],seats=[],scales=[];let overlays=0,point,projection;
   const couchGaming={width:1190,height:887};
+  const context=new Proxy({drawImage:(...args)=>{
+      draws.push(args);
+      if(args[0]===couchGaming){seats.push(point);scales.push(projection);}
+    },fill:()=>overlays++,createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),
+    translate:(x,y)=>{point={x,y};},scale:(x,y)=>{projection={x,y};}},{get:(target,key)=>target[key]??(()=>{})});
   const stage=new SupportingStage(context,{couchGaming,[game.location.background]:{width:1672,height:941}},game);
   assert.equal(stage.hideOrdinaryActors,true);for(const layer of stage.layers())layer.draw();
   const bodies=draws.filter(args=>args[0]===couchGaming);

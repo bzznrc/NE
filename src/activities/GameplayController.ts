@@ -1,19 +1,14 @@
 import type { Point } from '../core/types';
 import { activityContactScale } from '../content/scaleProfiles';
-import { activitySettings, surfWave, type ActivitySettings } from './settings';
+import { activitySettings, surfWave, windsurfCourse, type ActivitySettings } from './settings';
 import type { ActivityKind, ActivityPhase, CueKey, Judgment } from './types';
+import { VonderPlatformer, vonderControls, type PlatformerSnapshot } from './VonderPlatformer';
 import { climbingBody, climbingReachable, fitClimbingPelvis, relaxedClimbingContact, climbWallPoint, CLIMB_PLANE } from '../actors/ContactClimber';
 import { CLIMB_HOLDS, CLIMB_START_HOLDS, CLIMB_FINISH_HOLDS, CLIMB_HOLD_HIT_RADIUS } from './climbingHolds';
 
 const clamp = (n: number, min = 0, max = 1) => Math.max(min, Math.min(max, n));
-const JUMP_BUFFER_MS = 90, LEDGE_GRACE_MS = 65;
 const onClimbWall = ({ x, y }: Point) => Number.isFinite(x) && Number.isFinite(y)
   && x >= 0 && x <= 1 && y >= 0 && y <= 1;
-export interface PlatformPlayer {
-  id: 'nur' | 'enrico'; x: number; y: number; vx: number; vy: number;
-  width: number; height: number; grounded: boolean; standingOn: number | null; atExit: boolean;
-}
-export interface PlatformSurface { x: number; y: number; width: number; height: number; kind: 'ground' | 'ledge' | 'lift' | 'exit' }
 export interface ClimbHold extends Point { id: number }
 export interface ClimbLimb extends Point {
   id: 'left-hand' | 'right-hand' | 'left-foot' | 'right-foot'; hold: number | null;
@@ -25,15 +20,17 @@ export interface ClimbMotion {
   kind: 'reach' | 'release' | 'regrip' | 'wall'; fromDepth: number; toDepth: number;
   fromGrip: number; fromLoose: number;
 }
-type ClimbCommand = { limb:number;direction:CueKey } | { limb:number;grip:true };
+type ClimbCommand = { limb: number; direction: CueKey } | { limb: number; grip: true };
+const CLIMB_LIMBS = ['left-hand', 'right-hand', 'left-foot', 'right-foot'] as const;
+const CLIMB_START_Y = CLIMB_START_HOLDS.reduce<number>((sum, id) => sum + CLIMB_HOLDS[id].y / 4, 0);
 export interface GameplaySnapshot {
   kind: ActivityKind; phase: ActivityPhase; elapsedMs: number; progress: number; flow: number; score: number;
-  bestEligible: boolean; assisted: boolean; paused: boolean; failed: boolean; feedback: string;
+  bestEligible: boolean; assisted: boolean; paused: boolean; failed: boolean; feedback: string; fallSeconds: number;
   combo: number; lastJudgment: Judgment | null; lastKey: CueKey; stroke: number;
-  platformer?: { width: number; height: number; players: PlatformPlayer[]; platforms: PlatformSurface[];
-    switch: { x: number; y: number; active: boolean }; exit: { x: number; y: number; width: number; height: number }; lift: number };
+  platformer?: PlatformerSnapshot;
   climb?: { holds: ClimbHold[]; limbs: ClimbLimb[]; selected: number; lastLimb: number; body: Point;
-    balance: number; grip: number; falling: boolean; ropeTension: number; fall: number; moves: number; motion?: ClimbMotion };
+    balance: number; grip: number; falling: boolean; ropeTension: number; fall: number; moves: number;
+    placedAtMs?: number; motion?: ClimbMotion };
   canoe?: { speed: number; wobble: number; streak: number; lastPlayer: 'enrico' | 'nur' | null;
     strokes: { enrico: number; nur: number }; capsized: boolean; distance: number };
   surf?: { balance: number; lean: number; position: number; wave: number; target: number; caught: boolean; falling: boolean; speed: number };
@@ -54,8 +51,7 @@ export class GameplayController {
   private readonly held = new Set<string>();
   private lastStrokeMs = -Infinity;
   private failureSeconds = 0;
-  private readonly platformJumps = Array.from({ length: 2 }, () => ({ queuedUntil: -Infinity, supportedUntil: -Infinity }));
-  private platformer = this.newPlatformer();
+  private readonly platformer = new VonderPlatformer();
   private climb = this.newClimb();
   private canoe = this.newCanoe();
   private surf = this.newSurf();
@@ -66,19 +62,12 @@ export class GameplayController {
   constructor(readonly kind: ActivityKind, timestampMs = 0) {
     this.settings = activitySettings[kind]; this.lastTimestampMs = timestampMs;
   }
-  private newPlatformer(): NonNullable<GameplaySnapshot['platformer']> {
-    return { width: 1000, height: 560,
-      players: ['nur', 'enrico'].map((id, i) => ({ id: id as PlatformPlayer['id'], x: 190 + i * 70, y: 500,
-        vx: 0, vy: 0, width: 30, height: 42, grounded: true, standingOn: null, atExit: false })),
-      platforms: [], switch: { x: 562, y: 385, active: false },
-      exit: { x: 925, y: 315, width: 55, height: 65 }, lift: 500 };
-  }
   private newClimb(): NonNullable<GameplaySnapshot['climb']> {
     const holds: ClimbHold[] = CLIMB_HOLDS.map(hold => ({ ...hold }));
     const body = { x: 0, y: 0 };
     for (const id of CLIMB_START_HOLDS) { body.x += holds[id].x / 4; body.y += holds[id].y / 4; }
     return { holds, limbs: CLIMB_START_HOLDS.map((hold, i) => ({
-      id: (['left-hand', 'right-hand', 'left-foot', 'right-foot'] as const)[i],
+      id: CLIMB_LIMBS[i],
       x: holds[hold].x, y: holds[hold].y, hold, contact: 'hold', releasedFrom:hold, grip:1,loose:0 })), selected: 0, lastLimb: 0,
       body, balance: 0, grip: 1, falling: false, ropeTension: .25, fall: 0, moves: 0 };
   }
@@ -101,7 +90,7 @@ export class GameplayController {
     this.update(timestampMs);
     if (paused !== this.paused) {
       this.held.clear();
-      this.clearPlatformJumps();
+      this.platformer.clearJumps();
     }
     this.paused = paused;
   }
@@ -133,15 +122,19 @@ export class GameplayController {
     const accepted = this.accepts(key);
     if (!accepted || repeat || this.paused || this.phase === 'complete' || this.held.has(key)) return accepted;
     this.held.add(key);
+    if (this.kind === 'climb' && /^[1-4]$/.test(key)) {
+      this.selectClimbLimb(Number(key) - 1);
+      return true;
+    }
     if (this.phase === 'practice') this.start(timestampMs);
     if (this.failed) return true;
     if (this.kind === 'canoe' && (key === 'a' || key === 'l')) this.paddle(key === 'a' ? 'enrico' : 'nur');
     else if (this.kind === 'climb') {
-      if (/^[1-4]$/.test(key)) this.climb.selected = Number(key) - 1;
-      else if (key === ' ' || key === 'space') this.toggleGrip();
+      if (key === ' ' || key === 'space') this.toggleGrip();
       else if (key.startsWith('arrow')) this.moveLimb(key.slice(5) as CueKey);
     } else if (this.kind === 'platformer') {
-      if (key === 'w') this.queueJump(0); else if (key === 'arrowup') this.queueJump(1);
+      const index = vonderControls.findIndex(control => control.jump === key);
+      if (index >= 0) this.platformer.queueJump(index, this.elapsedMs);
     }
     return true;
   }
@@ -165,7 +158,7 @@ export class GameplayController {
     if (this.failed) return;
     this.failed = true; this.failureSeconds = 0; this.feedback = message;
     this.lastJudgment = 'Miss'; this.combo = 0; this.score = Math.max(0, this.score - 100); this.held.clear();
-    this.clearPlatformJumps();
+    this.platformer.clearJumps();
     if (this.kind === 'climb') {
       this.climb.falling = true; this.climb.motion = undefined; this.climbQueue.length = 0;
       for (const limb of this.climb.limbs) { limb.releasedFrom = limb.hold ?? limb.releasedFrom; limb.hold = null; limb.contact = 'free'; }
@@ -176,7 +169,11 @@ export class GameplayController {
   }
   private resetAfterFall(): void {
     this.failed = false; this.progress = 0; this.flow = 0; this.failureSeconds = 0; this.feedback = 'Try again';
-    if (this.kind === 'platformer') { this.platformer = this.newPlatformer(); this.clearPlatformJumps(); }
+    if (this.kind === 'platformer') {
+      this.platformer.resetAfterFall();
+      this.progress = this.platformer.progress;
+      this.flow = Number(this.platformer.liftActive);
+    }
     else if (this.kind === 'climb') { this.climb = this.newClimb(); this.climbQueue.length = 0; this.unsupportedClimbMs = 0; }
     else if (this.kind === 'canoe') this.canoe = this.newCanoe();
     else if (this.kind === 'surf') this.surf = this.newSurf(); else this.windsurf = this.newWindsurf();
@@ -185,56 +182,27 @@ export class GameplayController {
     this.progress = 1; this.phase = 'complete'; this.held.clear(); this.feedback = 'Together, done.';
     this.score += Math.max(100, Math.round(3000 - this.elapsedMs / 100));
   }
-  private platformSurfaces(): PlatformSurface[] {
-    return [ { x: 0, y: 500, width: 660, height: 60, kind: 'ground' },
-      { x: 400, y: 385, width: 230, height: 22, kind: 'ledge' },
-      { x: 305, y: this.platformer.lift, width: 76, height: 18, kind: 'lift' },
-      { x: 708, y: 315, width: 292, height: 245, kind: 'exit' } ];
-  }
-  private clearPlatformJumps(): void {
-    for (const jump of this.platformJumps) { jump.queuedUntil = -Infinity; jump.supportedUntil = -Infinity; }
-  }
-  private queueJump(index: number): void {
-    this.platformJumps[index].queuedUntil = this.elapsedMs + JUMP_BUFFER_MS;
-    this.tryJump(index);
-  }
-  private tryJump(index: number): void {
-    const p = this.platformer.players[index], jump = this.platformJumps[index];
-    if (jump.queuedUntil < this.elapsedMs || !p.grounded && jump.supportedUntil < this.elapsedMs) return;
-    jump.queuedUntil = -Infinity; jump.supportedUntil = -Infinity;
-    p.vy = -450; p.grounded = false; p.standingOn = null; p.atExit = false;
-  }
   private updatePlatformer(dt: number): void {
-    const state = this.platformer, oldLift = state.lift;
-    if (state.switch.active) state.lift = Math.max(385, state.lift - 76 * dt);
-    state.platforms = this.platformSurfaces();
-    for (let i = 0; i < 2; i++) {
-      const p = state.players[i], oldY = p.y;
-      if (p.grounded && p.standingOn === null && Math.abs(p.y - oldLift) < .05 && p.x > 292 && p.x < 392) p.y += state.lift - oldLift;
-      const input = i === 0 ? this.axis('a', 'd') : this.axis('arrowleft', 'arrowright');
-      p.vx += clamp(input * 245 - p.vx, -1800 * dt, 1800 * dt); p.x = clamp(p.x + p.vx * dt, 15, 985);
-      p.vy += 1200 * dt; p.y += p.vy * dt; p.grounded = false; p.standingOn = null;
-      for (const surface of state.platforms) {
-        if (p.vy >= 0 && oldY <= surface.y + 2 && p.y >= surface.y && p.x + 14 > surface.x && p.x - 14 < surface.x + surface.width) {
-          p.y = surface.y; p.vy = 0; p.grounded = true;
-        }
-      }
-      const other = state.players[1 - i], head = other.y - other.height;
-      if (p.vy >= 0 && oldY <= head + 2 && p.y >= head && Math.abs(p.x - other.x) < 27) {
-        p.y = head; p.vy = 0; p.grounded = true; p.standingOn = 1 - i;
-      }
-      if (p.grounded && Math.abs(p.y - 385) < 1 && Math.abs(p.x - state.switch.x) < 34 && !state.switch.active) {
-        state.switch.active = true; this.feedback = 'Lift raised — bring your partner up'; this.success(750);
-      }
-      // Remember only real support. A consumed jump clears its grace, so a
-      // second press in midair can never become an extra jump.
-      if (p.grounded) this.platformJumps[i].supportedUntil = this.elapsedMs + LEDGE_GRACE_MS;
-      p.atExit = p.x > 922 && p.y <= 316 && p.grounded;
-      this.tryJump(i);
-      if (p.y > 650) { this.fail('Back together — try the jump again'); return; }
+    const [nur, enrico] = vonderControls;
+    const event = this.platformer.step(dt, this.elapsedMs, [this.axis(nur.left, nur.right), this.axis(enrico.left, enrico.right)]);
+    this.progress = this.platformer.progress;
+    this.flow = Number(this.platformer.liftActive);
+    if (event === 'switch') this.success(750);
+    else if (event === 'fall') this.fail('Back together — try the jump again');
+    else if (event === 'finish') this.finish();
+  }
+  get climbSelection(): number | undefined { return this.kind === 'climb' ? this.climb.selected : undefined; }
+  selectClimbLimb(index: number): void {
+    if (this.kind === 'climb' && !this.paused && !this.failed && this.phase !== 'complete' && this.climb.limbs[index]) {
+      if (!this.climb.motion && this.climb.selected !== index) this.feedback = '';
+      this.climb.selected = index;
     }
-    this.progress = clamp((Math.min(...state.players.map(p => p.x)) - 190) / 735); this.flow = state.switch.active ? 1 : 0;
-    if (state.players.every(p => p.atExit)) this.finish();
+  }
+  /** Uses the same whole-body test as a click or directional reach. */
+  reachableClimbHolds(): number[] {
+    const { selected, limbs, holds, motion } = this.climb;
+    if (this.kind !== 'climb' || this.failed || motion || this.phase === 'complete') return [];
+    return holds.filter(hold => hold.id !== limbs[selected].hold && this.canReach(hold, selected)).map(hold => hold.id);
   }
   private supportCount(): number { return this.climb.limbs.filter(limb => limb.hold !== null).length; }
   private climbPoints(scale: number) {
@@ -264,17 +232,21 @@ export class GameplayController {
       depth:motion.fromDepth+(motion.toDepth-motion.fromDepth)*eased+arc*(motion.limb<2?9:14),
       grip:clamp(grip),loose:motion.fromLoose+((motion.kind==='release'?1:0)-motion.fromLoose)*eased};
   }
-  private canReach(hold: Point & {id?: number}, selected: number): boolean {
+  private reachMotion(target: Point & { id?: number }, selected: number): ClimbMotion {
+    const limb = this.climb.limbs[selected];
+    return { limb: selected, from: { x: limb.x, y: limb.y }, to: { x: target.x, y: target.y },
+      targetHold: target.id ?? null, elapsedMs: 0, durationMs: selected < 2 ? 300 : 350,
+      kind: target.id === undefined ? 'wall' : limb.hold === null ? 'regrip' : 'reach',
+      fromDepth: limb.depth ?? 0, toDepth: 0, fromGrip: limb.grip ?? 1, fromLoose: limb.loose ?? 0 };
+  }
+  private canReach(hold: Point & { id?: number }, selected: number): boolean {
     const s = this.climb;
     if (!onClimbWall(hold)) return false;
     if (hold.id !== undefined && s.limbs.some((limb, i) => i !== selected && limb.hold === hold.id)) return false;
-    const limb = s.limbs[selected];
     const anchors=this.climbAnchors(selected,hold).map(climbWallPoint);
     const target = { x: anchors.reduce((n, p) => n + p.x, 0) / 4, y: anchors.reduce((n, p) => n + p.y, 0) / 4 + 7 };
     const scale = activityContactScale('castle-top-rope', 'wall', 0);
-    const motion:ClimbMotion={limb:selected,from:{x:limb.x,y:limb.y},to:hold,targetHold:hold.id??null,
-      kind:hold.id===undefined?'wall':limb.hold===null?'regrip':'reach',elapsedMs:0,durationMs:selected<2?300:350,
-      fromDepth:limb.depth??0,toDepth:0,fromGrip:limb.grip??1,fromLoose:limb.loose??0};
+    const motion = this.reachMotion(hold, selected);
     const start=climbWallPoint(s.body);
     for(const fraction of [.2,.4,.6,.8,1]){
       const current=this.climbMotionPoint(motion,fraction),points=this.climbPoints(scale);
@@ -335,9 +307,7 @@ export class GameplayController {
     const s = this.climb, limb = s.limbs[selected];
     if (hold.id !== undefined && limb.hold === hold.id) return;
     limb.releasedFrom=limb.hold??limb.releasedFrom;
-    s.motion = { limb: selected, from: { x: limb.x, y: limb.y }, to: { x: hold.x, y: hold.y },
-      targetHold: hold.id??null, elapsedMs: 0, durationMs: selected < 2 ? 300 : 350,
-      kind:hold.id===undefined?'wall':limb.hold===null?'regrip':'reach',fromDepth:limb.depth??0,toDepth:0,fromGrip:limb.grip??1,fromLoose:limb.loose??0 };
+    s.motion = this.reachMotion(hold, selected);
     limb.hold = null; limb.contact = 'free'; limb.wallTimeMs = 0; s.lastLimb = selected; this.feedback = '';
   }
   private toggleGrip(selected=this.climb.selected): void {
@@ -374,7 +344,10 @@ export class GameplayController {
       limb.x=current.x;limb.y=current.y;limb.depth=current.depth;limb.grip=current.grip;limb.loose=current.loose;
       if (t >= 1) {
         limb.hold = motion.targetHold;limb.depth=motion.toDepth;s.motion=undefined;
-        if(motion.targetHold!==null){limb.contact='hold';limb.releasedFrom=motion.targetHold;limb.grip=1;limb.loose=0;s.moves++;this.success(125);}
+        if (motion.targetHold !== null) {
+          limb.contact = 'hold'; limb.releasedFrom = motion.targetHold; limb.grip = 1; limb.loose = 0;
+          s.moves++; s.placedAtMs = this.elapsedMs; this.success(125);
+        }
         else if (motion.kind === 'wall') {
           limb.contact = 'wall'; limb.grip = .08; limb.loose = 0; limb.wallTimeMs = 0;
           this.feedback = motion.limb < 2 ? 'Bare wall slips — aim for a hold' : 'Foot slipping — find a foothold';
@@ -442,8 +415,9 @@ export class GameplayController {
     const support = this.supportCount(), strain = Math.max(0, spread - .64) * 5 + Math.max(0, Math.abs(s.balance) - .72) * 2;
     this.unsupportedClimbMs=support<3?this.unsupportedClimbMs+dt*1000:0;
     s.grip = clamp(s.grip + dt * (support < 3 ? -3.2 : strain > 0 ? -strain : .16) - dt * footSlip);
-    const startY=CLIMB_START_HOLDS.reduce<number>((sum,id)=>sum+s.holds[id].y/4,0);
-    s.ropeTension = clamp(.18 + (1 - s.grip) * .7); this.progress = clamp((startY - s.body.y) / .32); this.flow = s.grip;
+    s.ropeTension = clamp(.18 + (1 - s.grip) * .7);
+    this.progress = clamp((CLIMB_START_Y - s.body.y) / .32);
+    this.flow = s.grip;
     if (this.unsupportedClimbMs >= 120 || s.grip <= 0) this.fail('Caught by Enrico — keep three limbs on holds');
     // Secure both top rocks while the feet remain on their supporting rocks.
     else if (hands.every(limb => limb.hold !== null && CLIMB_FINISH_HOLDS.includes(limb.hold as typeof CLIMB_FINISH_HOLDS[number]))
@@ -491,17 +465,17 @@ export class GameplayController {
     const trimError = Math.abs(s.sail - s.targetTrim), steeringError = Math.abs(s.heading - s.targetHeading);
     const targetSpeed = clamp(1 - trimError * 2.8 - steeringError * .85); s.speed += (targetSpeed - s.speed) * Math.min(1, dt * 1.5);
     const heelTarget = (s.sail - s.targetTrim) * 2.5 + s.heading * .3; s.heel += (heelTarget - s.heel) * Math.min(1, dt * 1.7);
-    this.progress = clamp(this.progress + s.speed * dt / 21 * clamp(1 - steeringError * 4.5));
+    this.progress = clamp(this.progress + s.speed * dt / 21 * clamp(1 - steeringError / windsurfCourse.headingTolerance));
     s.buoy = { x: 1 - this.progress, y: .5 + s.targetHeading * .3 }; this.flow = s.speed; this.score = Math.max(this.score, Math.round(this.progress * 4000));
     if (Math.abs(s.heel) > 1 || steeringError > .95) this.fail('Splash — ease the sail and steer toward the buoy'); else if (this.progress >= 1) this.finish();
   }
   snapshot(): GameplaySnapshot {
     const common: GameplaySnapshot = { kind: this.kind, phase: this.phase, elapsedMs: this.elapsedMs, progress: this.progress,
       flow: this.flow, score: this.score, bestEligible: !this.assisted && !this.failed, assisted: this.assisted, paused: this.paused,
-      failed: this.failed, feedback: this.feedback, combo: this.combo, lastJudgment: this.lastJudgment, lastKey: this.lastKey,
+      failed: this.failed, feedback: this.feedback, fallSeconds: this.failureSeconds,
+      combo: this.combo, lastJudgment: this.lastJudgment, lastKey: this.lastKey,
       stroke: this.phase === 'running' ? clamp(1 - (this.elapsedMs - this.lastStrokeMs) / 500) : 0 };
-    if (this.kind === 'platformer') common.platformer = { ...this.platformer, players: this.platformer.players.map(p => ({ ...p })),
-      platforms: this.platformSurfaces(), switch: { ...this.platformer.switch }, exit: { ...this.platformer.exit } };
+    if (this.kind === 'platformer') common.platformer = this.platformer.snapshot();
     else if (this.kind === 'climb') common.climb = { ...this.climb, holds: this.climb.holds.map(p => ({ ...p })),
       limbs: this.climb.limbs.map(p => ({ ...p })), body: { ...this.climb.body },
       motion: this.climb.motion ? { ...this.climb.motion, from: { ...this.climb.motion.from }, to: { ...this.climb.motion.to } } : undefined };

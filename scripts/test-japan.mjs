@@ -5,7 +5,8 @@ const {Game}=vm.runInNewContext(bundle('src/core/Game.ts'));
 const {journeyStops}=vm.runInNewContext(bundle('src/content/journey.ts'));
 const {sceneList,assets}=vm.runInNewContext(bundle('src/content/scenes.ts'));
 const {JapanStage}=vm.runInNewContext(bundle('src/render/JapanStage.ts'));
-const {mealSnapshot,mealFrame,drawMealPhone}=vm.runInNewContext(bundle('src/actors/MealAppearance.ts'));
+const {mealSnapshot,drawMealPhone}=vm.runInNewContext(bundle('src/actors/MealAppearance.ts'));
+const {characterSourceRect,ATLAS_SEAT_PIVOT_Y}=vm.runInNewContext(bundle('src/actors/atlasLayout.ts'));
 const tests=[];const check=(name,f)=>{try{f();tests.push({name,pass:true});console.log('PASS',name);}catch(e){tests.push({name,pass:false,error:String(e)});console.error('FAIL',name,e);}};
 function tick(g,n=1){for(let i=0;i<n*50;i++)g.tick(20);}
 function go(g,id){g.travel(id);tick(g);assert.equal(g.location.id,id);}
@@ -54,8 +55,8 @@ check('Phone transfer slides flat on the clear tabletop with a contact shadow an
  const presentation={effects:{phone:'in-use'},meal:{phase:'phone-pass',elapsedMs:0,durationMs:1600,speaker:'nur'}};
  const start=mealSnapshot(presentation).phone;let previous=start.position;
  for(let elapsedMs=0;elapsedMs<=1600;elapsedMs+=20){
-  presentation.meal.elapsedMs=elapsedMs;const phone=mealSnapshot(presentation).phone;
-  const count=Number(phone.moving)+Number(mealFrame('nur',presentation)===3)+Number(mealFrame('family',presentation)===1);
+  presentation.meal.elapsedMs=elapsedMs;const {phone,actors}=mealSnapshot(presentation);
+  const count=Number(phone.moving)+Number(actors[0].asset==='mealNur')+Number(actors[3].frame===1);
   assert.equal(count,1,'held drawings and transfer prop never duplicate or lose the phone');
   assert.ok(Math.hypot(phone.position.x-previous.x,phone.position.y-previous.y)<22,'lower/slide/lift stays continuous');
   assert.ok(phone.position.x>=start.from.x&&phone.position.x<=start.to.x);
@@ -78,10 +79,10 @@ check('Phone transfer slides flat on the clear tabletop with a contact shadow an
  assert.equal(shapes.length,1);assert.deepEqual(shapes[0].slice(0,4),[-23,-11,46,22]);
  assert.deepEqual(rotations,[0]);
 });
-check('Dinner draws both protagonists and the complete guest family behind the table',()=>{
+check('Dinner reuses both everyday seated atlas cells and places the complete guest family behind the table',()=>{
  const g=new Game(undefined,true);go(g,'osaka-sushi');
  const images={};
- for(const id of ['mealNur','mealEnrico','mealYugo','mealFamily','sushiFront']){
+ for(const id of ['nur','enrico','mealNur','mealEnrico','mealYugo','mealFamily','osakaSushi']){
   const png=fs.readFileSync('public/'+assets[id]);
   images[id]={id,...imageInfo(png)};
  }
@@ -100,17 +101,22 @@ check('Dinner draws both protagonists and the complete guest family behind the t
   },
  };
  new JapanStage(context,images,g).render();
- assert.equal(draws.map(draw=>draw.id).join(','),'mealNur,mealEnrico,mealYugo,mealFamily,sushiFront');
+ assert.equal(draws.map(draw=>draw.id).join(','),'nur,enrico,mealYugo,mealFamily,osakaSushi');
  for(const draw of draws.slice(0,4))
   assert.ok(Math.abs(draw.width/draw.height-draw.source[2]/draw.source[3])<1e-9,draw.id+' is uniformly projected');
  for(const draw of draws.slice(0,4)){
-  assert.equal(draw.source[0],0,'initial complete seated/upper-body pose, never a walking-atlas crop');
   assert.ok(draw.source[2]>0&&draw.source[3]>0);
   assert.ok(draw.source[0]+draw.source[2]<=images[draw.id].width);
   assert.ok(draw.source[1]+draw.source[3]<=images[draw.id].height);
  }
  const snapshot=mealSnapshot(g.scriptPresentation),ids=snapshot.actors.map(actor=>actor.id);
  assert.equal(ids.join(','),'nur,enrico,yugo,natsumi,naru');assert.equal(new Set(ids).size,5);
+ for(let index=0;index<2;index++){
+  const draw=draws[index],actor=snapshot.actors[index],cell=characterSourceRect(images[draw.id],9);
+  assert.equal(actor.frame,9);
+  assert.deepEqual(draw.source,[cell.x,cell.y,cell.width,cell.height]);
+  assert.ok(Math.abs(draw.y+ATLAS_SEAT_PIVOT_Y*draw.height/256-actor.pelvis.y)<1e-9);
+ }
  const child=snapshot.actors.find(actor=>actor.id==='naru'),mother=snapshot.actors.find(actor=>actor.id==='natsumi');
  assert.equal(child.sharesCompletePoseWith,'natsumi');assert.equal(child.asset,mother.asset);
  assert.equal(child.scale,mother.scale,'child remains part of the complete mother/high-chair drawing');
@@ -118,6 +124,13 @@ check('Dinner draws both protagonists and the complete guest family behind the t
  assert.ok(child.pelvis.x>=1400&&child.pelvis.x<=1560&&child.pelvis.y>=600&&child.pelvis.y<=700,'Naru stays in the authored high-chair contact area');
  const front=draws.at(-1);
  assert.deepEqual([front.x,front.y,front.width,front.height],[0,0,1672,941]);
+ for(const [actor,phase] of [['nur','eat'],['enrico','drink']]){
+  draws.length=0;g.scriptPresentation.meal={phase,speaker:actor,elapsedMs:0,durationMs:1500};
+  new JapanStage(context,images,g).render();
+  const gesture=draws[actor==='nur'?0:1];
+  assert.equal(gesture.id,actor==='nur'?'mealNur':'mealEnrico');
+  assert.ok(gesture.source[0]+gesture.source[2]<=images[gesture.id].width);
+ }
 });
 check('Natsumi care follows the authored Naru directions and then settles',()=>{const g=new Game(undefined,true);go(g,'osaka-sushi');tick(g,10);assert.equal(g.activity.care,0);g.activate('sushi');finish(g);assert.ok(g.activity.care>0);assert.ok(g.snapshot().script.directionLedger.some(d=>d.action==='care'&&d.status==='enacted'));tick(g,7);assert.equal(g.activity.care,0);});
 check('Osaka exposes exactly one dinner point and retired child/translator aliases do nothing',()=>{const g=new Game();go(g,'osaka-sushi');assert.deepEqual(Array.from(g.location.interactions.map(i=>i.id)),['sushi']);for(const id of ['naru','translate']){g.activate(id);assert.equal(g.state.sequence,'');}g.activate('sushi');assert.equal(g.line.text,g.content.dialogues.sushi.lines[0].text);});
@@ -131,7 +144,9 @@ check('A animates Enrico right paddle and L animates Nur left paddle in the comp
   const g=new Game(undefined,true);go(g,'toya-lake');g.startActivity();g.keyDown(key);g.keyUp(key);tick(g,.15);
   const paddle={id:'paddle'},boat={id:'canoe',width:1000,height:500},draws=[],stack=[];let pose={x:0,angle:0};
   const c={save(){stack.push({...pose});},restore(){pose=stack.pop();},translate(x){pose.x+=x;},scale(){},rotate(angle){pose.angle+=angle;},
-   beginPath(){},ellipse(){},stroke(){},moveTo(){},lineTo(){},fill(){},drawImage(image){if(image===paddle)draws.push({...pose});}};
+   beginPath(){},ellipse(){},stroke(){},moveTo(){},lineTo(){},quadraticCurveTo(){},fill(){},fillRect(){},
+   createRadialGradient(){return {addColorStop(){}};},
+   drawImage(image){if(image===paddle)draws.push({...pose});}};
   new JapanStage(c,{canoe:boat,paddle},g).render();assert.equal(draws.length,2);
   const left=draws[0],right=draws[1];assert.ok(left.x<right.x);
   if(key==='a')assert.ok(right.angle>left.angle+.04,'Enrico is the right-hand occupant');

@@ -1,0 +1,735 @@
+{
+  "generatedAt": "2026-12-09T21:18:04.573Z",
+  "assets": {
+    "bollardFront": "assets/modena/bollard-front.webp",
+    "backdrop": "assets/modena/pomposa-backdrop.webp",
+    "table": "assets/modena/table.webp",
+    "chair": "assets/modena/chair.webp",
+    "chairRight": "assets/modena/chair-right.webp",
+    "nur": "assets/characters/nur.webp",
+    "enrico": "assets/characters/enrico.webp",
+    "nurPortrait": "assets/ui/nur-portrait.webp",
+    "enricoPortrait": "assets/ui/enrico-portrait.webp",
+    "osakaSushi": "assets/japan/osaka-sushi.webp",
+    "toyaLake": "assets/japan/toya-lake.webp",
+    "toyaFarm": "assets/japan/toya-farm.webp",
+    "yugoPortrait": "assets/japan/yugo-portrait.webp",
+    "natsumiPortrait": "assets/japan/natsumi-portrait.webp",
+    "canoe": "assets/japan/canoe.webp",
+    "paddle": "assets/japan/paddle.webp",
+    "couchGaming": "assets/characters/couch-gaming.webp",
+    "icecreamHolding": "assets/characters/icecream-holding.webp",
+    "canoeCapsize": "assets/characters/canoe-capsize.webp",
+    "enricoReading": "assets/characters/enrico-reading.webp",
+    "nur-city": "assets/characters/nur-city.webp",
+    "nur-active": "assets/characters/nur-active.webp",
+    "enrico-city": "assets/characters/enrico-city.webp",
+    "enrico-active": "assets/characters/enrico-active.webp",
+    "enricoBelay": "assets/characters/enrico-belay.webp",
+    "enricoTimelapse": "assets/characters/enrico-timelapse.webp",
+    "supportingYingruo": "assets/characters/supporting-yingruo.webp",
+    "supportingNamrata": "assets/characters/supporting-namrata.webp",
+    "supportingFriso": "assets/characters/supporting-friso.webp",
+    "supportingFlora": "assets/characters/supporting-flora.webp",
+    "mealFamilySteal": "assets/characters/meal-family-steal.webp",
+    "mealNur": "assets/characters/meal-nur.webp",
+    "mealEnrico": "assets/characters/meal-enrico.webp",
+    "mealYugo": "assets/characters/meal-yugo.webp",
+    "mealFamily": "assets/characters/meal-family.webp",
+    "amsterdamCanal": "assets/final-places/amsterdam-canal.webp",
+    "amsterdamHome": "assets/final-places/amsterdam-home.webp",
+    "tenerifeBeach": "assets/final-places/tenerife-beach.webp",
+    "nurSurf": "assets/final-places/nur-surf.webp",
+    "enricoWind": "assets/final-places/enrico-windsurf.webp",
+    "windsorTown": "assets/places/windsor-town.webp",
+    "longWalk": "assets/places/long-walk.webp",
+    "hanoiConconHouse": "assets/places/hanoi-concon-house.webp",
+    "turinSquare": "assets/places/turin-square.webp",
+    "turinHome": "assets/places/turin-home.webp",
+    "olympicWay": "assets/places/olympic-way.webp",
+    "vonderHome": "assets/places/vonder-apartment.webp",
+    "vonderCommon": "assets/places/vonder-common.webp",
+    "castleGarden": "assets/places/castle-garden.webp",
+    "castleHall": "assets/places/castle-interior.webp"
+  },
+  "uses": {
+    "backdrop": [
+      "background:modena-2019"
+    ],
+    "bollardFront": [
+      "foreground:modena-2019/bollard-front",
+      "pose-registration:src/content/worlds/italian-roots/modena.ts"
+    ],
+    "chair": [
+      "foreground:modena-2019/left-chair",
+      "pose-registration:src/content/worlds/italian-roots/modena.ts"
+    ],
+    "chairRight": [
+      "foreground:modena-2019/right-chair",
+      "pose-registration:src/content/worlds/italian-roots/modena.ts"
+    ],
+    "table": [
+      "foreground:modena-2019/table",
+      "pose-registration:src/content/worlds/italian-roots/modena.ts"
+    ],
+    "nurPortrait": [
+      "speaker:Nur"
+    ],
+    "enricoPortrait": [
+      "speaker:Enrico"
+    ],
+    "nur": [
+      "ordinary-actor:modena-2019",
+      "ordinary-actor:turin-apartment",
+      "ordinary-actor:vonder-apartment",
+      "ordinary-actor:vonder-common",
+      "ordinary-actor:tokyo-night",
+      "ordinary-actor:toya-farm",
+      "ordinary-actor:amsterdam-apartment",
+      "ordinary-actor:tenerife-coast"
+    ],
+    "enrico": [
+      "ordinary-companion:modena-2019",
+      "ordinary-companion:turin-apartment",
+      "ordinary-companion:vonder-apartment",
+      "ordinary-companion:vonder-common",
+      "ordinary-companion:tokyo-night",
+      "ordinary-companion:toya-farm",
+      "ordinary-companion:amsterdam-apartment",
+      "ordinary-companion:tenerife-coast",
+      "draw:src/actors/ReadingAppearance.ts",
+      "draw:src/render/SupportingStage.ts"
+    ],
+    "windsorTown": [
+      "background:windsor-town",
+      "pose-registration:src/content/worlds/england/windsor.ts"
+    ],
+    "enrico-city": [
+      "ordinary-actor:windsor-town",
+      "ordinary-actor:windsor-long-walk",
+      "ordinary-companion:wembley-olympic-way",
+      "ordinary-companion:amsterdam-canal"
+    ],
+    "longWalk": [
+      "background:windsor-long-walk",
+      "pose-registration:src/content/worlds/england/windsor.ts"
+    ],
+    "turinSquare": [
+      "background:turin-square",
+      "pose-registration:src/content/worlds/turin/turin.ts"
+    ],
+    "nur-city": [
+      "ordinary-actor:turin-square",
+      "ordinary-actor:wembley-olympic-way",
+      "ordinary-actor:amsterdam-canal"
+    ],
+    "turinHome": [
+      "background:turin-apartment",
+      "pose-registration:src/content/worlds/turin/turin.ts"
+    ],
+    "olympicWay": [
+      "background:wembley-olympic-way",
+      "pose-registration:src/content/worlds/england/london.ts"
+    ],
+    "vonderHome": [
+      "background:vonder-apartment",
+      "pose-registration:src/content/worlds/england/london.ts"
+    ],
+    "vonderCommon": [
+      "background:vonder-common",
+      "pose-registration:src/content/worlds/england/london.ts"
+    ],
+    "castleGarden": [
+      "background:castle-garden",
+      "pose-registration:src/content/worlds/england/london.ts"
+    ],
+    "nur-active": [
+      "ordinary-actor:castle-garden",
+      "ordinary-actor:castle-top-rope"
+    ],
+    "enrico-active": [
+      "ordinary-companion:castle-garden",
+      "ordinary-companion:castle-top-rope"
+    ],
+    "castleHall": [
+      "background:castle-top-rope",
+      "pose-registration:src/content/worlds/england/london.ts",
+      "pose-registration:src/render/ClimbStage.ts"
+    ],
+    "hanoiConconHouse": [
+      "background:tokyo-night",
+      "pose-registration:src/content/worlds/vietnam/hanoi.ts"
+    ],
+    "osakaSushi": [
+      "background:osaka-sushi",
+      "pose-registration:src/content/worlds/japan/japan.ts"
+    ],
+    "yugoPortrait": [
+      "speaker:Yugo"
+    ],
+    "natsumiPortrait": [
+      "speaker:Natsumi"
+    ],
+    "toyaLake": [
+      "background:toya-lake",
+      "pose-registration:src/content/worlds/japan/japan.ts"
+    ],
+    "toyaFarm": [
+      "background:toya-farm",
+      "pose-registration:src/content/worlds/japan/japan.ts"
+    ],
+    "amsterdamCanal": [
+      "background:amsterdam-canal",
+      "pose-registration:src/content/worlds/amsterdam/amsterdam.ts"
+    ],
+    "amsterdamHome": [
+      "background:amsterdam-apartment",
+      "pose-registration:src/content/worlds/amsterdam/amsterdam.ts"
+    ],
+    "tenerifeBeach": [
+      "background:tenerife-coast",
+      "pose-registration:src/content/worlds/islands/tenerife.ts"
+    ],
+    "canoeCapsize": [
+      "pose-registration:src/actors/CharacterAppearance.ts"
+    ],
+    "nurSurf": [
+      "pose-registration:src/actors/CharacterAppearance.ts"
+    ],
+    "enricoWind": [
+      "pose-registration:src/actors/CharacterAppearance.ts"
+    ],
+    "enricoBelay": [
+      "pose-registration:src/actors/supportingArt.ts"
+    ],
+    "supportingYingruo": [
+      "pose-registration:src/actors/supportingArt.ts"
+    ],
+    "supportingNamrata": [
+      "pose-registration:src/actors/supportingArt.ts"
+    ],
+    "supportingFriso": [
+      "pose-registration:src/actors/supportingArt.ts"
+    ],
+    "supportingFlora": [
+      "pose-registration:src/actors/supportingArt.ts"
+    ],
+    "mealFamilySteal": [
+      "pose-registration:src/actors/MealAppearance.ts"
+    ],
+    "mealNur": [
+      "pose-registration:src/actors/MealAppearance.ts"
+    ],
+    "mealEnrico": [
+      "pose-registration:src/actors/MealAppearance.ts"
+    ],
+    "mealYugo": [
+      "pose-registration:src/actors/MealAppearance.ts"
+    ],
+    "mealFamily": [
+      "pose-registration:src/actors/MealAppearance.ts"
+    ],
+    "enricoReading": [
+      "draw:src/actors/ReadingAppearance.ts",
+      "pose-registration:src/actors/ReadingAppearance.ts"
+    ],
+    "canoe": [
+      "draw:src/render/JapanStage.ts"
+    ],
+    "paddle": [
+      "draw:src/render/JapanStage.ts"
+    ],
+    "enricoTimelapse": [
+      "draw:src/render/SupportingStage.ts"
+    ],
+    "couchGaming": [
+      "pose-registration:src/actors/CouchAppearance.ts"
+    ],
+    "icecreamHolding": [
+      "pose-registration:src/actors/IcecreamAppearance.ts"
+    ]
+  },
+  "graph": {
+    "src/main.ts": [
+      "src/platform/shared.ts",
+      "src/style.css"
+    ],
+    "src/platform/shared.ts": [
+      "src/content/scenes.ts",
+      "src/core/types.ts",
+      "src/content/masterScript.ts",
+      "src/audio/MusicPlayer.ts",
+      "src/core/Game.ts",
+      "src/core/identity.ts",
+      "src/render/SceneRenderer.ts",
+      "src/input/InputController.ts",
+      "src/ui/tokens.ts",
+      "src/actors/Actor.ts",
+      "src/actors/SupportingCharacters.ts",
+      "src/platform/scaleReview.ts",
+      "src/ui/Interface.ts",
+      "src/platform/ViewportFill.ts"
+    ],
+    "src/content/scenes.ts": [
+      "src/core/types.ts",
+      "src/content/worlds/italian-roots/modena.ts",
+      "src/content/masterScript.ts",
+      "src/content/worlds/england/windsor.ts",
+      "src/content/worlds/turin/turin.ts",
+      "src/content/worlds/england/london.ts",
+      "src/content/worlds/japan/japan.ts",
+      "src/content/worlds/vietnam/hanoi.ts",
+      "src/content/worlds/amsterdam/amsterdam.ts",
+      "src/content/worlds/islands/tenerife.ts",
+      "src/content/scaleProfiles.ts",
+      "src/systems/SceneScale.ts",
+      "src/actors/CharacterAppearance.ts",
+      "src/actors/supportingArt.ts",
+      "src/actors/MealAppearance.ts",
+      "src/content/runtimeImageFormats.ts"
+    ],
+    "src/core/types.ts": [
+      "src/systems/SceneEffects.ts"
+    ],
+    "src/systems/SceneEffects.ts": [],
+    "src/content/worlds/italian-roots/modena.ts": [
+      "src/core/types.ts"
+    ],
+    "src/content/masterScript.ts": [
+      "src/content/story-script-v2.yaml",
+      "src/core/types.ts",
+      "src/content/ScriptedStory.ts"
+    ],
+    "src/content/story-script-v2.yaml": [],
+    "src/content/ScriptedStory.ts": [
+      "src/core/Game.ts",
+      "src/core/types.ts",
+      "src/actors/Actor.ts",
+      "src/actors/SupportingCharacters.ts",
+      "src/activities/settings.ts",
+      "src/actors/ReadingAppearance.ts",
+      "src/content/StageDirections.ts",
+      "src/systems/SceneEffects.ts"
+    ],
+    "src/core/Game.ts": [
+      "src/core/types.ts",
+      "src/core/types.ts",
+      "src/content/scenes.ts",
+      "src/systems/Navigation.ts",
+      "src/systems/SceneEffects.ts",
+      "src/systems/SaveStore.ts",
+      "src/content/journey.ts",
+      "src/content/masterScript.ts",
+      "src/content/Interlude.ts",
+      "src/content/StageDirections.ts",
+      "src/actors/Actor.ts",
+      "src/activities/ActivitySession.ts",
+      "src/activities/settings.ts",
+      "src/activities/types.ts",
+      "src/actors/SupportingCharacters.ts",
+      "src/actors/MealAppearance.ts"
+    ],
+    "src/systems/Navigation.ts": [
+      "src/core/types.ts",
+      "src/core/types.ts"
+    ],
+    "src/systems/SaveStore.ts": [
+      "src/core/types.ts",
+      "src/core/identity.ts"
+    ],
+    "src/core/identity.ts": [],
+    "src/content/journey.ts": [
+      "src/content/masterScript.ts"
+    ],
+    "src/content/Interlude.ts": [
+      "src/core/types.ts",
+      "src/systems/SceneEffects.ts"
+    ],
+    "src/content/StageDirections.ts": [
+      "src/core/Game.ts",
+      "src/activities/settings.ts"
+    ],
+    "src/activities/settings.ts": [
+      "src/activities/types.ts",
+      "src/systems/Navigation.ts"
+    ],
+    "src/activities/types.ts": [],
+    "src/actors/Actor.ts": [
+      "src/core/types.ts",
+      "src/core/types.ts",
+      "src/systems/SceneScale.ts",
+      "src/actors/atlasLayout.ts"
+    ],
+    "src/systems/SceneScale.ts": [],
+    "src/actors/atlasLayout.ts": [],
+    "src/activities/ActivitySession.ts": [
+      "src/core/Game.ts",
+      "src/core/types.ts",
+      "src/activities/settings.ts",
+      "src/activities/GameplayController.ts",
+      "src/activities/types.ts",
+      "src/systems/Navigation.ts",
+      "src/systems/SceneEffects.ts"
+    ],
+    "src/activities/GameplayController.ts": [
+      "src/core/types.ts",
+      "src/content/scaleProfiles.ts",
+      "src/activities/settings.ts",
+      "src/activities/types.ts",
+      "src/activities/VonderPlatformer.ts",
+      "src/actors/ContactClimber.ts",
+      "src/activities/climbingHolds.ts"
+    ],
+    "src/content/scaleProfiles.ts": [
+      "src/systems/SceneScale.ts"
+    ],
+    "src/activities/VonderPlatformer.ts": [
+      "src/actors/CharacterAppearance.ts",
+      "src/core/types.ts",
+      "src/systems/SceneScale.ts"
+    ],
+    "src/actors/CharacterAppearance.ts": [
+      "src/core/types.ts",
+      "src/actors/atlasLayout.ts"
+    ],
+    "src/actors/ContactClimber.ts": [
+      "src/core/types.ts"
+    ],
+    "src/activities/climbingHolds.ts": [],
+    "src/actors/SupportingCharacters.ts": [
+      "src/core/types.ts",
+      "src/content/scaleProfiles.ts",
+      "src/systems/SceneScale.ts",
+      "src/systems/SceneEffects.ts",
+      "src/actors/supportingArt.ts"
+    ],
+    "src/actors/supportingArt.ts": [
+      "src/core/types.ts",
+      "src/actors/SupportingCharacters.ts",
+      "src/systems/SceneScale.ts"
+    ],
+    "src/actors/MealAppearance.ts": [
+      "src/core/types.ts",
+      "src/content/scaleProfiles.ts",
+      "src/systems/SceneScale.ts",
+      "src/actors/Actor.ts",
+      "src/actors/CharacterAppearance.ts",
+      "src/actors/supportingArt.ts",
+      "src/actors/supportingArt.ts",
+      "src/actors/SupportingCharacters.ts",
+      "src/systems/SceneEffects.ts"
+    ],
+    "src/actors/ReadingAppearance.ts": [
+      "src/core/types.ts",
+      "src/core/Game.ts",
+      "src/actors/Actor.ts",
+      "src/actors/CharacterAppearance.ts",
+      "src/actors/supportingArt.ts",
+      "src/systems/SceneEffects.ts"
+    ],
+    "src/content/worlds/england/windsor.ts": [
+      "src/core/types.ts",
+      "src/content/sceneHelpers.ts"
+    ],
+    "src/content/sceneHelpers.ts": [
+      "src/core/types.ts"
+    ],
+    "src/content/worlds/turin/turin.ts": [
+      "src/core/types.ts",
+      "src/content/sceneHelpers.ts"
+    ],
+    "src/content/worlds/england/london.ts": [
+      "src/core/types.ts",
+      "src/content/sceneHelpers.ts"
+    ],
+    "src/content/worlds/japan/japan.ts": [
+      "src/core/types.ts",
+      "src/content/sceneHelpers.ts"
+    ],
+    "src/content/worlds/vietnam/hanoi.ts": [
+      "src/core/types.ts",
+      "src/content/sceneHelpers.ts"
+    ],
+    "src/content/worlds/amsterdam/amsterdam.ts": [
+      "src/core/types.ts",
+      "src/content/sceneHelpers.ts"
+    ],
+    "src/content/worlds/islands/tenerife.ts": [
+      "src/core/types.ts",
+      "src/content/sceneHelpers.ts"
+    ],
+    "src/content/runtimeImageFormats.ts": [],
+    "src/audio/MusicPlayer.ts": [
+      "src/core/identity.ts",
+      "src/core/types.ts",
+      "src/content/worlds.ts",
+      "src/audio/score.ts",
+      "src/audio/renderScore.ts"
+    ],
+    "src/content/worlds.ts": [],
+    "src/audio/score.ts": [],
+    "src/audio/renderScore.ts": [
+      "src/audio/score.ts"
+    ],
+    "src/render/SceneRenderer.ts": [
+      "src/core/Game.ts",
+      "src/core/types.ts",
+      "src/actors/Actor.ts",
+      "src/actors/CharacterAppearance.ts",
+      "src/systems/SceneScale.ts",
+      "src/render/JapanStage.ts",
+      "src/render/CoastStage.ts",
+      "src/render/ActivityStage.ts",
+      "src/render/SupportingStage.ts",
+      "src/actors/ReadingAppearance.ts",
+      "src/actors/IcecreamAppearance.ts",
+      "src/ui/Interface.ts",
+      "src/ui/chrome.ts",
+      "src/ui/tokens.ts",
+      "src/platform/scaleReview.ts",
+      "src/systems/SceneEffects.ts",
+      "src/render/ModenaTable.ts",
+      "src/render/SceneContacts.ts",
+      "src/render/SceneForeground.ts",
+      "src/actors/atlasLayout.ts"
+    ],
+    "src/render/JapanStage.ts": [
+      "src/core/types.ts",
+      "src/core/Game.ts",
+      "src/activities/GameplayController.ts",
+      "src/actors/CharacterAppearance.ts",
+      "src/content/scaleProfiles.ts",
+      "src/platform/scaleReview.ts",
+      "src/actors/MealAppearance.ts",
+      "src/systems/SceneEffects.ts",
+      "src/render/WaterMotion.ts",
+      "src/render/SceneContacts.ts",
+      "src/render/SceneForeground.ts"
+    ],
+    "src/platform/scaleReview.ts": [
+      "src/core/Game.ts",
+      "src/core/types.ts",
+      "src/actors/Actor.ts",
+      "src/actors/CharacterAppearance.ts"
+    ],
+    "src/render/WaterMotion.ts": [],
+    "src/render/SceneContacts.ts": [],
+    "src/render/SceneForeground.ts": [],
+    "src/render/CoastStage.ts": [
+      "src/core/types.ts",
+      "src/core/Game.ts",
+      "src/activities/GameplayController.ts",
+      "src/content/scaleProfiles.ts",
+      "src/actors/CharacterAppearance.ts",
+      "src/ui/tokens.ts",
+      "src/activities/settings.ts",
+      "src/render/WaterMotion.ts"
+    ],
+    "src/ui/tokens.ts": [
+      "src/core/types.ts"
+    ],
+    "src/render/ActivityStage.ts": [
+      "src/core/types.ts",
+      "src/core/Game.ts",
+      "src/activities/GameplayController.ts",
+      "src/actors/CharacterAppearance.ts",
+      "src/ui/ActivityInterface.ts",
+      "src/render/ClimbStage.ts",
+      "src/render/VonderStage.ts",
+      "src/ui/ActivityInterface.ts",
+      "src/render/ClimbStage.ts"
+    ],
+    "src/ui/ActivityInterface.ts": [
+      "src/core/Game.ts",
+      "src/core/types.ts",
+      "src/activities/GameplayController.ts",
+      "src/activities/settings.ts",
+      "src/ui/chrome.ts",
+      "src/ui/tokens.ts"
+    ],
+    "src/ui/chrome.ts": [
+      "src/core/types.ts",
+      "src/ui/tokens.ts"
+    ],
+    "src/render/ClimbStage.ts": [
+      "src/core/types.ts",
+      "src/core/Game.ts",
+      "src/activities/GameplayController.ts",
+      "src/activities/climbingHolds.ts",
+      "src/content/scaleProfiles.ts",
+      "src/actors/CharacterAppearance.ts",
+      "src/actors/ContactClimber.ts",
+      "src/actors/supportingArt.ts",
+      "src/ui/chrome.ts",
+      "src/ui/tokens.ts",
+      "src/actors/ContactClimber.ts"
+    ],
+    "src/render/VonderStage.ts": [
+      "src/actors/Actor.ts",
+      "src/actors/CharacterAppearance.ts",
+      "src/activities/GameplayController.ts",
+      "src/activities/VonderPlatformer.ts",
+      "src/core/types.ts",
+      "src/ui/chrome.ts",
+      "src/ui/tokens.ts"
+    ],
+    "src/render/SupportingStage.ts": [
+      "src/core/types.ts",
+      "src/core/Game.ts",
+      "src/actors/CharacterAppearance.ts",
+      "src/actors/CouchAppearance.ts",
+      "src/actors/supportingArt.ts",
+      "src/content/scaleProfiles.ts",
+      "src/systems/SceneEffects.ts",
+      "src/render/VonderStage.ts",
+      "src/render/SceneContacts.ts",
+      "src/actors/SupportingCharacters.ts"
+    ],
+    "src/actors/CouchAppearance.ts": [
+      "src/core/types.ts",
+      "src/actors/CharacterAppearance.ts"
+    ],
+    "src/actors/IcecreamAppearance.ts": [
+      "src/core/types.ts",
+      "src/core/Game.ts",
+      "src/actors/Actor.ts",
+      "src/actors/CharacterAppearance.ts"
+    ],
+    "src/ui/Interface.ts": [
+      "src/core/Game.ts",
+      "src/core/types.ts",
+      "src/core/types.ts",
+      "src/content/scenes.ts",
+      "src/content/journey.ts",
+      "src/platform/scaleReview.ts",
+      "src/ui/chrome.ts",
+      "src/ui/ActivityInterface.ts",
+      "src/ui/tokens.ts"
+    ],
+    "src/render/ModenaTable.ts": [
+      "src/core/types.ts",
+      "src/render/SceneContacts.ts"
+    ],
+    "src/input/InputController.ts": [
+      "src/core/Game.ts",
+      "src/core/identity.ts",
+      "src/core/types.ts",
+      "src/ui/Interface.ts",
+      "src/render/ClimbStage.ts",
+      "src/ui/ActivityInterface.ts",
+      "src/render/ActivityStage.ts"
+    ],
+    "src/platform/ViewportFill.ts": [
+      "src/core/Game.ts",
+      "src/ui/tokens.ts"
+    ],
+    "src/style.css": [],
+    "src/platform/standalone.ts": [
+      "src/platform/shared.ts"
+    ]
+  },
+  "scenes": [
+    {
+      "id": "modena-2019",
+      "activity": null,
+      "companion": true,
+      "protagonist": "nur"
+    },
+    {
+      "id": "windsor-town",
+      "activity": null,
+      "companion": false,
+      "protagonist": "enrico"
+    },
+    {
+      "id": "windsor-long-walk",
+      "activity": null,
+      "companion": false,
+      "protagonist": "enrico"
+    },
+    {
+      "id": "turin-square",
+      "activity": null,
+      "companion": false,
+      "protagonist": "nur"
+    },
+    {
+      "id": "turin-apartment",
+      "activity": null,
+      "companion": true,
+      "protagonist": "nur"
+    },
+    {
+      "id": "wembley-olympic-way",
+      "activity": null,
+      "companion": true,
+      "protagonist": "nur"
+    },
+    {
+      "id": "vonder-apartment",
+      "activity": null,
+      "companion": true,
+      "protagonist": "nur"
+    },
+    {
+      "id": "vonder-common",
+      "activity": null,
+      "companion": true,
+      "protagonist": "nur"
+    },
+    {
+      "id": "castle-garden",
+      "activity": null,
+      "companion": true,
+      "protagonist": "nur"
+    },
+    {
+      "id": "castle-top-rope",
+      "activity": null,
+      "companion": true,
+      "protagonist": "nur"
+    },
+    {
+      "id": "tokyo-night",
+      "activity": null,
+      "companion": true,
+      "protagonist": "nur"
+    },
+    {
+      "id": "osaka-sushi",
+      "activity": "seated-meal",
+      "companion": true,
+      "protagonist": "nur"
+    },
+    {
+      "id": "toya-lake",
+      "activity": "canoe",
+      "companion": true,
+      "protagonist": "nur"
+    },
+    {
+      "id": "toya-farm",
+      "activity": null,
+      "companion": true,
+      "protagonist": "nur"
+    },
+    {
+      "id": "amsterdam-canal",
+      "activity": null,
+      "companion": true,
+      "protagonist": "nur"
+    },
+    {
+      "id": "amsterdam-apartment",
+      "activity": null,
+      "companion": true,
+      "protagonist": "nur"
+    },
+    {
+      "id": "tenerife-coast",
+      "activity": "coast",
+      "companion": true,
+      "protagonist": "nur"
+    }
+  ]
+}

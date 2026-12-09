@@ -1,0 +1,56 @@
+{
+  "tool": "built-in imagegen",
+  "date": "2026-12-09",
+  "source": "../../likeness/enrico-timelapse.png",
+  "donor": "cheek-donor-v1.png",
+  "output": "../timelapse-patches-v1.json",
+  "purpose": "Very sparse cheek stubble in all six existing whole-body timelapse drawings. The dense moustache and front chin keep the original progression.",
+  "inputGrid": {
+    "resolution": [
+      1536,
+      1024
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "inset": 32,
+    "scale": 2,
+    "wholePoseCropOrigins": [
+      [
+        103,
+        42
+      ],
+      [
+        460,
+        42
+      ],
+      [
+        804,
+        42
+      ],
+      [
+        1152,
+        42
+      ],
+      [
+        1501,
+        42
+      ],
+      [
+        1849,
+        42
+      ]
+    ]
+  },
+  "registration": {
+    "fullSheetSize": [
+      2172,
+      724
+    ],
+    "sourceAlpha": "Retain original alpha",
+    "patchCoordinates": "Native source pixels",
+    "limits": "Near cheek only. Same measured face registration and pose as every original cell. Generated skin RGB enters the overlapping matte. Hair, eyes, glasses, original moustache and front chin remain from the established sheet."
+  },
+  "prompt": "Use case: identity-preserve. Edit the supplied transparent 1536 by 1024 pixel-art contact sheet of six Enrico timelapse faces. This is the actual game artwork, in three columns and two rows. Keep this exact grid, framing, original near-cheek landmarks, facing direction and relative scale so each cheek detail can be registered onto its matching existing full pose. The faces are already drawn; change ONLY the brown cheek beard between each visible ear and the side of the mouth into pale peach skin with very sparse faint brown stubble, aligned to the original pixel clusters. Restore the softly shaded side plane of the face under the glasses, following the original jaw contour. The individual tiny stubble pixels should be widely spaced so the patch reads as light skin at game size, with a little warm side-plane shade behind the cheek. Keep his existing short sideburn next to the glasses. Preserve every original dense brown mustache and dense front chin beard, including their original silhouette and gradual growth from frame 1 in the top left to frame 6 in the bottom right. The cheek should have light stubble in all six stages. Preserve eye and glasses placement and appearance, brows, nose, mouth and smile, ear, neck, hair shape and progression, shirt and pose. Use exactly the existing restrained warm pixel art, pale peach skin highlights and broad discrete pixel clusters. No skin airbrushing, no moved features, no new outlines, no photographic texture, no words. Transparent background. Six faces must remain in their corresponding tiles."
+}

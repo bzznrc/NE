@@ -1,0 +1,81 @@
+{
+  "couch-gaming.png": [
+    {
+      "patch": "context/gradient/couch-cheek.png",
+      "at": [
+        1178,
+        198
+      ]
+    }
+  ],
+  "meal-enrico.png": [
+    {
+      "patch": "context/gradient/meal-cheek.png",
+      "at": [
+        992,
+        206
+      ]
+    }
+  ],
+  "enrico-reading-pair.png": [
+    {
+      "patch": "context/gradient/book-closed-cheek.png",
+      "at": [
+        530,
+        159
+      ]
+    },
+    {
+      "patch": "context/gradient/book-open-cheek.png",
+      "at": [
+        1439,
+        158
+      ]
+    }
+  ],
+  "enrico-belay.png": [
+    {
+      "patch": "context/gradient/belay-cheek.png",
+      "at": [
+        440,
+        307
+      ]
+    }
+  ],
+  "icecream-holding-pixel-v2.png": [
+    {
+      "patch": "context/gradient/icecream-cheek.png",
+      "at": [
+        929,
+        217
+      ]
+    }
+  ],
+  "canoe.png": [
+    {
+      "patch": "context/gradient/canoe-cheek.png",
+      "at": [
+        1248,
+        191
+      ]
+    }
+  ],
+  "canoe-capsize.png": [
+    {
+      "patch": "context/gradient/capsize-cheek.png",
+      "at": [
+        1316,
+        223
+      ]
+    }
+  ],
+  "water.png": [
+    {
+      "patch": "context/gradient/windsurf-cheek.png",
+      "at": [
+        1548,
+        180
+      ]
+    }
+  ]
+}

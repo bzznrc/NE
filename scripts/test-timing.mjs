@@ -100,6 +100,31 @@ test('platformer players can jump on a partner and activate the actual lift', ()
   c.pressKey('arrowright',c.elapsedMs);tap(c,'arrowup');tick(c,1.3);c.releaseKey('arrowright');tick(c,.15);
   assert.equal(c.phase,'complete');assert.ok(c.snapshot().platformer.players.every(p=>p.atExit));assert.equal(c.assisted,false);
 });
+test('an empty lift waits for its rider and a missed final gap returns both players to the ledge', () => {
+  const c = create('platformer');
+  const hold = key => c.pressKey(key, c.elapsedMs);
+  hold('arrowright'); tick(c, .37); c.releaseKey('arrowright'); tick(c, .2);
+  hold('d'); tap(c, 'w'); tick(c, .62); c.releaseKey('d'); tick(c, .08);
+  assert.equal(c.snapshot().platformer.players[0].standingOn, 1);
+  hold('d'); tap(c, 'w'); hold('arrowleft'); tick(c, .73);
+  c.releaseKey('d'); c.releaseKey('arrowleft'); tick(c, .16);
+  assert.equal(c.snapshot().platformer.switch.active, true);
+  assert.equal(c.snapshot().platformer.lift, 500);
+
+  hold('arrowright'); tick(c, .73); c.releaseKey('arrowright'); tick(c, 1.7);
+  const together = c.snapshot().platformer;
+  assert.equal(together.checkpoint, true);
+  assert.equal(together.players[1].y, 385);
+  hold('d');
+  for (let i = 0; i < 250 && !c.failed; i++) tick(c, .01);
+  c.releaseKey('d');
+  assert.equal(c.failed, true);
+  tick(c, 1.4);
+  const recovered = c.snapshot().platformer;
+  assert.equal(c.failed, false);
+  assert.equal(recovered.switch.active, true);
+  assert.ok(recovered.players.every(p => p.grounded && p.y === 385 && !p.atExit));
+});
 test('climbing moves only the selected hand or foot and makes real upward progress', () => {
   const c=create('climb'),before=c.snapshot().climb.limbs;
   tap(c,'arrowup');tick(c,.3);

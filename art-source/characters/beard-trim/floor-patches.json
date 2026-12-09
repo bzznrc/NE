@@ -1,0 +1,62 @@
+{
+  "walking-source.png": [
+    {
+      "patch": "floor/gradient/walking-source-1.png",
+      "at": [
+        267,
+        539
+      ]
+    },
+    {
+      "patch": "floor/gradient/walking-source-2.png",
+      "at": [
+        642,
+        539
+      ]
+    },
+    {
+      "patch": "floor/gradient/walking-source-3.png",
+      "at": [
+        1017,
+        539
+      ]
+    },
+    {
+      "patch": "floor/gradient/walking-source-4.png",
+      "at": [
+        1392,
+        539
+      ]
+    }
+  ],
+  "seated.png": [
+    {
+      "patch": "floor/gradient/seated-1.png",
+      "at": [
+        246,
+        540
+      ]
+    },
+    {
+      "patch": "floor/gradient/seated-2.png",
+      "at": [
+        637,
+        540
+      ]
+    },
+    {
+      "patch": "floor/gradient/seated-3.png",
+      "at": [
+        1024,
+        540
+      ]
+    },
+    {
+      "patch": "floor/gradient/seated-4.png",
+      "at": [
+        1420,
+        540
+      ]
+    }
+  ]
+}

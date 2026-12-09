@@ -1,0 +1,78 @@
+export type CutoutOutline = readonly (readonly [number, number])[];
+
+const width = 1672, height = 941;
+
+function traceOutline(c: CanvasRenderingContext2D, outline: CutoutOutline): void {
+  c.moveTo(...outline[0]);
+  for (let index = 1; index < outline.length; index++) c.lineTo(...outline[index]);
+  c.closePath();
+}
+
+/** Repaint exact scenery pixels where a painted prop sits in front of live art. */
+export function drawBackdropCutout(c: CanvasRenderingContext2D, image: CanvasImageSource,
+  outlines: readonly CutoutOutline[], clearances: readonly CutoutOutline[] = []): void {
+  c.save();
+  c.beginPath();
+  for (const outline of outlines) traceOutline(c, outline);
+  c.clip();
+  for (const clearance of clearances) {
+    c.beginPath();
+    c.rect(0, 0, width, height);
+    traceOutline(c, clearance);
+    c.clip('evenodd');
+  }
+  c.drawImage(image, 0, 0, width, height);
+  c.restore();
+}
+
+type ForegroundCutout = {
+  depth: number;
+  outlines: readonly CutoutOutline[];
+  clearances?: readonly CutoutOutline[];
+};
+
+const foreground: Readonly<Record<string, ForegroundCutout>> = {
+  'windsor-long-walk': {
+    depth: 800,
+    // The curling near armrest crosses the reader's hip. Its open ironwork
+    // reveals the cushion, coat, or background that is actually behind it.
+    outlines: [[[202, 691], [212, 695], [226, 696], [248, 693], [257, 695], [263, 701],
+      [266, 707], [267, 714], [262, 719], [258, 724], [269, 729], [273, 737], [272, 740], [251, 740],
+      [226, 733], [209, 728], [204, 709]]],
+    clearances: [[[214, 704], [243, 702], [252, 700], [258, 704], [260, 711],
+      [256, 720], [248, 724], [228, 722], [216, 717]]],
+  },
+  'amsterdam-canal': {
+    depth: 905,
+    // The two near bollards frame the playable strip. Their collars should
+    // pass in front of a walker whose shoes are farther up the promenade.
+    outlines: [
+      [[389, 901], [395, 881], [398, 770], [394, 762], [397, 748], [405, 739], [416, 734],
+        [427, 740], [436, 751], [440, 764], [437, 773], [441, 887], [448, 901],
+        [439, 906], [399, 906]],
+      [[793, 899], [800, 880], [804, 774], [800, 767], [800, 754], [808, 741], [818, 735],
+        [828, 737], [838, 748], [842, 761], [839, 773], [841, 884], [846, 899],
+        [838, 906], [805, 905]],
+    ],
+  },
+  'amsterdam-apartment': {
+    depth: 941,
+    // The close dining table and pale chair interrupt the far-left floor
+    // approach. Paint their existing contours back over the live cast.
+    outlines: [
+      [[484, 768], [567, 770], [648, 777], [703, 778], [713, 783], [713, 805],
+        [686, 822], [658, 841], [640, 902], [620, 941], [545, 941], [548, 881]],
+      [[769, 941], [728, 941], [642, 941], [652, 883], [665, 832], [670, 821],
+        [694, 811], [721, 799], [737, 785], [745, 768], [749, 764], [759, 765],
+        [765, 768], [772, 775], [772, 786], [767, 811], [762, 839], [756, 869],
+        [752, 895], [741, 941], [749, 941], [764, 941]],
+    ],
+  },
+};
+
+export function foregroundLayers(c: CanvasRenderingContext2D, image: CanvasImageSource | undefined,
+  sceneId: string): { depth: number; draw: () => void }[] {
+  const cutout = foreground[sceneId];
+  if (!image || !cutout) return [];
+  return [{ depth: cutout.depth, draw: () => drawBackdropCutout(c, image, cutout.outlines, cutout.clearances) }];
+}

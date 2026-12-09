@@ -1,5 +1,5 @@
 import type { Assets, Direction } from '../core/types';
-import { characterSourceRect } from './atlasLayout';
+import { ATLAS_CELL_HEIGHT, ATLAS_CELL_WIDTH, ATLAS_FOOT_PIVOT_Y, ATLAS_PIVOT_X, ATLAS_SEAT_PIVOT_Y, characterSourceRect } from './atlasLayout';
 
 export type Protagonist = 'nur' | 'enrico';
 export type Outfit = 'everyday' | 'city' | 'active' | 'water';
@@ -90,18 +90,21 @@ export interface CharacterDraw {
   y: number;
   scale: number;
   direction: Direction;
+  contact?: 'feet' | 'seat';
 }
 
-/** All ordinary poses keep the same transparent cell and ground registration. */
+/** Atlas poses share the same cell. A fixed seat can register its pelvis. */
 export function drawCharacter(c: CanvasRenderingContext2D, assets: Assets, p: CharacterDraw): void {
   const key = outfitAsset(p.who, p.outfit), image = assets[key];
   if (!image) throw new Error(`Missing registered character atlas: ${key}`);
   const source = characterSourceRect(image, p.frame);
+  const pivotY = p.contact === 'seat' ? ATLAS_SEAT_PIVOT_Y : ATLAS_FOOT_PIVOT_Y;
   c.save();
   c.translate(Math.round(p.x), Math.round(p.y));
   c.scale(p.direction === 'left' ? -p.scale : p.scale, p.scale);
   // Raster density is independent of the logical cell, pivot and human scale.
   c.imageSmoothingEnabled = false;
-  c.drawImage(image, source.x, source.y, source.width, source.height, -88, -246, 176, 256);
+  c.drawImage(image, source.x, source.y, source.width, source.height,
+    -ATLAS_PIVOT_X, -pivotY, ATLAS_CELL_WIDTH, ATLAS_CELL_HEIGHT);
   c.restore();
 }

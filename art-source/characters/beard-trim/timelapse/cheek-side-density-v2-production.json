@@ -1,0 +1,18 @@
+{
+  "tool": "Registered composite from the original pose sheet and the built-in ImageGen donor documented in cheek-donor-v1-production.json",
+  "date": "2026-12-09",
+  "source": "../../likeness/enrico-timelapse.png",
+  "donor": "cheek-donor-v1.png",
+  "styleReference": "../floor-cheek-donor-v2.png",
+  "previousOutput": "../timelapse-patches-v1.json",
+  "output": "../timelapse-patches.json",
+  "purpose": "Shorter cheek hair with continuous brown growth into the fuller moustache and chin in all six stages",
+  "registration": {
+    "fullSheetSize": [2172, 724],
+    "sourceAlpha": "Original alpha retained at every pixel",
+    "patchCoordinates": "Native source pixels",
+    "pixelChanges": 8201,
+    "maximumDonorWeights": [0.55, 0.55, 0.53, 0.51, 0.49, 0.47],
+    "limits": "Only the near-cheek portion of the original beard. Smoothed donor color lifts the side tones while the original texture remains visible, and the feathered weight preserves the transition into the existing jaw and moustache."
+  }
+}

@@ -1,0 +1,816 @@
+{
+  "generator": "built-in image_gen (precise-object-edit)",
+  "artFamily": "likeness",
+  "references": [
+    {
+      "generated": "indoor-generated.png",
+      "sourceLayout": {
+        "size": [
+          820,
+          750
+        ],
+        "background": "#cdbda8",
+        "poses": {
+          "couch": {
+            "source": "couch-gaming.png",
+            "crop": [
+              1106,
+              37,
+              1386,
+              347
+            ],
+            "tile": [
+              65,
+              34,
+              345,
+              344
+            ]
+          },
+          "meal": {
+            "source": "meal-enrico.png",
+            "crop": [
+              865,
+              38,
+              1164,
+              354
+            ],
+            "tile": [
+              465,
+              31,
+              764,
+              347
+            ]
+          },
+          "book-closed": {
+            "source": "enrico-reading-pair.png",
+            "crop": [
+              464,
+              25,
+              686,
+              275
+            ],
+            "tile": [
+              94,
+              439,
+              316,
+              689
+            ]
+          },
+          "book-open": {
+            "source": "enrico-reading-pair.png",
+            "crop": [
+              1367,
+              25,
+              1594,
+              275
+            ],
+            "tile": [
+              501,
+              439,
+              728,
+              689
+            ]
+          }
+        }
+      },
+      "prompt": "Use case: precise-object-edit. Edit the attached 2 by 2 reference sheet, showing the SAME adult Enrico character in four contextual poses of a pixel-art game, not a new character drawing. In each existing panel remove only the broad solid brown hair fill across his cheek, between the lower sideburn below his ear and the existing moustache/chin area. Replace that cheek hair with skin matching the neighboring original cheek and subtle, sparse warm-brown stubble dots on the lower outer cheek. The feeling is a nearly clean-shaven cheek with the original moustache and small original beard patch right on the point of the chin. Keep all original moustache pixels, existing small chin beard under the lower lip, lips, mouth shape and expression, jaw profile, nose, original eyewear, original hair and ear form, face orientation, clothing, outlines, body/grip, lighting and exact pose positions. Preserve all parts of the sheet geometry and framing, including a plain solid beige background, existing labels and four separate unchanged crops with generous gaps. Only the colored cheek hair pixels may change into natural pixel-style skin, quiet shade and sparse stubble. Preserve the warm art palette, stepped original clusters and sculpted source-style shading. Each face has opaque skin. Restrict changes to cheek hair in each existing pose. No additional detail, no new poses, no rearrangement, no body or silhouette edits. Maintain the original character identity and exact glasses."
+    },
+    {
+      "generated": "sport-generated.png",
+      "sourceLayout": {
+        "size": [
+          1230,
+          750
+        ],
+        "background": "#cdbda8",
+        "poses": {
+          "belay": {
+            "source": "enrico-belay.png",
+            "crop": [
+              280,
+              105,
+              660,
+              430
+            ],
+            "tile": [
+              15,
+              27,
+              395,
+              352
+            ]
+          },
+          "icecream": {
+            "source": "icecream-holding-pixel-v2.png",
+            "crop": [
+              845,
+              69,
+              1140,
+              416
+            ],
+            "tile": [
+              467,
+              16,
+              762,
+              363
+            ]
+          },
+          "canoe": {
+            "source": "canoe.png",
+            "crop": [
+              1138,
+              32,
+              1441,
+              320
+            ],
+            "tile": [
+              873,
+              45,
+              1176,
+              333
+            ]
+          },
+          "capsize": {
+            "source": "canoe-capsize.png",
+            "crop": [
+              1190,
+              65,
+              1460,
+              324
+            ],
+            "tile": [
+              70,
+              435,
+              340,
+              694
+            ]
+          },
+          "windsurf": {
+            "source": "water.png",
+            "crop": [
+              1440,
+              9,
+              1757,
+              284
+            ],
+            "tile": [
+              456,
+              427,
+              773,
+              702
+            ]
+          }
+        }
+      },
+      "prompt": "Use case: precise-object-edit. Edit the attached 3 by 2 reference sheet, showing the SAME adult Enrico character in five contextual athletic and outdoor poses of a pixel-art game, not a new character drawing. In each existing panel remove only the broad solid brown hair fill across his cheek, between the lower sideburn below his ear and the existing moustache/chin area. Replace that cheek hair with skin matching the neighboring original cheek and subtle, sparse warm-brown stubble dots on the lower outer cheek. The feeling is a nearly clean-shaven cheek with the original moustache and small original beard patch right on the point of the chin. Keep all original moustache pixels, existing small chin beard under the lower lip, lips, mouth shape and expression, jaw profile, nose, original eyewear, original hair and ear form, face orientation, clothing, outlines, body/grip, lighting and exact pose positions. Keep the left-facing windsurf face left-facing and the shocked smiling capsize face expressive. Preserve all parts of the sheet geometry and framing, including a plain solid beige background OR the original boat where it is visible, the existing labels, existing panel order and the empty lower right cell. Only the colored cheek hair pixels may change into natural pixel-style skin, quiet shade and sparse stubble. Preserve the warm art palette, stepped original clusters and sculpted source-style shading. Each face has opaque skin. Restrict changes to cheek hair in each existing pose. No additional detail, no new poses, no rearrangement, no body or silhouette edits. Maintain the original character identity and exact glasses."
+    }
+  ],
+  "registration": {
+    "patches": "../context-patches.json",
+    "method": "Scale generated sheets back to measured source layout. Match the median RGB difference for unedited original skin. Composite generated skin only inside the native cheek region, with a weight ramp from 7 to 24 channel levels on the smaller red/green lift. Preserve dark contour and original opaque pixels of glasses, nose, moustache, chin, hair and silhouette. The cast compiler reimposes original source alpha. Close small dark pinholes inside the selected skin with a nine-pixel mask closing, clipped to valid original skin geometry and the registered cheek polygon.",
+    "colorGates": {
+      "originalMinimumRed": 79,
+      "generatedMinimumRed": 153,
+      "generatedMinimumGreen": 91
+    },
+    "poses": [
+      {
+        "pose": "couch",
+        "source": "couch-gaming.png",
+        "target": [
+          1178,
+          198,
+          1269,
+          281
+        ],
+        "allowedCheekPolygon": [
+          [
+            1179,
+            193
+          ],
+          [
+            1195,
+            194
+          ],
+          [
+            1201,
+            207
+          ],
+          [
+            1217,
+            222
+          ],
+          [
+            1232,
+            224
+          ],
+          [
+            1240,
+            224
+          ],
+          [
+            1242,
+            235
+          ],
+          [
+            1252,
+            247
+          ],
+          [
+            1261,
+            248
+          ],
+          [
+            1268,
+            279
+          ],
+          [
+            1237,
+            284
+          ],
+          [
+            1214,
+            275
+          ],
+          [
+            1195,
+            260
+          ],
+          [
+            1182,
+            243
+          ],
+          [
+            1177,
+            225
+          ]
+        ],
+        "changedPixels": 3405
+      },
+      {
+        "pose": "meal",
+        "source": "meal-enrico.png",
+        "target": [
+          992,
+          206,
+          1075,
+          296
+        ],
+        "allowedCheekPolygon": [
+          [
+            994,
+            203
+          ],
+          [
+            1010,
+            201
+          ],
+          [
+            1019,
+            220
+          ],
+          [
+            1042,
+            237
+          ],
+          [
+            1046,
+            236
+          ],
+          [
+            1050,
+            251
+          ],
+          [
+            1059,
+            264
+          ],
+          [
+            1072,
+            278
+          ],
+          [
+            1075,
+            292
+          ],
+          [
+            1051,
+            297
+          ],
+          [
+            1024,
+            287
+          ],
+          [
+            1004,
+            272
+          ],
+          [
+            998,
+            259
+          ],
+          [
+            991,
+            237
+          ]
+        ],
+        "changedPixels": 2793
+      },
+      {
+        "pose": "book-closed",
+        "source": "enrico-reading-pair.png",
+        "target": [
+          530,
+          159,
+          594,
+          237
+        ],
+        "allowedCheekPolygon": [
+          [
+            530,
+            159
+          ],
+          [
+            550,
+            158
+          ],
+          [
+            555,
+            176
+          ],
+          [
+            568,
+            191
+          ],
+          [
+            573,
+            195
+          ],
+          [
+            575,
+            207
+          ],
+          [
+            584,
+            219
+          ],
+          [
+            592,
+            228
+          ],
+          [
+            594,
+            238
+          ],
+          [
+            574,
+            238
+          ],
+          [
+            555,
+            230
+          ],
+          [
+            540,
+            215
+          ],
+          [
+            532,
+            195
+          ]
+        ],
+        "changedPixels": 2137
+      },
+      {
+        "pose": "book-open",
+        "source": "enrico-reading-pair.png",
+        "target": [
+          1439,
+          158,
+          1504,
+          237
+        ],
+        "allowedCheekPolygon": [
+          [
+            1439,
+            159
+          ],
+          [
+            1460,
+            158
+          ],
+          [
+            1466,
+            178
+          ],
+          [
+            1478,
+            192
+          ],
+          [
+            1484,
+            196
+          ],
+          [
+            1487,
+            207
+          ],
+          [
+            1495,
+            219
+          ],
+          [
+            1503,
+            230
+          ],
+          [
+            1505,
+            240
+          ],
+          [
+            1486,
+            237
+          ],
+          [
+            1462,
+            230
+          ],
+          [
+            1446,
+            214
+          ],
+          [
+            1440,
+            193
+          ]
+        ],
+        "changedPixels": 2203
+      },
+      {
+        "pose": "belay",
+        "source": "enrico-belay.png",
+        "target": [
+          440,
+          307,
+          568,
+          397
+        ],
+        "allowedCheekPolygon": [
+          [
+            442,
+            305
+          ],
+          [
+            454,
+            314
+          ],
+          [
+            473,
+            332
+          ],
+          [
+            490,
+            347
+          ],
+          [
+            504,
+            351
+          ],
+          [
+            512,
+            344
+          ],
+          [
+            513,
+            360
+          ],
+          [
+            533,
+            370
+          ],
+          [
+            551,
+            363
+          ],
+          [
+            561,
+            369
+          ],
+          [
+            569,
+            390
+          ],
+          [
+            539,
+            406
+          ],
+          [
+            500,
+            407
+          ],
+          [
+            466,
+            394
+          ],
+          [
+            447,
+            377
+          ],
+          [
+            436,
+            356
+          ]
+        ],
+        "changedPixels": 4620
+      },
+      {
+        "pose": "icecream",
+        "source": "icecream-holding-pixel-v2.png",
+        "target": [
+          929,
+          217,
+          1024,
+          293
+        ],
+        "allowedCheekPolygon": [
+          [
+            929,
+            214
+          ],
+          [
+            944,
+            218
+          ],
+          [
+            956,
+            231
+          ],
+          [
+            972,
+            243
+          ],
+          [
+            983,
+            243
+          ],
+          [
+            995,
+            243
+          ],
+          [
+            997,
+            256
+          ],
+          [
+            1009,
+            264
+          ],
+          [
+            1021,
+            268
+          ],
+          [
+            1024,
+            294
+          ],
+          [
+            1001,
+            300
+          ],
+          [
+            969,
+            289
+          ],
+          [
+            948,
+            276
+          ],
+          [
+            935,
+            263
+          ],
+          [
+            929,
+            243
+          ]
+        ],
+        "changedPixels": 3282
+      },
+      {
+        "pose": "canoe",
+        "source": "canoe.png",
+        "target": [
+          1248,
+          191,
+          1349,
+          281
+        ],
+        "allowedCheekPolygon": [
+          [
+            1251,
+            190
+          ],
+          [
+            1272,
+            192
+          ],
+          [
+            1280,
+            210
+          ],
+          [
+            1303,
+            226
+          ],
+          [
+            1312,
+            224
+          ],
+          [
+            1319,
+            225
+          ],
+          [
+            1322,
+            239
+          ],
+          [
+            1336,
+            250
+          ],
+          [
+            1346,
+            254
+          ],
+          [
+            1350,
+            277
+          ],
+          [
+            1319,
+            280
+          ],
+          [
+            1293,
+            271
+          ],
+          [
+            1266,
+            254
+          ],
+          [
+            1254,
+            235
+          ],
+          [
+            1247,
+            217
+          ]
+        ],
+        "changedPixels": 3810
+      },
+      {
+        "pose": "capsize",
+        "source": "canoe-capsize.png",
+        "target": [
+          1316,
+          223,
+          1387,
+          281
+        ],
+        "allowedCheekPolygon": [
+          [
+            1317,
+            221
+          ],
+          [
+            1329,
+            223
+          ],
+          [
+            1342,
+            233
+          ],
+          [
+            1355,
+            240
+          ],
+          [
+            1364,
+            242
+          ],
+          [
+            1366,
+            255
+          ],
+          [
+            1380,
+            263
+          ],
+          [
+            1386,
+            273
+          ],
+          [
+            1387,
+            282
+          ],
+          [
+            1367,
+            285
+          ],
+          [
+            1345,
+            279
+          ],
+          [
+            1328,
+            269
+          ],
+          [
+            1318,
+            256
+          ],
+          [
+            1313,
+            244
+          ]
+        ],
+        "changedPixels": 1803
+      },
+      {
+        "pose": "windsurf",
+        "source": "water.png",
+        "target": [
+          1548,
+          180,
+          1641,
+          247
+        ],
+        "allowedCheekPolygon": [
+          [
+            1627,
+            180
+          ],
+          [
+            1638,
+            179
+          ],
+          [
+            1645,
+            194
+          ],
+          [
+            1636,
+            217
+          ],
+          [
+            1621,
+            234
+          ],
+          [
+            1599,
+            245
+          ],
+          [
+            1575,
+            254
+          ],
+          [
+            1548,
+            254
+          ],
+          [
+            1548,
+            234
+          ],
+          [
+            1559,
+            229
+          ],
+          [
+            1572,
+            223
+          ],
+          [
+            1584,
+            221
+          ],
+          [
+            1588,
+            208
+          ],
+          [
+            1599,
+            204
+          ],
+          [
+            1612,
+            194
+          ]
+        ],
+        "changedPixels": 2327
+      }
+    ],
+    "maskClosingSize": 9
+  }
+}

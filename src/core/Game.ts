@@ -17,6 +17,12 @@ import { mealSnapshot } from '../actors/MealAppearance';
 
 const FADE_HALF = .32;
 const VICTORY_BEAT = .65;
+export interface SceneTransition {
+    arriving: boolean;
+    secondsRemaining: number;
+    destinationWorld: string;
+}
+
 type Transfer = { time: number; loaded: boolean } & (
     { kind: 'travel' | 'replay'; id: string; flowIndex: number } |
     { kind: 'activity-return'; dialogue?: DialogueLine }
@@ -69,6 +75,16 @@ export class Game {
     get story() { return this.content.story; }
     get actors() { return this.content.companion ? [this.state.player, this.state.companion] : [this.state.player]; }
     get isTransitioning(): boolean { return this.transfer !== null; }
+    /** The scene fade alone, measured on the same clock as its visual transition. */
+    get sceneTransition(): SceneTransition | undefined {
+        const transfer = this.transfer;
+        if (!transfer || transfer.time < 0) return undefined;
+        return {
+            arriving: transfer.loaded,
+            secondsRemaining: Math.max(0, FADE_HALF * (transfer.loaded ? 2 : 1) - transfer.time),
+            destinationWorld: transfer.kind === 'travel' ? scenes[transfer.id].location.worldId : this.location.worldId,
+        };
+    }
     get fade(): number {
         if (!this.transfer) return 0;
         const alpha = Math.max(0, 1 - Math.abs(this.transfer.time / FADE_HALF - 1));
@@ -421,7 +437,8 @@ export class Game {
         this.stop();
         if (kind === 'platformer') holdEffect(this.scriptPresentation.effects, 'television');
         this.activitySession = new ActivitySession(kind, this.clockMs);
-        this.notice(this.activitySession.timing.settings.instruction);
+        const { title, goal, controls } = this.activitySession.timing.settings;
+        this.notice(`${title}. ${goal} ${controls}`);
     }
     clearActivity(): void {
         const kind = this.activitySession?.kind;

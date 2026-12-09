@@ -9,12 +9,15 @@ import { ActivityStage } from './ActivityStage';
 import { SupportingStage } from './SupportingStage';
 import { drawReadingCharacter, drawReadingMotes } from '../actors/ReadingAppearance';
 import { drawIcecreamCharacter } from '../actors/IcecreamAppearance';
-import { Interface } from '../ui/Interface';
+import { Interface, type MusicControls } from '../ui/Interface';
 import { uiSurface } from '../ui/chrome';
 import { interfaceTokens as theme, uiText, type UiScrim } from '../ui/tokens';
 import { scaleReviewActors } from '../platform/scaleReview';
 import { effectOpacity } from '../systems/SceneEffects';
-import { drawModenaTable } from './ModenaTable';
+import { drawModenaPropShadow, drawModenaTable } from './ModenaTable';
+import { drawContactShadow } from './SceneContacts';
+import { foregroundLayers } from './SceneForeground';
+import { ATLAS_FOOT_PIVOT_Y, ATLAS_SEAT_PIVOT_Y } from '../actors/atlasLayout';
 
 /** One layered scene renderer for both hosts. Content, actors and all interface
  * state remain independent of the background illustrations. */
@@ -25,12 +28,13 @@ export class SceneRenderer {
   private readonly supporting: SupportingStage;
   private readonly ui: Interface;
 
-  constructor(readonly ctx: CanvasRenderingContext2D, readonly assets: Assets, readonly game: Game) {
+  constructor(readonly ctx: CanvasRenderingContext2D, readonly assets: Assets, readonly game: Game,
+    music?: Pick<MusicControls, 'muted'>) {
     this.japan = new JapanStage(ctx, assets, game);
     this.coast = new CoastStage(ctx, assets, game);
     this.activity = new ActivityStage(ctx, assets, game);
     this.supporting = new SupportingStage(ctx, assets, game);
-    this.ui = new Interface(ctx, assets, game);
+    this.ui = new Interface(ctx, assets, game, music);
   }
 
   render(onBackground?: (scrims: () => readonly UiScrim[]) => void): void {
@@ -64,16 +68,20 @@ export class SceneRenderer {
       return;
     }
     c.save();
+    const activityState = g.timing?.snapshot();
     if (this.activity.activeClimbing) this.activity.applyCamera();
     if (!this.activity.background()) c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
     onBackground?.(() => this.ui.scrims());
     this.activity.scenery();
     const staged = g.content.activity === 'seated-meal' || g.content.activity === 'canoe' || this.coast.active;
     if (staged) {
-      this.japan.render();
-      this.coast.render();
+      this.japan.render(activityState);
+      this.coast.render(activityState);
     } else if (!this.activity.activeClimbing) {
       const actors = this.supporting.hideOrdinaryActors ? [] : (scaleReviewActors(g) ?? g.actors);
+      if (location.id === 'modena-2019') {
+        for (const prop of location.props) drawModenaPropShadow(c, prop);
+      }
       for (const actor of actors) this.shadow(actor);
       const layers = location.props.map(prop => ({
         depth: prop.depth,
@@ -85,16 +93,17 @@ export class SceneRenderer {
         },
       }));
       layers.push(...this.supporting.layers());
+      layers.push(...foregroundLayers(c, this.assets[location.background], location.id));
       for (const actor of [...actors].reverse()) layers.push({ depth: actor.y, draw: () => this.actor(actor) });
       layers.sort((a, b) => a.depth - b.depth).forEach(layer => layer.draw());
       if (location.id === 'windsor-long-walk') drawReadingMotes(c, g);
     }
-    this.activity.world();
+    this.activity.world(activityState);
     this.lighting();
     c.restore();
     this.ui.markers();
     this.ui.hud();
-    this.activity.hud();
+    this.activity.hud(activityState);
     if (state.mode === 'dialogue') this.ui.dialogue();
     if (state.mode === 'journey') this.ui.journey();
     if (state.debug && !this.activity.activeClimbing) this.debug();
@@ -108,8 +117,13 @@ export class SceneRenderer {
 
   private shadow(actor: Actor): void {
     const c = this.ctx, scale = actorScale(actor);
-    c.save(); c.fillStyle = 'rgba(39,24,40,.32)';
-    c.beginPath(); c.ellipse(actor.x, actor.y + 2, 23 * scale, 7 * scale, 0, 0, Math.PI * 2); c.fill(); c.restore();
+    const stairSeat = actor.pose === 'sit' && this.game.location.id === 'tokyo-night';
+    drawContactShadow(c, actor.x, actor.y + 1, 32 * scale, (stairSeat ? 4 : 9) * scale, .43);
+    if (stairSeat) {
+      const hip = actor.y - (ATLAS_FOOT_PIVOT_Y - ATLAS_SEAT_PIVOT_Y) * scale;
+      const behind = actor.direction === 'right' ? -7 : 7;
+      drawContactShadow(c, actor.x + behind * scale, hip, 34 * scale, 5 * scale, .5);
+    }
   }
 
   private actor(actor: Actor): void {

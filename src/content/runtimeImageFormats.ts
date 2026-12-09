@@ -30,7 +30,6 @@ export const RUNTIME_IMAGE_FORMATS: Readonly<Record<string, string>> = {
   "assets/japan/natsumi-portrait.png": "assets/japan/natsumi-portrait.webp",
   "assets/japan/osaka-sushi.png": "assets/japan/osaka-sushi.webp",
   "assets/japan/paddle.png": "assets/japan/paddle.webp",
-  "assets/japan/sushi-table-front.png": "assets/japan/sushi-table-front.webp",
   "assets/japan/toya-farm.png": "assets/japan/toya-farm.webp",
   "assets/japan/toya-lake.png": "assets/japan/toya-lake.webp",
   "assets/japan/yugo-portrait.png": "assets/japan/yugo-portrait.webp",

@@ -1,9 +1,10 @@
 ﻿import type { Actor, Point } from '../core/types';
 import { distance } from '../core/types';
 import { contactScale, type SceneCalibration } from '../systems/SceneScale';
+import { ATLAS_CELL_HEIGHT, ATLAS_CELL_WIDTH, ATLAS_FOOT_PIVOT_Y, ATLAS_PIVOT_X } from './atlasLayout';
 
 export const CHARACTER_ART = {
-  width: 176, height: 256, pivotX: 88, pivotY: 246,
+  width: ATLAS_CELL_WIDTH, height: ATLAS_CELL_HEIGHT, pivotX: ATLAS_PIVOT_X, pivotY: ATLAS_FOOT_PIVOT_Y,
   idle: 0, firstWalk: 1, walkFrames: 8, seated: 9,
   distancePerFrame: 7,
 } as const;
@@ -17,7 +18,7 @@ export function face(actor: Actor, target: Point): void {
   if (Math.abs(dx) > Math.max(.5, Math.abs(dy) * .25)) actor.direction = dx < 0 ? 'left' : 'right';
 }
 
-export function spriteFrame(actor: Actor): { col: number; row: number } {
+export function spriteFrame(actor: Pick<Actor, 'pose' | 'moving' | 'walkDistance'>): { col: number; row: number } {
   const col = actor.pose === 'sit' ? CHARACTER_ART.seated
     : actor.moving ? CHARACTER_ART.firstWalk + Math.floor(actor.walkDistance / CHARACTER_ART.distancePerFrame) % CHARACTER_ART.walkFrames
     : CHARACTER_ART.idle;

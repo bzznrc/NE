@@ -147,6 +147,19 @@ export interface ClimbingPoseState {
   fall: number;
 }
 
+/** Slack goes first, then both people feel the same rope catch and recoil. */
+export function topRopeCatch(progress: number): { drop: number; sway: number; brace: number; tension: number } {
+  const descent = clamp(progress / .43, 0, 1);
+  const settling = clamp((progress - .43) / .57, 0, 1);
+  const spring = Math.sin(settling * Math.PI * 2) * (1 - settling) ** 2;
+  return {
+    drop: 35 * descent ** 2 + 7 * spring,
+    sway: 3 * descent + 5 * spring,
+    brace: descent ** 3 * (1 - .5 * settling),
+    tension: .24 + .76 * descent ** 3,
+  };
+}
+
 /** One renderer contract for support, free reaches and the caught-fall gesture.
  * The controller still owns every contact and its clock. */
 export function climbingRenderBody(state: ClimbingPoseState, scale: number): ClimbingBody {
@@ -154,12 +167,12 @@ export function climbingRenderBody(state: ClimbingPoseState, scale: number): Cli
   const contacts = state.limbs.map(limb => ({ ...climbWallPoint(limb), z: (limb.depth ?? 0) * scale,
     grip: limb.grip ?? (limb.hold === null ? 0 : 1),loose:limb.loose??0 })) as Parameters<typeof climbingBody>[1];
   if (!state.falling) return climbingBody({ x: center.x, y: center.y + 7 }, contacts, scale);
-  const t = clamp(state.fall, 0, 1), eased = t * t * (3 - 2 * t);
-  const drop = 32 * eased + Math.sin(t * Math.PI) * 2;
-  const pelvis = { x: center.x + Math.sin(t * Math.PI) * 3, y: center.y + 7 + drop };
+  const t = clamp(state.fall, 0, 1), { drop, sway } = topRopeCatch(t);
+  const pelvis = { x: center.x + sway, y: center.y + 7 + drop };
   const initial = climbingBody(pelvis, contacts.map(p => ({ ...p, y: p.y + drop })) as Parameters<typeof climbingBody>[1], scale);
-  const release = clamp(t / .72, 0, 1), blend = release * release * (3 - 2 * release);
   const free = contacts.map((contact, limb) => {
+    const release = clamp(t / (limb < 2 ? .72 : .56), 0, 1);
+    const blend = release * release * (3 - 2 * release);
     const target = relaxedClimbingContact(initial, limb);
     return { x: contact.x + (target.x - contact.x) * blend,
       y: contact.y + drop + (target.y - contact.y - drop) * blend,

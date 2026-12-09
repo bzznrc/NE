@@ -2,6 +2,9 @@
  * cadence; identical drawings share a cell without changing a single pixel. */
 export const ATLAS_CELL_WIDTH = 176;
 export const ATLAS_CELL_HEIGHT = 256;
+export const ATLAS_PIVOT_X = 88;
+export const ATLAS_FOOT_PIVOT_Y = 246;
+export const ATLAS_SEAT_PIVOT_Y = 186;
 export const ATLAS_DENSITY = 2;
 export const ATLAS_COLUMNS = 6;
 export const LOGICAL_TO_PACKED = [0, 0, 1, 2, 1, 0, 3, 4, 3, 5] as const;

@@ -70,6 +70,9 @@ test('Player-controlled board position and steering stay inside the bounded sea 
  const base=routePoint('surf',.3),left=waterContactPoint('surf',.3,.1,nav),right=waterContactPoint('surf',.3,.9,nav);
  assert.ok(left.x<base.x&&right.x>base.x);
  const straight=routePoint('windsurf',.3),turn=waterContactPoint('windsurf',.3,.8,nav);assert.ok(turn.y>straight.y);
+ for(let step=1;step<=20;step++){
+  assert.ok(routePoint('windsurf',step/20).x<routePoint('windsurf',(step-1)/20).x,'the approach keeps moving toward the buoy');
+ }
 });
 fs.writeFileSync('tests/results/final-places-report.json',JSON.stringify({total:out.length,passed:out.filter(r=>r.pass).length,results:out},null,2));
 if(out.some(r=>!r.pass))process.exitCode=1;

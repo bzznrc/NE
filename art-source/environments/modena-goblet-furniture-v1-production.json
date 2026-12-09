@@ -1,0 +1,59 @@
+{
+  "source": "modena-goblet-furniture-v1.png",
+  "dimensions": [
+    1774,
+    887
+  ],
+  "generator": "built-in image_gen (transparent image edit)",
+  "prompt": "Use case: precise-object-edit. Asset type: a transparent cutout sprite sheet for one existing warmly lit pixel-art game scene. Image 1 is the exact style, camera and lighting reference, a crop of the terrace in Piazza della Pomposa. Image 2 is the flawed former table sprite for prop selection, direction and rough size only. Image 3 is the former single left chair sprite for projected shape and pose contacts. \nReplace these drawn furniture props with a coherent clean unoccupied set that feels painted by the same artist as the terrace. Arrange three isolated islands of alpha, with wide transparent gaps and generous clear borders on a landscape sheet. On the left place a single complete compact café chair in the same camera angle and proportions as Image 3, with its backrest on the far left and the seat opening toward the right. Center-right place one complete small café table from a moderately elevated front camera, looking down enough to show the tabletop as a moderately shallow, horizontally broad ellipse with a rounded edge, a slender turned dark central pedestal and a practical low splayed base with distinct real ground contacts. It is an old Italian outdoor cafe table made of warm walnut with gentle wood highlights, enough visible top surface for the two beers. The table top is about 1.8 times as wide as the complete table silhouette is tall, with the tabletop upper ellipse about one-fifth the table width in depth. Match the reference's muted rose-mauve shadow edges and amber-ochre highlights, sculpted warm brown outlines and tight pixel-painted clusters. No polished plastic, no black outlines, no flat geometric vector gradients. Left chair palette and table palette coordinated with the existing railing, slightly lighter than the dark terrace so separate real furniture reads.\nSeparately, in empty space well away from both furniture silhouettes, draw one isolated modest transparent amber Italian beer glass, with slim warm transparent rim, cream foam cap and very small warm reflected highlight, as well as a separate small cream candle inside a worn amber votive cup. Four isolated islands total: chair, bare table, one glass, one candle. The candle and glass stay detached on the sheet so the game can place a glass in front of each seated person and fade them independently. Nothing on the tabletop. Do not copy the scratches or clothing fragments from Image 2. Objects fully visible, no attached ground shadows or paving pixels, no people, no clothes, no hands, no text, no mockup, no support room or color matte, genuine alpha. Discrete crisp graphic pixel-art edges designed to still read when downscaled to a 220-pixel table and an 80-pixel chair.",
+  "references": [
+    "Deployed Pomposa backdrop, terrace crop [755,520,1225,786]",
+    "Previous deployed table with its original alpha, previewed on neutral backing",
+    "Previous deployed left chair with its original alpha, previewed on neutral backing"
+  ],
+  "crops": {
+    "chair": [
+      58,
+      47,
+      603,
+      858
+    ],
+    "table": [
+      634,
+      125,
+      1456,
+      807
+    ],
+    "beer": [
+      1558,
+      137,
+      1693,
+      387
+    ],
+    "candle": [
+      1558,
+      504,
+      1698,
+      667
+    ]
+  },
+  "sizes": {
+    "chair": [
+      77,
+      116
+    ],
+    "table": [
+      220,
+      108
+    ],
+    "beer": [
+      20,
+      37
+    ],
+    "candle": [
+      13,
+      15
+    ]
+  },
+  "note": "Table projection fits the existing world-space seats. The runtime table atlas holds three independent cuts with two columns of transparent space; the one beer cut is drawn twice. The original source assets remain preserved."
+}

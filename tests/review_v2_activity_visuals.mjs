@@ -1,9 +1,11 @@
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { finishScript, visitJourney } from './story-driver.mjs';
 
 const output = process.env.NE_V2_VISUAL_OUTPUT ?? 'tests/results/script-v2/activity-visuals';
-const url = process.env.NE_URL ?? 'http://127.0.0.1:5173/?review=1';
+const url = process.env.NE_URL ?? 'http://127.0.0.1:5173/';
+const choices = { platformer: 'games', climb: 'climb', canoe: 'view', surf: 'surf-marker', windsurf: 'windsurf-marker' };
 await fs.mkdir(output, { recursive: true });
 const browser = await launchBrowser(), results = [];
 try {
@@ -31,13 +33,17 @@ try {
     }, { sceneId, flowIndex });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(String(e)));
-    await page.goto(url); await page.waitForFunction(() => window.__NE__?.snapshot()?.scene);
-    await page.waitForFunction(() => !window.__NE__.snapshot().transitioning);
-    if (kind === 'surf' || kind === 'windsurf') {
-      const marker = await page.evaluate(id => window.__NE__.snapshot().script.interactions.find(p => p.id === id).marker, kind + '-marker');
-      await page.mouse.click(marker.x, marker.y);
-      await page.waitForFunction(kind => window.__NE__.snapshot().timing?.kind === kind, kind);
-    } else await page.keyboard.press('t');
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.__NE__?.snapshot()?.scene, null, { timeout: 60000 });
+    await visitJourney(page, sceneId, flowIndex);
+    if (await page.evaluate(() => window.__NE__.snapshot().script.entering)) await finishScript(page);
+    const choice = await page.evaluate(id => window.__NE__.snapshot().interactions.find(action => action.id === id), choices[kind]);
+    assert.ok(choice?.enabled, `${kind} has a usable authored action`);
+    await page.mouse.click(choice.marker.x, choice.marker.y);
+    if (choice.sequence) {
+      await page.waitForFunction(id => window.__NE__.snapshot().script.currentSectionId === id, choice.sequence);
+      await finishScript(page);
+    }
     await page.waitForFunction(kind => window.__NE__.snapshot().timing?.kind === kind, kind);
     await page.screenshot({ path: `${output}/${kind}-ready.png` });
     await page.evaluate(() => {
@@ -78,18 +84,7 @@ try {
     }
     const bytes = await page.evaluate(async () => { window.__visualCapture.recorder.stop(); return await window.__visualCapture.finished; });
     await fs.writeFile(`${output}/${kind}.webm`, Buffer.from(bytes));
-    const replay = await context.newPage();
-    await replay.setContent(`<body style="margin:0;background:#171b20"><video style="width:1672px;height:941px" src="data:video/webm;base64,${Buffer.from(bytes).toString('base64')}"></video></body>`);
-    await replay.locator('video').evaluate(video => new Promise(resolve => {
-      video.onloadeddata = () => resolve(); if (video.readyState >= 2) resolve();
-    }));
-    for (const [label, time] of [['early', .3], ['middle', .75]]) {
-      await replay.locator('video').evaluate((video, time) => new Promise(resolve => {
-        video.onseeked = () => resolve(); video.currentTime = time;
-      }), time);
-      await replay.screenshot({ path: `${output}/${kind}-motion-${label}.png` });
-    }
-    await replay.close();
+    assert.ok(bytes.length > 0, `${kind} recorded the live canvas`);
     assert.equal(errors.length, 0, `${kind}: ${errors.join('; ')}`);
     results.push({ kind, sceneId, state, recordingBytes: bytes.length, errors });
     await context.close();

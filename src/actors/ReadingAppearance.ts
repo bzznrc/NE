@@ -2,7 +2,7 @@ import type { Actor, Assets } from '../core/types';
 import type { Game } from '../core/Game';
 import { actorScale } from './Actor';
 import { CHARACTERS } from './CharacterAppearance';
-import { definePoseSheet } from './supportingArt';
+import { definePoseSheet, drawRegisteredPose } from './supportingArt';
 import { effectOpacity } from '../systems/SceneEffects';
 
 /** Measured seat and safe approach to the existing Long Walk bench. */
@@ -27,13 +27,8 @@ export function drawReadingCharacter(c: CanvasRenderingContext2D, assets: Assets
   if (!image) return false;
   const scale = actorScale(actor) * CHARACTERS.enrico.adultHeight / 208;
   const phase = game.scriptPresentation.readingPhase;
-  const frame = READING_ART.frames[phase === 'reading' ? 1 : 0], seat = frame.pins.pelvis!;
-  const { x, y } = READING_BENCH.seat;
-  c.save(); c.translate(x, y); c.scale(scale, scale);
-  c.imageSmoothingEnabled = false;
-  c.drawImage(image, frame.source.x, frame.source.y, frame.source.w, frame.source.h,
-    -seat.x, -seat.y, frame.width, frame.height);
-  c.restore();
+  const frame = READING_ART.frames[phase === 'reading' ? 1 : 0];
+  drawRegisteredPose(c, image, frame, READING_BENCH.seat, frame.pins.pelvis!, scale);
   return true;
 }
 
