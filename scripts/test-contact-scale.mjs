@@ -2,17 +2,15 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {bundle} from './build-portable.mjs';
-import {imageInfo} from './image-info.mjs';
 
 const {scaleProfiles,activityContactScale}=vm.runInNewContext(bundle('src/content/scaleProfiles.ts'));
 const {contactScale}=vm.runInNewContext(bundle('src/systems/SceneScale.ts'));
-const {CASTLE_HOLDS, CASTLE_REACH_MS, castleReachPose} = vm.runInNewContext(bundle('src/actors/ContactClimber.ts'));
-const {enricoBelayArt} = vm.runInNewContext(bundle('src/actors/supportingArt.ts'));
-const {scenes,assets}=vm.runInNewContext(bundle('src/content/scenes.ts'));
+const {CASTLE_ASCENT_MS, castleAscentPose} = vm.runInNewContext(bundle('src/actors/CastleAscent.ts'));
+const {scenes}=vm.runInNewContext(bundle('src/content/scenes.ts'));
 const {Navigation}=vm.runInNewContext(bundle('src/systems/Navigation.ts'));
 const {ACTIVITY_POSES,windBoomContacts}=vm.runInNewContext(bundle('src/actors/CharacterAppearance.ts'));
 const {CoastStage}=vm.runInNewContext(bundle('src/render/CoastStage.ts'));
-const {ClimbStage, CLIMB_WALL} = vm.runInNewContext(bundle('src/render/ClimbStage.ts'));
+const {drawCastleAscent} = vm.runInNewContext(bundle('src/render/ClimbStage.ts'));
 const results=[];
 const test=(name,run)=>{try{run();results.push({name,pass:true});console.log('PASS '+name);}catch(error){results.push({name,pass:false,error:String(error)});console.error('FAIL '+name+' '+error);}};
 
@@ -84,73 +82,50 @@ function climbDrawContext(){
   translate(x,y){multiply([1,0,0,1,x,y]);},scale(x,y){multiply([x,0,0,y,0,0]);},
   rotate(angle){const sin=Math.sin(angle),cos=Math.cos(angle);multiply([cos,sin,-sin,cos,0,0]);},
   drawImage(image,...args){draws.push({image,args,matrix:[...matrix],alpha:this.globalAlpha});},
+  createRadialGradient(){ return {addColorStop(){}}; },
   beginPath(){},closePath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},bezierCurveTo(){},clip(){},fill(){},stroke(){},fillRect(){},arc(){},ellipse(){},fillText(){},
  };
 }
 function close(a,b,message){assert.ok(Math.abs(a-b)<1e-8,`${message}: ${a} != ${b}`);}
 
-test('Nur reaches the next bolt and takes her weight onto it with three supports planted', () => {
- const scale = activityContactScale('castle-top-rope', 'wall', 600);
- const pose = ms => castleReachPose(ms, scale);
- const start = pose(0), mid = pose(1400), end = pose(CASTLE_REACH_MS);
- assert.ok(mid.contacts[1].z > 5 && mid.rightGrip < .1, 'fingers open while the hand arcs off the wall');
- assert.equal(end.rightGrip, 1);
- assert.equal(start.contacts[1].x, CASTLE_HOLDS[11].x);
- assert.equal(end.contacts[1].x, CASTLE_HOLDS[13].x);
- assert.equal(end.contacts[1].y, CASTLE_HOLDS[13].y - 3);
- assert.ok(end.pelvis.y < start.pelvis.y - 7);
- const length = (a,b) => Math.hypot(a.x-b.x, a.y-b.y, a.z-b.z);
- for (let ms=0; ms<=CASTLE_REACH_MS; ms+=25) {
-  const b = pose(ms);
-  for (const i of [0,2,3]) assert.deepEqual(b.contacts[i], start.contacts[i], 'no sliding');
-  for (const side of [0,1]) {
-   close(length(b.shoulders[side], b.elbows[side]), 40*scale, 'upper arm');
-   close(length(b.elbows[side], b.wrists[side]), 39*scale, 'forearm');
-   close(length(b.hips[side], b.knees[side]), 49*scale, 'thigh');
-   close(length(b.knees[side], b.ankles[side]), 47*scale, 'shin');
-  }
+test('The Castle ascent crosses the full wall using three complete alternating sports poses', () => {
+ const poses = [];
+ for (let ms = 0; ms <= CASTLE_ASCENT_MS; ms += 20) poses.push(castleAscentPose(ms));
+ assert.ok(poses[0].y - poses.at(-1).y > 320, 'climb from the mat to the top of the route');
+ assert.deepEqual([...new Set(poses.map(p=>p.frame))].sort(), [10,11,12]);
+ assert.deepEqual([...new Set(poses.map(p=>p.facing))].sort(), ['left','right']);
+ for (let i=1; i<poses.length; i++) {
+  assert.ok(poses[i].y <= poses[i-1].y && poses[i-1].y - poses[i].y < 4.5, 'smooth upward push');
+  if (poses[i].facing !== poses[i-1].facing) assert.equal(poses[i].frame,10,'turn in the planted pose');
  }
 });
 
-test('The live rope connects Nur to the guide hand, device and brake hand on the whole Enrico pose', () => {
- const context = climbDrawContext(), enrico = {};
- let path, rope;
- context.beginPath = () => { path = []; };
- context.moveTo = context.lineTo = (x,y) => path.push({x,y});
- context.quadraticCurveTo = (_cx,_cy,x,y) => path.push({x,y});
- context.stroke = () => { if (context.strokeStyle === '#d1b987') rope = [...path]; };
- const stage = new ClimbStage(context, {enricoBelay:enrico});
- for (const ms of [0, 1300, CASTLE_REACH_MS]) {
-  stage.world(ms);
-  const draw = context.draws.at(-1), frame = enricoBelayArt.frames[0];
-  assert.equal(draw.image,enrico);
-  assert.deepEqual(draw.args.slice(0,4),[frame.source.x,frame.source.y,frame.source.w,frame.source.h]);
-  const [a,b,c,d,tx,ty] = draw.matrix;
-  const scale = activityContactScale('castle-top-rope','floor',794)*222/208;
-  close(Math.hypot(a,b),scale,'belayer width'); close(Math.hypot(c,d),scale,'belayer height');
-  for (const [index,pin] of [[2,'guideHand'],[3,'harness'],[4,'brakeHand']]) {
-   const x = frame.pins[pin].x - frame.pins.feet.x, y = frame.pins[pin].y - frame.pins.feet.y;
-   close(rope[index].x, tx + a*x + c*y, pin+' x');
-   close(rope[index].y, ty + b*x + d*y, pin+' y');
+test('Nur and the floor belayer use their ordinary sports atlases and calibrated contacts throughout', () => {
+ const context = climbDrawContext(), nur={width:3168,height:512}, enrico={width:2112,height:512};
+ const wallScale = activityContactScale('castle-top-rope','wall',740);
+ const floorScale = activityContactScale('castle-top-rope','floor',797)*222/208;
+ let path,rope;
+ context.beginPath=()=>{path=[];}; context.moveTo=context.lineTo=(x,y)=>path.push({x,y});
+ context.quadraticCurveTo=(_x,_y,x,y)=>path.push({x,y});
+ context.stroke=()=>{if(context.strokeStyle==='#dfc18d')rope=[...path];};
+ for (const ms of [0,750,1540,4280,CASTLE_ASCENT_MS]) {
+  const p=castleAscentPose(ms);
+  drawCastleAscent(context,{'nur-active':nur,'enrico-active':enrico},ms);
+  const [climber,belayer]=context.draws.slice(-2);
+  assert.equal(climber.image,nur);assert.equal(belayer.image,enrico);
+  assert.equal(climber.args[0],(6+p.frame-10)*352);assert.equal(climber.args[2],352);
+  for(const [drawing,scale] of [[climber,wallScale],[belayer,floorScale]]){
+   const [a,b,c,d]=drawing.matrix;
+   close(Math.hypot(a,b),scale,'horizontal projection');close(Math.hypot(c,d),scale,'vertical projection');
+   close(a*c+b*d,0,'whole pose is not sheared');
   }
-  const wallScale = activityContactScale('castle-top-rope','wall',0);
-  const body = castleReachPose(ms,wallScale);
-  close(rope[0].x,body.pelvis.x+17*wallScale,'right harness contact x');
-  close(rope[0].y,body.pelvis.y-3*wallScale,'right harness contact y');
+  const [a,b,c,d,tx,ty]=belayer.matrix;
+  const guideHand={x:22,y:-83},brakeHand={x:-26,y:-82};
+  for(const [pin,endpoint] of [[guideHand,rope[2]],[brakeHand,rope[3]]]){
+   close(tx+a*pin.x+c*pin.y,endpoint.x,'hand on line x');close(ty+b*pin.x+d*pin.y,endpoint.y,'hand on line y');
+  }
   assert.equal(context.depth,0);
  }
-});
-
-test('Wide hall and closer Castle framing share the painted wall and rock positions', () => {
- const context = climbDrawContext(), image = imageInfo(`public/${assets[CLIMB_WALL.asset]}`);
- const stage = new ClimbStage(context, {[CLIMB_WALL.asset]:image}), bolts = [];
- context.arc = (x,y,r) => { if (r === .85) bolts.push({x,y}); };
- stage.scenery();
- assert.deepEqual(bolts, Array.from(CASTLE_HOLDS, p=>({...p})));
- assert.equal(CLIMB_WALL.asset, scenes['castle-top-rope'].location.background);
- assert.equal(stage.background(),true);
- assert.deepEqual(context.draws[0].args, [411,330,880,495,411,330,880,495]);
- assert.ok(CLIMB_WALL.x+CLIMB_WALL.width <= image.width && CLIMB_WALL.y+CLIMB_WALL.height <= image.height);
 });
 
 fs.writeFileSync('tests/results/contact-scale-report.json',JSON.stringify({total:results.length,passed:results.filter(r=>r.pass).length,results},null,2));

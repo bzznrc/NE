@@ -31,7 +31,6 @@ BEARD_RECIPES = tuple(BEARD_SOURCE / f'{group}-patches.json'
                       for group in ('floor', 'context', 'timelapse'))
 SCRIPTED_SOURCES = {
     'couch-gaming.png': 'likeness/couch-gaming.png',
-    'enrico-belay.png': 'likeness/enrico-belay.png',
     'supporting-yingruo.png': 'likeness/supporting-yingruo.png',
     'supporting-namrata.png': 'likeness/supporting-namrata.png',
     'supporting-friso.png': 'supporting/friso-pixel.png',
@@ -69,7 +68,7 @@ def preflight_sources():
     """Resolve every selected source before the compiler writes any output."""
     required = [SOURCE / name for name in [
         'walking-source.png', 'seated.json', 'water.png',
-        'canoe.png', 'enrico-timelapse.png', 'nur-facepalm.png',
+        'canoe.png', 'enrico-timelapse.png', 'nur-facepalm.png', 'climbing.json', 'nur-climb-rear.png',
     ]]
     required += [GUEST_SOURCE, READING_METADATA, ICECREAM_METADATA, FACE_DETAIL_METADATA,
                  *(CHARACTER_SOURCE / path for path in SCRIPTED_SOURCES.values())]
@@ -409,6 +408,29 @@ def parts(master, who, outfit):
     return tuple(images)
 
 
+def castle_poses():
+    """Whole source drawings share one physical scale and their registered pelvis."""
+    config = json.loads((SOURCE / 'climbing.json').read_text())
+    nur = config['characters']['nur']
+    image = prepare_sheet(Image.open(SOURCE / nur['file']))
+    columns, rows = config['columns'], config['rows']
+    scale = D * HEIGHT['nur'] / config['standingEquivalentSourceHeight']
+    selected = json.loads(re.search(r'export const ASCENT_SOURCE_POSES = (\[[^\]]+\])', ATLAS_LAYOUT)[1])
+    cells = []
+    for index in selected:
+        col, row = index % columns, index // columns
+        source = image.crop((round(col * image.width / columns), round(row * image.height / rows),
+                             round((col + 1) * image.width / columns), round((row + 1) * image.height / rows)))
+        whole = source.resize((round(source.width * scale), round(source.height * scale)), Image.Resampling.LANCZOS)
+        hip_x, hip_y = nur['pelvisPins'][index]
+        x = round(config['pelvis'][0] * D - hip_x * scale)
+        y = round(config['pelvis'][1] * D - hip_y * scale)
+        cell = Image.new('RGBA', (W * D, H * D))
+        cell.alpha_composite(whole, (x, y))
+        cells.append(cell)
+    return cells
+
+
 def compile_atlas(master, who, outfit):
     upper, near, far = parts(master, who, outfit)
     walking_upper = upper
@@ -438,7 +460,8 @@ def compile_atlas(master, who, outfit):
         frames.append(frame)
     # Dedicated complete seated drawings use the same atlas cell contract.
     frames.append(compile_seated(who, outfit))
-    atlas = Image.new('RGBA', (W * D * PACKED_COLUMNS, H * D))
+    extra = castle_poses() if (who, outfit) == ('nur', 'active') else []
+    atlas = Image.new('RGBA', (W * D * (PACKED_COLUMNS + len(extra)), H * D))
     packed = {}
     for logical, frame in enumerate(frames):
         index = LOGICAL_TO_PACKED[logical]
@@ -448,6 +471,8 @@ def compile_atlas(master, who, outfit):
         else:
             packed[index] = frame
             atlas.alpha_composite(frame, (index * W * D, 0))
+    for column, cell in enumerate(extra, PACKED_COLUMNS):
+        atlas.alpha_composite(cell, (column * W * D, 0))
     return atlas
 
 
@@ -596,6 +621,7 @@ def main():
     save_runtime_image(compile_facepalm(), ROOT / 'public/assets/ui/nur-facepalm.png', optimize=True)
     metadata = {'frameWidth': W * D, 'frameHeight': H * D, 'columns': PACKED_COLUMNS, 'rows': 1,
                 'logicalToPacked': LOGICAL_TO_PACKED,
+                'nurActiveAscent': {'firstColumn': PACKED_COLUMNS, 'poses': ['plant', 'reach', 'high-step']},
                 'logicalFrame': [W, H], 'density': D, 'footPivot': [coordinate * D for coordinate in PIVOT],
                 'idle': 0, 'walk': list(range(1, 9)), 'seated': 9,
                 'seatedArt': {'method': 'complete-body illustration', 'seatContact': list(SEAT)},

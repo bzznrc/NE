@@ -138,7 +138,7 @@ all_gaits.save(OUT / 'all-outfit-gaits.png')
 event_names = ['supporting-yingruo', 'supporting-flora', 'supporting-namrata',
                'supporting-friso', 'meal-nur', 'meal-enrico', 'meal-yugo',
                'meal-family', 'meal-family-steal', 'couch-gaming', 'enrico-reading', 'icecream-holding',
-               'enrico-belay', 'enrico-timelapse']
+               'enrico-timelapse']
 events = Image.new('RGB', (1600, len(event_names) * 300 + 60), '#f1eadf')
 ImageDraw.Draw(events).text((20, 14), 'SCRIPTED POSES / whole drawings; reference drafts, Friso placeholder', fill='#453d37')
 for row, name in enumerate(event_names):

@@ -263,16 +263,25 @@ try{
   const page = await pageFor('castle-top-rope');
   await finishScript(page);
   const marker = (await state(page)).interactions.find(item => item.id === 'climb' && item.enabled);
-  check('Castle offers the reach after the entry conversation', !!marker);
+  check('Castle offers the ascent after the entry conversation', !!marker);
+  // Sample the painted side panels outside the ropes, actors and interface.
+  // A camera move or a replacement close-up changes these pixels immediately.
+  const wallEdges = () => page.evaluate(() => {
+    const ctx = window.__v2Surface.getContext('2d');
+    return [115, 1530].map(x => Array.from(ctx.getImageData(x, 355, 4, 4).data));
+  });
+  const roomEdges = await wallEdges();
   await recordStart(page);
   await page.mouse.click(marker.marker.x, marker.marker.y);
   await page.waitForFunction(()=>window.__NE__.snapshot().climbElapsedMs !== null);
   await page.waitForFunction(()=>window.__NE__.snapshot().climbElapsedMs >= 520);
   await capture(page,'castle-prepare');
-  await page.waitForFunction(()=>window.__NE__.snapshot().climbElapsedMs >= 1310);
-  await capture(page,'castle-reach');
-  await page.waitForFunction(()=>window.__NE__.snapshot().climbElapsedMs >= 2590);
-  await capture(page,'castle-settle');
+  await page.waitForFunction(()=>window.__NE__.snapshot().climbElapsedMs >= 3000);
+  await capture(page,'castle-ascent');
+  check('Both painted side walls keep their original framing during the ascent',
+    JSON.stringify(await wallEdges()) === JSON.stringify(roomEdges));
+  await page.waitForFunction(()=>window.__NE__.snapshot().climbElapsedMs >= 5300);
+  await capture(page,'castle-upper-wall');
   await page.waitForFunction(()=>{
    const s = window.__NE__.snapshot();
    return s.climbElapsedMs === null && s.activityDialogue && !s.transitioning;
@@ -291,7 +300,7 @@ try{
   await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return s.activityDialogue && !s.transitioning;});
   check('Continue restores the unread Castle return line', (await state(page)).activityDialogue.text===ending.dialogue.text);
   await finishScript(page);
-  check('Castle hall remains explorable after the reach',
+  check('Castle hall remains explorable after the ascent',
     !(await state(page)).interactions.some(item => item.id === 'climb') && (await state(page)).mode === 'world');
   await page.close();
  }

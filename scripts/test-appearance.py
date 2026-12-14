@@ -152,7 +152,14 @@ for who in ['nur', 'enrico']:
     for outfit in ['city', 'active']:
         image = open_art(ROOT / f'public/assets/characters/{who}-{outfit}.png').convert('RGBA')
         frames = [frame(image, index) for index in range(10)]
-        check(f'{who}/{outfit}: common dense atlas dimensions', image.size == original.size == (width * metadata['columns'], height))
+        extra = metadata['nurActiveAscent']['poses'] if (who, outfit) == ('nur', 'active') else []
+        check(f'{who}/{outfit}: common cell size and registered pose count',
+              image.size == (width * (metadata['columns'] + len(extra)), height))
+        if extra:
+            for index, name in enumerate(extra, metadata['nurActiveAscent']['firstColumn']):
+                cell = image.crop((index * width, 0, (index + 1) * width, height))
+                left, top, right, bottom = cell.getchannel('A').getbbox()
+                check(f'Nur sports: whole {name} drawing fits inside its cell', 0 < left < right < width and 0 < top < bottom < height)
         check(f'{who}/{outfit}: all poses keep transparent cell margins', all(
             (lambda box: box and box[0] > 0 and box[1] > 0 and box[2] < width and box[3] < height)(pose.getchannel('A').getbbox())
             for pose in frames))

@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import vm from 'node:vm';
 import {bundle} from '../scripts/build-portable.mjs';
 import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { visitJourney } from './story-driver.mjs';
 const output = process.env.NE_PRODUCTION_OUTPUT ?? 'tests/results/art-refinement/production';
 await fs.mkdir(output, { recursive: true });
 const origin = 'http://127.0.0.1:4173';
@@ -24,22 +25,18 @@ const {assets:runtimeAssets}=vm.runInNewContext(bundle('src/content/scenes.ts'))
 page.on('pageerror', error => errors.push(String(error)));
 page.on('response', result => { if (result.status() >= 400) errors.push(result.status() + ' ' + result.url()); });
 try {
-  await page.addInitScript(() => localStorage.setItem('ne.v06', JSON.stringify({
-    version: 6, sceneId: 'castle-top-rope', visited: ['castle-top-rope'], memories: [], scenes: {},
-  })));
-  await page.goto(origin + '/?review=1');
-  await page.waitForFunction(() => window.__NE__?.snapshot().scene === 'castle-top-rope');
-  await page.waitForTimeout(300);
+  await page.goto(origin);
+  await visitJourney(page, 'castle-top-rope');
   const state = await page.evaluate(() => window.__NE__.snapshot());
-  assert.equal(await page.locator('canvas').count(), 1);
-  assert.ok(state.interactions.some(point => point.kind === '<' && point.marker.x === 64));
+  assert.ok(await page.locator('canvas:visible').count() > 0);
+  assert.ok(state.interactions.some(point => point.id === '@previous' && point.enabled));
   const assets = await page.evaluate(async paths => {
     const inspect = path => new Promise((resolve, reject) => {
       const image = new Image(); image.onload = () => resolve({ path, width: image.width, height: image.height });
       image.onerror = reject; image.src = path;
     });
     return Promise.all(paths.map(inspect));
-  },[runtimeAssets.castleHall,runtimeAssets.enricoBelay,runtimeAssets.nur,runtimeAssets.supportingYingruo]);
+  },[runtimeAssets.castleHall,runtimeAssets['enrico-active'],runtimeAssets['nur-active'],runtimeAssets.supportingYingruo]);
   assert.equal(assets[0].width, 1672); assert.ok(assets[0].height >= 940 && assets[0].height <= 941);
   assert.ok(assets.every(asset => asset.width > 0 && asset.height > 0));
   for (const path of [...assets.map(asset => asset.path), runtimeAssets.supportingNamrata,

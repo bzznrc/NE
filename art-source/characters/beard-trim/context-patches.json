@@ -33,15 +33,6 @@
       ]
     }
   ],
-  "enrico-belay.png": [
-    {
-      "patch": "context/gradient/belay-cheek.png",
-      "at": [
-        440,
-        307
-      ]
-    }
-  ],
   "icecream-holding-pixel-v2.png": [
     {
       "patch": "context/gradient/icecream-cheek.png",

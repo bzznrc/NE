@@ -51,22 +51,8 @@ def extend_clean_edges(image, fringe):
 
 
 def compile_castle():
-    # Keep the original dense decorative side walls byte-exact. The selected
-    # clear front panel leaves room for the shared irregular, playable route.
-    recipe = json.loads((SOURCE / 'castle-route-production.json').read_text(encoding='utf-8'))
-    original = Image.open(SOURCE / recipe['base']).convert('RGB')
-    central = Image.open(SOURCE / recipe['centralWall']).convert('RGB')
-    if original.size != (1672, 941) or central.size != original.size:
-        raise ValueError('Castle source dimensions changed')
-    mask = Image.new('L', original.size)
-    ImageDraw.Draw(mask).polygon([tuple(point) for point in recipe['centralWallPolygon']], fill=255)
-    image = Image.composite(central, original, mask)
-    selected = SOURCE / recipe['selected']
-    if not selected.exists() or Image.open(selected).convert('RGB').tobytes() != image.tobytes():
-        image.save(selected, optimize=True)
-    # The activity reads [411,330,880,495] from this same full-room texture.
-    # The retained hall has a narrow outer fringe from the original raster.
-    write(extend_clean_edges(image, (2, 0, 0, 2)), PLACES / 'castle-interior.png')
+    with Image.open(SOURCE / 'castle-interior-ropes-v1.png') as hall:
+        write(extend_clean_edges(hall, (2, 0, 0, 2)), PLACES / 'castle-interior.png')
 
 
 def modena_plate():

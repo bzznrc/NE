@@ -59,17 +59,9 @@ export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>
 };
 
 export const supportingArtAssets: Record<string, string> = {
-  enricoBelay: 'assets/characters/enrico-belay.png',
   enricoTimelapse: 'assets/characters/enrico-timelapse.png',
   supportingYingruo: 'assets/characters/supporting-yingruo.png',
   supportingNamrata: 'assets/characters/supporting-namrata.png',
   supportingFriso: 'assets/characters/supporting-friso.png',
   supportingFlora: 'assets/characters/supporting-flora.png',
 };
-
-/** Complete dedicated protagonist pose; it is not a supporting-character role.
- * Pixel pins refer to the unchanged generated source, before uniform scaling. */
-export const enricoBelayArt = definePoseSheet('enricoBelay', 'right', 1360, [
-  { crop: [250, 95, 760, 1475], pins: { feet: [510, 1455], guideHand: [661, 515],
-    brakeHand: [401, 875], harness: [554, 785], pelvis: [510, 875], head: [484, 290] } },
-]);

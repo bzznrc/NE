@@ -8,6 +8,8 @@ export const ATLAS_SEAT_PIVOT_Y = 186;
 export const ATLAS_DENSITY = 2;
 export const ATLAS_COLUMNS = 6;
 export const LOGICAL_TO_PACKED = [0, 0, 1, 2, 1, 0, 3, 4, 3, 5] as const;
+// Intact rear views appended only to Nur's sports atlas after the six common cells.
+export const ASCENT_SOURCE_POSES = [0, 1, 2] as const;
 
 // Midpoints of the two soles relative to the foot pivot in each complete
 // right-facing drawing. City and sports shoes use the same registered stance.
@@ -29,9 +31,14 @@ export function soleContacts(who: 'nur' | 'enrico', logicalFrame: number) {
 }
 
 export function characterSourceRect(image: { width: number; height: number }, logicalFrame: number) {
-  const column = LOGICAL_TO_PACKED[logicalFrame];
   const density = image.height / ATLAS_CELL_HEIGHT;
-  if (column === undefined || density <= 0 || image.width !== ATLAS_CELL_WIDTH * ATLAS_COLUMNS * density)
+  const cellWidth = ATLAS_CELL_WIDTH * density;
+  const columns = image.width / cellWidth;
+  const extended = columns === ATLAS_COLUMNS + ASCENT_SOURCE_POSES.length;
+  const column = logicalFrame < LOGICAL_TO_PACKED.length ? LOGICAL_TO_PACKED[logicalFrame]
+    : ATLAS_COLUMNS + logicalFrame - LOGICAL_TO_PACKED.length;
+  if (!Number.isInteger(logicalFrame) || column === undefined || column >= columns ||
+      density <= 0 || (columns !== ATLAS_COLUMNS && !extended))
     throw new Error(`Invalid registered character atlas/frame: ${image.width}x${image.height}, logical ${logicalFrame}.`);
   return { x: column * ATLAS_CELL_WIDTH * density, y: 0,
     width: ATLAS_CELL_WIDTH * density, height: ATLAS_CELL_HEIGHT * density };

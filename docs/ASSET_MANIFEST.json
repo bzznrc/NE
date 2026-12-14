@@ -30,6 +30,14 @@
       "sha256": "24e96f6ada78c27aa6c324a85c44413a76fd1d9022b9183a88b2a94c161e2a36"
     },
     {
+      "file": "art-source/characters/likeness/climbing.json",
+      "sha256": "ce6e6d60189b58be87b8d97bcf62b7f9639bf65a2c8fa2460b73dbec087a0117"
+    },
+    {
+      "file": "art-source/characters/likeness/nur-climb-rear.png",
+      "sha256": "c3021b13df140d548b56681923d92e526ddd5ebd69a1a961023655243bb69ba3"
+    },
+    {
       "file": "art-source/characters/pixel/guests.png",
       "sha256": "77855e805c2a155150e2251f36586cc90f3a62736d00d2f7bc3b0451853427cf"
     },
@@ -48,10 +56,6 @@
     {
       "file": "art-source/characters/likeness/couch-gaming.png",
       "sha256": "ca1347b7620c8e35d7318fc1c781f9e6360778227c5d43d2966e557de4905760"
-    },
-    {
-      "file": "art-source/characters/likeness/enrico-belay.png",
-      "sha256": "f361c3cee7487fd4946500c20b87864ca877c1533f05b80f7ebc1aaeaed5c3db"
     },
     {
       "file": "art-source/characters/likeness/supporting-yingruo.png",
@@ -95,7 +99,7 @@
     },
     {
       "file": "art-source/characters/beard-trim/context-patches.json",
-      "sha256": "24204ed78dc89f39cb81b82ec6b215a4227228536a28189f48d92acbdda67ed2"
+      "sha256": "b82efa84ba650f539e6812d0da8034ba6986f0445d136891bbfe35bd2289adbc"
     },
     {
       "file": "art-source/characters/beard-trim/timelapse-patches.json",
@@ -166,10 +170,6 @@
       "sha256": "8366d30ee17d26eaadd16d43eda58b7d7590a681dfcffdd5aacf9daa839f3202"
     },
     {
-      "file": "art-source/characters/beard-trim/context/gradient/belay-cheek.png",
-      "sha256": "543b6cb8a2e0b2ceda259611a342dc3f33e155c49a534e2dade0889522061379"
-    },
-    {
       "file": "art-source/characters/beard-trim/context/gradient/icecream-cheek.png",
       "sha256": "61575edf1a5b888f7e2a3c6af3af6b24580fa9bdf6ce1f7ed28f6ad2a8d6946a"
     },
@@ -209,8 +209,8 @@
   "assets": [
     {
       "file": "public/assets/characters/atlas.json",
-      "bytes": 1275,
-      "sha256": "af87ab046f458aadc00d6733fd0e313c6a5cce6f5392a4e46f55e8d5507cf40d"
+      "bytes": 1402,
+      "sha256": "d2fb8b44b8c165b7e3ea70be9381c292aca9688d1344382995116a61b25f39ce"
     },
     {
       "file": "public/assets/characters/couch-gaming.webp",
@@ -221,11 +221,6 @@
       "file": "public/assets/characters/enrico-active.webp",
       "bytes": 252828,
       "sha256": "6bcb6387d7279388b29613978b8203c8ef565103cda1f7bfbbda4f56137f97f2"
-    },
-    {
-      "file": "public/assets/characters/enrico-belay.webp",
-      "bytes": 357736,
-      "sha256": "8333e4f221993a9ffcdd7be0e5fada91b679aee5205425efd2dd4b7f93056000"
     },
     {
       "file": "public/assets/characters/enrico-city.webp",
@@ -279,8 +274,8 @@
     },
     {
       "file": "public/assets/characters/nur-active.webp",
-      "bytes": 234042,
-      "sha256": "bac096eaf1db74ab99c3628d9695d7ecaf49981616eb5231b957c3cb2389138f"
+      "bytes": 427194,
+      "sha256": "58d7f011d29eb80a882609076ed9c99c6da972c2d1507513dd34c89581c02b38"
     },
     {
       "file": "public/assets/characters/nur-city.webp",
@@ -414,8 +409,8 @@
     },
     {
       "file": "public/assets/places/castle-interior.webp",
-      "bytes": 1728486,
-      "sha256": "f231593a3aff0652bba5944b7880fa19462d6eefa26502d5edcd9d83ab47f797"
+      "bytes": 1910678,
+      "sha256": "ecb3dde7ad2fe37e234ce24e1d8fecb8cf4a59496fbf7227768ae57672e0fb05"
     },
     {
       "file": "public/assets/places/hanoi-concon-house.webp",

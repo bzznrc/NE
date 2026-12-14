@@ -15,6 +15,14 @@
     3,
     5
   ],
+  "nurActiveAscent": {
+    "firstColumn": 6,
+    "poses": [
+      "plant",
+      "reach",
+      "high-step"
+    ]
+  },
   "logicalFrame": [
     176,
     256

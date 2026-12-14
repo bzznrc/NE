@@ -602,11 +602,11 @@ acts:
             text: Taaac brava!
         gameplay:
           status: approved
-          kind: scripted-top-rope-reach
+          kind: scripted-top-rope-ascent
           player: Nur
           belayer: Enrico
-          staging: Nur shifts her weight on planted feet and reaches for the next hold. Enrico belays below.
-            Return to the hall for his line. Yingruo, Flora and Namrata keep their separate conversations.
+          staging: Keep the full hall in view as Nur climbs the front wall in a series of short pulls.
+            Enrico belays from the mat and speaks after the ascent. Yingruo, Flora and Namrata keep their separate conversations.
   - id: act-3
     title: ACT III — THE WORLD OUTSIDE
     scenes:

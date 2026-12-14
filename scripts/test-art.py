@@ -188,11 +188,8 @@ for runtime, source in compiler.SCRIPTED_SOURCES.items():
     source_path = compiler.CHARACTER_SOURCE / source
     image = open_art(image_path).convert('RGBA')
     histogram = image.getchannel('A').histogram()
-    # This built-in generated source encodes its solid interior as alpha254.
-    # Require a substantial solid subject, while preserving the original pixels.
-    solid_subject = sum(histogram[250:]) > image.width * image.height * .15 if runtime == 'enrico-belay.png' else histogram[255] > 0
     check(f'{runtime}: complete pose sheet has genuine transparency, not a white background',
-          sum(histogram[:32]) > image.width * image.height * .12 and solid_subject)
+          sum(histogram[:32]) > image.width * image.height * .12 and histogram[255] > 0)
     # test-appearance checks each approved eye, cheek and book detail against
     # the original pose before the compiler prepares the transparent edges.
     approved_source = compiler.retouched_source(source_path)
@@ -208,16 +205,6 @@ for runtime, source in compiler.SCRIPTED_SOURCES.items():
           same_size and np.array_equal(pixels[retained], original[retained]))
     check(f'{runtime}: only documented detail retouches and transparent-edge preparation change the source',
           image.tobytes() == prepared.tobytes())
-    if runtime == 'enrico-belay.png':
-        bounds = image.getbbox()
-        check('Enrico belay: registered whole-body crop contains the entire visible source with margins',
-              image.size == (1024, 1536) and 250 < bounds[0] and 95 < bounds[1]
-              and bounds[2] < 760 and bounds[3] < 1475)
-        check('Enrico belay: guide hand, brake hand and belay device pins land on real source artwork',
-              all(image.getpixel(point)[3] >= 250 for point in [(661, 515), (401, 875), (554, 785)]))
-        check('Enrico belay: both complete shoes remain above the registered floor contact',
-              image.crop((270, 1400, 480, 1465)).getbbox() is not None
-              and image.crop((525, 1400, 740, 1465)).getbbox() is not None)
 
 check('Rejected ambient walker assets remain absent', not list((ROOT / 'public/assets/characters').glob('citizen*')))
 check('Retired Turin arrival art stays out of runtime while its original source is preserved',
@@ -227,6 +214,11 @@ check('Retired Turin arrival art stays out of runtime while its original source 
 env_spec = importlib.util.spec_from_file_location('environment_compiler', ROOT / 'scripts/build-environments.py')
 environments = importlib.util.module_from_spec(env_spec)
 env_spec.loader.exec_module(environments)
+with Image.open(environments.SOURCE / 'castle-interior-ropes-v1.png') as hall:
+    castle = open_art(ROOT / 'public/assets/places/castle-interior.png').convert('RGB')
+    check('Castle room keeps the complete illustrated walls, holds and floor at their authored coordinates',
+          castle.size == hall.size == (1672, 941)
+          and castle.tobytes() == environments.extend_clean_edges(hall.convert('RGB'), (2, 0, 0, 2)).tobytes())
 check('Modena environment matches the repaired plate compiled with its new paving',
       open_art(ROOT / 'public/assets/modena/pomposa-backdrop.png').convert('RGBA').tobytes()
       == environments.modena_plate().convert('RGBA').tobytes())

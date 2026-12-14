@@ -5,7 +5,7 @@ import { drawCharacter, outfitForScene, type Protagonist } from '../actors/Chara
 import { calibrationHeight } from '../systems/SceneScale';
 import { JapanStage } from './JapanStage';
 import { CoastStage } from './CoastStage';
-import { ClimbStage } from './ClimbStage';
+import { drawCastleAscent } from './ClimbStage';
 import { ActivityStage } from './ActivityStage';
 import { SupportingStage } from './SupportingStage';
 import { drawReadingCharacter, drawReadingMotes } from '../actors/ReadingAppearance';
@@ -25,7 +25,6 @@ import { ATLAS_FOOT_PIVOT_Y, ATLAS_SEAT_PIVOT_Y, soleContacts } from '../actors/
 export class SceneRenderer {
   private readonly japan: JapanStage;
   private readonly coast: CoastStage;
-  private readonly climb: ClimbStage;
   private readonly activity: ActivityStage;
   private readonly supporting: SupportingStage;
   private readonly ui: Interface;
@@ -38,7 +37,6 @@ export class SceneRenderer {
     music?: Pick<MusicControls, 'muted'>) {
     this.japan = new JapanStage(ctx, assets, game);
     this.coast = new CoastStage(ctx, assets, game);
-    this.climb = new ClimbStage(ctx, assets);
     this.activity = new ActivityStage(ctx, assets, game);
     this.supporting = new SupportingStage(ctx, assets, game);
     this.ui = new Interface(ctx, assets, game, music);
@@ -113,12 +111,8 @@ export class SceneRenderer {
     }
     c.save();
     const climb = g.climbElapsedMs;
-    if (climb !== null) {
-      this.climb.applyCamera();
-      this.climb.background();
-    } else c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
+    c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
     onBackground?.(() => this.ui.scrims());
-    if (location.id === 'castle-top-rope' && climb === null) this.climb.scenery();
     const staged = g.content.activity === 'seated-meal' || g.content.activity === 'canoe' || this.coast.active;
     if (staged) {
       this.japan.render();
@@ -131,8 +125,8 @@ export class SceneRenderer {
           this.actor(observer);
         }
       }
-    } else if (climb === null) {
-      const actors = this.supporting.hideOrdinaryActors ? [] : (scaleReviewActors(g) ?? g.actors);
+    } else {
+      const actors = climb !== null || this.supporting.hideOrdinaryActors ? [] : (scaleReviewActors(g) ?? g.actors);
       if (location.id === 'modena-2019') {
         for (const prop of location.props) drawModenaPropShadow(c, prop);
       }
@@ -146,13 +140,13 @@ export class SceneRenderer {
           } else c.drawImage(image, prop.x, prop.y, prop.w, prop.h);
         },
       }));
+      if (climb !== null) layers.push({ depth: 797, draw: () => drawCastleAscent(c, this.assets, climb) });
       layers.push(...this.supporting.layers());
       layers.push(...foregroundLayers(c, this.assets[location.background], location.id));
       for (const actor of [...actors].reverse()) layers.push({ depth: actor.y, draw: () => this.actor(actor) });
       layers.sort((a, b) => a.depth - b.depth).forEach(layer => layer.draw());
       if (location.id === 'windsor-long-walk') drawReadingMotes(c, g);
     }
-    if (climb !== null) this.climb.world(climb);
     this.activity.world();
     this.lighting();
     c.restore();
@@ -163,7 +157,7 @@ export class SceneRenderer {
     if (state.mode === 'journey') this.ui.journey();
     if (state.debug && climb === null) this.debug();
     if (state.scaleGuide && state.mode === 'world' && !this.coast.active && climb === null) this.scaleStudy();
-    if (climb === null) this.supporting.debug();
+    this.supporting.debug();
     this.transition();
   }
 

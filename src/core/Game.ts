@@ -11,7 +11,7 @@ import { paddleCanoe } from '../content/StageDirections';
 import { createActor, face, followPath, walkDirection, actorScale, perspective } from '../actors/Actor';
 import { CHARACTERS } from '../actors/CharacterAppearance';
 import { PlatformSession, platformerInstructions } from '../activities/PlatformSession';
-import { CASTLE_REACH_MS } from '../actors/ContactClimber';
+import { CASTLE_ASCENT_MS } from '../actors/CastleAscent';
 import { createSupportingPresentation, updateSupportingPresentation, supportingSnapshot, type SupportingPresentation } from '../actors/SupportingCharacters';
 import { mealSnapshot } from '../actors/MealAppearance';
 
@@ -794,8 +794,8 @@ export class Game {
             return;
         }
         if (this.climbElapsedMs !== null) {
-            this.climbElapsedMs = Math.min(CASTLE_REACH_MS, this.climbElapsedMs + dt * 1000);
-            if (this.climbElapsedMs >= CASTLE_REACH_MS) this.finishActivity('climb');
+            this.climbElapsedMs = Math.min(CASTLE_ASCENT_MS, this.climbElapsedMs + dt * 1000);
+            if (this.climbElapsedMs >= CASTLE_ASCENT_MS) this.finishActivity('climb');
             return;
         }
         if (activityHandled) {

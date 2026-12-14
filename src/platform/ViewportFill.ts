@@ -37,8 +37,7 @@ export class ViewportFill {
     }
     this.backdrop.style.setProperty('--viewport-fill-fade', fade);
     const mode = game.state.mode;
-    const climb = game.climbElapsedMs !== null;
-    const artKey = [innerWidth, innerHeight, game.location.background, Boolean(game.interlude), climb].join('|');
+    const artKey = [innerWidth, innerHeight, game.location.background, Boolean(game.interlude)].join('|');
     const shadeKey = [artKey, mode, Boolean(game.platformer), game.activityReturning, game.line?.text].join('|');
     if (artKey === this.artKey && shadeKey === this.shadeKey) return;
 
