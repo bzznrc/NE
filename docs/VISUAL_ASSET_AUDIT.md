@@ -2,7 +2,7 @@
 
 This inventory documents the first visual pass. The follow-up review in
 [TEST_REPORT.md](TEST_REPORT.md) covers the shared Castle wall, eyes and book
-spine. Use [RUNTIME_ASSETS.json](RUNTIME_ASSETS.json) for the current 54 paths.
+spine. Use [RUNTIME_ASSETS.json](RUNTIME_ASSETS.json) for the current paths.
 
 V2's wording, 17 maps, stable IDs, saves and intended activities remain unchanged.
 The pass corrects held objects and climbing anatomy, removes retired runtime art,
@@ -23,7 +23,7 @@ packs identical frames, and reduces delivered image bytes without lossy encoding
   transient cone-holding poses. Their books, cones and wrapped fingers are part
   of the drawings, with common scales and registered seat/floor contacts.
 - Castle friends, Turin cooking/arrival/timelapse, Osaka's coordinated family,
-  canoe capsize and both water sports retain their distinct required views.
+  the canoe and both water sports retain their distinct required views.
   Missing reference-dependent roles remain invisible rather than invented.
 
 ## Inventory and packing

@@ -21,11 +21,11 @@ the approach and the last step at normal playback speed.
 In VS Code, run **Tasks: Run Task → NE: visual QA**. From a terminal, start
 `npm run dev` and run `npm run test:visual` in a second terminal. The test
 opens an isolated browser, uses the real controls and produces
-[`all-settings.jpg`](../tests/results/production-polish/all-settings.jpg)
+[`all-settings.jpg`](../tests/results/gameplay-simplification/overview/all-settings.jpg)
 and full-size screenshots in the adjacent `settings` directory. The overview
 includes the later Vonder visit.
 
-The [reviewed contact sheet](polish/all-settings.jpg) and
+The [reviewed contact sheet](gameplay/all-settings.jpg) and
 [Modena comparison](polish/modena-comparison.jpg) are kept with the project.
 
 Use the existing focused runs for motion and depth. With the dev server running,
@@ -35,14 +35,18 @@ run these in PowerShell from the repository root.
 $env:NE_SCALE_OUTPUT = 'tests/results/production-polish/scale'
 npm run test:browser:scale
 python scripts/compose-scale-review.py
-$env:NE_V2_STORY_OUTPUT = 'tests/results/production-polish/story'
+$env:NE_V2_STORY_OUTPUT = 'tests/results/gameplay-simplification/story'
 npm run test:browser:script
-$env:NE_V2_OUTPUT = 'tests/results/production-polish/gameplay'
+$env:NE_V2_OUTPUT = 'tests/results/gameplay-simplification/route'
 npm run test:browser:activities
 npm run test:browser:smoke
 ```
 
 Open the full-size images where the sheet suggests a contact or overlap problem.
+Watch the TV head boost, lift and both players reaching the exit. On the Castle wall follow the
+planted shoes, reaching hand, harness and belayer through the room return.
+At Toya, paddle under a line, then read without paddling. Watch both boards
+leave and return to the beach. Check that the ordinary arrows remain available.
 Play the WebM files through the approach, action and return. Use their
 filmstrips to compare adjacent poses. After a fix, recapture the affected scene
 and recheck its neighboring transitions. `NE_V2_STORY_SCENES` accepts a

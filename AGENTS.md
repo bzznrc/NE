@@ -15,11 +15,10 @@ the shared pose cannot express. Record that contact with its whole source.
 Osaka and the Vonder television share the floor-atlas cast. Osaka retains
 whole eating, drinking and phone gestures to meet prop and furniture contacts.
 
-Concentrate play in the five approved V2 activities. Give each a visible goal,
-readable cause and effect, and motion tied to its own rules. Share controls and
-presentation code where behavior is genuinely shared. Keep the platformer lift
-and exit, climbing supports, paddle handoff, wave shoulder and sail course
-readable in their own scenes. Keep retries short and travel available.
+The Vonder TV is the only minigame. Keep simultaneous movement, head boosts,
+lift, checkpoint and the shared exit readable. Elsewhere use the existing story
+player, registered poses and short animations. Either paddle key moves the canoe
+during dialogue. Both water rides and the belayed Castle reach play on their own.
 
 Every fresh launch opens on the title over Modena. New Game starts at the
 original arrival. Continue restores the saved visit and checkpoint. Loaded visits,
@@ -40,10 +39,7 @@ standing floor actors replace table seating and luggage staging.
 Room actions use one fixed, centered bottom row of labeled choices. The choices
 keep their authored world approaches, and route arrows stay visible and usable
 in dialogue. Osaka keeps the physical phone and regular dialogue caption.
-Castle's decorative walls surround the sparse colored route. All four limbs
-can target any physically reachable point. Feet skid faster than hands on the
-bare wall, and two unsecured limbs always cause a belayed fall. The rear body
-occludes hands and feet where they overlap its silhouette.
+Castle shares one wall painting and hold coordinates between room and close-up.
 
 The book has an ochre spine and two teal covers. The one Castle wall texture
 supplies both the wide view and the activity crop. Shared route coordinates
@@ -57,9 +53,9 @@ Current visual coverage: complete seated gaming grips, closed/open book poses,
 and transient whole-body ice-cream poses in the current standing pixel style.
 Do not restore separate controller,
 book or cone overlays on empty hands. Canoe paddles draw behind the complete
-craft/people illustration so fingers occlude shafts. The free climbing model
+craft/people illustration so fingers occlude shafts. The scripted reach
 uses fixed 3D bones, tapered contours, depth-bending knees/elbows and timed
-single-limb reaches with planted supports. Match the shared cast palette.
+weight shifts with planted supports. Match the shared cast palette.
 
 Six floor atlases store six unique drawings each. Actor animation still has its
 existing ten logical states/eight-step cadence through actors/atlasLayout.ts.
@@ -77,15 +73,7 @@ navigation. Vonder has an initial gaming visit and a later Barilla revisit after
 Japan; Tenerife follows that revisit and leads into the non-explorable black-screen
 Uniqlo call, then Amsterdam. `journey.ts` derives this flow from YAML.
 
-Activities are now distinct physical mechanics: simultaneous WASD/arrows local
-cooperative platformer, four independently controlled climbing limbs with holds,
-balance and Enrico belaying, alternating A/L canoe momentum/repeat penalties/capsize,
-optional Nur surfing and separate Enrico windsurfing markers. Generic timing-cue
-activities are retired. Render actual player actions with consistent pixel art,
-connected anatomy and the shared SceneScale. The rear climbing body must meet
-actual limb contacts with connected anatomy, rather than fixed unrelated poses.
-
-No fabricated WIP/TBD writing, murder-mystery culprit/clues, final letter, missing
+No fabricated WIP/TBD writing, final letter, missing
 photograph or missing friend likeness. Approved party dialogue and pending actor
 integration roles stay. Long Walk reading is silent and closes the book. Turin's
 six-frame timelapse, stove gag and Osaka sushi theft use registered whole sources.
@@ -97,15 +85,11 @@ route, spoken reading and timing-activity descriptions are historical.
 
 ---
 
-# NE — current handoff
+## Project continuity
 
-Latest gameplay authority: `docs/DECLUTTER_PASS.md` (27 November 2026).
-No picture collecting, collection gallery, rewards or Amsterdam object-placement
-minigame. Keep legacy save IDs readable. Every setting has one fixed previous
-and next arrow in a single freely navigable route; Tenerife follows Vonder and
-precedes Castle. One authored dot binds one distinct conversation/action. The
-Long Walk bench has the approved Sapiens reading line in the master YAML.
-These instructions supersede older collection/progression/placement notes below.
+V2 owns the route. The Castle hall precedes Japan. Tenerife follows the later
+Vonder visit and leads into the Uniqlo call. Keep the existing memory IDs,
+fixed route arrows, silent Sapiens reading and authored action row.
 
 Current appearance brief: `docs/LIKENESS_PASS.md`; shared pixel style:
 `docs/ART_REFINEMENT.md`. The one `scripts/build-cast.py` selects
@@ -226,25 +210,6 @@ Keep the sports cap silhouette
 and keep the complete head/neck drawing. Never paste a face/head patch from a
 different pose: it introduced forehead seams and a cut rear-neck ledge.
 
-## Current activity direction
-
-All four activities use arrow keys/WASD in their explicit timing context, with
-roughly 650-740ms cue spacing and 40-cue introductions. Score rewards exact timing;
-wrong/offbeat/missed inputs deduct modest points with a zero floor. Keep the HUD
-to the cue lane plus two quiet Score/Best fields. Best is per activity, saved only
-for completed manual runs. Optional schema 6 activityBests must preserve old saves;
-assist/skip cannot create records or gate memories behind dexterity.
-
-The optional protagonist activity uses dedicated rear-view whole-body sequences for BOTH Nur
-and Enrico, on a render-only 1.9x wall close-up. No live rope, belayer or authored
-route holds at this stage. Render one complete illustrated frame; never assemble
-walking limb fragments, rotate body parts, mirror a side view or crossfade bodies.
-Successful timing advances a short complete-body move and ascent; misses hold.
-The rear view is a climbing-only exception to the mirrored side-view walking rule.
-The separate scripted friends in the same hall DO have attached ropes, a belayer
-and four fixed wall contacts. Do not apply the activity's rope-free rule to their
-story event or add their equipment to the separate timing close-up.
-
 ## Preserve personal content
 
 Keep 17 settings, legacy memory IDs, personal content and the relationship outcome.
@@ -276,6 +241,5 @@ npm run dev: strict loopback 5173, preview 4173. F5 selects **NE — Edge** and 
 and readiness task. Stop only the managed server you own, never a random listener.
 Run npm run check, build, build:portable and actual localhost/portable browser
 routes. Inspect fresh images AND recordings, including all outfits/seating/sports.
-Current cast/motion/interaction evidence: tests/results/declutter, with exact artifact scope in
-docs/TEST_REPORT.md. Earlier art-refinement/anatomy/climbing/activity/scale reports
+Current recordings and screenshots are in docs/gameplay. See docs/TEST_REPORT.md for their scope. Earlier art-refinement/anatomy/climbing/activity/scale reports
 remain historical. Never present a test count as proof of aesthetic quality.

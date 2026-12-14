@@ -4,7 +4,7 @@
 sole authoritative source. It contains 17 settings, 28 sections, 80 ordinary
 scene dialogue beats and four Uniqlo call lines. The two approved
 `activity_completion` entries send players back to the same room and supply
-Enrico's one line after a successful climb. Review statuses and open WIP/TBD
+Enrico's one line after the scripted reach. Review statuses and open WIP/TBD
 beats are retained.
 
 `script-source.mjs` validates strict YAML for both builds. `masterScript.ts`
@@ -15,7 +15,7 @@ lines play on that first entry and are skipped on subsequent clicks. An entry
 interrupted by travel can play again on return. Vonder actions are scoped to
 their authored visits. Directions stay separate from spoken lines.
 Completed choices are removed from the room. A manual entry repeat is consumed
-only when played, and activity choices are consumed on success. Replay restarts
+only when played, and the TV choice is consumed when both players reach the exit. Replay restarts
 the current visit and its choices from the authored opening.
 
 ## Staging
@@ -33,18 +33,18 @@ the current visit and its choices from the authored opening.
   authored title. Reaching the exit together fades back to the apartment. The
   Barilla conversation occupies only the later revisit.
 - The January 2025 murder mystery preserves every approved party line and Paul's
-  entrance/stare cues. Ollie, Sophie, Jonathan, Paul and the French group have
-  explicit reference-pending integration roles. No culprit/clue puzzle is invented.
+  entrance/stare cues. The painted door opens as the leads turn to its threshold. Ollie, Sophie, Jonathan, Paul and the French group have
+  explicit reference-pending integration roles.
 - Castle's Yingruo/Flora/Namrata moments retain source order, independent cast,
-  ropes and contacts. The optional four-limb activity is separate and Enrico belays.
+  ropes and contacts. The Climb choice shows Nur reaching while Enrico belays.
   Yingruo's first entry includes “Trovata.” Her later button repeats the shout
   and rope cue.
-  After Nur reaches the top, the game fades to the hall and Enrico says “Taaac brava!”
+  After Nur completes her reach, the game fades to the hall and Enrico says “Taaac brava!”
 - Nur and Enrico sit on the steps outside Concon House in Hanoi at evening.
   The difficult discussion awaits dialogue. Osaka has one translation phone,
   dedicated coordinated mother/child typing/reach/eating poses and sushi transfer
   while Natsumi is distracted. Naru remains a child in a high chair.
-- Toya's actual A/L input now owns the frantic paddling after the wasp dialogue.
+- At Toya, A and L paddle throughout the conversation and the getaway.
   The farm remains a narrative ice-cream stop. Tenerife has independent optional
   surfing and windsurfing markers, with no invented beach conversation.
 - Uniqlo uses source directions and exact lines on black between Tenerife and
@@ -54,7 +54,7 @@ the current visit and its choices from the authored opening.
 ## Author input still needed
 
 The departure exchange, the Hanoi discussion, Tenerife arrival dialogue,
-murder-mystery clues/culprit/accusations, Lake Garda photograph, final personal
+Lake Garda photograph, final personal
 message and review of provisional Amsterdam lines remain open in V2. The
 Verdi-versus-stout callback inconsistency is deliberately preserved.
 

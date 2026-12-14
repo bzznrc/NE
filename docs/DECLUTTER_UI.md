@@ -36,8 +36,7 @@ Source checks completed during this pass:
 - Core: 72/72. Required source timelines play twice across all17 places, retain
   seeded known/unknown legacy IDs through reload, and create no picture awards.
   Existing physics, gait, collision, following, focus and storage checks remain.
-- Timing: 48/48. Existing scoring, Best, controls and timing-boundary checks
-  remain; retries/skips preserve legacy IDs without creating awards.
+
 
 `tests/review_journey.mjs` now exercises ordinary fresh-session navigation,
 both route boundaries, the complete route in both directions, menu input,

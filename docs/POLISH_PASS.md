@@ -105,13 +105,12 @@ evidence, not proof of a new build.
 
 For future edits: story-script-v2.yaml owns words/events; worlds/ and journey.ts own
 existing layout/routes. SceneScale + scaleProfiles own calibration. CharacterAppearance
-chooses outfits; SupportingCharacters/supportingArt and MealAppearance/PlacementAppearance
-register identity, whole drawings and contacts. activities/settings.ts attaches
-the shared mechanic. ARCHITECTURE.md and SCRIPT_INTEGRATION.md explain these seams.
+chooses outfits; SupportingCharacters/supportingArt and MealAppearance
+register identity, whole drawings and contacts. ARCHITECTURE.md and SCRIPT_INTEGRATION.md explain these seams.
 Use the existing build-cast.py; do not edit generated portable HTML. Preserve
 recorded art prompts as provenance.
 
 Identity-pass baseline: .tools/ne-rename-before.zip. Fresh evidence:
 tests/results/ne-rename/. Older backups and personal references remain intact;
-the supplied workspace folder is intentionally unchanged. No Git metadata exists.
+the supplied workspace folder is intentionally unchanged.
 Run npm run dev or F5 → NE — Edge on strict loopback port 5173.

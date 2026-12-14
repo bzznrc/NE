@@ -11,7 +11,7 @@ Use Node 22.19+ or 24. `npm ci` installs the locked dependencies.
 npm run dev
 ```
 
-Open http://127.0.0.1:5173/. F5 selects **NE ? Edge** using the existing
+Open http://127.0.0.1:5173/. F5 selects **NE — Edge** using the existing
 managed Windows launcher. `npm run dev:stop` stops only that managed server.
 A local Node fallback is available through `scripts\npm-windows.cmd dev`.
 `npm run build` creates `dist/`; `npm run preview` serves it on strict loopback
@@ -34,7 +34,7 @@ WASD/arrows or click to walk. Choose an action from the bottom center of the
 screen, or press E/Space/Enter nearby. Click the dialogue or press E to advance.
 Completed actions leave the row for the current visit. Returning to a place
 brings back its choices. The replay icon restarts the current stop from its
-arrival while keeping saved progress and best scores.
+arrival while keeping saved progress and legacy memories.
 The fixed edge chevrons follow the authored route, including during scene dialogue.
 First arrivals with an opening sequence start automatically. The book icon opens
 Journey, which is also available with J/M/Escape. Journey visits any place freely
@@ -46,24 +46,16 @@ Optional activities never gate travel, conversations or existing memories.
   left/right to move and up to jump.
   Stand on one another to reach the switch, raise the lift and reach the exit together.
   Get both players onto the ledge to establish a checkpoint before the final jump.
-- At **Castle**, Nur climbs. Select hands with 1/2 or feet with 3/4, or tap a
-  limb in the stance controls. Use the arrows to
-  reach a neighbouring hold or click any physically reachable point for the
-  selected limb. Space releases or regrips. Feet slip faster on the bare wall,
-  and taking two limbs off the colored holds triggers a belayed fall.
-  When she reaches the top, the view returns to the hall and Enrico speaks.
-  Maintain support and balance; Enrico catches falls on the top rope.
-- On **Lake Toya**, Enrico presses A and Nur L, alternating to build momentum.
-  The screen shows whose stroke comes next. Two consecutive strokes from one
-  person rock the boat, and three capsize it.
-- In **Tenerife**, each beach sport has its own action. Nur surfs with left/right
-  to lean and up/down to move into the bright shoulder. Enrico windsurfs with
-  left/right steering and up/down sail trim to follow the course to the buoy.
-  WASD also works for both sports.
+  Start with Enter or a movement key. R restarts the level and X returns to the room.
+- At **Castle**, choose Climb to watch Nur reach the next hold while Enrico belays.
+  The view returns to the hall for his line.
+- On **Lake Toya**, press A for Enrico's paddle stroke or L for Nur's as you read.
+  Either person can paddle alone. E advances dialogue. The canoe glides to shore
+  after the wasp exchange even if you only read.
+- On **Tenerife**, choose Nur's surf ride or Enrico's windsurf ride at the beach.
+  Each comes back to the same spot. Both are optional.
 
-Click Start or press Enter to begin an activity. R retries and X leaves.
-Journey/focus loss pauses the activity
-and releases held inputs. Best scores are saved only after completed manual runs.
+Journey and focus loss pause each sequence.
 
 ## Music
 
@@ -79,8 +71,7 @@ The game remembers that choice independently of progress.
 [`src/content/story-script-v2.yaml`](src/content/story-script-v2.yaml) is the
 **only authoritative script**. Its exact dialogue, delivery notes, directions,
 review statuses, gameplay briefs, `story_flow` and `interludes` drive the game.
-WIP/TBD writing has no legacy replacement. The murder mystery's culprit, clues
-and accusations remain unauthored; no deduction puzzle has been fabricated.
+The common-room party follows the authored birthday conversation.
 The Lake Garda photograph and final personal message await the author.
 
 `scripts/script-source.mjs` strictly parses and validates YAML at build time for
@@ -89,10 +80,10 @@ or fallback speech is shipped. `masterScript.ts` binds stable IDs;
 `ScriptedStory.ts` plays sections; `Interlude.ts` plays non-explorable transitions.
 `journey.ts` derives visits from the source flow, including Vonder's revisit.
 
-`Game` owns session/save/navigation state, `GameplayController` the five distinct
-activity simulations, and `ActivitySession` calibrated world contacts. Render
-stages and `Interface` draw these states. `platform/shared.ts` owns lifecycle,
-input setup and dirty rendering in both hosts. There is no second game engine.
+`Game` owns session, save and navigation state. `PlatformSession` handles the
+television's controls and play clock. The lake crossing and beach rides use
+short directions in the existing story player. The Castle reach uses the hall's
+registered holds and the belayer's illustrated hand and rope contacts.
 
 One character compiler, `scripts/build-cast.py`, retains the registered pixel
 family. Complete poses, independent props and SceneScale preserve proportions.
@@ -115,8 +106,7 @@ A workspace-local runtime is in `.tools/python-v2` (Pillow 13.0.0, NumPy 2.2.6).
 Add it and the local Node directory to PATH when using this machine's fallback tools.
 
 `npm run test:browser:script` exercises V2's exact source through actual pointer
-and keyboard input. `npm run test:browser:activities` exercises the distinct
-mechanics, failures, retries and navigation. Use `NE_URL` to select the developer
+and keyboard input. `npm run test:browser:activities` plays the television level, the lake crossing, both beach rides and the Castle reach, and travels the full route. Use `NE_URL` to select the developer
 or production URL; `NE_HOST_KIND=portable` selects the exact exported file.
 See [V2 implementation](docs/V2_IMPLEMENTATION.md), [script contract](docs/SCRIPT_INTEGRATION.md)
 and [verification scope](docs/TEST_REPORT.md). Earlier reports are historical.

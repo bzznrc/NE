@@ -1,10 +1,11 @@
 {
-  "date": "2026-12-03",
-  "pass": "Background cleanup and released-prop lifecycle",
+  "date": "2026-12-14",
+  "pass": "Gameplay simplification and visual cohesion",
   "authority": {
     "path": "src/content/story-script-v2.yaml",
-    "bytes": 40047,
-    "sha256": "63f8b304da0cb52a572cf98cd38455849972d8476ab1f7bee787322ca3060cbb"
+    "bytes": 40343,
+    "sha256": "3cb27e48e9f765b982d415fca8fee2f024fba8a9e62919b568d1b8bc17563f22",
+    "compiledSourceHash": "3cb27e48e9f765b982d415fca8fee2f024fba8a9e62919b568d1b8bc17563f22"
   },
   "scope": {
     "settings": 17,
@@ -15,84 +16,73 @@
     "activityCompletionLines": 1,
     "saveSchema": 6
   },
-  "checks": {
-    "package": {
-      "log": "tests/results/deep-pass/check.log",
-      "passed": 557
-    },
+  "builds": {
     "production": {
-      "file": "dist/assets/index-DBY84xIw.js",
-      "bytes": 1891455,
-      "sha256": "8ac0ce90f0085f85fe2215be2aeddf3ebd251936681bd1af917dd9299b542a9c"
+      "path": "dist/assets/index-DnRlTSqe.js",
+      "bytes": 1897931,
+      "sha256": "c4d7810f290cd91f6dab15417e6b134a3a80a3fe05476301b8a8cf382d8a00e7"
     },
     "portable": {
-      "file": "preview/PLAY.html",
-      "bytes": 50109907,
-      "sha256": "ec31b9c24f6287fb69d6101ac95f154c9deacf26770dc86bae3777798f0ad7a5"
-    },
-    "smoke": [
-      {
-        "host": "production",
-        "log": "tests/results/deep-pass/smoke-production.log",
-        "passed": 4
-      },
-      {
-        "host": "portable",
-        "log": "tests/results/deep-pass/smoke-portable.log",
-        "passed": 4
-      }
-    ],
-    "delivery": {
-      "path": "tests/results/deep-pass/delivery.json",
-      "passed": 107,
-      "total": 107
-    },
-    "freshStory": {
-      "path": "tests/results/deep-pass/production-story/story-report.json",
-      "passed": 332,
-      "total": 332
-    },
-    "offlineStory": {
-      "path": "tests/results/deep-pass/offline-story/story-report.json",
-      "passed": 46,
-      "total": 46
-    },
-    "focusedPropStory": {
-      "path": "tests/results/deep-pass/props-story/story-report.json",
-      "passed": 64,
-      "total": 64
-    },
-    "completedSaveChoices": {
-      "path": "tests/results/deep-pass/dev-choices/report.json",
-      "visits": 18,
-      "activities": 5
-    },
-    "offlineFraming": {
-      "path": "tests/results/deep-pass/offline-ui/report.json",
-      "passed": 11
-    },
-    "heldPropNavigation": {
-      "path": "tests/results/deep-pass/held-prop-navigation/report.json",
-      "passed": 2
+      "path": "preview/PLAY.html",
+      "bytes": 46554156,
+      "sha256": "02df742382ed38b65ad3e7065b1afb1c1046f5ace5dc9484cd2dda636057febd"
     }
   },
-  "images": {
-    "registered": 51,
-    "backgroundInventory": "tests/results/deep-pass/background-inventory.json",
-    "repairedBackgrounds": 11,
-    "modenaMovement": "tests/results/deep-pass/modena/browser-report.json",
-    "intactPublishAfterEncodeFailure": "tests/results/deep-pass/atomic-runtime-art.json"
+  "checks": {
+    "package": {
+      "log": "tests/results/gameplay-simplification/check.log",
+      "passed": 522
+    },
+    "developerStory": {
+      "path": "tests/results/gameplay-simplification/story/story-report.json",
+      "passed": 335
+    },
+    "developerRouteAndPlatformer": {
+      "path": "tests/results/gameplay-simplification/route/report.json",
+      "passed": 145
+    },
+    "productionStory": {
+      "path": "tests/results/gameplay-simplification/production-story/story-report.json",
+      "passed": 335
+    },
+    "productionGameplayAndRoute": {
+      "path": "tests/results/gameplay-simplification/production-route/report.json",
+      "passed": 158
+    },
+    "finalProductionSmallWindow": {
+      "path": "tests/results/gameplay-simplification/production-label/story-report.json",
+      "passed": 20
+    },
+    "finalPortableInteractions": {
+      "path": "tests/results/gameplay-simplification/portable-final/report.json",
+      "passed": 26
+    },
+    "birthday": {
+      "path": "tests/results/gameplay-simplification/party/story-report.json",
+      "passed": 20
+    },
+    "developerSmallWindow": {
+      "path": "tests/results/gameplay-simplification/small-window/story-report.json",
+      "passed": 48
+    },
+    "delivery": {
+      "path": "tests/results/gameplay-simplification/delivery.json",
+      "passed": 105
+    },
+    "productionSmoke": {
+      "log": "tests/results/gameplay-simplification/production-smoke.log",
+      "passed": 6
+    },
+    "portableSmoke": {
+      "log": "tests/results/gameplay-simplification/portable-smoke.log",
+      "passed": 6
+    },
+    "productionMusic": {
+      "log": "tests/results/gameplay-simplification/score.log",
+      "passed": 18
+    }
   },
-  "review": {
-    "exampleBeforeAfter": "tests/results/deep-pass/modena/goblet-before-after.png",
-    "runtimeScenes": [
-      "tests/results/deep-pass/dev-choices/scene-contact-1.jpg",
-      "tests/results/deep-pass/dev-choices/scene-contact-2.jpg"
-    ]
-  },
-  "lifecycle": {
-    "productionPreviewStopped": true,
-    "developerChecksUsedExistingLoopback": true
-  },
-  "previousRelease": "tests/results/deep-pass/previous-release-validation.json"
+  "registeredImages": 50,
+  "visualReview": "docs/TEST_REPORT.md",
+  "allSettings": "docs/gameplay/all-settings.jpg"
 }

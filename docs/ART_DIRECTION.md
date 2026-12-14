@@ -36,7 +36,7 @@ selected memory, with one Go/Resume action and Close. No preferences, reduced mo
 restart or preference picker. One small Test toggle enables all scenes for a session,
 without granting memories or changing ordinary progression. Dialogue uses a faint
 edge gradient for exact source-language text and source delivery notes, with a
-small portrait where available; activities use a tiny cue lane and essential plain links.
+small portrait where available; the TV shows its own controls.
 Shared type/color/drawing primitives are in src/ui/tokens.ts, presentation in
 src/ui/Interface.ts. Prefer restraint and whitespace over adding another widget.
 
@@ -62,7 +62,7 @@ See CHARACTER_STYLE.md for the concise specification and contact-sheet workflow.
 Turin: tall balcony windows, wood floor, large GLASS dining table. Vonder: BLUE
 sofa, 55-inch TV. Amsterdam: bright open kitchen/living area, GREEN LEATHER sofa,
 matching footstool and wall-mounted TV. Castle: London's modern indoor TOP-ROPE
-centre, ropes/trusses, with optional gentle timing climb. Toya: one canoe with two
+centre, ropes/trusses, with an optional belayed reach. Toya: one canoe with two
 seated occupants; Nur surfs and Enrico windsurfs at Tenerife.
 
 Use SceneScale's authored near/far adult reference heights for each background,
@@ -84,19 +84,15 @@ activity grips/contacts and paused/resumed motion. JSON checks supplement screen
 and motion clips; they cannot approve aesthetic quality or likeness.
 
 
-Activity UI stays restrained: one compact four-arrow cue lane and two numeric
-Score/Best fields at the right. The optional protagonist climb is a close-up with dedicated
-rear-view Nur and Enrico animation sheets. Each frame is an anatomically connected
-complete body, newly illustrated for climbing. No assembled walking parts, live
-rope, belayer or authored route holds in this stage. The painted environment stays
-intact. Keep plausible adult shoulders, pelvis, knees and wall-facing hands/feet;
-never hide disconnected or duplicated limbs behind effects or crossfades.
+The Castle close-up uses the room's wall, a planted reach for Nur and the
+registered belay illustration. The canoe and boards keep their whole drawings
+and equipment grips. Keep the ordinary action row clear during these shots.
 
 ## Scripted supporting cast
 
 The separate hall story uses whole reference-based Yingruo, Flora and Namrata
 poses, fixed wall grips and ropes registered to their harness/hand contacts.
-These belong only to the friends' event, not the timing activity. Friso's cooking
+Friso's cooking
 drawing is an explicitly authorised placeholder pending his reference photograph;
 unnamed Graduates and Yingruo's belayer remain invisible artwork-pending roles.
 

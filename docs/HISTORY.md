@@ -63,12 +63,6 @@ and Close. Undiscovered memories have quiet placeholders. Live UI is a centered
 title/subtitle and Journey link; no boxed HUD, settings or permanent legends.
 Developer review access is a URL flag, not a player option.
 
-Climbing at London's Castle, Toya canoeing, Nur's surfing and Enrico's windsurfing
-share one optional timing mechanic with practice, judgments, visible connected
-motion, retry, assist, skip and exit. Misses hesitate rather than punish. Required
-story/memories are available without dexterity. There is no combat, health,
-racing, inventory grind, multiplayer, account or backend.
-
 Modena's staged opening is preserved. Other writing remains provisional. Osaka is
 a respectful composite meal with Yugo, Natsumi and child Naru; translation is
 scripted offline text. Amsterdam's personal letter/unpacking finale and private
@@ -96,7 +90,7 @@ TEST_REPORT.md for current evidence and the two remaining manual desktop checks.
 3. Author final scene beats, dialogue, memories and photograph choices with the
    user. Preserve the fixed relationship history; do not invent the final letter.
 4. Refine pacing and Amsterdam's interactive unpacking only with confirmed
-   personal content. Audio is optional; all timing activities remain playable muted.
+   personal content. Audio is optional; all interactions remain playable muted.
 
 No new destinations, engine rewrite, private image upload, paid service or
 publication is authorized by this handoff. Test both hosts after meaningful
@@ -158,8 +152,7 @@ The land sprites do not skate over water. Water poses have transparent mattes;
 the windsurf sail is a separate translucent prop so actual water remains visible
 through it. Only a rigid body/rig pose is mirrored, never individual limbs.
 Movement is deliberately a gentle vignette, not realistic surf physics.
-Current water turns use the shared optional timing mechanic with visible flow,
-assist/skip, no damage, punishment or rapid tapping.
+
 
 ## Data and extension points
 
@@ -240,12 +233,7 @@ are stylized interpretations, not exact portraits.
 
 ### Lake Toya
 
-T starts the optional shared timing controller. Left/right judgments drive paddle
-strokes, wakes and a constrained canoe path; no ordinary walking on the lake.
-The one transparent craft keeps both occupants seated. R retries, G assists,
-Skip completes and X exits. The bee pattern quickens gently, without injury or
-loss. Journey, hidden tabs and blur pause timing. Reduced motion suppresses
-decorative oscillations. The Ashore button goes to the park.
+See the current Toya crossing in [V2 implementation](V2_IMPLEMENTATION.md).
 
 ### Ice cream and park
 

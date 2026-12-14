@@ -121,8 +121,7 @@ No background retouch or new occlusion layer was needed.
 3. Set scene and companion arrivals, interactions and obstacles in the world's
    content module. Register its stable ID/assets without changing story order.
 4. Choose the scene outfit in `src/actors/CharacterAppearance.ts`; preserve the registered
-   identity/body bounds. Attach an optional activity via
-   `src/activities/settings.ts`, using its existing shared timing controller.
+   identity/body bounds and the equipment contacts throughout the shot.
 5. Check F3 safe geometry and F4 contact points/heights at arrival and at rear,
    middle and near accessible positions. Review both protagonists and both
    mirrored sides. Check the seated/activity contact separately.
@@ -172,16 +171,11 @@ plane calibration and actor relative heights remain unchanged.
 
 ## Climbing close-up
 
-The activity camera magnifies a dedicated central wall crop by 1.9x and remains
-fixed while the complete body visibly ascends. The crop has native screen detail;
-its exact inverse downsample is part of the normal hall artwork. This render transform leaves the wall-plane 190px
-reference, canonical 208/222 logical heights, simulation contacts and saved player
-position unchanged. Score/cues/Journey render outside this transform. The body's
-154px ascent and rear-view animation advance from the same successful cue progress.
-No authored route holds are rendered at this stage. Complete frames share one
-sheet scale and a registered pelvis; never refit each pose's visible bounds to an
-adult height. Runtime applies the 208/222 relative-height factor once, independent
-of raised arms/bent knees. There is no additional sizing fix or live rope.
+The Castle camera samples the hall's central wall at 1.9x. Both views use
+registered hold coordinates. Nur's three planted contacts stay on those holds
+as her right hand reaches. The wall plane sets her body scale throughout the
+motion. Enrico uses the floor plane at his foot contact, with the rope joined
+to the harness, guide hand and brake hand of his complete belay illustration.
 
 ## Scripted contacts inside existing rooms
 

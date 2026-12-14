@@ -11,7 +11,6 @@ registration notes are preserved in the linked production JSON files.
 | [Six-frame Enrico timelapse](../art-source/characters/likeness/enrico-timelapse.png) | [Production JSON](../art-source/characters/likeness/enrico-timelapse-production.json) | public/assets/characters/enrico-timelapse.png |
 | [Natsumi and Naru sushi theft](../art-source/characters/likeness/meal-family-steal.png) | [Production JSON](../art-source/characters/likeness/meal-family-steal-production.json) | public/assets/characters/meal-family-steal.png |
 | [Enrico belaying](../art-source/characters/likeness/enrico-belay.png) | [Production JSON](../art-source/characters/likeness/enrico-belay-production.json) | public/assets/characters/enrico-belay.png |
-| [Capsized canoe and swimmers](../art-source/characters/likeness/canoe-capsize.png) | [Production JSON](../art-source/characters/likeness/canoe-capsize-production.json) | public/assets/characters/canoe-capsize.png |
 | [Nur and Enrico holding controllers](../art-source/characters/likeness/couch-gaming.png) | [Production JSON](../art-source/characters/likeness/couch-gaming-production.json) | couchGaming: two complete static seated bodies with inward-facing controls and wrapped fingers |
 | [Enrico holding closed/open book](../art-source/characters/likeness/enrico-reading-pair.png) | [Production JSON](../art-source/characters/likeness/enrico-reading-pair-production.json), [registration](../art-source/characters/likeness/reading-pair.json) | enricoReading: two registered complete poses; the book is part of each illustration |
 | [Nur and Enrico holding ice creams](../art-source/characters/likeness/icecream-holding-pixel-v2.png) | [Production JSON](../art-source/characters/likeness/icecream-holding-pixel-v2-production.json), [registration](../art-source/characters/likeness/icecream-holding.json) | icecreamHolding packs two complete figures. The cones stay in their illustrated grips throughout the pause. |
@@ -37,7 +36,7 @@ have their own registered cheek detail to match their face angles and lighting.
 The wide Castle hall and climb zoom share the sparse wall from the
 [Castle wall source recipe](../art-source/environments/castle-sparse-production.json).
 
-The freely controlled Nur climb uses a connected drawing in
+The scripted Nur reach uses a connected drawing in
 `src/actors/ContactClimber.ts`, painted as one coherent body from four actual
 contacts with fixed-length arm/leg geometry. It uses the shared scene calibration
 and existing sports palette. Knees and elbows bend in depth, one limb reaches at

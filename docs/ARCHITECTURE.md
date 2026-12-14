@@ -26,23 +26,19 @@ Journey remains freely navigable and its Test toggle is session-only.
 
 ## Gameplay and rendering
 
-`activities/GameplayController.ts` runs the five physical activities on one
-clock with shared input, pause, failure and retry. `VonderPlatformer` owns the
-local two-player level and lift. Climbing has four independent contacts, canoeing
-has alternating strokes, surfing has balance and wave position, and windsurfing
-has course and sail trim. Substeps stabilize integration. OS key repeat cannot
-produce extra jumps, grips or paddle strokes. `ActivitySession` maps real progress
-to the existing world contact planes and persists completed manual best scores.
+`PlatformSession` routes held keys and buffered jumps to `VonderPlatformer`.
+The level simulates both players, their shared lift and exit. `VonderStage`
+draws the TV using the floor-atlas cast. Its controls appear only inside the TV.
 
-`VonderStage` draws the TV level with the shared cast and gait. `ClimbStage`
-draws the wall, contacts and rope from the simulated stance. `CoastStage` and
-`JapanStage` share water effects driven by speed, paddle contacts and falls.
-The renderer takes one activity snapshot per painted frame. `ActivityInterface`
-owns the common Start, Again and Leave controls. `Interface` and `tokens` own
-responsive dialogue, Journey, replay, bottom-centered choices and fixed route
-arrows. A screen choice routes to its authored world approach. Actor identities
-stay readonly and navigation endpoints contain only x/y. `ViewportFill` extends
-the scenery into decorative space around the proportional playfield.
+`StageDirections` advances the canoe and the two optional beach rides inside
+the ordinary script timeline. `JapanStage` and `CoastStage` place complete
+illustrations on their calibrated water planes. `ClimbStage` samples the room's
+wall, projects a supported reach and draws the rope through Enrico's belay device.
+Opening Journey or suspending the game freezes these presentations.
+
+`Interface` and `tokens` own dialogue, Journey, replay, the centered action row
+and route arrows. Each choice keeps its world approach. Navigation endpoints
+contain only x/y. `ViewportFill` extends the artwork beyond the playfield.
 
 `SceneForeground` draws a depth-sorted silhouette from the original room
 painting when the cast passes behind a painted prop. The same clipping helper

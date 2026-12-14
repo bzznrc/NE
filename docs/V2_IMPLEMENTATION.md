@@ -1,4 +1,4 @@
-# V2 implementation ? 1 December 2026
+# V2 implementation
 
 The supplied [V2 YAML](../src/content/story-script-v2.yaml) is the sole story,
 scripted-event, flow and gameplay authority. Its two approved activity completion
@@ -21,26 +21,18 @@ one black-screen interlude, with no new map.
 - Simultaneous local cooperative platforming on the TV with partner boosts,
   a switch, working lift, jumps/falls and an exit requiring both players. On
   success the scene fades back to the apartment.
-- Independently controlled climbing hands/feet, actual reachable holds, support,
-  balance/grip, rope-caught falls and retry. A connected rear-body drawing meets
-  the actual four contacts; a dedicated complete Enrico pose belays through
-  registered rope-device/guide/brake pins. Success fades to the ordinary hall
-  before Enrico's authored congratulations.
-- Alternating A/L canoe momentum, distinct paddle animation, repeat penalties
-  and capsize/retry; separate surfing balance/wave position and windsurf
-  sail-trim/steering/buoy simulations. Input drives the world presentation.
-- Shared restrained activity UI, responsive controls, retry/leave, pause under
-  Journey/focus loss and completed-manual-run best records.
+- One supported reach for Nur on the Castle wall. Enrico belays below and speaks
+  after the view returns to the room.
+- Both paddles respond during the wasp conversation. The crossing ends with a
+  quick getaway. Each Tenerife marker starts a short illustrated ride.
 - Additive schema-6 route/interlude fields with valid legacy recovery and unknown
   stable IDs preserved. No new collectible, picture reward or memory ID.
 
 ## Awaiting author input
 
-WIP departure wording; the Hanoi discussion; Tenerife arrival dialogue;
-murder-mystery clues, culprit, questions and accusation; the Lake Garda photograph;
-final personal message and approval of provisional Amsterdam lines. The source's
-Verdi/stout callback discrepancy remains untouched. The murder mystery has its
-approved party scene and integration roles, not an invented playable deduction.
+V2 retains the open departure and Hanoi writing, Lake Garda photograph,
+final message and provisional Amsterdam lines. The party is the authored
+birthday conversation with Paul's entrance and stare.
 
 Party guests, unnamed Graduates and Yingruo's unnamed belayer still need supplied
 reference photos/final artwork. Friso remains the explicitly authorised placeholder.
@@ -51,10 +43,10 @@ never silently converted into dialogue. No private original photo is bundled.
 ## Verification
 
 The current commands, exact scope, evidence and build hashes are recorded at the
-top of [TEST_REPORT.md](TEST_REPORT.md) and in RELEASE_VALIDATION.json. Browser
+top of [TEST_REPORT.md](TEST_REPORT.md) and in the delivery audit linked there. Browser
 acceptance uses real pointer/keyboard input and isolated fixture saves; diagnostics
 are read-only. Source traversal covers all 28 sections across 17 settings; gameplay
-acceptance covers manual completion, failure/retry and the complete route.
+acceptance covers the cooperative exit, scripted moments, canoe inputs and the complete route.
 Screenshot/recording review is separate from numeric regression checks.
 
 New built-in imagegen artwork and exact prompts: [V2 art sources](V2_ART_SOURCES.md).

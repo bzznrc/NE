@@ -61,16 +61,6 @@ canoe shafts pass through the fists; Nur balances over her board; Enrico and the
 rig lean together. The exact portable SHA256 at this review is
 `7bb697e820addf5d947ae438e68e88b18b133e121a6de2b3c515c0a10d3002a0`.
 
-Earlier timing failures remain preserved in the sibling `developer/` and
-`developer-final/` folders. The first ran during concurrent browser/build work;
-the sequential follow-up proved that PNG inspection itself took over 700 ms and
-consumed the next cue. Only the review harness changed: it copies actual painted canvas pixels,
-opens Journey with real keyboard input, exports the copied frame while paused,
-and resumes after the world paints. It verifies Great/Miss paint before copying
-and pauses recording during inspection. No game clock or state is directly
-changed. The final sequential runs pass with the original scoring assertions.
-Every browser/context owned by these runs was closed after completion.
-
 Final transparency review caught legitimate red helmet shades inside the earlier
 broad matte range. `prepare_sheet` now removes red only from translucent fringe
 (alpha below 192) and preserves every opaque source pixel exactly. Nine direct
