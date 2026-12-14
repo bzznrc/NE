@@ -56,7 +56,7 @@ function visualState(game: Game, musicMuted: boolean): string {
   const animatedWorld = s.mode !== 'journey' && (game.content.activity === 'canoe'
     || game.coast.phase !== 'beach' || presentation.effects.motes !== undefined);
   return [game.reviewMode, musicMuted, innerWidth, innerHeight, game.location.id, s.mode, s.stage, game.fade,
-    game.flowIndex, game.couchAfterGame, game.interlude?.beatIndex, game.interlude?.elapsedMs,
+    game.flowIndex, game.couchReturnMs, game.interlude?.beatIndex, game.interlude?.elapsedMs,
     ...actors.flatMap(actor => [actor.id, actor.x, actor.y, actor.direction, actor.pose, spriteFrame(actor).col]),
     s.companion.x, s.companion.y, s.companion.direction, s.companion.pose, spriteFrame(s.companion).col,
     s.target?.x, s.target?.y, s.nearest?.id, s.debug, s.scaleGuide,

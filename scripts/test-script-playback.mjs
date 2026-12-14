@@ -132,7 +132,7 @@ test('Vonder gaming renders two complete illustrated grips with no controller ov
     },fill:()=>overlays++,createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),
     translate:(x,y)=>{point={x,y};},scale:(x,y)=>{projection={x,y};}},{get:(target,key)=>target[key]??(()=>{})});
   const stage=new SupportingStage(context,{couchGaming,[game.location.background]:{width:1672,height:941}},game);
-  assert.equal(stage.hideOrdinaryActors,true);for(const layer of stage.layers())layer.draw();
+  assert.ok(game.actors.every(actor=>stage.hideActor(actor)));for(const layer of stage.layers())layer.draw();
   const bodies=draws.filter(args=>args[0]===couchGaming);
   assert.equal(bodies.length,2);assert.deepEqual(bodies.map(args=>args.slice(1,5)),[[0,0,600,887],[600,0,590,887]]);
   assert.equal(overlays,0,'Each complete drawing includes its held controller and wrapped fingers');
@@ -142,8 +142,28 @@ test('Vonder gaming renders two complete illustrated grips with no controller ov
   play(game,'games');tick(game,4000);
   assert.equal(game.scriptPresentation.effects.television,'in-use');
   game.activityAction('exit');tick(game,800);
-  assert.equal(stage.hideOrdinaryActors,false);assert.equal(stage.layers().length,1);
+  assert.ok(game.actors.every(actor=>!stage.hideActor(actor)));assert.equal(stage.layers().length,1);
   assertFades(game,'television');assert.equal(stage.layers().length,0);
+});
+test('Vonder victory pauses on the sofa, resumes the authored walk and keeps a safe floor checkpoint',()=>{
+  const store=storage(), game=new Game(store,true);
+  visit(game,'vonder-apartment');play(game,'games');
+  game.platformer.phase='complete';tick(game,1650);
+  assert.notEqual(game.couchReturnMs,null);
+  const elapsed=game.couchReturnMs;
+  game.openJourney();tick(game,1500);game.closeJourney();
+  assert.equal(game.couchReturnMs,elapsed);
+  tick(game,2080-game.couchReturnMs);
+  assert.ok(!game.nav.walkable(game.state.player),'They pass behind the armchair on the way out');
+  game.persist();
+  const saved=JSON.parse(store.getItem('ne.v06'));
+  assert.ok(saved.currentVisit.actions.includes('activity:platformer'));
+  assert.ok(game.nav.walkable(saved.scenes['vonder-apartment'].player));
+  game.focusLost();tick(game,900);game.focusGained();tick(game,6000);
+  assert.equal(game.couchReturnMs,null);
+  assert.ok(game.actors.every(actor=>game.nav.walkable(actor)&&actor.pose==='idle'&&!actor.path.length));
+  assert.ok(game.actors.every(actor=>actor.walkDistance>150));
+  assert.ok(!game.activeInteractions.some(interaction=>interaction.id==='games'));
 });
 test('Turin uses all six timelapse frames with no extra dialogue and freezes the sequence under Journey/blur',()=>{
   const game=new Game(undefined,true);visit(game,'turin-apartment');

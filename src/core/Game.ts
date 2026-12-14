@@ -10,6 +10,7 @@ import { Interlude } from '../content/Interlude';
 import { paddleCanoe } from '../content/StageDirections';
 import { createActor, face, followPath, walkDirection, actorScale, perspective } from '../actors/Actor';
 import { CHARACTERS } from '../actors/CharacterAppearance';
+import { leaveCouch } from '../actors/CouchAppearance';
 import { PlatformSession, platformerInstructions } from '../activities/PlatformSession';
 import { CASTLE_ASCENT_MS } from '../actors/CastleAscent';
 import { createSupportingPresentation, updateSupportingPresentation, supportingSnapshot, type SupportingPresentation } from '../actors/SupportingCharacters';
@@ -60,7 +61,7 @@ export class Game {
     private readonly sectionsThisVisit = new Set<string>();
     private readonly actionsThisVisit = new Set<string>();
     private activityLine?: DialogueLine;
-    couchAfterGame = false;
+    couchReturnMs: number | null = null;
     onAnnounce: (text: string) => void = () => { };
     onScreenshot: () => void = () => { };
     hasSavedGame = false;
@@ -178,7 +179,7 @@ export class Game {
         this.platformer = null;
         this.climbElapsedMs = null;
         this.activityLine = undefined;
-        this.couchAfterGame = false;
+        this.couchReturnMs = null;
         this.afterStanding = null;
         this.scriptPresentation = this.emptyScriptPresentation();
         this.content = content;
@@ -327,7 +328,7 @@ export class Game {
     }
     get activeInteractions(): Interactable[] {
         const s = this.state;
-        if (this.platformer || this.climbElapsedMs !== null) return [];
+        if (this.platformer || this.climbElapsedMs !== null || this.couchReturnMs !== null) return [];
         return this.location.interactions.filter(h => h.action === 'activity'
             ? h.id === 'climb' && !this.activityCompleted('climb') && s.mode === 'world'
             : h.action !== 'travel' && this.story.enabled(this, h.id))
@@ -351,10 +352,6 @@ export class Game {
     endStationaryUse(): void {
         const presentation = this.scriptPresentation;
         const effects = presentation.effects;
-        if (this.couchAfterGame) {
-            this.couchAfterGame = false;
-            releaseEffect(effects, 'television');
-        }
         delete effects.icecream;
         if (effects.book !== 'in-use') return;
         delete effects.book;
@@ -458,7 +455,7 @@ export class Game {
             this.nextDialogueInput = this.clockMs + 180;
             return;
         }
-        if (this.platformer || this.climbElapsedMs !== null) return;
+        if (this.platformer || this.climbElapsedMs !== null || this.couchReturnMs !== null) return;
         if (this.state.mode === 'world' && this.story.action?.(this))
             return;
         if (this.state.mode === 'world' && this.state.nearest)
@@ -474,7 +471,7 @@ export class Game {
         this.notice(platformerInstructions);
     }
     private clearActivity(): void {
-        if (this.platformer && !this.couchAfterGame) releaseEffect(this.scriptPresentation.effects, 'television');
+        if (this.platformer && this.couchReturnMs === null) releaseEffect(this.scriptPresentation.effects, 'television');
         this.platformer = null;
         this.climbElapsedMs = null;
         this.stop();
@@ -511,7 +508,7 @@ export class Game {
                 }
                 if (!this.interlude && !this.activityLine) this.story.enter?.(this);
             } else {
-                this.couchAfterGame = this.platformer?.phase === 'complete';
+                this.couchReturnMs = this.platformer?.phase === 'complete' ? 0 : null;
                 this.clearActivity();
                 if (transfer.dialogue) {
                     face(this.state.companion, this.state.player);
@@ -550,7 +547,7 @@ export class Game {
         const s = this.state;
         if (s.mode !== 'world' || this.isTransitioning || ['seating', 'leaving'].includes(s.stage))
             return;
-        if (this.platformer || this.climbElapsedMs !== null) return;
+        if (this.platformer || this.climbElapsedMs !== null || this.couchReturnMs !== null) return;
         if (this.story.navigate?.(this, point, interactId))
             return;
         if (this.location.id === 'modena-2019' && s.player.pose === 'sit') {
@@ -605,7 +602,7 @@ export class Game {
             }
             return;
         }
-        if (this.climbElapsedMs !== null || paddleCanoe(this, key, repeat)) return;
+        if (this.climbElapsedMs !== null || this.couchReturnMs !== null || paddleCanoe(this, key, repeat)) return;
         if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
             if (this.state.mode === 'world') {
                 if (this.location.id === 'modena-2019' && this.state.player.pose === 'sit' && this.state.stage === 'together') this.standUp();
@@ -619,7 +616,7 @@ export class Game {
     }
     focusLost(timestampMs = this.clockMs): void {
         this.inputTimestamp(timestampMs);
-        if (this.focused && this.state.mode === 'world' && this.state.player.moving && !this.transfer && !this.platformer) {
+        if (this.focused && this.state.mode === 'world' && this.state.player.moving && !this.transfer && !this.platformer && this.couchReturnMs === null) {
             const latest = this.save.load();
             if (!latest || latest.sceneId === this.location.id && (latest.storyFlowIndex ?? this.flowIndex) === this.flowIndex)
                 this.persist();
@@ -665,7 +662,7 @@ export class Game {
         this.progress.scenes[this.location.id] = { completedConversation: previous?.completedConversation === true || complete,
             observations: [...s.observations], scriptSections: sectionIds,
             ...(previous?.completedActions ? { completedActions: previous.completedActions } : {}),
-            player: this.nav.walkable(s.player) ? { x: s.player.x, y: s.player.y } : undefined };
+            player: this.nav.walkable(s.player) ? { x: s.player.x, y: s.player.y } : this.couchReturnMs !== null ? previous?.player : undefined };
         if (this.save.save(this.progress, { preservePlace }))
             s.observations = new Set(this.progress.scenes[this.location.id]?.observations ?? s.observations);
     }
@@ -771,6 +768,19 @@ export class Game {
             if (this.platformer.phase === 'complete' && !this.platformer.failed) this.finishActivity('platformer');
             return;
         }
+        if (this.couchReturnMs !== null) {
+            const before = this.couchReturnMs;
+            this.couchReturnMs += dt * 1000;
+            const elapsed = this.couchReturnMs;
+            const ready = this.actors.map(actor => leaveCouch(actor, before, elapsed, dt));
+            if (ready.every(Boolean)) {
+                this.couchReturnMs = null;
+                releaseEffect(this.scriptPresentation.effects, 'television');
+                face(s.player, s.companion); face(s.companion, s.player);
+                this.refreshNearest(); this.persist();
+            }
+            return;
+        }
         if (this.climbElapsedMs !== null) {
             this.climbElapsedMs = Math.min(CASTLE_ASCENT_MS, this.climbElapsedMs + dt * 1000);
             if (this.climbElapsedMs >= CASTLE_ASCENT_MS) this.finishActivity('climb');
@@ -832,7 +842,7 @@ export class Game {
         }
         if (this.content.companion && s.stage === 'together' && this.content.activity !== 'canoe'
             && s.player.pose !== 'sit' && s.companion.pose !== 'sit'
-            && this.scriptPresentation.effects.icecream !== 'in-use' && !this.couchAfterGame) {
+            && this.scriptPresentation.effects.icecream !== 'in-use') {
             this.followCompanion(dt);
         }
         this.refreshNearest();
@@ -857,7 +867,7 @@ export class Game {
                 ...(this.scriptPresentation.sushiSteal ? { sushiSteal: { ...this.scriptPresentation.sushiSteal } } : {}) },
             platformer: this.platformer?.snapshot() ?? null, climbElapsedMs: this.climbElapsedMs,
             fade: this.fade, activityReturning: this.activityReturning,
-            couchAfterGame: this.couchAfterGame,
+            couchReturnMs: this.couchReturnMs,
             activityDialogue: this.activityLine ? { ...this.activityLine } : undefined,
             journey: { ...this.journey }, reviewMode: this.reviewMode,
             coast: { ...this.coast, position: { ...this.coast.position } },

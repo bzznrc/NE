@@ -123,7 +123,7 @@ export class SceneRenderer {
         }
       }
     } else {
-      const actors = climb !== null || this.supporting.hideOrdinaryActors ? [] : (scaleReviewActors(g) ?? g.actors);
+      const actors = climb !== null ? [] : (scaleReviewActors(g) ?? g.actors).filter(actor => !this.supporting.hideActor(actor));
       if (location.id === 'modena-2019') {
         for (const prop of location.props) drawModenaPropShadow(c, prop);
       }

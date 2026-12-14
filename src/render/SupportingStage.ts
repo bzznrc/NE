@@ -2,7 +2,7 @@ import type { Actor, Assets, Point } from '../core/types';
 import type { Game } from '../core/Game';
 import { outfitForScene } from '../actors/CharacterAppearance';
 import { actorScale } from '../actors/Actor';
-import { drawCouchCharacter } from '../actors/CouchAppearance';
+import { drawCouchCharacter, drawCouchVictory, startsStanding, VONDER_COOP_SEATS } from '../actors/CouchAppearance';
 import { drawRegisteredPose } from '../actors/supportingArt';
 import { activityContactScale } from '../content/scaleProfiles';
 import { effectOpacity } from '../systems/SceneEffects';
@@ -12,13 +12,6 @@ import { supportingCharacters, supportingActorScale, supportingFrame, supporting
   stoveOpacity, TURIN_PAN, type SupportingActor } from '../actors/SupportingCharacters';
 
 interface Layer { depth: number; draw: () => void }
-
-/** Authored sofa contacts. One floor calibration projects both complete gaming
- * illustrations, whose hands and held controllers are integral source artwork. */
-export const VONDER_COOP_SEATS = [
-  { who: 'nur', x: 850, y: 650 },
-  { who: 'enrico', x: 1070, y: 635 },
-] as const;
 
 /** Supporting actors use complete illustrated poses and the same depth planes as
  * the leads. Scene actions change pose/state; this class contains no story words. */
@@ -30,9 +23,12 @@ export class SupportingStage {
 
   get couchGaming(): boolean {
     return this.game.location.id === 'vonder-apartment' && (this.game.state.sequence === 'games'
-      || this.game.couchAfterGame || this.game.platformer !== null);
+      || this.game.platformer !== null);
   }
-  get hideOrdinaryActors(): boolean { return this.couchGaming; }
+  hideActor(actor: Actor): boolean {
+    const ms = this.game.couchReturnMs;
+    return this.couchGaming || (ms !== null && ms < startsStanding(actor.id) + 330);
+  }
 
   layers(): Layer[] {
     const state = this.game.supporting;
@@ -40,7 +36,7 @@ export class SupportingStage {
     const layers: Layer[] = [];
     const television = effectOpacity(effects, 'television');
     if (television > 0) layers.push({ depth: 575, draw: () => this.television(television) });
-    if (this.couchGaming) {
+    if (this.couchGaming || this.game.couchReturnMs !== null) {
       layers.push({ depth: 780, draw: () => this.couchPlayers() });
       layers.push({ depth: 900, draw: () => this.couchForeground() });
     }
@@ -95,8 +91,13 @@ export class SupportingStage {
   private couchPlayers(): void {
     const c = this.c, scale = activityContactScale('vonder-apartment', 'floor', 790);
     for (const seat of VONDER_COOP_SEATS) {
-      drawContactShadow(c, seat.x + 14, seat.y + 1, 38, 9, .34);
-      drawCouchCharacter(c, this.assets, seat.who, seat, scale);
+      const actor = this.game.actors.find(a => a.id === seat.who)!;
+      const ms = this.game.couchReturnMs;
+      if (!this.hideActor(actor)) continue;
+      if (ms === null || ms < startsStanding(actor.id)) drawContactShadow(c, seat.x + 14, seat.y + 1, 38, 9, .34);
+      else drawContactShadow(c, actor.x, actor.y, 31 * actorScale(actor), 5 * actorScale(actor));
+      if (ms === null) drawCouchCharacter(c, this.assets, seat.who, seat, scale);
+      else drawCouchVictory(c, this.assets, actor, seat, scale, ms);
     }
   }
 

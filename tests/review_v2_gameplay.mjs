@@ -88,24 +88,24 @@ async function capture(page,name){
  });
  await fs.writeFile(`${output}/${name}.png`,Buffer.from(saved.png,'base64'));captures.push({name,snapshot:saved.snapshot});
 }
-async function recordStart(page){
- await page.evaluate(async()=>{
+async function recordStart(page,key='__v2Capture'){
+ await page.evaluate(async key=>{
   const surface=window.__v2Surface, movie=document.createElement('canvas');
   movie.width=surface.width;movie.height=surface.height;
   const context=movie.getContext('2d'),copy=()=>context.drawImage(surface,0,0);
   const chunks=[],recorder=new MediaRecorder(movie.captureStream(30),{mimeType:'video/webm',videoBitsPerSecond:1800000});
   const started=new Promise(resolve=>{recorder.onstart=resolve;});
   // Sample the painted frame without forcing the runtime to repaint an idle canvas.
-  window.__v2Capture={recorder,timer:setInterval(copy,1000/30),ready:new Promise(resolve=>{
+  window[key]={recorder,timer:setInterval(copy,1000/30),ready:new Promise(resolve=>{
    recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
    recorder.onstop=()=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(new Blob(chunks,{type:'video/webm'}));};
   })};recorder.start();await started;copy();
- });
+ },key);
 }
-async function recordEnd(page,name){
- const bytes=Buffer.from(await page.evaluate(()=>{
-  const {recorder,timer,ready}=window.__v2Capture;clearInterval(timer);recorder.stop();return ready;
- }),'base64');
+async function recordEnd(page,name,key='__v2Capture'){
+ const bytes=Buffer.from(await page.evaluate(key=>{
+  const {recorder,timer,ready}=window[key];clearInterval(timer);recorder.stop();return ready;
+ },key),'base64');
  await fs.writeFile(`${output}/${name}.webm`,bytes);
  const review=await context.newPage();
  const strip=await review.evaluate(async base64=>{
@@ -167,11 +167,21 @@ async function finishPlatformer(page) {
  await capture(page,'platformer-complete');
  await waitActivity(page,()=>{const s=window.__NE__.snapshot();return !s.transitioning&&!s.platformer;});
  const room=await state(page);
- check('The TV fades back to both seated players on the same visit',room.scene===completed.scene&&room.storyFlowIndex===completed.storyFlowIndex&&room.couchAfterGame);
+ check('Victory returns to the same Vonder visit',room.scene===completed.scene&&room.storyFlowIndex===completed.storyFlowIndex&&room.couchReturnMs!==null);
+ await waitActivity(page,()=>window.__NE__.snapshot().couchReturnMs>=420);
+ await capture(page,'vonder-high-five');
+ await waitActivity(page,()=>window.__NE__.snapshot().couchReturnMs>=1500);
+ await capture(page,'vonder-standing-up');
+ await waitActivity(page,()=>window.__NE__.snapshot().couchReturnMs>=2200);
+ await capture(page,'vonder-leaving-sofa');
+ await waitActivity(page,()=>window.__NE__.snapshot().couchReturnMs===null);
+ const floor=await state(page);
+ check('Both walk from the sofa to their own floor positions',floor.player.x<650&&floor.companion.x<680&&floor.player.y>745&&floor.companion.y>745&&floor.walkDistance>150);
  await capture(page,'platformer-returned-room');
  await held(page,'a',150);
  const walking=await state(page);
- check('Walking clears the seated presentation',!walking.couchAfterGame&&walking.walkDistance>room.walkDistance);
+ check('Walking resumes from the end of the celebration',walking.player.x<floor.player.x&&walking.walkDistance>floor.walkDistance);
+ await recordEnd(page,'vonder-victory','__vonderVictory');
  await recordEnd(page,'platformer');
  check('The completed TV interaction is consumed',!walking.interactions.some(item=>item.id==='games'));
  await collectAssetTrace(page);
@@ -255,6 +265,7 @@ try{
   await waitActivity(page,()=>{const p=window.__NE__.snapshot().platformer.players[1];return p.x>492&&p.grounded&&p.y===385;},8000);
   await page.keyboard.up('ArrowRight');
   await waitActivity(page,()=>window.__NE__.snapshot().platformer.players[1].vx===0);
+  await recordStart(page,'__vonderVictory');
   await jumpFromLedge(page,1,'ArrowLeft','ArrowRight','ArrowUp');
   await waitActivity(page,()=>window.__NE__.snapshot().platformer.phase==='complete',8000);await page.keyboard.up('ArrowRight');
   await finishPlatformer(page);
