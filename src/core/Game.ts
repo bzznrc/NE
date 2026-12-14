@@ -1,4 +1,4 @@
-import type { GameState, Point, Mode, Interactable, StorageLike, SceneContent, SaveData, LocationDefinition, ActivityState, CoastState, ScriptPresentation, DialogueLine } from './types';
+import type { GameState, Point, Mode, Interactable, StorageLike, SceneContent, SaveData, LocationDefinition, CoastState, ScriptPresentation, DialogueLine } from './types';
 import { distance } from './types';
 import { scenes } from '../content/scenes';
 import { Navigation } from '../systems/Navigation';
@@ -7,12 +7,11 @@ import { SaveStore } from '../systems/SaveStore';
 import { journeyStops, journeyStop } from '../content/journey';
 import { storyFlow, interludes } from '../content/masterScript';
 import { Interlude } from '../content/Interlude';
-import { returnToShore } from '../content/StageDirections';
+import { paddleCanoe } from '../content/StageDirections';
 import { createActor, face, followPath, walkDirection, actorScale, perspective } from '../actors/Actor';
 import { CHARACTERS } from '../actors/CharacterAppearance';
-import { ActivitySession } from '../activities/ActivitySession';
-import { activityForScene } from '../activities/settings';
-import type { ActivityKind } from '../activities/types';
+import { PlatformSession, platformerInstructions } from '../activities/PlatformSession';
+import { CASTLE_REACH_MS } from '../actors/ContactClimber';
 import { createSupportingPresentation, updateSupportingPresentation, supportingSnapshot, type SupportingPresentation } from '../actors/SupportingCharacters';
 import { mealSnapshot } from '../actors/MealAppearance';
 
@@ -44,10 +43,10 @@ export class Game {
     };
     flowIndex = 0;
     interlude: Interlude | null = null;
-    private activitySession: ActivitySession | null = null;
+    platformer: PlatformSession | null = null;
+    climbElapsedMs: number | null = null;
     private clockMs = 0;
     private focused = true;
-    activity!: ActivityState;
     coast!: CoastState;
     scriptRevision = 0;
     scriptPresentation: ScriptPresentation = this.emptyScriptPresentation();
@@ -130,28 +129,11 @@ export class Game {
     }
     get activityReturning(): boolean { return this.transfer?.kind === 'activity-return'; }
     get line() { return this.interlude ? this.interlude.line : this.activityLine ?? this.story.currentLine?.(this); }
-    get scriptAction() { return this.story.scriptAction?.(this) ?? null; }
     get currentTimeMs(): number { return this.clockMs; }
     markScriptChanged(): void { this.scriptRevision++; }
-    pauseActivity(): void { this.timing?.setPaused(true, this.clockMs); }
-    resumeActivity(): void { this.timing?.setPaused(!this.focused || this.state.mode !== 'world', this.clockMs); }
     private emptyScriptPresentation(): ScriptPresentation {
-        return { effects: {}, scriptedPaddling: false,
-            meal: { phase: 'idle', elapsedMs: 0, durationMs: 0, speaker: '' } };
+        return { effects: {}, meal: { phase: 'idle', elapsedMs: 0, durationMs: 0, speaker: '' } };
     }
-    get timing() { return this.activitySession?.timing ?? null; }
-    get availableActivity(): ActivityKind | undefined {
-        if (this.location.id === 'vonder-apartment' && !this.scriptSectionAvailable('games')) return undefined;
-        return activityForScene[this.location.id];
-    }
-    get activityBest(): number { return this.timing ? this.progress.activityBests?.[this.timing.settings.kind] ?? 0 : 0; }
-    /** Called only for a completed unassisted run; retry/assist never mint records. */
-    recordActivityBest(kind: ActivityKind, score: number): void {
-        if (!Number.isSafeInteger(score) || score > 1_000_000 || score <= (this.progress.activityBests?.[kind] ?? 0)) return;
-        this.progress.activityBests ??= {};
-        this.progress.activityBests[kind] = score;
-    }
-    get activityContact() { const session = this.activitySession; return session ? { ...session.contact, progress: session.presentationProgress } : null; }
     private initial(): GameState {
         const l = this.location, p = this.content.protagonist;
         const player = createActor(p, l.spawn), other = p === 'nur' ? 'enrico' : 'nur';
@@ -178,9 +160,9 @@ export class Game {
         return this.sectionsThisVisit.has(id);
     }
     repeatActionCompleted(id: string): boolean { return this.actionsThisVisit.has(`repeat:${id}`); }
-    activityCompleted(kind: ActivityKind): boolean { return this.actionsThisVisit.has(`activity:${kind}`); }
+    activityCompleted(kind: 'climb' | 'platformer'): boolean { return this.actionsThisVisit.has(`activity:${kind}`); }
 
-    private loadScene(id: string, save: boolean, flowIndex: number, restoreArrival: boolean): void {
+    private loadScene(id: string, save: boolean, flowIndex: number, restoreArrival: boolean, continuing = false): void {
         if (!Object.hasOwn(scenes, id)) return;
         const content = scenes[id];
         if (!content)
@@ -193,7 +175,8 @@ export class Game {
         this.interlude = null;
         this.pending = null;
         this.followerClock = 0;
-        this.activitySession = null;
+        this.platformer = null;
+        this.climbElapsedMs = null;
         this.activityLine = undefined;
         this.couchAfterGame = false;
         this.afterStanding = null;
@@ -203,8 +186,7 @@ export class Game {
         const l = this.location;
         this.nav = new Navigation(l.walkArea, l.obstacles, l.width, l.height);
         this.state = this.initial();
-        this.coast = { phase: 'beach', surf: { ...(content.coast?.surfSpawn ?? l.spawn), direction: 'right', moving: false }, wind: { ...(content.coast?.windSpawn ?? l.companionSpawn), direction: 'left', moving: false }, elapsed: 0 };
-        this.activity = { care: 0, nextCare: 9, bees: 0, beeTriggered: false };
+        this.coast = { phase: 'beach', position: { ...l.spawn }, elapsed: 0 };
         const s = this.state, stored = this.progress.scenes[id];
         s.observations = new Set(stored?.observations ?? []);
         // Choices are usable once per visit. Saved completion only suppresses
@@ -222,7 +204,10 @@ export class Game {
             Object.assign(s.player, l.stand.nur);
             Object.assign(s.companion, l.stand.enrico);
         }
-        const p = restoreArrival ? stored?.player : undefined;
+        // A fresh lake visit begins at the left shore. Continue keeps the canoe
+        // at its landing when the current visit has already crossed.
+        const landed = continuing && (this.progress.currentVisit?.sections ?? stored?.scriptSections)?.includes('view');
+        const p = restoreArrival && (content.activity !== 'canoe' || landed) ? stored?.player : undefined;
         if (p && Number.isFinite(p.x) && Number.isFinite(p.y) && this.nav.walkable(p))
             Object.assign(s.player, p);
         if (p && content.companion && s.stage === 'together'
@@ -256,7 +241,7 @@ export class Game {
     }
     private transferScene(kind: 'travel' | 'replay', id: string, flowIndex: number): void {
         if (this.transfer) return;
-        this.timing?.setPaused(true, this.clockMs);
+        this.platformer?.setPaused(true, this.clockMs);
         this.story.synchronizeClock?.(this);
         this.persist();
         this.stop();
@@ -306,7 +291,7 @@ export class Game {
             this.closeJourney();
             return;
         }
-        this.timing?.setPaused(true, this.clockMs);
+        this.platformer?.setPaused(true, this.clockMs);
         this.journeyReturn = s.mode;
         this.story.synchronizeClock?.(this);
         const saved = s.mode === 'title' && this.hasSavedGame
@@ -320,7 +305,7 @@ export class Game {
         this.keys.clear();
         this.state.mode = this.journeyReturn;
         this.story.synchronizeClock?.(this);
-        this.timing?.setPaused(!this.focused || this.state.mode !== 'world', this.clockMs);
+        this.platformer?.setPaused(!this.focused || this.state.mode !== 'world', this.clockMs);
     }
     selectJourneyScene(id: string, flowIndex = journeyStop(id)?.flowIndex ?? 0): void {
         if (!Object.hasOwn(scenes, id)) return;
@@ -341,9 +326,10 @@ export class Game {
         else this.travel(this.journey.selectedSceneId, this.journey.selectedFlowIndex);
     }
     get activeInteractions(): Interactable[] {
-        const s = this.state, activity = this.availableActivity;
+        const s = this.state;
+        if (this.platformer || this.climbElapsedMs !== null) return [];
         return this.location.interactions.filter(h => h.action === 'activity'
-            ? activity && !this.activityCompleted(activity) && s.mode === 'world' && !this.timing
+            ? h.id === 'climb' && !this.activityCompleted('climb') && s.mode === 'world'
             : h.action !== 'travel' && this.story.enabled(this, h.id))
             .map(h => h.id === 'enrico' ? { ...h, position: { x: s.companion.x, y: s.companion.y } } : h);
     }
@@ -403,6 +389,7 @@ export class Game {
             if (this.state.revealed < length) this.state.revealed = length;
             else {
                 this.activityLine = undefined;
+                this.persist();
                 this.state.mode = 'world';
                 this.state.revealed = 0;
                 this.refreshNearest();
@@ -428,7 +415,8 @@ export class Game {
             return;
         }
         if (this.activeInteractions.some(interaction => interaction.id === id && interaction.action === 'activity')) {
-            this.startActivity();
+            this.stop();
+            this.climbElapsedMs = 0;
             return;
         }
         this.story.interact(this, id);
@@ -470,36 +458,33 @@ export class Game {
             this.nextDialogueInput = this.clockMs + 180;
             return;
         }
+        if (this.platformer || this.climbElapsedMs !== null) return;
         if (this.state.mode === 'world' && this.story.action?.(this))
             return;
         if (this.state.mode === 'world' && this.state.nearest)
             this.activate(this.state.nearest.id);
     }
-    startActivity(kind: ActivityKind | undefined = this.availableActivity): void {
-        if (!kind || this.state.mode !== 'world' || this.isTransitioning)
-            return;
-        const coastKind = this.coast.phase === 'surf' ? 'surf' : this.coast.phase === 'windsurf' ? 'windsurf' : undefined;
-        if (kind !== this.availableActivity && kind !== coastKind)
-            return;
-        if (this.activityCompleted(kind) && this.activitySession?.kind !== kind) return;
+    startPlatformer(): void {
+        if (this.location.id !== 'vonder-apartment' || !this.scriptSectionAvailable('games')
+            || this.state.mode !== 'world' || this.isTransitioning || this.activityCompleted('platformer')) return;
         this.endStationaryUse();
         this.stop();
-        if (kind === 'platformer') holdEffect(this.scriptPresentation.effects, 'television');
-        this.activitySession = new ActivitySession(kind, this.clockMs);
-        const { title, goal, controls } = this.activitySession.timing.settings;
-        this.notice(`${title}. ${goal} ${controls}`);
+        holdEffect(this.scriptPresentation.effects, 'television');
+        this.platformer = new PlatformSession(this.clockMs);
+        this.notice(platformerInstructions);
     }
-    clearActivity(): void {
-        const kind = this.activitySession?.kind;
-        if (kind === 'platformer' && !this.couchAfterGame) releaseEffect(this.scriptPresentation.effects, 'television');
-        if (kind === 'canoe') releaseEffect(this.scriptPresentation.effects, 'wasp');
-        this.activitySession = null;
+    private clearActivity(): void {
+        if (this.platformer && !this.couchAfterGame) releaseEffect(this.scriptPresentation.effects, 'television');
+        this.platformer = null;
+        this.climbElapsedMs = null;
         this.stop();
     }
-    returnAfterActivity(kind: ActivityKind): void {
+    private finishActivity(kind: 'climb' | 'platformer'): void {
         const ending = this.content.script.activity_completion;
         if (this.transfer || ending?.kind !== kind) return;
+        this.markActionCompleted(`activity:${kind}`);
         this.transfer = { kind: 'activity-return', time: -VICTORY_BEAT, loaded: false, dialogue: ending.dialogue };
+        this.persist();
     }
 
     private updateTransfer(dt: number): void {
@@ -511,18 +496,22 @@ export class Game {
             if (transfer.kind !== 'activity-return') {
                 const replay = transfer.kind === 'replay';
                 const resume = transfer.kind === 'resume';
-                this.loadScene(transfer.id, !resume, transfer.flowIndex, !replay);
+                this.loadScene(transfer.id, !resume, transfer.flowIndex, !replay, resume);
                 if (resume) {
                     // Continuing the current visit keeps its completed choices consumed.
                     const saved = this.progress.scenes[transfer.id];
                     for (const id of this.progress.currentVisit?.sections ?? saved?.scriptSections ?? []) this.sectionsThisVisit.add(id);
                     for (const id of this.progress.currentVisit?.actions ?? saved?.completedActions ?? []) this.actionsThisVisit.add(id);
                     if (transfer.interludeIndex !== undefined) this.startInterlude(transfer.interludeIndex);
-                    else this.persist();
+                    else {
+                        if (this.progress.currentVisit?.pendingReturnLine)
+                            this.showReturnLine(this.content.script.activity_completion?.dialogue);
+                        this.persist();
+                    }
                 }
-                if (!this.interlude) this.story.enter?.(this);
+                if (!this.interlude && !this.activityLine) this.story.enter?.(this);
             } else {
-                this.couchAfterGame = this.activitySession?.kind === 'platformer';
+                this.couchAfterGame = this.platformer?.phase === 'complete';
                 this.clearActivity();
                 if (transfer.dialogue) {
                     face(this.state.companion, this.state.player);
@@ -537,50 +526,31 @@ export class Game {
             this.story.synchronizeClock?.(this);
             return;
         }
-        if (!transfer.dialogue) return;
-        this.activityLine = transfer.dialogue;
+        this.showReturnLine(transfer.dialogue);
+    }
+    private showReturnLine(line?: DialogueLine): void {
+        if (!line) return;
+        this.activityLine = line;
         this.state.mode = 'dialogue';
         this.state.revealed = 0;
+        face(this.state.companion, this.state.player);
+        face(this.state.player, this.state.companion);
         this.markScriptChanged();
-        this.notice(`${this.activityLine.speaker}: ${this.activityLine.text}`);
+        this.notice(`${line.speaker}: ${line.text}`);
     }
-    activityAction(action: 'start' | 'retry' | 'assist' | 'skip' | 'exit'): void {
-        if (this.state.mode !== 'world' || this.isTransitioning)
-            return;
-        if (action === 'start') {
-            if (this.timing?.phase === 'practice') {
-                this.timing.start(this.clockMs);
-            } else if (!this.timing) this.startActivity();
-            return;
+    activityAction(action: 'start' | 'retry' | 'exit'): void {
+        if (!this.platformer || this.state.mode !== 'world' || this.isTransitioning) return;
+        if (action === 'start') this.platformer.start(this.clockMs);
+        else if (action === 'retry') this.startPlatformer();
+        else {
+            this.transfer = { kind: 'activity-return', time: 0, loaded: false };
         }
-        const session = this.activitySession;
-        if (!session)
-            return;
-        if (action === 'retry') {
-            this.startActivity(session.kind);
-            return;
-        }
-        if (action === 'assist') {
-            session.timing.assist(this.clockMs);
-            return;
-        }
-        if (action === 'skip') {
-            session.timing.skip(this.clockMs);
-            session.update(this, 0);
-            return;
-        }
-        this.clearActivity();
-        if (this.coast.phase !== 'beach')
-            returnToShore(this);
-        else
-            this.notice('Back to the scene.');
-        this.refreshNearest();
     }
     navigate(point: Point, interactId?: string): void {
         const s = this.state;
         if (s.mode !== 'world' || this.isTransitioning || ['seating', 'leaving'].includes(s.stage))
             return;
-        if (this.timing) return;
+        if (this.platformer || this.climbElapsedMs !== null) return;
         if (this.story.navigate?.(this, point, interactId))
             return;
         if (this.location.id === 'modena-2019' && s.player.pose === 'sit') {
@@ -593,10 +563,6 @@ export class Game {
         if (this.content.activity === 'seated-meal') {
             if (h)
                 this.activate(h.id);
-            return;
-        }
-        if (this.content.activity === 'canoe' && h?.action === 'travel') {
-            this.activate(h.id);
             return;
         }
         if (h && distance(s.player, h.position) < h.radius) {
@@ -630,16 +596,16 @@ export class Game {
         if (key === 'f3') this.state.debug = !this.state.debug;
         if (key === 'f4' && this.state.mode === 'world') this.state.scaleGuide = !this.state.scaleGuide;
 
-        if (this.state.mode === 'world' && this.timing) {
+        if (this.state.mode === 'world' && this.platformer) {
             if (key === 'r') this.activityAction('retry');
             else if (key === 'x') this.activityAction('exit');
             else {
-                this.timing.setPaused(!this.focused, timestampMs);
-                this.timing.pressKey(key, timestampMs, repeat);
+                this.platformer.setPaused(!this.focused, timestampMs);
+                this.platformer.pressKey(key, timestampMs, repeat);
             }
             return;
         }
-        if (key === 't' && this.state.mode === 'world') this.startActivity();
+        if (this.climbElapsedMs !== null || paddleCanoe(this, key, repeat)) return;
         if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
             if (this.state.mode === 'world') {
                 if (this.location.id === 'modena-2019' && this.state.player.pose === 'sit' && this.state.stage === 'together') this.standUp();
@@ -647,13 +613,13 @@ export class Game {
             }
         } else if (key === 'e' || key === ' ' || key === 'enter') this.action();
     }
-    keyUp(key: string): void { key = key.toLowerCase(); this.keys.delete(key); this.timing?.releaseKey(key); }
+    keyUp(key: string): void { key = key.toLowerCase(); this.keys.delete(key); this.platformer?.releaseKey(key); }
     inputTimestamp(timestampMs: number): void {
         if (Number.isFinite(timestampMs)) this.clockMs = Math.max(this.clockMs, timestampMs);
     }
     focusLost(timestampMs = this.clockMs): void {
         this.inputTimestamp(timestampMs);
-        if (this.focused && this.state.mode === 'world' && this.state.player.moving && !this.transfer && !this.timing) {
+        if (this.focused && this.state.mode === 'world' && this.state.player.moving && !this.transfer && !this.platformer) {
             const latest = this.save.load();
             if (!latest || latest.sceneId === this.location.id && (latest.storyFlowIndex ?? this.flowIndex) === this.flowIndex)
                 this.persist();
@@ -661,10 +627,10 @@ export class Game {
         this.focused = false;
         this.keys.clear();
         this.state.player.moving = false;
-        this.timing?.setPaused(true, this.clockMs);
+        this.platformer?.setPaused(true, this.clockMs);
         this.story.synchronizeClock?.(this);
     }
-    focusGained(timestampMs = this.clockMs): void { this.focused = true; this.clockMs = Math.max(this.clockMs, timestampMs); this.timing?.setPaused(this.state.mode !== 'world', this.clockMs); this.story.synchronizeClock?.(this); }
+    focusGained(timestampMs = this.clockMs): void { this.focused = true; this.clockMs = Math.max(this.clockMs, timestampMs); this.platformer?.setPaused(this.state.mode !== 'world', this.clockMs); this.story.synchronizeClock?.(this); }
     refreshNearest(): void {
         let nearest: Interactable | null = null;
         let nearestDistance = Infinity;
@@ -687,7 +653,9 @@ export class Game {
         if (!preservePlace) {
             this.progress.sceneId = this.location.id;
             this.progress.storyFlowIndex = this.flowIndex;
-            this.progress.currentVisit = { sections: [...this.sectionsThisVisit], actions: [...this.actionsThisVisit] };
+            const pendingLine = this.activityLine || this.transfer?.kind === 'activity-return' && this.transfer.dialogue;
+            this.progress.currentVisit = { sections: [...this.sectionsThisVisit], actions: [...this.actionsThisVisit],
+                ...(pendingLine ? { pendingReturnLine: true } : {}) };
         }
         const previous = this.progress.scenes[this.location.id];
         const sectionIds = previous?.scriptSections;
@@ -707,7 +675,6 @@ export class Game {
         this.progress.scenes[this.location.id] = scene;
         this.markScriptChanged();
     }
-    completeActivity(kind: ActivityKind): void { this.markActionCompleted(`activity:${kind}`); }
     completeScriptSection(id: string, repeatedEntry = false): void {
         this.sectionsThisVisit.add(id);
         if (repeatedEntry) this.markActionCompleted(`repeat:${id}`);
@@ -792,7 +759,7 @@ export class Game {
     }
     tick(delta: number, timestampMs?: number): void {
         this.clockMs = timestampMs === undefined ? this.clockMs + Math.max(0, delta) : Math.max(this.clockMs, timestampMs);
-        this.timing?.setPaused(!this.focused || this.state.mode !== 'world' || this.isTransitioning, this.clockMs);
+        this.platformer?.setPaused(!this.focused || this.state.mode !== 'world' || this.isTransitioning, this.clockMs);
         if (!this.focused) return;
         const dt = Math.min(.05, Math.max(0, delta / 1000));
         if (this.transfer) {
@@ -820,9 +787,14 @@ export class Game {
                 s.revealed = Math.min(Array.from(l.text).length, s.revealed + dt * 100);
             return;
         }
-        if (this.activitySession) {
-            this.activitySession.update(this, Math.min(.25, Math.max(0, delta / 1000)));
-            this.refreshNearest();
+        if (this.platformer) {
+            this.platformer.update(this.clockMs);
+            if (this.platformer.phase === 'complete' && !this.platformer.failed) this.finishActivity('platformer');
+            return;
+        }
+        if (this.climbElapsedMs !== null) {
+            this.climbElapsedMs = Math.min(CASTLE_REACH_MS, this.climbElapsedMs + dt * 1000);
+            if (this.climbElapsedMs >= CASTLE_REACH_MS) this.finishActivity('climb');
             return;
         }
         if (activityHandled) {
@@ -895,20 +867,22 @@ export class Game {
             script: this.story.snapshot?.(this), scriptRevision: this.scriptRevision,
             supporting: supportingSnapshot(this.supporting),
             mealPresentation: this.content.activity === 'seated-meal' ? mealSnapshot(this.scriptPresentation) : undefined,
-            scriptPresentation: { ...this.scriptPresentation, meal: { ...this.scriptPresentation.meal },
+            scriptPresentation: { ...this.scriptPresentation,
+                ...(this.scriptPresentation.canoe ? { canoe: { ...this.scriptPresentation.canoe, strokes: { ...this.scriptPresentation.canoe.strokes } } } : {}),
+                meal: { ...this.scriptPresentation.meal },
                 effects: { ...this.scriptPresentation.effects },
                 reading: this.scriptPresentation.effects.book === 'in-use',
                 icecream: this.scriptPresentation.effects.icecream === 'in-use',
                 phone: this.scriptPresentation.effects.phone === 'in-use',
                 ...(this.scriptPresentation.timelapse ? { timelapse: { ...this.scriptPresentation.timelapse } } : {}),
                 ...(this.scriptPresentation.sushiSteal ? { sushiSteal: { ...this.scriptPresentation.sushiSteal } } : {}) },
-            timing: this.timing?.snapshot() ?? null, activityBest: this.activityBest, activityContact: this.activityContact,
+            platformer: this.platformer?.snapshot() ?? null, climbElapsedMs: this.climbElapsedMs,
             fade: this.fade, activityReturning: this.activityReturning,
             couchAfterGame: this.couchAfterGame,
             activityDialogue: this.activityLine ? { ...this.activityLine } : undefined,
             journey: { ...this.journey }, reviewMode: this.reviewMode,
-            coast: { ...this.coast, surf: { ...this.coast.surf }, wind: { ...this.coast.wind } },
-            activity: { ...this.activity }, scene: this.location.id, mode: s.mode, stage: s.stage,
+            coast: { ...this.coast, position: { ...this.coast.position } },
+            scene: this.location.id, mode: s.mode, stage: s.stage,
             sequence: s.sequence, line: s.lineIndex, revealed: Math.floor(s.revealed),
             player: { id: s.player.id, x: s.player.x, y: s.player.y, direction: s.player.direction,
                 pose: s.player.pose, scale, height: scale * (s.player.id === 'nur' ? 208 : 222) },

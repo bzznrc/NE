@@ -1,6 +1,6 @@
 import { CHARACTER_ART, spriteFrame } from '../actors/Actor';
 import { drawCharacter, type Outfit } from '../actors/CharacterAppearance';
-import type { GameplaySnapshot } from '../activities/GameplayController';
+import type { PlatformSessionSnapshot } from '../activities/PlatformSession';
 import { VonderPlatformer, vonderCharacterScale, vonderControls, type PlatformerSnapshot,
   type PlatformPlayer, type PlatformSurface } from '../activities/VonderPlatformer';
 import type { Assets, Rect } from '../core/types';
@@ -132,9 +132,9 @@ function avatar(c: CanvasRenderingContext2D, assets: Assets, outfit: Outfit, p: 
   }
 }
 
-function objective(state: GameplaySnapshot, s: PlatformerSnapshot): string {
+function objective(state: PlatformSessionSnapshot, s: PlatformerSnapshot): string {
   if (state.failed) return s.checkpoint ? 'Back to the ledge together' : 'Back to the start together';
-  if (state.phase === 'complete') return state.assisted ? 'Game ended' : 'Both at the exit';
+  if (state.phase === 'complete') return 'Both at the exit';
   const waiting = s.players.findIndex(p => p.atExit);
   if (waiting >= 0) return `Waiting for ${vonderControls[1 - waiting].name} at the exit`;
   if (s.checkpoint) return 'Jump the gap and meet at the exit';
@@ -160,16 +160,16 @@ function board(c: CanvasRenderingContext2D, assets: Assets, outfit: Outfit, s: P
   for (const p of stacked) avatar(c, assets, outfit, p);
 }
 
-/** Project the same static opening layout into the painted TV bezel. */
-export function createVonderTelevision(assets: Assets, outfit: Outfit): HTMLCanvasElement {
+/** Fit the opening or the actual final view into the painted TV bezel. */
+export function createVonderTelevision(assets: Assets, outfit: Outfit, finished?: PlatformSessionSnapshot): HTMLCanvasElement {
   const screen = VONDER_SCREEN;
-  const s = new VonderPlatformer().snapshot();
+  const s = finished ?? new VonderPlatformer().snapshot();
   const level = document.createElement('canvas');
   level.width = screen.w; level.height = Math.round(screen.w * s.height / s.width);
   const game = level.getContext('2d')!;
   game.scale(level.width / s.width, level.height / s.height);
   game.imageSmoothingEnabled = false;
-  board(game, assets, outfit, s, 0);
+  board(game, assets, outfit, s, finished?.elapsedMs ?? 0);
 
   const preview = document.createElement('canvas');
   preview.width = screen.w; preview.height = screen.h;
@@ -194,7 +194,8 @@ export function createVonderTelevision(assets: Assets, outfit: Outfit): HTMLCanv
 
 /** The television level uses the same cast and gait as the room. */
 export function drawVonderStage(c: CanvasRenderingContext2D, assets: Assets, outfit: Outfit,
-  state: GameplaySnapshot, s: PlatformerSnapshot): void {
+  state: PlatformSessionSnapshot): void {
+  const s = state;
   c.save();
   c.fillStyle = theme.overlay; c.fillRect(0, 0, 1672, 941);
   uiSurface(c, { x: television.x - chromeGap, y: television.y - chromeGap,

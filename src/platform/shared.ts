@@ -48,15 +48,14 @@ export function showError(error: unknown): void {
 /** Only values that can change the image. Idle world/menu clocks do not paint.
  * Both hosts use this same test; live strokes, dialogue and travel stay smooth. */
 function visualState(game: Game, musicMuted: boolean): string {
-  const s = game.state, menu = game.journey, timing = game.timing;
+  const s = game.state, menu = game.journey, platformer = game.platformer;
   const actors = scaleReviewActors(game) ?? game.actors;
-  const contacts = game.activityContact;
   const support = game.supporting, presentation = game.scriptPresentation;
   const activeScriptMotion = presentation.meal.phase !== 'idle'
       && presentation.meal.elapsedMs < presentation.meal.durationMs
     || supportingAnimationActive(support);
   const animatedWorld = s.mode !== 'journey' && (game.content.activity === 'canoe'
-    || game.coast.phase !== 'beach' || game.activity.care > 0 || presentation.effects.motes !== undefined);
+    || game.coast.phase !== 'beach' || presentation.effects.motes !== undefined);
   return [game.reviewMode, musicMuted, innerWidth, innerHeight, game.location.id, s.mode, s.stage, game.fade,
     game.flowIndex, game.couchAfterGame, game.interlude?.beatIndex, game.interlude?.elapsedMs,
     ...actors.flatMap(actor => [actor.id, actor.x, actor.y, actor.direction, actor.pose, spriteFrame(actor).col]),
@@ -74,13 +73,8 @@ function visualState(game: Game, musicMuted: boolean): string {
     presentation.meal.elapsedMs,
     game.progress.visited.length,
     menu.selectedSceneId, menu.scrollY, menu.revealSelection,
-    timing?.settings.kind, timing?.phase, timing?.elapsedMs, timing?.progress, timing?.flow,
-    timing?.lastJudgment, timing?.lastKey, timing?.assisted, timing?.paused,
-    timing?.score, timing?.climbSelection, game.activityBest,
-    contacts?.x, contacts?.y, contacts?.progress,
-    game.coast.phase, game.coast.surf.x, game.coast.surf.y, game.coast.surf.direction,
-    game.coast.wind.x, game.coast.wind.y, game.coast.wind.direction,
-    game.activity.care > 0, game.activity.bees > 0,
+    platformer?.phase, platformer?.elapsedMs, platformer?.paused, platformer?.failed, game.climbElapsedMs,
+    game.coast.phase, game.coast.position.x, game.coast.position.y,
     animatedWorld ? s.elapsed : 0,
   ].join('|');
 }

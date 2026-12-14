@@ -1,6 +1,5 @@
 /** Physical file choices only; generated after exact RGBA verification. */
 export const RUNTIME_IMAGE_FORMATS: Readonly<Record<string, string>> = {
-  "assets/characters/canoe-capsize.png": "assets/characters/canoe-capsize.webp",
   "assets/characters/couch-gaming.png": "assets/characters/couch-gaming.webp",
   "assets/characters/enrico-active.png": "assets/characters/enrico-active.webp",
   "assets/characters/enrico-belay.png": "assets/characters/enrico-belay.webp",

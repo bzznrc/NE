@@ -24,12 +24,13 @@ export const VONDER_COOP_SEATS = [
  * the leads. Scene actions change pose/state; this class contains no story words. */
 export class SupportingStage {
   private televisionPreview?: HTMLCanvasElement;
+  private finishedScreen?: HTMLCanvasElement;
 
   constructor(private c: CanvasRenderingContext2D, private assets: Assets, private game: Game) {}
 
   get couchGaming(): boolean {
     return this.game.location.id === 'vonder-apartment' && (this.game.state.sequence === 'games'
-      || this.game.couchAfterGame || this.game.timing?.settings.kind === 'platformer');
+      || this.game.couchAfterGame || this.game.platformer !== null);
   }
   get hideOrdinaryActors(): boolean { return this.couchGaming; }
 
@@ -102,14 +103,19 @@ export class SupportingStage {
   private television(opacity: number): void {
     if (typeof document === 'undefined') return;
     const c = this.c, screen = VONDER_SCREEN;
-    this.televisionPreview ??= createVonderTelevision(this.assets, outfitForScene(this.game.location.id));
+    const outfit = outfitForScene(this.game.location.id);
+    this.televisionPreview ??= createVonderTelevision(this.assets, outfit);
+    if (!this.game.activityCompleted('platformer')) this.finishedScreen = undefined;
+    else if (!this.finishedScreen && this.game.platformer?.phase === 'complete') {
+      this.finishedScreen = createVonderTelevision(this.assets, outfit, this.game.platformer.snapshot());
+    }
     // The existing TV's lit screen stays inside its painted bezel.
     c.save(); c.globalAlpha *= opacity;
     c.beginPath(); c.moveTo(screen.x, screen.y);
     c.lineTo(screen.x + screen.w, screen.y + screen.rightTop);
     c.lineTo(screen.x + screen.w - 1, screen.y + screen.h);
     c.lineTo(screen.x, screen.y + screen.leftBottom); c.closePath(); c.clip();
-    c.drawImage(this.televisionPreview, screen.x, screen.y);
+    c.drawImage(this.finishedScreen ?? this.televisionPreview, screen.x, screen.y);
     c.restore();
   }
 

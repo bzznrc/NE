@@ -1,16 +1,16 @@
 import type { Game } from '../core/Game';
-import type { Actor, DialogueLine, DirectionRecord, MealPhase, Point, RuntimeScript, ScriptAction, ScriptDirectionBeat, ScriptSection, StoryScript } from '../core/types';
+import type { Actor, DialogueLine, DirectionRecord, MealPhase, Point, RuntimeScript, ScriptDirectionBeat, ScriptSection, StoryScript } from '../core/types';
 import { face, followPath } from '../actors/Actor';
 import { cueSupporting, setSupportingSpeaker, supportingCharacters, supportingCueStatus } from '../actors/SupportingCharacters';
-import { routePoint } from '../activities/settings';
 import { READING_BENCH } from '../actors/ReadingAppearance';
-import { startWaterRide } from './StageDirections';
+import { advanceCrossing, advanceRide, startCrossing, startWaterRide } from './StageDirections';
 import { holdEffect, releaseEffect } from '../systems/SceneEffects';
 
 type PendingDirection =
     | { kind: 'pause'; remainingMs: number }
     | { kind: 'timelapse'; elapsedMs: number }
     | { kind: 'reading'; elapsedMs: number }
+    | { kind: 'canoe-away' | 'water-ride' }
     | { kind: 'seating' }
     | { kind: 'motion'; actor: Actor['id']; resumeSameBeat?: boolean; reading?: boolean; benchCall?: boolean; companionWalk?: boolean; watch?: Point; cueAfter?: string; cueActor?: string };
 
@@ -21,19 +21,7 @@ interface Playback {
     pending: PendingDirection | null;
     directions: DirectionRecord[];
     lastClockMs: number;
-    nextActivity: 'platformer' | 'canoe' | 'surf' | 'windsurf' | null;
-    canoeProgress: number;
-    canoeBurstMs: number;
-}
-
-function activityForDirection(action?: string): Playback['nextActivity'] {
-    switch (action) {
-        case 'canoe-minigame': return 'canoe';
-        case 'tv-coop': return 'platformer';
-        case 'surf': return 'surf';
-        case 'windsurf': return 'windsurf';
-        default: return null;
-    }
+    startPlatformer: boolean;
 }
 
 /** One ordered source timeline per active scene. The source document owns all
@@ -48,7 +36,7 @@ export class ScriptedStory implements StoryScript {
         let state = this.sessions.get(game);
         if (!state) {
             state = { section: null, entering: false, beatIndex: 0, pending: null, directions: [],
-                lastClockMs: game.currentTimeMs, nextActivity: null, canoeProgress: 0, canoeBurstMs: 0 };
+                lastClockMs: game.currentTimeMs, startPlatformer: false };
             this.sessions.set(game, state);
         }
         return state;
@@ -85,10 +73,8 @@ export class ScriptedStory implements StoryScript {
         if (section.trigger === 'entry') return this.completed(game, section)
             && section.interactions.length > 0 && !game.repeatActionCompleted(section.id);
         if (section.interactions.length === 0) return false;
-        for (const beat of section.beats) {
-            const activity = beat.type === 'direction' ? activityForDirection(beat.action) : null;
-            if (activity) return !game.activityCompleted(activity);
-        }
+        if (section.beats.some(beat => beat.type === 'direction' && beat.action === 'tv-coop'))
+            return !game.activityCompleted('platformer');
         return !this.completed(game, section);
     }
 
@@ -123,17 +109,13 @@ export class ScriptedStory implements StoryScript {
     private play(game: Game, section: ScriptSection, entering: boolean): void {
         if (game.state.mode !== 'world' || this.state(game).section) return;
         const state = this.state(game);
-        // A source-directed canoe vignette owns its craft. An unfinished
-        // optional timing run must not keep a hidden contact to resume later.
-        if (game.content.activity === 'canoe' && game.timing) game.clearActivity();
         game.endStationaryUse();
         game.stop();
-        game.pauseActivity();
         state.section = section;
         state.entering = entering;
         state.beatIndex = 0;
         state.pending = null;
-        state.nextActivity = null;
+        state.startPlatformer = false;
         state.lastClockMs = game.currentTimeMs;
         game.state.sequence = section.id;
         game.state.lineIndex = 0;
@@ -151,10 +133,6 @@ export class ScriptedStory implements StoryScript {
         const state = this.state(game);
         const beat = state.section?.beats[state.beatIndex];
         return beat?.type === 'dialogue' && !state.pending ? beat : undefined;
-    }
-
-    scriptAction(game: Game): ScriptAction | null {
-        return null;
     }
 
     advance(game: Game): void {
@@ -236,13 +214,11 @@ export class ScriptedStory implements StoryScript {
 
     private direction(game: Game, beat: ScriptDirectionBeat): { status: DirectionRecord['status']; detail?: string; pending?: PendingDirection } {
         const state = this.state(game);
-        const activity = activityForDirection(beat.action);
-        if (activity) {
-            state.nextActivity = activity;
-            return { status: 'enacted' };
-        }
         const milliseconds = Math.max(100, Math.min(3000, Number(beat.action_options?.duration_ms ?? 600)));
         switch (beat.action) {
+            case 'tv-coop':
+                state.startPlatformer = true;
+                return { status: 'enacted' };
             case 'scenery':
                 if (game.location.id === 'vonder-apartment' && state.section?.id === 'games') {
                     holdEffect(game.scriptPresentation.effects, 'television');
@@ -285,8 +261,6 @@ export class ScriptedStory implements StoryScript {
             case 'care':
                 // Natsumi puts down the handset to attend to Naru.
                 releaseEffect(game.scriptPresentation.effects, 'phone');
-                game.activity.care = 6;
-                game.activity.nextCare = game.state.elapsed + 24;
                 this.meal(game, 'care', 'natsumi', 1500);
                 return { status: 'enacted', pending: { kind: 'pause', remainingMs: 450 } };
             case 'meal':
@@ -310,14 +284,18 @@ export class ScriptedStory implements StoryScript {
                     : result;
             }
             case 'canoe':
-                game.scriptPresentation.scriptedPaddling = true;
-                state.canoeProgress = 0;
+                startCrossing(game);
                 return { status: 'enacted' };
             case 'wasp':
                 holdEffect(game.scriptPresentation.effects, 'wasp');
-                game.activity.bees = 8;
-                game.activity.beeTriggered = true;
+                if (game.scriptPresentation.canoe) game.scriptPresentation.canoe.frantic = true;
                 return { status: 'enacted' };
+            case 'canoe-away':
+                return { status: 'enacted', pending: { kind: 'canoe-away' } };
+            case 'surf':
+            case 'windsurf':
+                startWaterRide(game, beat.action);
+                return { status: 'enacted', pending: { kind: 'water-ride' } };
             case 'timelapse':
                 holdEffect(game.scriptPresentation.effects, 'seasons');
                 game.scriptPresentation.timelapse = { frame: 0, elapsedMs: 0, durationMs: 6600, active: true };
@@ -356,7 +334,6 @@ export class ScriptedStory implements StoryScript {
         state.section = null;
         state.entering = false;
         state.pending = null;
-        game.scriptPresentation.scriptedPaddling = false;
         this.meal(game, 'idle', '', 0);
         cueSupporting(game.supporting, 'section-end');
         game.state.player.moving = false;
@@ -366,11 +343,7 @@ export class ScriptedStory implements StoryScript {
             game.state.stage = 'together';
         }
         game.persist();
-        game.resumeActivity();
-        const nextActivity = state.nextActivity;
-        state.nextActivity = null;
-        if (nextActivity === 'surf' || nextActivity === 'windsurf') startWaterRide(game, nextActivity);
-        else if (nextActivity) game.startActivity(nextActivity);
+        if (state.startPlatformer) game.startPlatformer();
         else if (wasEntry) this.enter(game);
         game.markScriptChanged();
         game.refreshNearest();
@@ -402,8 +375,6 @@ export class ScriptedStory implements StoryScript {
         const deltaMs = Math.max(0, game.currentTimeMs - state.lastClockMs);
         state.lastClockMs = game.currentTimeMs;
         const effects = game.scriptPresentation.effects;
-        game.activity.care = Math.max(0, game.activity.care - dt);
-        if (effects.wasp !== 'in-use') game.activity.bees = (effects.wasp ?? 0) / 1000;
         const meal = game.scriptPresentation.meal;
         if (meal.phase !== 'idle') meal.elapsedMs = Math.min(meal.durationMs, meal.elapsedMs + deltaMs);
         const steal = game.scriptPresentation.sushiSteal;
@@ -411,15 +382,14 @@ export class ScriptedStory implements StoryScript {
         if (game.content.activity === 'seated-meal') {
             for (const actor of game.actors) { actor.pose = 'sit'; actor.moving = false; }
         }
-        if (game.scriptPresentation.scriptedPaddling && !game.timing) {
-            const bursting = state.canoeBurstMs > 0;
-            state.canoeProgress = Math.min(bursting ? .35 : .12, state.canoeProgress + dt * (bursting ? .09 : .012));
-            Object.assign(game.state.player, game.nav.nearest(routePoint('canoe', state.canoeProgress)));
-            game.state.player.pose = 'sit';
-            game.state.player.moving = true;
-            state.canoeBurstMs = Math.max(0, state.canoeBurstMs - deltaMs);
-        }
-        if (state.pending?.kind === 'timelapse') {
+        const crossingFinished = advanceCrossing(game, dt, state.pending?.kind === 'canoe-away');
+        if (state.pending?.kind === 'canoe-away' && crossingFinished) {
+            delete game.scriptPresentation.canoe;
+            releaseEffect(effects, 'wasp');
+            state.pending = null; state.beatIndex++; this.seek(game);
+        } else if (state.pending?.kind === 'water-ride' && advanceRide(game, dt)) {
+            state.pending = null; state.beatIndex++; this.seek(game);
+        } else if (state.pending?.kind === 'timelapse') {
             state.pending.elapsedMs += deltaMs;
             const lapse = game.scriptPresentation.timelapse!;
             lapse.elapsedMs = state.pending.elapsedMs;
@@ -475,10 +445,6 @@ export class ScriptedStory implements StoryScript {
             game.state.mode = 'dialogue';
             this.seek(game);
         }
-        if (game.content.activity === 'coast' && game.coast.phase !== 'beach') {
-            game.coast.elapsed += dt;
-            return true;
-        }
         return Boolean(game.content.fixedSeating) || game.content.activity === 'seated-meal' || game.content.activity === 'canoe';
     }
 
@@ -497,6 +463,6 @@ export class ScriptedStory implements StoryScript {
                 text: this.currentLine(game)!.text, ...(this.currentLine(game)!.delivery ? { delivery: this.currentLine(game)!.delivery } : {}) } : null,
             completedSectionIds: [...game.completedScriptSections],
             sections, interactions: sections.flatMap(section => section.interactions.map(item => ({ ...item, sectionId: section.id, optional: section.optional }))),
-            directionLedger: state.directions.map(item => ({ ...item })), pendingAction: this.scriptAction(game) };
+            directionLedger: state.directions.map(item => ({ ...item })) };
     }
 }

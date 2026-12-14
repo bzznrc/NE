@@ -1,14 +1,20 @@
 import type { Point } from '../core/types';
 
-export interface Joint3 extends Point { z: number }
-export interface ClimbContact extends Point { z?: number; grip?: number; loose?: number }
-export const CLIMB_ANATOMY = {
+interface Joint3 extends Point { z: number }
+
+/** World-space bolt centres in the existing Castle painting, from floor to ceiling. */
+export const CASTLE_HOLDS: readonly Point[] = [
+  [788, 737], [859, 724], [811, 683], [850, 696],
+  [793, 655], [874, 642], [805, 601], [855, 614],
+  [786, 573], [874, 560], [808, 519], [852, 532],
+  [779, 491], [873, 478], [800, 437], [859, 452],
+].map(([x, y]) => ({ x, y }));
+
+export const CASTLE_REACH_MS = 3200;
+const anatomy = {
   upperArm: 40, forearm: 39, thigh: 49, shin: 47,
   shoulderHalf: 20, hipHalf: 13, spine: 54, pelvisDepth: 21,
 } as const;
-export const CLIMB_PLANE = { x: 586, y: 410, width: 476, height: 356 } as const;
-export const climbWallPoint = (p: Point): Point => ({ x: CLIMB_PLANE.x + p.x * CLIMB_PLANE.width,
-  y: CLIMB_PLANE.y + p.y * CLIMB_PLANE.height });
 
 export interface ClimbingBody {
   pelvis: Joint3;
@@ -22,8 +28,7 @@ export interface ClimbingBody {
   contacts: [Joint3, Joint3, Joint3, Joint3];
   handAngles: [number, number];
   footAngles: [number, number];
-  grips: [number, number, number, number];
-  looseness: [number, number, number, number];
+  rightGrip: number;
   scale: number;
 }
 const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(high, n));
@@ -47,33 +52,41 @@ function joint(root: Joint3, end: Joint3, upper: number, lower: number, preferen
   const projection = dot(preference, axis);
   const bend = { x: preference.x - axis.x * projection, y: preference.y - axis.y * projection,
     z: preference.z - axis.z * projection };
-  if (bend.z < 0) {
-    // At a deep fold the sideways preference can otherwise turn a joint
-    // back into the wall. Project the camera-facing direction in that case.
-    bend.x = -axis.x * axis.z;
-    bend.y = -axis.y * axis.z;
-    bend.z = 1 - axis.z ** 2;
-  }
-  // A preferred bend can become parallel to the chain at an extreme pose.
-  // Keep a deterministic pole instead of collapsing or flipping the joint.
-  if (length(bend) < .04) {
-    const pole = Math.abs(axis.z) < .85 ? { x: 0, y: 0, z: 1 } : { x: 0, y: 1, z: 0 };
-    const projection = dot(pole, axis);
-    bend.x += (pole.x - axis.x * projection) * .04;
-    bend.y += (pole.y - axis.y * projection) * .04;
-    bend.z += (pole.z - axis.z * projection) * .04;
-  }
   const magnitude = Math.max(.000001, length(bend));
   return { x: root.x + axis.x * along + bend.x / magnitude * across,
     y: root.y + axis.y * along + bend.y / magnitude * across,
     z: root.z + axis.z * along + bend.z / magnitude * across };
 }
 
-export function climbingBody(pelvis: Point, points: [ClimbContact, ClimbContact, ClimbContact, ClimbContact], scale: number): ClimbingBody {
-  const k = scale, a = CLIMB_ANATOMY;
-  const contacts = points.map(p => ({ x: p.x, y: p.y, z: p.z ?? 0 })) as ClimbingBody['contacts'];
-  const grips = points.map(p => clamp(p.grip ?? 1, 0, 1)) as ClimbingBody['grips'];
-  const looseness = points.map(p => clamp(p.loose ?? 0,0,1)) as ClimbingBody['looseness'];
+function ease(elapsedMs: number, startMs: number, endMs: number): number {
+  const u = clamp((elapsedMs - startMs) / (endMs - startMs), 0, 1);
+  return u * u * (3 - 2 * u);
+}
+
+/** One rehearsed reach: load the left foot, lift and close the right hand,
+ * then bring the hips under it. All three other contacts stay on the wall. */
+export function castleReachPose(elapsedMs: number, scale: number): ClimbingBody {
+  const k = scale, a = anatomy;
+  const prepare = ease(elapsedMs, 380, 1030);
+  const reach = ease(elapsedMs, 870, 1870);
+  const shift = ease(elapsedMs, 1270, 2370);
+  const settle = ease(elapsedMs, 2370, 2850);
+  const arc = Math.sin(Math.PI * reach);
+  const start = CASTLE_HOLDS[11], finish = CASTLE_HOLDS[13];
+  const rightGrip = 1 - ease(elapsedMs, 820, 1070) + ease(elapsedMs, 1710, 1960);
+  const hand = {
+    x: start.x + (finish.x - start.x) * reach + 9 * k * arc,
+    y: start.y + (finish.y - start.y) * reach - 3,
+    z: 8 * k * arc,
+  };
+  const contact = (index: number, inset: number) => ({
+    x: CASTLE_HOLDS[index].x, y: CASTLE_HOLDS[index].y - inset, z: 0,
+  });
+  const contacts: ClimbingBody['contacts'] = [contact(12, 3), hand, contact(4, 6), contact(5, 6)];
+  const pelvis = {
+    x: 821 + (-5 * prepare + 12 * shift) * k,
+    y: 596 + (4 * prepare - 18 * shift + 2 * settle) * k,
+  };
   const p = { ...pelvis, z: a.pelvisDepth * k };
   const lean = clamp(((contacts[0].x + contacts[1].x) / 2 - p.x) * .19, -7 * k, 7 * k);
   const chest = { x: p.x + lean, y: p.y - Math.sqrt((a.spine * k) ** 2 - lean ** 2), z: p.z - 4 * k };
@@ -83,103 +96,17 @@ export function climbingBody(pelvis: Point, points: [ClimbContact, ClimbContact,
     { x: chest.x + shoulderX, y: chest.y + roll, z: chest.z }];
   const hips: ClimbingBody['hips'] = [{ x: p.x - a.hipHalf * k, y: p.y + 3 * k, z: p.z },
     { x: p.x + a.hipHalf * k, y: p.y + 3 * k, z: p.z }];
-  const handAngles = contacts.slice(0, 2).map((hand, i) => clamp((hand.x - shoulders[i].x) * .008, -.42, .42) * (1-looseness[i])
-    + (i ? -.08 : .08) * looseness[i]) as [number, number];
-  const footAngles = contacts.slice(2).map((foot, i) => clamp((foot.x - hips[i].x) * .006, -.3, .3)
-    + (i ? .12 : -.12) * (1 - grips[i + 2])) as [number, number];
-  const wrists = contacts.slice(0, 2).map((hand, i) => rotated(hand, 0, 7 - 15 * looseness[i], handAngles[i], k)) as ClimbingBody['wrists'];
+  const handAngles = contacts.slice(0, 2).map((hand, i) =>
+    clamp((hand.x - shoulders[i].x) * .008, -.42, .42)) as [number, number];
+  const footAngles = contacts.slice(2).map((foot, i) =>
+    clamp((foot.x - hips[i].x) * .006, -.3, .3)) as [number, number];
+  const wrists = contacts.slice(0, 2).map((hand, i) => rotated(hand, 0, 7, handAngles[i], k)) as ClimbingBody['wrists'];
   const ankles = contacts.slice(2).map((foot, i) => rotated(foot, 0, -8, footAngles[i], k)) as ClimbingBody['ankles'];
-  return { pelvis: p, chest, shoulders, hips, contacts, wrists, ankles, handAngles, footAngles, grips, looseness, scale,
+  return { pelvis: p, chest, shoulders, hips, contacts, wrists, ankles, handAngles, footAngles, rightGrip, scale,
     elbows: shoulders.map((root, i) => joint(root, wrists[i], a.upperArm * k, a.forearm * k,
       { x: i ? .3 : -.3, y: .45, z: 1 })) as ClimbingBody['elbows'],
     knees: hips.map((root, i) => joint(root, ankles[i], a.thigh * k, a.shin * k,
       { x: i ? .21 : -.21, y: -.04, z: 1 })) as ClimbingBody['knees'] };
-}
-
-/** A candidate and the three planted limbs must all fit the same fixed body. */
-export function climbingReachable(body: ClimbingBody, margin = .985): boolean {
-  const a = CLIMB_ANATOMY, k = body.scale;
-  return body.shoulders.every((p, i) => {
-    const distance = length(vector(p, body.wrists[i]));
-    return distance <= (a.upperArm + a.forearm) * k * margin && distance >= (a.upperArm - a.forearm) * k + .001;
-  }) && body.hips.every((p, i) => {
-    const distance = length(vector(p, body.ankles[i]));
-    return distance <= (a.thigh + a.shin) * k * margin && distance >= (a.thigh - a.shin) * k + .001;
-  });
-}
-
-/** Small load shifts keep planted contacts within the same fixed bone lengths.
- * This moves the complete pelvis/spine together; it never stretches a limb. */
-export function fitClimbingPelvis(preferred: Point, contacts: Parameters<typeof climbingBody>[1], scale: number): Point {
-  const pelvis = { ...preferred }, a = CLIMB_ANATOMY;
-  for (let pass = 0; pass < 16; pass++) {
-    const body = climbingBody(pelvis, contacts, scale);
-    let adjusted = false;
-    for (let i = 0; i < 4; i++) {
-      const start = i < 2 ? body.shoulders[i] : body.hips[i - 2];
-      const end = i < 2 ? body.wrists[i] : body.ankles[i - 2];
-      const maximum = (i < 2 ? a.upperArm + a.forearm : a.thigh + a.shin) * scale * .985;
-      const dx = end.x - start.x, dy = end.y - start.y, dz = end.z - start.z;
-      const planar = Math.max(.001, Math.hypot(dx, dy)), allowed = Math.sqrt(Math.max(1, maximum ** 2 - dz ** 2));
-      if (planar > allowed) {
-        const fraction = (planar - allowed) / planar;
-        pelvis.x += dx * fraction; pelvis.y += dy * fraction; adjusted = true;
-      }
-    }
-    if (!adjusted) break;
-  }
-  return pelvis;
-}
-
-/** Natural unweighted endpoints. They follow the torso when another limb moves,
- * rather than leaving a released fist or shoe pinned to empty wall space. */
-export function relaxedClimbingContact(body: ClimbingBody, limb: number): Joint3 {
-  const k = body.scale, side = limb % 2 ? 1 : -1;
-  const root = limb < 2 ? body.shoulders[limb] : body.hips[limb - 2];
-  return { x: root.x + side * (limb < 2 ? 16 : 12) * k,
-    y: root.y + (limb < 2 ? 49 : 73) * k, z: (limb < 2 ? 15 : 10) * k };
-}
-
-export interface ClimbingPoseState {
-  body: Point;
-  limbs: readonly (Point & { depth?: number; grip?: number; loose?:number; hold: number | null })[];
-  falling: boolean;
-  fall: number;
-}
-
-/** Slack goes first, then both people feel the same rope catch and recoil. */
-export function topRopeCatch(progress: number): { drop: number; sway: number; brace: number; tension: number } {
-  const descent = clamp(progress / .43, 0, 1);
-  const settling = clamp((progress - .43) / .57, 0, 1);
-  const spring = Math.sin(settling * Math.PI * 2) * (1 - settling) ** 2;
-  return {
-    drop: 35 * descent ** 2 + 7 * spring,
-    sway: 3 * descent + 5 * spring,
-    brace: descent ** 3 * (1 - .5 * settling),
-    tension: .24 + .76 * descent ** 3,
-  };
-}
-
-/** One renderer contract for support, free reaches and the caught-fall gesture.
- * The controller still owns every contact and its clock. */
-export function climbingRenderBody(state: ClimbingPoseState, scale: number): ClimbingBody {
-  const center = climbWallPoint(state.body);
-  const contacts = state.limbs.map(limb => ({ ...climbWallPoint(limb), z: (limb.depth ?? 0) * scale,
-    grip: limb.grip ?? (limb.hold === null ? 0 : 1),loose:limb.loose??0 })) as Parameters<typeof climbingBody>[1];
-  if (!state.falling) return climbingBody({ x: center.x, y: center.y + 7 }, contacts, scale);
-  const t = clamp(state.fall, 0, 1), { drop, sway } = topRopeCatch(t);
-  const pelvis = { x: center.x + sway, y: center.y + 7 + drop };
-  const initial = climbingBody(pelvis, contacts.map(p => ({ ...p, y: p.y + drop })) as Parameters<typeof climbingBody>[1], scale);
-  const free = contacts.map((contact, limb) => {
-    const release = clamp(t / (limb < 2 ? .72 : .56), 0, 1);
-    const blend = release * release * (3 - 2 * release);
-    const target = relaxedClimbingContact(initial, limb);
-    return { x: contact.x + (target.x - contact.x) * blend,
-      y: contact.y + drop + (target.y - contact.y - drop) * blend,
-      z: (contact.z??0) + (target.z - (contact.z??0)) * blend, grip: (contact.grip??1) * (1 - blend), loose:(contact.loose??0)+(1-(contact.loose??0))*blend };
-  }) as Parameters<typeof climbingBody>[1];
-  const fitted = fitClimbingPelvis(pelvis, free, scale);
-  return climbingBody(fitted, free, scale);
 }
 
 const mix = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
@@ -220,7 +147,7 @@ function limbSurface(root: Point, hinge: Point, end: Point, widths: number[], k:
   });
 }
 
-export function climbingLimbSurfaces(body: ClimbingBody): Point[][][] {
+function climbingLimbSurfaces(body: ClimbingBody): Point[][][] {
   return [0,1,2,3].map(limb => limb < 2
     ? limbSurface(body.shoulders[limb],body.elbows[limb],body.wrists[limb],[7.6,8,5.7,6.7,3.8],body.scale)
     : limbSurface(body.hips[limb-2],body.knees[limb-2],body.ankles[limb-2],[10.5,11,7.7,8.5,4.3],body.scale));
@@ -302,11 +229,10 @@ export function paintContactClimber(c: CanvasRenderingContext2D, b: ClimbingBody
     const hand = b.contacts[side], angle = b.handAngles[side];
     const mirror = side ? -1 : 1;
     const hp = (x: number, y: number) => rotated(hand, x * mirror, y, angle, k);
-    const grip = b.grips[side];
+    const grip = side ? b.rightGrip : 1;
     const closed = [[-3,12],[-5,7],[-5,1],[-4,-2],[-2,-3],[-1,-2],[0,-3],[2,-2],[3,-3],[5,-1],[5,3],[7,5],[6,8],[3,9],[3,12]];
-    const loose=b.looseness[side];
     const open = [[-3,-8],[-5,-2],[-5,7],[-4,13],[-2,14],[-1,12],[0,15],[2,14],[3,12],[4,7],[6,4],[7,0],[5,-1],[3,2],[3,-8]]
-      .map(([x,y])=>[x,(7-y)*(1-loose)+y*loose]);
+      .map(([x,y])=>[x,7-y]);
     polygon(open.map(([x,y],i)=>hp(x+(closed[i][0]-x)*grip,y+(closed[i][1]-y)*grip)),skin);
     if(grip>.5){
       plane([hp(-5,2),hp(-3,4),hp(-3,9),hp(-1,12),hp(-3,12),hp(-5,7)], '#cf976a');
@@ -316,7 +242,7 @@ export function paintContactClimber(c: CanvasRenderingContext2D, b: ClimbingBody
       crease([hp(-3,-1.7),hp(1,-1.7)], '#f6c89a', 1.2);
       crease([hp(-2,9),hp(2,9)], '#d8a172', .8);
     }else{
-      const op=(x:number,y:number)=>hp(x,(7-y)*(1-loose)+y*loose);
+      const op=(x:number,y:number)=>hp(x,7-y);
       plane([op(-5,-1),op(-2,0),op(-2,8),op(-4,11),op(-5,7)],'#cf976a');
       crease([op(-2,2),op(2,3),op(3,5)],'#c08b62',.9);
       for(const x of [-2,0,2])crease([op(x,8),op(x,12)],'#c08b62',.8);

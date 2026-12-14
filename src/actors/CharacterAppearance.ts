@@ -67,16 +67,10 @@ export const CANOE_POSE = {
  paddle: { width: 28, height: 154, gripInset: 5, waterline: 12 },
 } as const;
 
-/** One complete authored capsize composition. At this common waterline both
- * people float outside the overturned hull; no seated-body rotation is used. */
-export const CANOE_CAPSIZE_POSE = { asset: 'canoeCapsize', width: 500, pivotX: 250,
-  pivotY: 500 * 375 / 2172, sourceWidth: 2172, sourceHeight: 724 } as const;
-
 export const appearanceAssets: Record<string, string> = {};
 appearanceAssets.nurFacepalm = 'assets/ui/nur-facepalm.png';
 appearanceAssets.couchGaming = 'assets/characters/couch-gaming.png';
 appearanceAssets.icecreamHolding = 'assets/characters/icecream-holding.png';
-appearanceAssets.canoeCapsize = 'assets/characters/canoe-capsize.png';
 appearanceAssets.enricoReading = 'assets/characters/enrico-reading.png';
 for (const who of ['nur', 'enrico'] as const) {
   for (const outfit of ['city', 'active'] as const) {

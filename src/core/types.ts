@@ -105,7 +105,6 @@ export interface DirectionRecord {
     status: 'enacted' | 'preserved-gap';
     detail?: string;
 }
-export interface ScriptAction { kind: string; label: string }
 export interface ScriptPresentation {
     effects: SceneEffects;
     reactionPortrait?: 'nurFacepalm';
@@ -113,7 +112,7 @@ export interface ScriptPresentation {
     readingElapsedMs?: number;
     sushiSteal?: { elapsedMs: number; durationMs: number };
     timelapse?: { frame: number; elapsedMs: number; durationMs: number; active: boolean };
-    scriptedPaddling: boolean;
+    canoe?: import('../content/StageDirections').CanoeCrossing;
     meal: { phase: MealPhase; elapsedMs: number; durationMs: number; speaker: string };
 }
 export interface DialogueSequence {
@@ -198,11 +197,11 @@ export interface SaveData {
     memories: string[];
     scenes: Record<string, SceneProgress>;
     /** Optional additive schema6 field; old saves keep all existing progress. */
-    activityBests?: Partial<Record<import('../activities/types').ActivityKind, number>>;
+    activityBests?: Partial<Record<'platformer' | 'climb' | 'canoe' | 'surf' | 'windsurf', number>>;
     /** V2 route position distinguishes two visits to the same Vonder setting. */
     storyFlowIndex?: number;
     /** Choices used on this particular visit, separate from the lifetime history. */
-    currentVisit?: { sections: string[]; actions: string[] };
+    currentVisit?: { sections: string[]; actions: string[]; pendingReturnLine?: true };
     completedInterludes?: string[];
 }
 export interface StoryScript {
@@ -211,7 +210,6 @@ export interface StoryScript {
     currentLine?(g: import('./Game').Game): DialogueLine | undefined;
     begin?(g: import('./Game').Game, id: string): void;
     advance?(g: import('./Game').Game): void;
-    scriptAction?(g: import('./Game').Game): ScriptAction | null;
     snapshot?(g: import('./Game').Game): unknown;
     synchronizeClock?(g: import('./Game').Game): void;
     update?(g: import('./Game').Game, dt: number): boolean;
@@ -229,8 +227,6 @@ export interface SceneContent {
         waterArea: Point[];
         surfSpawn: Point;
         windSpawn: Point;
-        shoreReturn: Point;
-        companionReturn: Point;
     };
     location: LocationDefinition;
     protagonist: 'nur' | 'enrico';
@@ -246,12 +242,6 @@ export interface SceneContent {
     previewNote?: string;
 }
 export type SceneDefinition = Omit<SceneContent, 'story' | 'dialogues' | 'script' | 'introduction' | 'objective' | 'phase'>;
-export interface ActivityState {
-    care: number;
-    nextCare: number;
-    bees: number;
-    beeTriggered: boolean;
-}
 export interface GameState {
     mode: Mode;
     stage: Stage;
@@ -271,14 +261,9 @@ export type Assets = Record<string, HTMLImageElement>;
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 export const inRect = (p: Point, r: Rect) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
-export interface BoardRider extends Point {
-    direction: Direction;
-    moving: boolean;
-}
 export interface CoastState {
     phase: 'beach' | 'surf' | 'windsurf';
-    surf: BoardRider;
-    wind: BoardRider;
+    position: Point;
     elapsed: number;
 }
 

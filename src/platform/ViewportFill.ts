@@ -37,9 +37,9 @@ export class ViewportFill {
     }
     this.backdrop.style.setProperty('--viewport-fill-fade', fade);
     const mode = game.state.mode;
-    const climb = mode === 'world' && game.timing?.settings.kind === 'climb';
+    const climb = game.climbElapsedMs !== null;
     const artKey = [innerWidth, innerHeight, game.location.background, Boolean(game.interlude), climb].join('|');
-    const shadeKey = [artKey, mode, game.timing?.kind, game.activityReturning, game.line?.text].join('|');
+    const shadeKey = [artKey, mode, Boolean(game.platformer), game.activityReturning, game.line?.text].join('|');
     if (artKey === this.artKey && shadeKey === this.shadeKey) return;
 
     const root = this.backdrop.getBoundingClientRect();
@@ -55,7 +55,7 @@ export class ViewportFill {
         const start = top + scrim.y * scale;
         return `linear-gradient(${scrimColor(scrim.top)} ${start}px, ${scrimColor(scrim.bottom)} ${start + scrim.height * scale}px)`;
       });
-      if (mode === 'world' && game.timing?.kind === 'platformer') shades.push(solid(interfaceTokens.overlay));
+      if (mode === 'world' && game.platformer) shades.push(solid(interfaceTokens.overlay));
       const shading = mode === 'journey' ? solid(interfaceTokens.overlay) : shades.join(',');
       this.backdrop.style.setProperty('--viewport-fill-shading', shading || solid('transparent'));
     }

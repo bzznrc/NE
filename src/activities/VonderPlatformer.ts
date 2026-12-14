@@ -72,19 +72,11 @@ export class VonderPlatformer {
   private readonly jumps = vonderControls.map(() => ({ queuedUntil: -Infinity, supportedUntil: -Infinity }));
   private liftY: number = lift.y;
   private switchActive = false;
-  private switchAwarded = false;
   private checkpoint = false;
 
   private surfaces(): readonly PlatformSurface[] {
     return [ground, ledge, { ...lift, y: this.liftY }, landing];
   }
-
-  get progress(): number {
-    const least = Math.min(this.players[0].x, this.players[1].x);
-    return Math.max(0, Math.min(1, (least - 190) / (exit.x - 190)));
-  }
-
-  get liftActive(): boolean { return this.switchActive; }
 
   clearJumps(): void {
     for (const jump of this.jumps) { jump.queuedUntil = -Infinity; jump.supportedUntil = -Infinity; }
@@ -109,7 +101,7 @@ export class VonderPlatformer {
     this.clearJumps();
   }
 
-  step(dt: number, now: number, axes: readonly [number, number]): 'switch' | 'fall' | 'finish' | undefined {
+  step(dt: number, now: number, axes: readonly [number, number]): 'fall' | 'finish' | undefined {
     const oldLift = this.liftY;
     if (this.switchActive) {
       const aboard = this.players.some(p => p.grounded && p.y === oldLift && overlap(p, lift));
@@ -169,16 +161,15 @@ export class VonderPlatformer {
       p.atExit = p.x >= exit.x && p.y === exit.y && p.grounded;
     }
 
-    const switched = !this.switchActive && this.players.some(p =>
-      p.grounded && p.y === switchPosition.y && Math.abs(p.x - switchPosition.x) < 34);
-    if (switched) this.switchActive = true;
+    if (this.players.some(p => p.grounded && p.y === switchPosition.y && Math.abs(p.x - switchPosition.x) < 34)) {
+      this.switchActive = true;
+    }
     if (this.switchActive && this.players.every(p => p.grounded && p.y <= ledge.y)) this.checkpoint = true;
     for (const index of order) this.tryJump(index, now);
     if (this.players.some(p => p.y > 650)) return 'fall';
-    if (this.players.every(p => p.atExit)) return 'finish';
-    if (switched && !this.switchAwarded) {
-      this.switchAwarded = true;
-      return 'switch';
+    if (this.players.every(p => p.atExit)) {
+      for (const p of this.players) p.vx = 0;
+      return 'finish';
     }
   }
 

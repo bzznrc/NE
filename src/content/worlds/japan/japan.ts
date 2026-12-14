@@ -22,12 +22,12 @@ const lake=baseLocation('toya-lake','japan','Toya','Out on the lake','Hokkaido /
 lake.walkArea=[{x:450,y:810},{x:428,y:717},{x:502,y:621},{x:664,y:568},{x:1100,y:568},{x:1325,y:631},{x:1350,y:760},{x:1190,y:818},{x:600,y:835}];
 lake.spawn={x:657,y:775};lake.companionSpawn={x:792,y:775};
 lake.interactions=[
- {...observe('view','Paddle together',945,666),marker:{x:945,y:640},markerKind:'activity'}
+ {...observe('view','Paddle together · A / L',945,666),marker:{x:945,y:640},markerKind:'activity'}
 ];
 export const toyaLake=study(lake);
 toyaLake.activity='canoe';
 toyaLake.observations={view:true,bees:true,paddled:true};
-toyaLake.memories=[{id:'toya-water-memory',title:'Perfectly calm. Almost.',subtitle:'Lake Toya / August 2026',caption:'Canoeing, that view, and the occasional bee-induced burst of speed. The gentle paddle activity is optional; this memory never depends on timing skill.',asset:'toyaLake',placeholder:true}];
+toyaLake.memories=[{id:'toya-water-memory',title:'Perfectly calm. Almost.',subtitle:'Lake Toya / August 2026',caption:'Canoeing, that view, and the occasional bee-induced burst of speed.',asset:'toyaLake',placeholder:true}];
 
 const farm=baseLocation('toya-farm','japan','Toya','Ice cream & a summer festival','Hokkaido / August 2026','toyaFarm');
 farm.walkArea=[{x:553,y:899},{x:528,y:830},{x:475,y:770},{x:717,y:723},{x:904,y:671},{x:1071,y:677},{x:1126,y:732},{x:1276,y:799},{x:1394,y:899}];

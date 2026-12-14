@@ -5,6 +5,7 @@ import { drawCharacter, outfitForScene, type Protagonist } from '../actors/Chara
 import { calibrationHeight } from '../systems/SceneScale';
 import { JapanStage } from './JapanStage';
 import { CoastStage } from './CoastStage';
+import { ClimbStage } from './ClimbStage';
 import { ActivityStage } from './ActivityStage';
 import { SupportingStage } from './SupportingStage';
 import { drawReadingCharacter, drawReadingMotes } from '../actors/ReadingAppearance';
@@ -24,6 +25,7 @@ import { ATLAS_FOOT_PIVOT_Y, ATLAS_SEAT_PIVOT_Y, soleContacts } from '../actors/
 export class SceneRenderer {
   private readonly japan: JapanStage;
   private readonly coast: CoastStage;
+  private readonly climb: ClimbStage;
   private readonly activity: ActivityStage;
   private readonly supporting: SupportingStage;
   private readonly ui: Interface;
@@ -36,6 +38,7 @@ export class SceneRenderer {
     music?: Pick<MusicControls, 'muted'>) {
     this.japan = new JapanStage(ctx, assets, game);
     this.coast = new CoastStage(ctx, assets, game);
+    this.climb = new ClimbStage(ctx, assets);
     this.activity = new ActivityStage(ctx, assets, game);
     this.supporting = new SupportingStage(ctx, assets, game);
     this.ui = new Interface(ctx, assets, game, music);
@@ -51,7 +54,8 @@ export class SceneRenderer {
 
   private updateDissolve(): void {
     const g = this.game;
-    const view = g.interlude ? 'call' : g.timing?.kind;
+    const view = g.interlude ? 'call' : g.platformer ? 'platformer'
+      : g.climbElapsedMs !== null ? 'climb' : g.coast.phase;
     if (g.state !== this.lastScene || g.isTransitioning || g.state.mode === 'journey' || g.atOpening) {
       this.dissolveStart = undefined;
     } else if (view !== this.lastView) {
@@ -108,16 +112,26 @@ export class SceneRenderer {
       return;
     }
     c.save();
-    const activityState = g.timing?.snapshot();
-    if (this.activity.activeClimbing) this.activity.applyCamera();
-    if (!this.activity.background()) c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
+    const climb = g.climbElapsedMs;
+    if (climb !== null) {
+      this.climb.applyCamera();
+      this.climb.background();
+    } else c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
     onBackground?.(() => this.ui.scrims());
-    this.activity.scenery();
+    if (location.id === 'castle-top-rope' && climb === null) this.climb.scenery();
     const staged = g.content.activity === 'seated-meal' || g.content.activity === 'canoe' || this.coast.active;
     if (staged) {
-      this.japan.render(activityState);
-      this.coast.render(activityState);
-    } else if (!this.activity.activeClimbing) {
+      this.japan.render();
+      this.coast.render();
+      if (this.coast.active) {
+        const rider = g.coast.phase === 'surf' ? 'nur' : 'enrico';
+        const observer = g.actors.find(actor => actor.id !== rider);
+        if (observer) {
+          this.shadow(observer);
+          this.actor(observer);
+        }
+      }
+    } else if (climb === null) {
       const actors = this.supporting.hideOrdinaryActors ? [] : (scaleReviewActors(g) ?? g.actors);
       if (location.id === 'modena-2019') {
         for (const prop of location.props) drawModenaPropShadow(c, prop);
@@ -138,17 +152,18 @@ export class SceneRenderer {
       layers.sort((a, b) => a.depth - b.depth).forEach(layer => layer.draw());
       if (location.id === 'windsor-long-walk') drawReadingMotes(c, g);
     }
-    this.activity.world(activityState);
+    if (climb !== null) this.climb.world(climb);
+    this.activity.world();
     this.lighting();
     c.restore();
     this.ui.markers();
     this.ui.hud();
-    this.activity.hud(activityState);
+    this.activity.hud();
     if (state.mode === 'dialogue') this.ui.dialogue();
     if (state.mode === 'journey') this.ui.journey();
-    if (state.debug && !this.activity.activeClimbing) this.debug();
-    if (state.scaleGuide && state.mode === 'world' && !this.coast.active && !this.activity.activeClimbing) this.scaleStudy();
-    if (!this.activity.activeClimbing) this.supporting.debug();
+    if (state.debug && climb === null) this.debug();
+    if (state.scaleGuide && state.mode === 'world' && !this.coast.active && climb === null) this.scaleStudy();
+    if (climb === null) this.supporting.debug();
     this.transition();
   }
 

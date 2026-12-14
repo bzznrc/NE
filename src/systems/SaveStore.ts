@@ -47,7 +47,10 @@ export function decodeSave(value: unknown): SaveData | null {
     && value.storyFlowIndex >= 0 && value.storyFlowIndex < 1000) result.storyFlowIndex = value.storyFlowIndex;
   if (isRecord(value.currentVisit)) {
     const sections = stringList(value.currentVisit.sections), actions = stringList(value.currentVisit.actions);
-    if (sections && actions) result.currentVisit = { sections, actions };
+    if (sections && actions) {
+      result.currentVisit = { sections, actions };
+      if (value.currentVisit.pendingReturnLine === true) result.currentVisit.pendingReturnLine = true;
+    }
   }
   const completedInterludes = stringList(value.completedInterludes);
   if (completedInterludes) result.completedInterludes = completedInterludes;

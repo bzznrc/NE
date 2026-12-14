@@ -602,15 +602,11 @@ acts:
             text: Taaac brava!
         gameplay:
           status: approved
-          kind: four-limb-top-rope-climbing
+          kind: scripted-top-rope-reach
           player: Nur
           belayer: Enrico
-          summary: Move Nur’s hands and feet independently between the coloured holds. Blank wall contacts
-            slip. Two limbs off the holds cause a short fall caught by Enrico.
-          controls: Choose intuitive limb selection and placement controls; exact mapping is an implementation
-            decision, not an authored requirement.
-          staging: Keep Yingruo/Flora/Namrata moments intact. Use consistent separate sprites; final likeness 
-            artwork awaits reference photos.
+          staging: Nur shifts her weight on planted feet and reaches for the next hold. Enrico belays below.
+            Return to the hall for his line. Yingruo, Flora and Namrata keep their separate conversations.
   - id: act-3
     title: ACT III — THE WORLD OUTSIDE
     scenes:
@@ -728,9 +724,8 @@ acts:
                 speaker: Enrico
                 text: STO REMANDO!
               - type: direction
-                text: They frantically try to paddle away. Their actual alternating input determines the 
-                  canoe’s speed, wobble and any capsize.
-                action: canoe-minigame
+                text: They paddle frantically away from the wasp and glide across the last stretch of lake.
+                action: canoe-away
             id: view
             interactions:
               - view
@@ -738,14 +733,13 @@ acts:
             review_status: approved
             gameplay:
               status: approved
-              kind: local-two-player-alternating-canoe
+              kind: shared-canoe-crossing
               player_1: 'Enrico: A'
               player_2: 'Nur: L'
-              rules: Alternate A → L → A → L as fast as possible. Two consecutive presses by the same player 
-                cause a visible wobble/momentum penalty; three consecutive presses by the same player flip the
-                canoe.
-              presentation: Each press animates the corresponding paddle. Speed/momentum respond to timing; 
-                capsizing drops both into the water with an immediate retry.
+              rules: Each press moves its own paddle and carries both people to the right. Either key works
+                alone, including during dialogue.
+              presentation: The wasp quickens their strokes. After their last exchange the canoe glides
+                to the far side, even if the player simply watches.
         runtime_id: toya-lake
       - number: 14
         id: toya-lake-hill-farm
@@ -810,15 +804,14 @@ acts:
             memory_ids: []
             beats:
               - type: direction
-                text: The Nur surf marker starts a short wave-riding activity. Her surfing model stays 
-                  consistent with her usual character identity.
+                text: Nur catches a small wave, leans into the glide and rides it along the beach.
                 action: surf
             review_status: approved
             gameplay:
               status: approved
-              kind: surfing
+              kind: scripted-surf
               player: Nur
-              goal: Catch a wave and manage balance/position. Leaning too far causes a fall and an easy retry.
+              presentation: The board follows the breaking wave before the view returns to the beach.
           - id: windsurf
             title: Optional — Enrico windsurfing
             optional: true
@@ -827,16 +820,14 @@ acts:
             memory_ids: []
             beats:
               - type: direction
-                text: The Enrico windsurf marker starts a separate sail-and-steering activity. His equipment, 
-                  face and body remain coherent with his main model.
+                text: Enrico catches the breeze with his sail and leans against the boom as his board glides.
                 action: windsurf
             review_status: approved
             gameplay:
               status: approved
-              kind: windsurfing
+              kind: scripted-windsurf
               player: Enrico
-              goal: Adjust sail angle and steer to catch the wind and reach a buoy. Incorrect trim slows down 
-                or leads to a fall and retry.
+              presentation: His hands stay on the boom as the sail fills. The view returns to the beach.
         runtime_id: tenerife-coast
   - id: act-4
     title: ACT IV — ANOTHER BEGINNING

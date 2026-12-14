@@ -1,7 +1,6 @@
 import type {Assets} from '../core/types';
 import type {Game} from '../core/Game';
-import type {GameplaySnapshot} from '../activities/GameplayController';
-import {CANOE_POSE,CANOE_CAPSIZE_POSE} from '../actors/CharacterAppearance';
+import {CANOE_POSE} from '../actors/CharacterAppearance';
 import {activityContactScale} from '../content/scaleProfiles';
 import {scaleReviewActors} from '../platform/scaleReview';
 import {drawMealCharacters,drawMealPhone,mealTableClearances} from '../actors/MealAppearance';
@@ -29,9 +28,9 @@ const sushiForeground: readonly CutoutOutline[] = [
  * The room painting supplies its own foreground around the separate cast and craft. */
 export class JapanStage {
  constructor(private c:CanvasRenderingContext2D,private assets:Assets,private g:Game){}
- render(state = this.g.timing?.snapshot()):void {
+ render():void {
   if(this.g.content.activity==='seated-meal')this.meal();
-  if(this.g.content.activity==='canoe')this.canoe(state);
+  if(this.g.content.activity==='canoe')this.canoe();
  }
  private meal():void {
   const c=this.c,g=this.g;
@@ -44,46 +43,38 @@ export class JapanStage {
   drawMealPhone(c,g.scriptPresentation);
   c.restore();
  }
- private canoe(timing:GameplaySnapshot|undefined):void {
+ private canoe():void {
   const c=this.c,g=this.g,p=scaleReviewActors(g)?.[0]??g.state.player;
   const k=activityContactScale(g.location.id,'boat',p.y);
-  const canoe=timing?.canoe;
-  const flow=canoe?.speed??0;
-  c.save();c.translate(p.x,p.y);c.scale(p.direction==='left'?-k:k,k);
+  const canoe=g.scriptPresentation.canoe;
+  const flow=canoe ? Math.min(1, .14+(canoe.target-canoe.progress)*4+(canoe.frantic ? .22 : 0)) : 0;
+  c.save();c.translate(p.x,p.y);c.scale(k,k);
   c.imageSmoothingEnabled=false;
   const ripple=Math.sin(g.state.elapsed*1.5)*1.5;
-  drawContactShadow(c,0,7,canoe?.capsized?180:218,12,.31);
+  drawContactShadow(c,0,7,218,12,.31);
   drawWake(c,g.state.elapsed,flow,177);
-  if(canoe?.capsized){
-   // Dedicated complete water poses: both occupants are outside the overturned
-   // hull, with floating paddles. Never rotate the seated people with the boat.
-   const pose=CANOE_CAPSIZE_POSE,image=this.assets[pose.asset];
-   c.translate(0,ripple);
-   if(image)c.drawImage(image,-pose.pivotX,-pose.pivotY,pose.width,pose.width*pose.sourceHeight/pose.sourceWidth);
-   drawSplash(c,-72,-2,timing!.fallSeconds,72);
-   drawSplash(c,74,6,timing!.fallSeconds-.09,64,.85);
-   c.restore();return;
-  }
-  const wobble=canoe?.wobble??0;
-  c.translate(0,ripple);c.rotate(wobble*.13);
+  c.translate(0,ripple);
   const boat=this.assets.canoe,pose=CANOE_POSE;
   // Paddles rotate as rigid pieces around the same grips: no stretched arms.
   for(const [index,{x,y}] of pose.grips.entries()){
-   const scriptedStroke=g.scriptPresentation.scriptedPaddling&&!timing;
    // The complete canoe drawing seats Nur at the left grip, Enrico at right.
-   const at=index===0?canoe?.strokes.nur??0:canoe?.strokes.enrico??0;
-   const age=at>0&&timing?(timing.elapsedMs-(at-1))/1000:Infinity;
-   const stroke=age<.5?Math.sin(Math.PI * Math.pow(age/.5,.8)):0;
-   const impulse=scriptedStroke
-    ? .5+.5*Math.sin(g.state.elapsed*3+index*Math.PI)
-    : stroke;
+   const who=index===0?'nur':'enrico';
+   const duration=canoe?.frantic ? .38 : .58;
+   let age=canoe ? canoe.elapsed-canoe.strokes[who] : Infinity;
+   if(canoe && age>1.3){
+    // Let an idle partner join the stroke naturally on the next downbeat.
+    const interval=canoe.frantic ? .8 : 1.65;
+    const phase=(canoe.elapsed+index*interval*.5)%interval;
+    if(canoe.elapsed>.65 && age-phase>1.3) age=phase;
+   }
+   const impulse=age<duration ? Math.sin(Math.PI*Math.pow(age/duration,.8)) : 0;
    // A small stroke stays within the width of both painted fists; the shaft
    // remains threaded through the upper and lower grip throughout its arc.
    const angle=-.46+impulse*.16;
    c.save();c.translate(x,y);c.rotate(angle);
    const paddle=pose.paddle;
    c.drawImage(this.assets.paddle,-paddle.width/2,-paddle.gripInset,paddle.width,paddle.height);c.restore();
-   const splashAge=scriptedStroke ? (1-impulse)*.6 : age-.045;
+   const splashAge=age-.045;
    const surfaceX=x-Math.tan(angle)*(paddle.waterline-y);
    drawSplash(c,surfaceX,paddle.waterline,splashAge,18+flow*8,.55+flow*.45);
   }

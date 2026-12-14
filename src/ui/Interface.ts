@@ -5,7 +5,6 @@ import { scenes } from '../content/scenes';
 import { journeyStops } from '../content/journey';
 import { scaleReviewActors } from '../platform/scaleReview';
 import { chromeEdge, chromeGap, uiButton, uiIconButton, uiSurface } from './chrome';
-import { activityScrimFor } from './ActivityInterface';
 import { interfaceTokens as theme, uiText, uiFade, uiImage, uiEllipsis, uiSize, uiFont, uiLineLayout, type MarkerKind, type UiScrim } from './tokens';
 
 const controlSize = 62;
@@ -28,7 +27,6 @@ export const LIVE_UI = {
   replay: { x: rightControl - controlSize - chromeGap, y: chromeEdge, w: controlSize, h: controlSize },
   music: { x: rightControl - 2 * (controlSize + chromeGap), y: chromeEdge, w: controlSize, h: controlSize },
   dialogue: { x: 0, y: 400, w: 1672, h: 541 },
-  scriptAction: { x: 586, y: actionY, w: 500, h: controlSize },
 } satisfies Record<string, Rect>;
 
 const journeySheet = { x: 382, y: 37, w: 908, h: 867 };
@@ -75,7 +73,7 @@ export function routeInteractions(game: Game): VisibleInteraction[] {
 export function visibleInteractions(game: Game): VisibleInteraction[] {
   if (game.interlude || game.atOpening || game.state.mode === 'journey' || scaleReviewActors(game)) return [];
   const route = routeInteractions(game);
-  if (game.state.mode !== 'world' || game.timing || ['seating', 'leaving'].includes(game.state.stage)) return route;
+  if (game.state.mode !== 'world' || game.platformer || game.climbElapsedMs !== null || ['seating', 'leaving'].includes(game.state.stage)) return route;
   const actions = game.activeInteractions;
   if (!actions.length) return route;
   const { centerX, y, buttonWidth, height, gap, maxWidth } = ACTION_ROW;
@@ -129,8 +127,6 @@ export class Interface {
     const g = this.g, mode = g.state.mode;
     if (mode === 'journey') return [];
     const scrims = g.interlude ? [] : [titleScrim];
-    const activityScrim = activityScrimFor(g);
-    if (activityScrim) scrims.push(activityScrim);
     if (mode === 'dialogue' && (g.line || g.scriptPresentation.reactionPortrait)) {
       scrims.push(dialogueLayout(this.c, g.line?.text ?? '').scrim);
     }
@@ -151,7 +147,6 @@ export class Interface {
     this.musicButton(LIVE_UI.music);
     uiIconButton(c, LIVE_UI.replay, 'replay');
     uiIconButton(c, LIVE_UI.journey, 'book');
-    if (g.scriptAction && !g.line) uiButton(c, LIVE_UI.scriptAction, g.scriptAction.label, 'activity');
   }
 
   markers(): void {
