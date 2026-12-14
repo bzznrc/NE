@@ -60,15 +60,6 @@
       ]
     }
   ],
-  "canoe-capsize.png": [
-    {
-      "patch": "context/gradient/capsize-cheek.png",
-      "at": [
-        1316,
-        223
-      ]
-    }
-  ],
   "water.png": [
     {
       "patch": "context/gradient/windsurf-cheek.png",

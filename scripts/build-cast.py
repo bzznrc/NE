@@ -32,7 +32,6 @@ BEARD_RECIPES = tuple(BEARD_SOURCE / f'{group}-patches.json'
 SCRIPTED_SOURCES = {
     'couch-gaming.png': 'likeness/couch-gaming.png',
     'enrico-belay.png': 'likeness/enrico-belay.png',
-    'canoe-capsize.png': 'likeness/canoe-capsize.png',
     'supporting-yingruo.png': 'likeness/supporting-yingruo.png',
     'supporting-namrata.png': 'likeness/supporting-namrata.png',
     'supporting-friso.png': 'supporting/friso-pixel.png',

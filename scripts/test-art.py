@@ -218,12 +218,6 @@ for runtime, source in compiler.SCRIPTED_SOURCES.items():
         check('Enrico belay: both complete shoes remain above the registered floor contact',
               image.crop((270, 1400, 480, 1465)).getbbox() is not None
               and image.crop((525, 1400, 740, 1465)).getbbox() is not None)
-    if runtime == 'canoe-capsize.png':
-        check('Canoe capsize: one complete registered source keeps the common waterline and both swimmers',
-              image.size == (2172, 724) and image.crop((350, 80, 850, 710)).getbbox() is not None
-              and image.crop((1080, 75, 1590, 710)).getbbox() is not None)
-        check('Canoe capsize: solid overturned hull spans above the swimmer waterline',
-              all(image.getpixel(point)[3] >= 250 for point in [(400, 140), (1000, 140), (1720, 140)]))
 
 check('Rejected ambient walker assets remain absent', not list((ROOT / 'public/assets/characters').glob('citizen*')))
 check('Retired Turin arrival art stays out of runtime while its original source is preserved',

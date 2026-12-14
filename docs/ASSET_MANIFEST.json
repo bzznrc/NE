@@ -54,10 +54,6 @@
       "sha256": "f361c3cee7487fd4946500c20b87864ca877c1533f05b80f7ebc1aaeaed5c3db"
     },
     {
-      "file": "art-source/characters/likeness/canoe-capsize.png",
-      "sha256": "699e549725472bd6d3b9e8059584a04a5798a7830d9942b3de6288b352430958"
-    },
-    {
       "file": "art-source/characters/likeness/supporting-yingruo.png",
       "sha256": "6773516d8c88a0d20c5fb34347e43f0f8b6a5306c560ff8806440f91f6fbc2a9"
     },
@@ -99,7 +95,7 @@
     },
     {
       "file": "art-source/characters/beard-trim/context-patches.json",
-      "sha256": "b420fa876df34175f7474fa7e4135540bb65dcc84973251d3ce61fb76ec956d8"
+      "sha256": "24204ed78dc89f39cb81b82ec6b215a4227228536a28189f48d92acbdda67ed2"
     },
     {
       "file": "art-source/characters/beard-trim/timelapse-patches.json",
@@ -182,10 +178,6 @@
       "sha256": "28efa5eb57aa2b901ed9d7a44dbba993f1ed95e8e6dc02b83f41313ee83d049a"
     },
     {
-      "file": "art-source/characters/beard-trim/context/gradient/capsize-cheek.png",
-      "sha256": "324b60f6063b4b4ba80ef60f1a63fbc22c4d2fb07dfd79c5ce35d812aafec78a"
-    },
-    {
       "file": "art-source/characters/beard-trim/context/gradient/windsurf-cheek.png",
       "sha256": "496b921dffdb6d6c36df54c37b00cce90c9f0e8df4d95350283bb930347d2ccf"
     },
@@ -219,11 +211,6 @@
       "file": "public/assets/characters/atlas.json",
       "bytes": 1275,
       "sha256": "af87ab046f458aadc00d6733fd0e313c6a5cce6f5392a4e46f55e8d5507cf40d"
-    },
-    {
-      "file": "public/assets/characters/canoe-capsize.webp",
-      "bytes": 780066,
-      "sha256": "152522a1004b44fbbc4b375cbd1b65a17ed292e649714c95418ff4a6154e05e8"
     },
     {
       "file": "public/assets/characters/couch-gaming.webp",
