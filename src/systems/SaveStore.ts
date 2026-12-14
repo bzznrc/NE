@@ -41,8 +41,14 @@ export function decodeSave(value: unknown): SaveData | null {
     if (completedActions) scenes[id].completedActions = completedActions;
   }
   const result: SaveData = { version: 6, sceneId: value.sceneId, visited, memories, scenes };
+  if (typeof value.generation === 'number' && Number.isSafeInteger(value.generation) && value.generation > 0)
+    result.generation = value.generation;
   if (typeof value.storyFlowIndex === 'number' && Number.isSafeInteger(value.storyFlowIndex)
     && value.storyFlowIndex >= 0 && value.storyFlowIndex < 1000) result.storyFlowIndex = value.storyFlowIndex;
+  if (isRecord(value.currentVisit)) {
+    const sections = stringList(value.currentVisit.sections), actions = stringList(value.currentVisit.actions);
+    if (sections && actions) result.currentVisit = { sections, actions };
+  }
   const completedInterludes = stringList(value.completedInterludes);
   if (completedInterludes) result.completedInterludes = completedInterludes;
   // Additive schema6 data: no migration/wipe is required for absent old records.
@@ -86,6 +92,7 @@ function read(storage: StorageLike, key: string): unknown {
 export interface SaveOptions {
   /** Closing or suspending an old tab must not claim the active tab's place. */
   preservePlace?: boolean;
+  replace?: boolean;
 }
 
 /** Progress only accumulates. Current-tab navigation owns its own position;
@@ -96,7 +103,9 @@ export function mergeSaveProgress(current: SaveData, incoming: SaveData, options
   const result: SaveData = { version: 6, sceneId: place.sceneId,
     visited: union(current.visited, incoming.visited), memories: union(current.memories, incoming.memories),
     scenes: Object.create(null) };
+  if (place.generation !== undefined) result.generation = place.generation;
   if (place.storyFlowIndex !== undefined) result.storyFlowIndex = place.storyFlowIndex;
+  if (place.currentVisit) result.currentVisit = place.currentVisit;
   if (current.completedInterludes || incoming.completedInterludes)
     result.completedInterludes = union(current.completedInterludes, incoming.completedInterludes);
   for (const id of union(Object.keys(current.scenes), Object.keys(incoming.scenes))) {
@@ -145,7 +154,9 @@ export class SaveStore {
     if (raw === undefined) return false;
     const current = decodeSave(raw), incoming = decodeSave(data);
     if (!incoming) return false;
-    const merged = current ? mergeSaveProgress(current, incoming, options) : incoming;
+    // A tab still playing the previous game cannot repopulate a restarted slot.
+    if (current && !options.replace && incoming.generation !== current.generation) return false;
+    const merged = current && !options.replace ? mergeSaveProgress(current, incoming, options) : incoming;
     const encoded = JSON.stringify(merged);
     // A storage-event reconciliation that adds nothing must not emit another
     // write. Keep ordering stable so all tabs converge on the same bytes.
@@ -153,6 +164,7 @@ export class SaveStore {
     catch { return false; }
     Object.assign(data, merged);
     if (merged.storyFlowIndex === undefined) delete data.storyFlowIndex;
+    if (!merged.currentVisit) delete data.currentVisit;
     return true;
   }
 }

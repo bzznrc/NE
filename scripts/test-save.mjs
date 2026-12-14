@@ -356,24 +356,24 @@ test('Repeating an already converged merge emits no new storage write',()=>{
   assert.equal(storage.writes.length,1);
 });
 
-test('Every launch restores the original Modena arrival and choices without erasing saves',()=>{
+test('Opening the title preserves the slot, Continue resumes the checkpoint and Replay restores the arrival',()=>{
   for(const review of [false,true]){
     const data=completeSave();data.storyFlowIndex=18;data.completedInterludes=['uniqlo-call'];
     data.scenes['modena-2019'].player={x:1100,y:800};
-    const raw=JSON.stringify(data),storage=memoryStorage([[SAVE_KEY,raw]]),game=new Game(storage,review);
-    assert.equal(game.location.id,'modena-2019');assert.equal(game.flowIndex,0);assert.equal(game.state.stage,'arrive');
-    assert.deepEqual({x:game.state.player.x,y:game.state.player.y},{x:340,y:850});
-    assert.deepEqual({x:game.state.companion.x,y:game.state.companion.y},{x:966,y:786});
-    assert.equal(game.state.player.pose,'idle');assert.equal(game.interlude,null);
-    assert.equal(storage.data.get(SAVE_KEY),raw,'startup alone does not rewrite the saved place');
-    assert.ok(game.activeInteractions.some(action=>action.id==='enrico'),'the original greeting appears at the fresh arrival');
-    assert.ok(game.progress.scenes['modena-2019'].scriptSections.includes('greet'));
-    game.persist(true);assert.equal(JSON.parse(storage.data.get(SAVE_KEY)).sceneId,'amsterdam-apartment');
+    const raw=JSON.stringify(data),storage=memoryStorage([[SAVE_KEY,raw]]),game=new Game(storage,review,'title');
+    assert.equal(game.state.mode,'title');
+    assert.equal(game.newGame(),'confirm');
+    game.openJourney();game.closeJourney();game.persist(true);
+    assert.equal(storage.data.get(SAVE_KEY),raw);
+    game.continueGame();for(let i=0;i<50;i++)game.tick(20);
+    assert.equal(game.location.id,'amsterdam-apartment');assert.equal(game.flowIndex,18);
+    assert.deepEqual(plain(game.progress.activityBests),data.activityBests);
+    game.travel('modena-2019');for(let i=0;i<50;i++)game.tick(20);
     game.replayScene();for(let i=0;i<50;i++)game.tick(20);
     assert.ok(game.activeInteractions.some(action=>action.id==='enrico'),'the replay restores the original greeting');
-    game.openJourney();game.selectJourneyScene('amsterdam-apartment');game.visitJourneyScene();
-    for(let i=0;i<50;i++)game.tick(20);
-    assert.equal(game.location.id,'amsterdam-apartment');assert.deepEqual(plain(game.progress.activityBests),data.activityBests);
+    assert.equal(game.state.stage,'arrive');
+    assert.deepEqual({x:game.state.player.x,y:game.state.player.y},{x:340,y:850});
+    assert.deepEqual(plain(game.progress.memories),data.memories);
   }
 });
 

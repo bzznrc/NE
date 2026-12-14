@@ -11,7 +11,7 @@ export interface Rect extends Point {
 export type Direction = 'left' | 'right';
 export type ActorPose = 'idle' | 'walk' | 'sit';
 export type Stage = 'arrive' | 'take-seat' | 'seating' | 'conversation' | 'together' | 'leaving' | 'complete' | 'exploring';
-export type Mode = 'world' | 'dialogue' | 'journey';
+export type Mode = 'title' | 'world' | 'dialogue' | 'journey';
 export interface Actor extends Point {
     readonly id: 'nur' | 'enrico';
     direction: Direction;
@@ -191,6 +191,8 @@ export interface SceneProgress {
 }
 export interface SaveData {
     version: 6;
+    /** A confirmed new game starts a new generation of the same save slot. */
+    generation?: number;
     sceneId: string;
     visited: string[];
     memories: string[];
@@ -199,6 +201,8 @@ export interface SaveData {
     activityBests?: Partial<Record<import('../activities/types').ActivityKind, number>>;
     /** V2 route position distinguishes two visits to the same Vonder setting. */
     storyFlowIndex?: number;
+    /** Choices used on this particular visit, separate from the lifetime history. */
+    currentVisit?: { sections: string[]; actions: string[] };
     completedInterludes?: string[];
 }
 export interface StoryScript {

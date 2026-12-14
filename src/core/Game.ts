@@ -25,7 +25,7 @@ export interface SceneTransition {
 }
 
 type Transfer = { time: number; loaded: boolean } & (
-    { kind: 'travel' | 'replay'; id: string; flowIndex: number } |
+    { kind: 'travel' | 'replay' | 'resume'; id: string; flowIndex: number; interludeIndex?: number } |
     { kind: 'activity-return'; dialogue?: DialogueLine }
 );
 /** Shared simulation for the portable build and Phaser host. All scene-specific
@@ -55,6 +55,7 @@ export class Game {
     private afterStanding: { point: Point; id?: string } | null = null;
     private pending: string | null = null;
     private followerClock = 0;
+    private nextDialogueInput = 0;
     private journeyReturn: Mode = 'world';
     private transfer: Transfer | null = null;
     private readonly sectionsThisVisit = new Set<string>();
@@ -63,15 +64,51 @@ export class Game {
     couchAfterGame = false;
     onAnnounce: (text: string) => void = () => { };
     onScreenshot: () => void = () => { };
-    constructor(storage?: StorageLike, public reviewMode = false) {
+    hasSavedGame = false;
+    constructor(storage?: StorageLike, public reviewMode = false, opening: 'world' | 'title' = 'world') {
         this.save = new SaveStore(storage);
-        this.progress = this.save.load() ?? this.emptyProgress();
-        // A fresh launch opens the original arrival with its starting choices.
-        // Journey/travel restores positions and keeps saved progress as history.
+        const saved = this.save.load();
+        this.hasSavedGame = !!saved;
+        this.progress = opening === 'title' ? this.emptyProgress() : saved ?? this.emptyProgress();
         this.loadScene('modena-2019', false, journeyStop('modena-2019')!.flowIndex, false);
-        this.story.enter?.(this);
+        if (opening === 'title') {
+            this.state.mode = 'title';
+            this.progress = saved ?? this.emptyProgress();
+        }
+        else this.story.enter?.(this);
     }
     private emptyProgress(): SaveData { return { version: 6, sceneId: 'modena-2019', visited: [], memories: [], scenes: {} }; }
+    get atOpening(): boolean {
+        return this.state.mode === 'title' || this.state.mode === 'journey' && this.journeyReturn === 'title';
+    }
+    refreshTitleSave(): void {
+        if (!this.atOpening || this.transfer) return;
+        const saved = this.save.load();
+        this.hasSavedGame = !!saved;
+        this.progress = saved ?? this.emptyProgress();
+    }
+    newGame(confirmed = false): 'started' | 'confirm' | 'unavailable' {
+        if (this.state.mode !== 'title' || this.transfer) return 'unavailable';
+        this.refreshTitleSave();
+        if (this.hasSavedGame && !confirmed) return 'confirm';
+        const fresh = this.emptyProgress();
+        fresh.generation = (this.progress.generation ?? 0) + 1;
+        if (!this.save.save(fresh, { replace: confirmed && this.hasSavedGame }) && this.hasSavedGame) return 'unavailable';
+        this.progress = fresh;
+        this.travel('modena-2019');
+        return 'started';
+    }
+    continueGame(): void {
+        if (this.state.mode !== 'title' || this.transfer) return;
+        this.refreshTitleSave();
+        if (!this.hasSavedGame) return;
+        const { sceneId, storyFlowIndex } = this.progress;
+        const stop = journeyStop(sceneId, storyFlowIndex) ?? journeyStop(sceneId) ?? journeyStops[0];
+        const interlude = storyFlowIndex !== undefined && storyFlow[storyFlowIndex]?.type === 'interlude'
+            && storyFlowIndex === stop.flowIndex + 1;
+        this.transfer = { kind: 'resume', id: stop.sceneId, flowIndex: stop.flowIndex,
+            interludeIndex: interlude ? storyFlowIndex : undefined, time: 0, loaded: false };
+    }
     get location(): LocationDefinition { return this.content.location; }
     get story() { return this.content.story; }
     get actors() { return this.content.companion ? [this.state.player, this.state.companion] : [this.state.player]; }
@@ -83,13 +120,13 @@ export class Game {
         return {
             arriving: transfer.loaded,
             secondsRemaining: Math.max(0, FADE_HALF * (transfer.loaded ? 2 : 1) - transfer.time),
-            destinationWorld: transfer.kind === 'travel' ? scenes[transfer.id].location.worldId : this.location.worldId,
+            destinationWorld: transfer.kind === 'travel' || transfer.kind === 'resume' ? scenes[transfer.id].location.worldId : this.location.worldId,
         };
     }
     get fade(): number {
         if (!this.transfer) return 0;
         const alpha = Math.max(0, 1 - Math.abs(this.transfer.time / FADE_HALF - 1));
-        return this.transfer.kind === 'activity-return' ? alpha * alpha * (3 - 2 * alpha) : alpha;
+        return alpha * alpha * (3 - 2 * alpha);
     }
     get activityReturning(): boolean { return this.transfer?.kind === 'activity-return'; }
     get line() { return this.interlude ? this.interlude.line : this.activityLine ?? this.story.currentLine?.(this); }
@@ -244,8 +281,8 @@ export class Game {
         if (!interlude?.finished || !interlude.destination) return;
         this.progress.completedInterludes = [...new Set([...(this.progress.completedInterludes ?? []), interlude.source.id])];
         const nextIndex = this.flowIndex + 1;
-        this.interlude = null;
-        this.state.mode = 'world';
+        // Keep the black call surface through departure. loadScene replaces it
+        // with the canal beneath the fully opaque frame.
         this.travel(interlude.destination, nextIndex);
     }
     private travelRoute(direction: -1 | 1): void {
@@ -272,7 +309,9 @@ export class Game {
         this.timing?.setPaused(true, this.clockMs);
         this.journeyReturn = s.mode;
         this.story.synchronizeClock?.(this);
-        this.selectJourneyScene(this.location.id, this.routeStop?.flowIndex ?? this.flowIndex);
+        const saved = s.mode === 'title' && this.hasSavedGame
+            ? journeyStop(this.progress.sceneId, this.progress.storyFlowIndex) ?? journeyStop(this.progress.sceneId) : undefined;
+        this.selectJourneyScene(saved?.sceneId ?? this.location.id, saved?.flowIndex ?? this.routeStop?.flowIndex ?? this.flowIndex);
         s.mode = 'journey';
     }
     closeJourney(): void {
@@ -295,7 +334,10 @@ export class Game {
         this.selectJourneyScene(journeyStops[next].sceneId, journeyStops[next].flowIndex);
     }
     visitJourneyScene(): void {
-        if (this.journey.selectedSceneId === this.location.id && this.journey.selectedFlowIndex === (this.routeStop?.flowIndex ?? this.flowIndex)) this.closeJourney();
+        if (this.atOpening) {
+            this.refreshTitleSave();
+            this.travel(this.journey.selectedSceneId, this.journey.selectedFlowIndex);
+        } else if (this.journey.selectedSceneId === this.location.id && this.journey.selectedFlowIndex === (this.routeStop?.flowIndex ?? this.flowIndex)) this.closeJourney();
         else this.travel(this.journey.selectedSceneId, this.journey.selectedFlowIndex);
     }
     get activeInteractions(): Interactable[] {
@@ -421,7 +463,11 @@ export class Game {
         if (this.isTransitioning)
             return;
         if (this.state.mode === 'dialogue') {
+            const line = this.line;
+            if (!line) return;
+            if (this.clockMs < this.nextDialogueInput && this.state.revealed >= Array.from(line.text).length) return;
             this.advance();
+            this.nextDialogueInput = this.clockMs + 180;
             return;
         }
         if (this.state.mode === 'world' && this.story.action?.(this))
@@ -461,11 +507,21 @@ export class Game {
         transfer.time += dt;
         if (!transfer.loaded && transfer.time >= FADE_HALF) {
             transfer.loaded = true;
+            transfer.time = FADE_HALF;
             if (transfer.kind !== 'activity-return') {
                 const replay = transfer.kind === 'replay';
-                this.loadScene(transfer.id, true, transfer.flowIndex, !replay);
+                const resume = transfer.kind === 'resume';
+                this.loadScene(transfer.id, !resume, transfer.flowIndex, !replay);
+                if (resume) {
+                    // Continuing the current visit keeps its completed choices consumed.
+                    const saved = this.progress.scenes[transfer.id];
+                    for (const id of this.progress.currentVisit?.sections ?? saved?.scriptSections ?? []) this.sectionsThisVisit.add(id);
+                    for (const id of this.progress.currentVisit?.actions ?? saved?.completedActions ?? []) this.actionsThisVisit.add(id);
+                    if (transfer.interludeIndex !== undefined) this.startInterlude(transfer.interludeIndex);
+                    else this.persist();
+                }
+                if (!this.interlude) this.story.enter?.(this);
             } else {
-                transfer.time = FADE_HALF;
                 this.couchAfterGame = this.activitySession?.kind === 'platformer';
                 this.clearActivity();
                 if (transfer.dialogue) {
@@ -478,7 +534,7 @@ export class Game {
         if (transfer.time < FADE_HALF * 2) return;
         this.transfer = null;
         if (transfer.kind !== 'activity-return') {
-            this.story.enter?.(this);
+            this.story.synchronizeClock?.(this);
             return;
         }
         if (!transfer.dialogue) return;
@@ -595,7 +651,19 @@ export class Game {
     inputTimestamp(timestampMs: number): void {
         if (Number.isFinite(timestampMs)) this.clockMs = Math.max(this.clockMs, timestampMs);
     }
-    focusLost(timestampMs = this.clockMs): void { this.inputTimestamp(timestampMs); this.focused = false; this.keys.clear(); this.state.player.moving = false; this.timing?.setPaused(true, this.clockMs); this.story.synchronizeClock?.(this); }
+    focusLost(timestampMs = this.clockMs): void {
+        this.inputTimestamp(timestampMs);
+        if (this.focused && this.state.mode === 'world' && this.state.player.moving && !this.transfer && !this.timing) {
+            const latest = this.save.load();
+            if (!latest || latest.sceneId === this.location.id && (latest.storyFlowIndex ?? this.flowIndex) === this.flowIndex)
+                this.persist();
+        }
+        this.focused = false;
+        this.keys.clear();
+        this.state.player.moving = false;
+        this.timing?.setPaused(true, this.clockMs);
+        this.story.synchronizeClock?.(this);
+    }
     focusGained(timestampMs = this.clockMs): void { this.focused = true; this.clockMs = Math.max(this.clockMs, timestampMs); this.timing?.setPaused(this.state.mode !== 'world', this.clockMs); this.story.synchronizeClock?.(this); }
     refreshNearest(): void {
         let nearest: Interactable | null = null;
@@ -614,10 +682,12 @@ export class Game {
     /** Ordinary saves checkpoint this scene. Exit/cache reconciliation merges
      * progress while retaining the canonical place and all saved positions. */
     persist(preservePlace = false): void {
+        if (this.atOpening) return;
         const s = this.state;
         if (!preservePlace) {
             this.progress.sceneId = this.location.id;
             this.progress.storyFlowIndex = this.flowIndex;
+            this.progress.currentVisit = { sections: [...this.sectionsThisVisit], actions: [...this.actionsThisVisit] };
         }
         const previous = this.progress.scenes[this.location.id];
         const sectionIds = previous?.scriptSections;
@@ -730,7 +800,7 @@ export class Game {
             return;
         }
         const s = this.state;
-        if (s.mode === 'journey')
+        if (s.mode === 'journey' || s.mode === 'title')
             return;
         s.elapsed += dt;
         for (const actor of this.actors) actor.settleTime = Math.max(0, actor.settleTime - dt);
@@ -839,7 +909,7 @@ export class Game {
             journey: { ...this.journey }, reviewMode: this.reviewMode,
             coast: { ...this.coast, surf: { ...this.coast.surf }, wind: { ...this.coast.wind } },
             activity: { ...this.activity }, scene: this.location.id, mode: s.mode, stage: s.stage,
-            sequence: s.sequence, line: s.lineIndex,
+            sequence: s.sequence, line: s.lineIndex, revealed: Math.floor(s.revealed),
             player: { id: s.player.id, x: s.player.x, y: s.player.y, direction: s.player.direction,
                 pose: s.player.pose, scale, height: scale * (s.player.id === 'nur' ? 208 : 222) },
             companion: { id: s.companion.id, x: s.companion.x, y: s.companion.y, pose: s.companion.pose },

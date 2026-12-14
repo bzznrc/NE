@@ -17,7 +17,7 @@ const regions = {
   amsterdam: 'amsterdam',
 } as const satisfies Record<(typeof worlds)[number]['id'], Region>;
 
-const mix = { world: .68, dialogue: .36, journey: .45 } satisfies Record<Mode, number>;
+const mix = { title: .45, world: .68, dialogue: .36, journey: .45 } satisfies Record<Mode, number>;
 const crossfade = .13;
 const blackFrameLevel = .12;
 const silenceFade = .045;

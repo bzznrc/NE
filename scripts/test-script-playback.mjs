@@ -330,6 +330,33 @@ test('The answered Uniqlo caller display fades without holding up dialogue or tr
   for(let i=0;i<4;i++)call.advance();
   assert.equal(call.destination,'amsterdam-canal');assert.equal(call.finished,true);
 });
+
+test('A quick duplicate dialogue input keeps a just-revealed line on screen',()=>{
+  const game=new Game();game.beginDialogue('greet');
+  game.keyDown('e');game.keyUp('e');const revealed=game.line;
+  game.action();assert.equal(game.line,revealed);
+  tick(game,190);game.action();assert.notEqual(game.line,revealed);
+});
+
+test('The Windsor reaction is silent and holds under Journey before the exact reply',()=>{
+  const game=new Game();visit(game,'windsor-town');let reaction=false;
+  play(game,'adulting',{observe:g=>{
+    if(reaction||!g.scriptPresentation.reactionPortrait)return;
+    reaction=true;assert.equal(g.line,undefined);assert.equal(g.actors.length,1);
+    g.openJourney();tick(g,2000);g.closeJourney();assert.equal(g.scriptPresentation.reactionPortrait,'nurFacepalm');
+    tick(g,960);assert.equal(g.line.text,"Non c'è niente da ridere.");assert.equal(g.scriptPresentation.reactionPortrait,undefined);
+  }});
+  assert.ok(reaction);
+});
+
+test('The Uniqlo departure stays on black until the canal is staged at full opacity',()=>{
+  const game=new Game();visit(game,'tenerife-coast');game.activate('@next');tick(game,2900);
+  for(let beat=0;beat<4;beat++)lineNext(game);
+  assert.ok(game.isTransitioning&&game.interlude?.finished);
+  tick(game,300);assert.equal(game.interlude?.source.id,'uniqlo-call');
+  tick(game,20);assert.equal(game.fade,1);assert.equal(game.location.id,'amsterdam-canal');
+  assert.equal(game.interlude,null);
+});
 test('Schema6 memories, unknown stable IDs, observations and old records survive V2 playback and reload',()=>{
   const data={version:6,sceneId:'modena-2019',visited:['modena-2019','windsor-town'],memories:['modena-evenings','future-memory'],activityBests:{climb:12345},
     scenes:{'modena-2019':{completedConversation:true,scriptSections:['future-section'],observations:['future-observation']}}};
