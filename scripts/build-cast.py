@@ -26,6 +26,7 @@ GUEST_SOURCE = CHARACTER_SOURCE / 'pixel/guests.png'
 READING_METADATA = SOURCE / 'reading-pair.json'
 ICECREAM_METADATA = SOURCE / 'icecream-holding.json'
 FACE_DETAIL_METADATA = SOURCE / 'face-detail-retouches.json'
+TENNIS_SHOE_METADATA = SOURCE / 'tennis-shoes-production.json'
 BEARD_SOURCE = CHARACTER_SOURCE / 'beard-trim'
 BEARD_RECIPES = tuple(BEARD_SOURCE / f'{group}-patches.json'
                       for group in ('floor', 'context', 'timelapse'))
@@ -75,7 +76,7 @@ def preflight_sources():
     required += [GUEST_SOURCE, READING_METADATA, ICECREAM_METADATA, FACE_DETAIL_METADATA,
                  *(CHARACTER_SOURCE / path for path in SCRIPTED_SOURCES.values())]
     if SOURCE_FAMILY == 'likeness':
-        required += [*BEARD_RECIPES]
+        required += [*BEARD_RECIPES, TENNIS_SHOE_METADATA, SOURCE / 'tennis-shoes.png']
     missing = [path for path in required if not path.is_file()]
     if missing:
         raise ValueError('Incomplete selected cast source family: ' + ', '.join(str(path) for path in missing))
@@ -141,28 +142,15 @@ def apply_beard_trim(image, filename):
     image.putalpha(alpha)
 
 
-# Native-source footwear bands include only Enrico's two casual outfits.
-# The cool upper and laces are distinct from the warm trousers and ink sole.
-CASUAL_SHOES = {
-    'walking-source.png': (210, 816, 752, 887), 'seated.png': (280, 805, 824, 887),
-    'couch-gaming.png': (1210, 743, 1510, 880), 'enrico-reading-pair.png': (535, 598, 1750, 715),
-    'icecream-holding-pixel-v2.png': (840, 903, 1115, 1010), 'enrico-timelapse.png': (100, 598, 2078, 702),
-}
-
-def white_sneakers(image, filename):
-    band = CASUAL_SHOES.get(filename)
-    if not band:
+def apply_tennis_shoes(image, filename):
+    """Place finished cuff-and-shoe drawings before the gait is assembled."""
+    placements = json.loads(TENNIS_SHOE_METADATA.read_text())['placements'].get(filename, [])
+    if not placements:
         return
-    pixels = np.array(image.crop(band))
-    rgb = pixels[:, :, :3].astype(float)
-    red, green, blue = rgb.transpose(2, 0, 1)
-    upper = np.minimum(blue - red, blue - green)
-    ink = np.clip((green - 36) / 15, 0, 1) * np.clip((upper + 7) / 9, 0, 1)
-    midtone = np.median(green[(upper > 5) & (green > 46) & (pixels[:, :, 3] > 200)])
-    light = np.clip(213 + (green - midtone) * 2.4, 125, 246)
-    ivory = light[:, :, None] + np.array([4, 2, -2])
-    pixels[:, :, :3] = np.round(rgb + (ivory - rgb) * ink[:, :, None]).astype('uint8')
-    image.paste(Image.fromarray(pixels), band[:2])
+    with Image.open(SOURCE / 'tennis-shoes.png') as sheet:
+        for x, y, width, height, sheet_y in placements:
+            pair = sheet.crop((0, sheet_y, width, sheet_y + height))
+            image.paste(pair, (x, y))
 
 def retouched_source(path):
     """Integrate approved tiny art details without replacing faces or poses.
@@ -229,8 +217,8 @@ def retouched_source(path):
             pixels[inside, :3] = np.clip(pigment + shade, 0, 255).astype('uint8')
         image = Image.fromarray(pixels)
     apply_beard_trim(image, path.name)
-    white_sneakers(image, path.name)
     image.putalpha(original_alpha)
+    apply_tennis_shoes(image, path.name)
     return image
 
 

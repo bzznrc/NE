@@ -61,7 +61,7 @@ details = json.loads(compiler.FACE_DETAIL_METADATA.read_text())
 for filename, targets in details['targets'].items():
     source = Image.open(compiler.SOURCE / filename).convert('RGBA')
     compiler.apply_beard_trim(source, filename)
-    compiler.white_sneakers(source, filename)
+    compiler.apply_tennis_shoes(source, filename)
     original_detail = np.array(source)
     retouched_detail = np.array(compiler.retouched_source(compiler.SOURCE / filename))
     difference = np.any(original_detail != retouched_detail, axis=2)
@@ -89,7 +89,7 @@ check('Osaka Nur: only the complete eating and handset drawings ship with their 
               for x, y, w, h in details['targets']['meal-nur.png']))
 book_source = Image.open(compiler.SOURCE / details['bookTarget']).convert('RGBA')
 compiler.apply_beard_trim(book_source, details['bookTarget'])
-compiler.white_sneakers(book_source, details['bookTarget'])
+compiler.apply_tennis_shoes(book_source, details['bookTarget'])
 book_original = np.array(book_source)
 book_detail = np.array(compiler.retouched_source(compiler.SOURCE / details['bookTarget']))
 book_mask = Image.new('L', (book_original.shape[1], book_original.shape[0]))
@@ -122,19 +122,38 @@ for filename, patches in compiler.beard_patches().items():
           and source.getchannel('A').tobytes() == trimmed.getchannel('A').tobytes())
 
 
-for filename, (left, top, right, bottom) in compiler.CASUAL_SHOES.items():
+shoe_placements = json.loads(compiler.TENNIS_SHOE_METADATA.read_text())['placements']
+check('Casual tennis shoes cover each standing, seated and contextual drawing', {
+    name: len(placements) for name, placements in shoe_placements.items()
+} == {
+    'walking-source.png': 2, 'seated.png': 2, 'couch-gaming.png': 1,
+    'couch-high-five.png': 1, 'enrico-reading-pair.png': 2,
+    'icecream-holding-pixel-v2.png': 1, 'enrico-timelapse.png': 6,
+})
+for filename, placements in shoe_placements.items():
     original = Image.open(compiler.SOURCE / filename).convert('RGBA')
     painted = original.copy()
-    compiler.white_sneakers(painted, filename)
-    before = np.asarray(original).astype(int)
-    after = np.asarray(painted).astype(int)
-    inside = before[top:bottom,left:right]
+    compiler.apply_tennis_shoes(painted, filename)
+    before, after = np.asarray(original), np.asarray(painted)
     changed = np.any(before != after, axis=2)
-    upper = (inside[:,:,3] > 220) & (inside[:,:,2] > inside[:,:,0] + 4) & (inside[:,:,1] > 48)
-    outside = changed.copy(); outside[top:bottom,left:right] = False
-    check(f'{filename}: casual sneaker uppers become white within their original silhouettes',
-          np.count_nonzero(upper) > 400 and np.median(after[top:bottom,left:right,1][upper]) > 200
-          and not outside.any() and np.array_equal(before[:,:,3],after[:,:,3]))
+    allowed = np.zeros(changed.shape, dtype=bool)
+    for pair, (left, top, w, h, _) in enumerate(placements, 1):
+        area = np.s_[top:top + h, left:left + w]
+        allowed[area] = True
+        red, green, blue, alpha = after[area].astype(np.int16).transpose(2, 0, 1)
+        opaque = alpha >= 192
+        white = opaque & (green > 206) & (red >= green) & (blue <= green + 4) & (red - blue < 34)
+        heel = opaque & (green > red + 9) & (green > blue + 7)
+        old_rows = np.flatnonzero((before[area][:, :, 3] >= 192).any(axis=1))
+        new_rows = np.flatnonzero(opaque.any(axis=1))
+        check(f'{filename} pair {pair}: white uppers, green heel detail and original sole height',
+              len(old_rows) and len(new_rows) and abs(old_rows[-1] - new_rows[-1]) <= 2
+              and white.sum() > .2 * opaque.sum() and 3 <= heel.sum() < .3 * white.sum()
+              and changed[area].sum() > .02 * opaque.sum())
+    check(f'{filename}: edits stay inside individual shoe and cuff rectangles',
+          not changed[~allowed].any()
+          and all(top >= original.height * .72 and h < original.height * .2 and w < original.width * .25
+                  for left, top, w, h, _ in placements))
 
 turin_walk = open_art(ROOT / 'public/assets/characters/enrico-turin-walk.png').convert('RGBA')
 turin_head = compiler.turin_master().crop((0,0,width,150*density))

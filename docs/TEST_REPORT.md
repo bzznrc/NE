@@ -1,5 +1,10 @@
 # Gameplay and visual verification
 
+Enrico's casual tennis shoes were checked while standing in Modena, walking in
+Windsor, reading on the bench and after the Turin montage. The close-ups show
+the toe shape, white rubber sole and heel tab at matching poses.
+[Gameplay comparison](gameplay/enrico-tennis-shoes.png)
+
 ## Scene framing, movement and character continuity
 
 | Running game | Verified behavior |
