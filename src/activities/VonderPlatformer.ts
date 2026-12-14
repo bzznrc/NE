@@ -121,8 +121,10 @@ export class VonderPlatformer {
     this.players.forEach((p, index) => {
       const input = axes[index];
       p.vx += Math.max(-acceleration * dt, Math.min(acceleration * dt, input * runSpeed - p.vx));
-      p.x = this.boundX(p.x + p.vx * dt);
-      if (input) p.direction = input < 0 ? 'left' : 'right';
+      const nextX = p.x + p.vx * dt;
+      p.x = this.boundX(nextX);
+      if (p.x !== nextX) p.vx = 0;
+      if (Math.abs(p.vx) > 4) p.direction = p.vx < 0 ? 'left' : 'right';
     });
 
     // Resolve the lower player first so either role sees their partner's
@@ -131,8 +133,13 @@ export class VonderPlatformer {
     for (const index of order) {
       const p = this.players[index], prior = before[index];
       const other = this.players[1 - index];
-      if (prior.standingOn !== null) p.x = this.boundX(p.x + other.x - before[1 - index].x);
+      const stride = Math.abs(p.x - prior.x);
       let fromY = prior.y;
+      if (prior.standingOn !== null) {
+        const previousBase = before[prior.standingOn];
+        p.x = this.boundX(p.x + other.x - previousBase.x);
+        if (Math.abs(p.x - other.x) < 27) fromY += other.y - previousBase.y;
+      }
       if (prior.grounded && prior.standingOn === null && prior.y === oldLift && overlap(p, lift)) {
         fromY += this.liftY - oldLift;
       }
@@ -149,14 +156,14 @@ export class VonderPlatformer {
         const withinReach = Math.abs(p.x - other.x) < 27;
         const onHead = fromY <= head + 2 && p.y >= head;
         const stillRiding = prior.standingOn === 1 - index && !p.grounded && Math.abs(nextY - head) < 3;
-        if (withinReach && other.grounded && (onHead || stillRiding)) {
+        if (withinReach && (other.grounded && onHead || stillRiding)) {
           p.y = head; p.grounded = true; p.standingOn = 1 - index;
         }
       }
       if (p.grounded) {
-        if (!prior.grounded && p.vy > 140) p.landing = { x: p.x, y: p.y, atMs: now };
+        if (!prior.grounded && p.standingOn === null && p.vy > 140) p.landing = { x: p.x, y: p.y, atMs: now };
         p.vy = 0;
-        p.walkDistance += Math.abs(p.vx * dt) * .65;
+        p.walkDistance += stride * .65;
         this.jumps[index].supportedUntil = now + ledgeGraceMs;
       }
       p.atExit = p.x >= exit.x && p.y === exit.y && p.grounded;
