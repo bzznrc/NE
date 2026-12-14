@@ -262,7 +262,7 @@ test('All 17 required timelines remain playable after reload without awards or l
     assert.ok(g.progress.scenes[scene.location.id].scriptSections.includes(section.id));
     assert.equal(g.state.mode,'world','story completion stays in its place');
     assert.equal(JSON.stringify(g.progress.memories),JSON.stringify(legacy),'no source beat creates or erases picture IDs');
-    if(g.timing)g.clearActivity();
+    if(g.platformer){g.activityAction('exit');tick(g,1);}
    }
   }
   g.persist();g=new Game(store);assert.equal(JSON.stringify(g.progress.memories),JSON.stringify(legacy));

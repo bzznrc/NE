@@ -22,7 +22,7 @@
     "test:japan": "node scripts/test-japan.mjs",
     "test:final-places": "node scripts/test-final-places.mjs",
     "dev:stop": "node scripts/dev-server.mjs --stop",
-    "test:timing": "node scripts/test-timing.mjs",
+    "test:platformer": "node scripts/test-platformer.mjs",
     "test:save": "node scripts/test-save.mjs",
     "test:score": "node scripts/test-score.mjs",
     "test:script-source": "node scripts/test-script-source.mjs",
@@ -38,10 +38,9 @@
     "art:contact-sheet": "python scripts/review-character-family.py",
     "test:browser:journey": "node tests/review_v2_gameplay.mjs",
     "test:browser:activities": "node tests/review_v2_gameplay.mjs",
-    "test:browser:climbing": "node tests/review_v2_gameplay.mjs",
     "test:browser:anatomy": "node tests/review_anatomy.mjs",
     "test:browser:scale": "node tests/review_scale_polish.mjs",
-    "check": "npm run test:script-source && npm run test:script-playback && npm run test:supporting && npm run typecheck && npm test && npm run test:scale && npm run test:contact-scale && npm run test:save && npm run test:score && npm run test:journey && npm run test:japan && npm run test:final-places && npm run test:timing && npm run test:art && npm run test:appearance"
+    "check": "npm run test:script-source && npm run test:script-playback && npm run test:supporting && npm run typecheck && npm test && npm run test:scale && npm run test:contact-scale && npm run test:save && npm run test:score && npm run test:journey && npm run test:japan && npm run test:final-places && npm run test:platformer && npm run test:art && npm run test:appearance"
   },
   "dependencies": {
     "phaser": "4.2.1"

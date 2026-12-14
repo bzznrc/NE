@@ -132,16 +132,34 @@ check('Dinner reuses both everyday seated atlas cells and places the complete gu
   assert.ok(gesture.source[0]+gesture.source[2]<=images[gesture.id].width);
  }
 });
-check('Natsumi care follows the authored Naru directions and then settles',()=>{const g=new Game(undefined,true);go(g,'osaka-sushi');tick(g,10);assert.equal(g.activity.care,0);g.activate('sushi');finish(g);assert.ok(g.activity.care>0);assert.ok(g.snapshot().script.directionLedger.some(d=>d.action==='care'&&d.status==='enacted'));tick(g,7);assert.equal(g.activity.care,0);});
+check('Natsumi settles after the authored care gesture',()=>{
+ const g=new Game();go(g,'osaka-sushi');g.activate('sushi');
+ let witnessed=false;
+ for(let i=0;i<1000&&g.state.mode==='dialogue';i++){
+  if(g.scriptPresentation.meal.phase==='care')witnessed=true;
+  if(g.line)g.advance();
+  g.tick(20);
+ }
+ assert.ok(witnessed);assert.equal(g.scriptPresentation.meal.phase,'idle');
+});
 check('Osaka exposes exactly one dinner point and retired child/translator aliases do nothing',()=>{const g=new Game();go(g,'osaka-sushi');assert.deepEqual(Array.from(g.location.interactions.map(i=>i.id)),['sushi']);for(const id of ['naru','translate']){g.activate(id);assert.equal(g.state.sequence,'');}g.activate('sushi');assert.equal(g.line.text,g.content.dialogues.sushi.lines[0].text);});
 check('Dinner completes ordered translator and care beats without adding a collectible',()=>{const g=new Game();go(g,'osaka-sushi');g.activate('sushi');finish(g);assert.deepEqual(Array.from(g.progress.memories),[]);assert.ok(g.progress.scenes['osaka-sushi'].scriptSections.includes('sushi'));assert.ok(g.snapshot().script.directionLedger.some(d=>d.action==='phone'));});
 check('Closing Journey after dinner preserves fixed seating',()=>{const g=new Game();go(g,'osaka-sushi');g.activate('sushi');finish(g);g.openJourney();g.closeJourney();tick(g);assert.equal(g.state.stage,'together');assert.equal(g.state.player.pose,'sit');});
 check('Dinner global next arrow works without completing its conversation',()=>{const g=new Game();go(g,'osaka-sushi');g.activate('@next');tick(g);assert.equal(g.location.id,'toya-lake');});
 check('Canoe E remembers the lake instead of unexpectedly travelling',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.action();assert.equal(g.state.sequence,'view');assert.equal(g.location.id,'toya-lake');});
-check('Alternating canoe strokes move the craft while its invisible follower stays seated',()=>{const g=new Game(undefined,true);go(g,'toya-lake');const x=g.state.player.x,cx=g.state.companion.x;g.startActivity();g.keyDown('a');g.keyUp('a');tick(g,.2);g.keyDown('l');g.keyUp('l');tick(g,.4);assert.ok(g.state.player.x>x);assert.equal(g.state.companion.x,cx);assert.ok(g.timing.snapshot().flow>0);});
+check('Either paddle advances the shared craft during a line without dismissing it',()=>{
+ const g=new Game();go(g,'toya-lake');g.keyDown('l');g.keyUp('l');
+ const line=g.line.text,canoe=g.scriptPresentation.canoe;let x=g.state.player.x;
+ for(const key of ['a','a','l','l']){
+  g.keyDown(key);g.keyUp(key);const target=canoe.target;
+  g.keyDown(key,true);g.keyUp(key);assert.equal(canoe.target,target);
+  tick(g,.18);assert.ok(g.state.player.x>x);x=g.state.player.x;
+  assert.equal(g.line.text,line);assert.equal(g.state.player.pose,'sit');
+ }
+});
 check('A animates Enrico right paddle and L animates Nur left paddle in the complete canoe artwork',()=>{
  for(const key of ['a','l']){
-  const g=new Game(undefined,true);go(g,'toya-lake');g.startActivity();g.keyDown(key);g.keyUp(key);tick(g,.15);
+  const g=new Game(undefined,true);go(g,'toya-lake');g.activate('view');g.keyDown(key);g.keyUp(key);tick(g,.15);
   const paddle={id:'paddle'},boat={id:'canoe',width:1000,height:500},draws=[],stack=[];let pose={x:0,angle:0};
   const c={save(){stack.push({...pose});},restore(){pose=stack.pop();},translate(x){pose.x+=x;},scale(){},rotate(angle){pose.angle+=angle;},
    beginPath(){},ellipse(){},stroke(){},moveTo(){},lineTo(){},quadraticCurveTo(){},fill(){},fillRect(){},
@@ -153,11 +171,34 @@ check('A animates Enrico right paddle and L animates Nur left paddle in the comp
   else assert.ok(left.angle>right.angle+.04,'Nur is the left-hand occupant');
  }
 });
-check('Holding Shift or a paddle never repeats a physical stroke',()=>{const g=new Game(undefined,true);go(g,'toya-lake');const x=g.state.player.x;g.startActivity();g.keyDown('a');g.keyDown('shift');tick(g,6);assert.ok(g.timing.progress>0&&g.timing.progress<.04);assert.ok(g.state.player.x>x);assert.equal(g.timing.snapshot().canoe.streak,1);assert.equal(g.timing.score,100);});
-check('The wasp encounter is triggered by its master direction rather than invented paddle progress',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.startActivity();g.activityAction('assist');tick(g,12);assert.equal(g.activity.beeTriggered,false);g.clearActivity();g.activate('view');finish(g);assert.ok(g.snapshot().script.directionLedger.some(d=>d.action==='wasp'&&d.status==='enacted'));assert.ok(g.activity.beeTriggered);});
-check('The scripted wasp waits in practice and expires once the canoe moves',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.activate('view');finish(g);tick(g,4);assert.equal(g.scriptPresentation.effects.wasp,'in-use');g.activityAction('start');g.keyDown('a');g.keyUp('a');tick(g,5);assert.equal(g.activity.bees,0);assert.equal(g.state.mode,'world');assert.equal(g.timing.failed,false);});
-check('Every assisted craft contact stays inside the clear water area',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.startActivity();g.activityAction('assist');for(let i=0;i<1600;i++){g.tick(20);assert.ok(g.nav.walkable(g.state.player));assert.ok(g.state.player.y>=568);}assert.equal(g.timing.phase,'complete');});
-check('Journey pauses canoe motion and bee timers',()=>{const g=new Game(undefined,true);go(g,'toya-lake');g.activity.bees=5;g.keyDown('d');g.openJourney();const x=g.state.player.x;tick(g,4);assert.equal(g.state.player.x,x);assert.equal(g.activity.bees,5);});
+check('Wasp arrives on the authored shout and the crossing finishes without paddling',()=>{
+ const g=new Game();go(g,'toya-lake');g.activate('view');
+ const start=g.state.player.x;assert.equal(g.scriptPresentation.canoe.frantic,false);
+ g.advance();g.advance();assert.equal(g.line.text,'VESPAAAHHH!');
+ assert.equal(g.scriptPresentation.effects.wasp,'in-use');assert.equal(g.scriptPresentation.canoe.frantic,true);
+ let x=start;
+ for(let i=0;i<700&&g.state.mode==='dialogue';i++){
+  if(g.line)g.advance();
+  g.tick(20);assert.ok(g.nav.walkable(g.state.player));assert.ok(g.state.player.x>=x);x=g.state.player.x;
+ }
+ assert.equal(g.state.mode,'world');assert.ok(x>start+500);assert.ok(g.scriptSectionCompleted('view'));
+ tick(g,5);assert.equal(g.scriptPresentation.effects.wasp,undefined);
+});
+check('Journey and focus loss pause the crossing and the wasp',()=>{
+ const g=new Game();go(g,'toya-lake');g.activate('view');g.advance();g.advance();
+ g.keyDown('l');g.keyUp('l');tick(g,.2);const before=JSON.stringify(g.scriptPresentation.canoe);
+ g.openJourney();tick(g,4);assert.equal(JSON.stringify(g.scriptPresentation.canoe),before);g.closeJourney();
+ g.focusLost();tick(g,3);assert.equal(JSON.stringify(g.scriptPresentation.canoe),before);g.focusGained();
+ assert.equal(g.scriptPresentation.effects.wasp,'in-use');tick(g,.2);assert.notEqual(JSON.stringify(g.scriptPresentation.canoe),before);
+});
+check('A fresh Toya visit resets the crossing, and Continue preserves the completed landing',()=>{
+ const store=mem(),g=new Game(store);go(g,'toya-lake');g.activate('view');finish(g);
+ const landing=g.state.player.x;g.persist();
+ const r=new Game(store,false,'title');r.continueGame();tick(r);
+ assert.equal(r.location.id,'toya-lake');assert.equal(r.state.player.x,landing);assert.ok(r.scriptSectionCompleted('view'));
+ go(g,'toya-farm');go(g,'toya-lake');assert.equal(g.state.player.x,g.location.spawn.x);
+ g.activate('view');tick(g,.1);assert.ok(g.state.player.x-g.location.spawn.x<1);
+});
 check('Canoe global next arrow reaches the farm without a hidden target',()=>{const g=new Game();go(g,'toya-lake');g.activate('@next');tick(g);assert.equal(g.location.id,'toya-farm');});
 check('Ice cream completes its distinct source section without collectible fragments',()=>{const g=new Game();go(g,'toya-farm');g.activate('icecream');finish(g);assert.deepEqual(Array.from(g.progress.memories),[]);assert.ok(g.progress.scenes['toya-farm'].scriptSections.includes('icecream'));});
 check('Hanoi and Japan follow one forward/back route',()=>{const g=new Game();go(g,'tokyo-night');for(const id of ['osaka-sushi','toya-lake','toya-farm']){g.activate('@next');tick(g);assert.equal(g.location.id,id);}for(const id of ['toya-lake','osaka-sushi','tokyo-night']){g.activate('@previous');tick(g);assert.equal(g.location.id,id);}});

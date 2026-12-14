@@ -1,5 +1,6 @@
 ﻿/** Read-only rendering audit driven through the real couch interaction. */
 import assert from 'node:assert/strict';
+import { visitJourney } from './story-driver.mjs';
 import fs from 'node:fs/promises';
 import { launchBrowser } from '../scripts/browser-tool.mjs';
 import { readMasterScriptSource } from '../scripts/script-source.mjs';
@@ -27,7 +28,7 @@ await context.addInitScript(()=>{
 const checks=[],errors=[],captures=[];let active;
 function check(name,value){checks.push({name,pass:!!value});console.log(`${value?'PASS':'FAIL'} ${name}`);assert.ok(value,name);}
 const state=page=>page.evaluate(()=>window.__NE__?.snapshot());
-async function open(index){const page=await context.newPage();active=page;page.on('pageerror',error=>errors.push(String(error)));await page.addInitScript(index=>localStorage.setItem('ne.v06',JSON.stringify({version:6,sceneId:'vonder-apartment',storyFlowIndex:index,visited:[],memories:['future-memory'],scenes:{}})),index);await page.goto(url.href);await page.waitForFunction(index=>window.__NE__?.snapshot().storyFlowIndex===index,index);return page;}
+async function open(index){const page=await context.newPage();active=page;page.on('pageerror',error=>errors.push(String(error)));await page.addInitScript(index=>localStorage.setItem('ne.v06',JSON.stringify({version:6,sceneId:'vonder-apartment',storyFlowIndex:index,visited:[],memories:['future-memory'],scenes:{}})),index);await page.goto(url.href);await visitJourney(page,'vonder-apartment',index);return page;}
 async function click(page,point){const box=await page.locator('canvas').boundingBox();await page.mouse.click(box.x+point.x*box.width/1672,box.y+point.y*box.height/941);}
 async function capture(page,name){const path=`${output}/${name}.png`;await page.screenshot({path});captures.push(path);}
 try{
@@ -44,8 +45,8 @@ try{
   check(`${name}: source and legacy memories remain intact`,(await state(page)).script.sourceHash===sourceHash&&JSON.stringify((await state(page)).memories)===JSON.stringify(['future-memory']));
   const rawPath=`${output}/gaming-${name}-before-text.png`;await fs.writeFile(rawPath,Buffer.from(evidence.raw,'base64'));captures.push(rawPath);
   if(name==='wide'){const box=await page.locator('canvas').boundingBox(),clip={x:box.x+850*box.width/1672,y:box.y+515*box.height/941,width:380*box.width/1672,height:120*box.height/941};const path=`${output}/gaming-grips-detail.png`;await page.screenshot({path,clip});captures.push(path);}
-  for(let guard=0;guard<12&&!(await state(page)).timing;guard++){await page.keyboard.press('e');await page.waitForTimeout(60);}
-  await page.waitForFunction(()=>!!window.__NE__?.snapshot().timing);await page.keyboard.press('x');await page.waitForFunction(()=>!window.__NE__?.snapshot().timing&&window.__couchDraws.length===0);
+  for(let guard=0;guard<12&&!(await state(page)).platformer;guard++){await page.keyboard.press('e');await page.waitForTimeout(60);}
+  await page.waitForFunction(()=>!!window.__NE__?.snapshot().platformer);await page.keyboard.press('x');await page.waitForFunction(()=>!window.__NE__?.snapshot().platformer&&window.__couchDraws.length===0);
   check(`${name}: activity exit clears seated rendering`,(await page.evaluate(()=>window.__couchDraws.length))===0);
   await capture(page,`after-exit-${name}`);await page.close();
  }

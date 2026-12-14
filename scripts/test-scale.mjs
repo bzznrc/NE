@@ -6,7 +6,6 @@ const {sceneList,scenes}=vm.runInNewContext(bundle('src/content/scenes.ts'));
 const {calibrationHeight,contactScale,validateCalibration}=vm.runInNewContext(bundle('src/systems/SceneScale.ts'));
 const {Game}=vm.runInNewContext(bundle('src/core/Game.ts'));
 const {Navigation}=vm.runInNewContext(bundle('src/systems/Navigation.ts'));
-const {activityForScene}=vm.runInNewContext(bundle('src/activities/settings.ts'));
 const results=[];
 function test(name,run){try{run();results.push({name,pass:true});console.log('PASS '+name);}catch(error){results.push({name,pass:false,error:String(error)});console.error('FAIL '+name+' '+error);}}
 for(const {location,companion} of sceneList){
@@ -67,12 +66,11 @@ test('F4 toggles inspection without changing story or saved progress',()=>{
   game.keyDown('f4');assert.equal(game.state.scaleGuide,false);
   assert.equal(before,JSON.stringify(game.progress));
 });
-test('Castle remains London exploration with one labeled optional four-limb climbing marker',()=>{
+test('Castle remains London exploration with one labeled optional climbing moment',()=>{
   const scene=scenes['castle-top-rope'];assert.equal(scene.location.title,'London');
   assert.ok(scene.location.interactions.every(interaction=>['inspect','travel','activity'].includes(interaction.action)));
   const activities=scene.location.interactions.filter(interaction=>interaction.action==='activity');
   assert.equal(activities.length,1);assert.equal(activities[0].id,'climb');assert.equal(activities[0].label,'Climb');assert.equal(activities[0].markerKind,'activity');
-  assert.equal(activityForScene['castle-top-rope'],'climb');
 });
 fs.mkdirSync('tests/results',{recursive:true});
 fs.writeFileSync('tests/results/scale-report.json',JSON.stringify({total:results.length,passed:results.filter(result=>result.pass).length,results},null,2));

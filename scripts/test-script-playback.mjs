@@ -6,7 +6,6 @@ import { readMasterScript } from './script-source.mjs';
 
 const { Game } = vm.runInNewContext(bundle('src/core/Game.ts'));
 const { sceneList } = vm.runInNewContext(bundle('src/content/scenes.ts'));
-const { ActivityStage } = vm.runInNewContext(bundle('src/render/ActivityStage.ts'));
 const { SupportingStage } = vm.runInNewContext(bundle('src/render/SupportingStage.ts'));
 const { drawIcecreamCharacter, ICECREAM_ART } = vm.runInNewContext(bundle('src/actors/IcecreamAppearance.ts'));
 const { effectOpacity, holdEffect, releaseEffect, updateEffects } = vm.runInNewContext(bundle('src/systems/SceneEffects.ts'));
@@ -68,7 +67,7 @@ test('Every playable V2 source section plays exactly in authored story-flow orde
         continue;
       }
       assert.deepEqual(plain(play(game,id)),expected(section));dialogue+=expected(section).length;sections++;
-      if(game.timing)game.activityAction('exit');
+      if(game.platformer){game.activityAction('exit');tick(game,800);}
     }
   }
   assert.equal(visited.size,17);assert.equal(sections,27);assert.equal(pending,1);assert.equal(dialogue,80);
@@ -80,7 +79,7 @@ test('WIP/TBD and pending author-photo interactions remain unspoken and have no 
   visit(game,'tokyo-night');assert.equal(game.line,undefined);assert.equal(game.location.interactions.length,0);
   visit(game,'tenerife-coast');assert.equal(game.story.enabled(game,'water'),false);
   assert.equal(game.story.enabled(game,'surf-marker'),true);assert.equal(game.story.enabled(game,'windsurf-marker'),true);
-  play(game,'water-intro');assert.equal(game.timing,null);assert.equal(game.coast.phase,'beach');
+  play(game,'water-intro');assert.equal(game.platformer,null);assert.equal(game.coast.phase,'beach');
 });
 test('A prop can be held, released, reclaimed and released again without extending a running fade',()=>{
   const effects={};holdEffect(effects,'sample');updateEffects(effects,10000);
@@ -115,7 +114,7 @@ test('Modena beers stay for the seated visit and fade for three seconds when the
 test('Vonder gaming and Barilla are separate visits, and direct late access never requires platformer completion',()=>{
   const game=new Game(undefined,true),late=source.story_flow.findIndex(step=>step.visit==='later-revisit');
   visit(game,'vonder-apartment');assert.equal(game.story.enabled(game,'games'),true);assert.equal(game.story.enabled(game,'kitchen'),false);
-  play(game,'games');assert.equal(game.timing.settings.kind,'platformer');game.activityAction('exit');
+  play(game,'games');assert.ok(game.platformer);game.activityAction('exit');tick(game,800);
   visit(game,'vonder-apartment',late);assert.equal(game.story.enabled(game,'games'),false);assert.equal(game.story.enabled(game,'kitchen'),true);
   const lines=play(game,'barilla');assert.deepEqual(lines.map(line=>line.text),['Mi hanno detto di no.','Dai che troviamo una soluzione.']);
   assert.equal(game.story.enabled(game,'kitchen'),false);
@@ -142,7 +141,7 @@ test('Vonder gaming renders two complete illustrated grips with no controller ov
   assert.ok(game.snapshot().script.directionLedger[0].detail.includes('hands and naturally held controllers'));
   play(game,'games');tick(game,4000);
   assert.equal(game.scriptPresentation.effects.television,'in-use');
-  game.activityAction('exit');
+  game.activityAction('exit');tick(game,800);
   assert.equal(stage.hideOrdinaryActors,false);assert.equal(stage.layers().length,1);
   assertFades(game,'television');assert.equal(stage.layers().length,0);
 });
@@ -178,7 +177,7 @@ test('The stove is a separate carbonara visual gag with Friso exact reaction and
   const lines=play(game,'carbonara-heat',{observe:g=>{if(g.line?.speaker==='Friso')reaction=g.supporting.actors.find(actor=>actor.id==='friso').pose==='gesturing';}});
   assert.ok(reaction,'Friso reacts after Enrico arrives, so the gesture has not expired during his approach');
   assert.deepEqual(lines,[{speaker:'Friso',text:'COSÌ CUOCI LE UOVAAAHHH!'}]);
-  assert.equal(game.supporting.stove,'off-heat');assert.equal(game.timing,null);
+  assert.equal(game.supporting.stove,'off-heat');assert.equal(game.platformer,null);
   assert.ok(game.snapshot().script.directionLedger.some(item=>item.sectionId==='carbonara-heat'&&item.action==='gesture'&&item.status==='enacted'));
   tick(game,3000);
   assert.equal(game.supporting.stove,'idle');
@@ -224,11 +223,11 @@ test('Murder mystery party named roles keep their event bindings while unsupplie
   for(const id of ['ollie','sophie','jonathan','paul','french-group']){
     const actor=game.snapshot().supporting.actors.find(actor=>actor.id===id);assert.ok(actor);assert.equal(actor.visible,false);assert.equal(actor.referenceStatus,'pending');
   }
-  assert.equal(game.content.script.sections[0].gameplay.status,'wip');assert.equal(game.timing,null);
+  assert.equal(game.content.script.sections[0].gameplay,undefined);assert.equal(game.platformer,null);
 });
 test('Castle plays Yingruo on entry once, then repeats the rope cue without Trovata',()=>{
-  const store=storage(),game=new Game(store,true);visit(game,'castle-top-rope');const stage=new ActivityStage({}, {}, game);
-  assert.equal(game.snapshot().script.entering,true);assert.equal(game.story.enabled(game,'ropes'),false);assert.equal(stage.activeClimbing,false);
+  const store=storage(),game=new Game(store,true);visit(game,'castle-top-rope');
+  assert.equal(game.snapshot().script.entering,true);assert.equal(game.story.enabled(game,'ropes'),false);assert.equal(game.climbElapsedMs,null);
   assert.equal(game.line.text,'TAKE! TAKE! TAKE!');lineNext(game);tick(game,200);const tension=game.supporting.ropes[0].tension;
   game.openJourney();tick(game,10000);assert.equal(game.supporting.ropes[0].tension,tension);game.closeJourney();tick(game,720);
   assert.equal(game.line.text,'Trovata.');lineNext(game);assert.equal(game.story.enabled(game,'ropes'),true);
@@ -246,6 +245,19 @@ test('Castle plays Yingruo on entry once, then repeats the rope cue without Trov
   const lines=play(game,'flora');assert.equal(lines.at(-1).text,'Thank you. Very helpful.');
   const snapshot=game.snapshot().supporting;assert.equal(snapshot.holds.length,4);assert.equal(snapshot.ropes.length,2);
   assert.equal(snapshot.actors.find(actor=>actor.id==='yingruo-belayer').visible,false);
+});
+test('Continue keeps the Castle return line through the fade until it is read',()=>{
+  const store=storage(),game=new Game(store);visit(game,'castle-top-rope');
+  play(game,'yingruo');game.activate('climb');
+  while(!game.isTransitioning)game.tick(20);
+  assert.equal(game.progress.currentVisit.pendingReturnLine,true);
+  function resume(){
+    const next=new Game(store,false,'title');next.continueGame();tick(next,800);return next;
+  }
+  const inRoom=resume();assert.equal(inRoom.line.text,'Taaac brava!');inRoom.persist(true);
+  const reopened=resume();assert.equal(reopened.line.speaker,'Enrico');
+  lineNext(reopened);assert.equal(reopened.state.mode,'world');
+  assert.equal(resume().line,undefined);
 });
 test('Completed calls reappear on return and replay while saved completion is kept',()=>{
   const store=storage({version:6,sceneId:'windsor-town',visited:['windsor-town'],memories:['legacy-memory'],
@@ -266,16 +278,11 @@ test('Completed calls reappear on return and replay while saved completion is ke
   assert.deepEqual(plain(game.progress.memories),['legacy-memory']);assert.equal(game.progress.activityBests.climb,4321);
   play(game,'phone');assert.equal(game.story.enabled(game,'work'),false);
 });
-test('Toya wasp script launches real two-player paddling without creating an activity record',()=>{
+test('Toya plays every wasp line even if one person only reads',()=>{
   const game=new Game(undefined,true);visit(game,'toya-lake');const lines=play(game,'view');
   assert.equal(lines[1].text,'VESPAAAHHH!');assert.equal(lines.at(-1).text,'STO REMANDO!');
-  assert.equal(game.timing.settings.kind,'canoe');assert.equal(game.progress.activityBests?.canoe,undefined);
-  tick(game,4000);assert.equal(game.scriptPresentation.effects.wasp,'in-use');
-  game.activityAction('start');game.keyDown('a');game.keyUp('a');
-  for(let guard=0;game.scriptPresentation.effects.wasp==='in-use'&&guard<100;guard++)tick(game,20);
-  assert.ok(game.timing.progress>0);
-  assert.equal(game.scriptPresentation.effects.wasp,3000);
-  assertFades(game,'wasp');
+  assert.equal(game.platformer,null);assert.equal(game.state.mode,'world');
+  assert.ok(game.scriptSectionCompleted('view'));assert.equal(game.progress.activityBests,undefined);
 });
 test('Whole ice-cream poses keep both cones until actual exploration and legacy observations never restore them',()=>{
   const store=storage({version:6,sceneId:'toya-farm',visited:['toya-farm'],memories:['future-memory'],scenes:{'toya-farm':{completedConversation:false,observations:['icecream']}}});
@@ -313,10 +320,12 @@ test('Whole ice-cream poses keep both cones until actual exploration and legacy 
 });
 test('Tenerife has independent optional surfing and windsurfing source triggers',()=>{
   const game=new Game(undefined,true);visit(game,'tenerife-coast');
-  assert.deepEqual(play(game,'surf'),[]);assert.equal(game.coast.phase,'surf');assert.equal(game.state.player.id,'nur');assert.equal(game.timing.settings.kind,'surf');
-  game.activityAction('exit');assert.equal(game.coast.phase,'beach');
-  assert.deepEqual(play(game,'windsurf'),[]);assert.equal(game.coast.phase,'windsurf');assert.equal(game.state.player.id,'enrico');assert.equal(game.timing.settings.kind,'windsurf');
-  game.activityAction('exit');assert.equal(game.coast.phase,'beach');assert.equal(game.state.player.id,'nur');
+  for(const kind of ['surf','windsurf']){
+    let seen=false;
+    assert.deepEqual(play(game,kind,{observe:g=>{if(g.coast.phase===kind)seen=true;}}),[]);
+    assert.ok(seen);assert.equal(game.coast.phase,'beach');
+    assert.equal(game.state.player.id,'nur');assert.equal(game.platformer,null);
+  }
 });
 test('The answered Uniqlo caller display fades without holding up dialogue or travel',()=>{
   const call=new Interlude(source.interludes[0]);

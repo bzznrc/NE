@@ -10,7 +10,8 @@ const { setUiViewport, uiSize, uiFont, uiLines, interfaceTokens } = vm.runInNewC
 const { Interface, JOURNEY_UI, journeyRows, clampJourneyScroll, interactionAt, interactionMarkerKind,
   visibleInteractions, TRAVEL_MARKERS, ACTION_ROW } = vm.runInNewContext(bundle('src/ui/Interface.ts'));
 const { InputController } = vm.runInNewContext(bundle('src/input/InputController.ts'));
-const { ActivityStage, activityActionAt, ACTIVITY_UI } = vm.runInNewContext(bundle('src/render/ActivityStage.ts'));
+const { ActivityStage } = vm.runInNewContext(bundle('src/render/ActivityStage.ts'));
+const { activityActionAt } = vm.runInNewContext(bundle('src/ui/ActivityInterface.ts'));
 const { sceneList } = vm.runInNewContext(bundle('src/content/scenes.ts'));
 const expectedRoute = ['modena-2019','windsor-town','windsor-long-walk','turin-square','turin-apartment',
   'wembley-olympic-way','vonder-apartment','vonder-common','castle-garden','castle-top-rope',
@@ -193,11 +194,11 @@ test('Completed saves offer the same choices as fresh arrivals at all 18 route s
 });
 
 test('Route arrows remain available during an optional activity and leave it safely', () => {
-  const game = new Game(); visit(game, 'castle-top-rope');finishSection(game);game.startActivity();
-  assert.ok(game.timing);
+  const game = new Game(); visit(game, 'castle-top-rope');finishSection(game);game.activate('climb');
+  assert.equal(game.climbElapsedMs,0);
   const actions = visibleInteractions(game); assert.equal(actions.length, 2);
   InputController.prototype.click.call({ game }, actions.find(action => action.id === '@next').marker);
-  settle(game); assert.equal(game.location.id, 'tokyo-night'); assert.equal(game.timing, null);
+  settle(game); assert.equal(game.location.id, 'tokyo-night'); assert.equal(game.climbElapsedMs, null);
 });
 
 test('Journey is a places-only roster with Go/Resume, Close and the quiet Test control', () => {
@@ -243,7 +244,6 @@ test('Responsive type and wrapping use the same measured font', () => {
 });
 
 test('Authored activity markers are the only room start controls; active games keep their own controls', () => {
-  assert.equal(ACTIVITY_UI.remember, undefined);
   for (const scene of ['castle-top-rope', 'toya-lake']) {
     const game = new Game(); visit(game, scene);finishSection(game);
     const c = context(); new ActivityStage(c, {}, game).hud();
@@ -254,12 +254,11 @@ test('Authored activity markers are the only room start controls; active games k
     const labels=context();new Interface(labels,{},game).markers();assert.equal(labels.labels.filter(label=>label.text===marker.label).length,1);
     assert.equal(labels.arcs.length, 0, 'activity choices use an inset glow without drawing a ring or dot');
     InputController.prototype.click.call({game},marker.marker);
-    for(let frame=0;!game.timing&&frame<1000;frame++){
-      if(game.snapshot().script.currentSectionId)finishSection(game);else game.tick(20);
-    }
-    assert.ok(game.timing,scene+': the one authored control reaches its activity through any source prelude');
-    assert.equal(game.timing.phase,'practice');game.activityAction('start');assert.equal(game.timing.phase,'running');
-    assert.equal(activityActionAt(game, { x: ACTIVITY_UI.retry.x + 50, y: ACTIVITY_UI.retry.y + 15 }), 'retry');
+    const playing=()=>game.climbElapsedMs!==null || !!game.scriptPresentation.canoe;
+    for(let frame=0;!playing()&&frame<1000;frame++) game.tick(20);
+    assert.ok(playing(),scene+': the choice starts in the scene');
+    assert.equal(game.platformer,null);
+    assert.equal(activityActionAt(game,{x:836,y:830}),null);
   }
 });
 

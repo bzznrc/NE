@@ -69,7 +69,7 @@ await context.addInitScript(({assets,atlas,icecream})=>{
   window.__v2CurrentImageDraws=[];window.__v2FrameNumber++;
   const snapshot=window.__NE__?.snapshot();window.__v2FrameContext=snapshot?{scene:snapshot.scene,flowIndex:snapshot.storyFlowIndex,
    section:snapshot.script.currentSectionId,beat:snapshot.script.currentBeatIndex,mode:snapshot.mode,
-   activity:snapshot.timing?.kind??null,reading:snapshot.scriptPresentation.readingPhase??null,
+   activity:snapshot.platformer?'platformer':snapshot.coast.phase,reading:snapshot.scriptPresentation.readingPhase??null,
    timelapse:snapshot.scriptPresentation.timelapse?.active?snapshot.scriptPresentation.timelapse.frame:null,
    meal:snapshot.scriptPresentation.meal.phase,icecream:snapshot.scriptPresentation.effects.icecream==='in-use'}:{};
  }return clear.apply(this,args);};
@@ -290,9 +290,9 @@ async function play(page,scene,section,replay=false){
   await capture(page,'toya-farm-reloaded-empty-hands');
  }
  const sectionChoiceVisible = snapshot => snapshot.interactions.some(item => item.sequence === section.id && item.enabled);
- if (final.timing) {
+ if (final.platformer) {
   await page.keyboard.press('x');
-  await page.waitForFunction(() => !window.__NE__.snapshot().timing);
+  await page.waitForFunction(() => !window.__NE__.snapshot().platformer && !window.__NE__.snapshot().transitioning);
   check(`${scene.runtime_id}/${section.id}: leaving an unfinished activity keeps its choice`, sectionChoiceVisible(await state(page)));
  } else if (section.interactions.length && (section.trigger !== 'entry' || replay)) {
   check(`${scene.runtime_id}/${section.id}: completed choice is removed`, !sectionChoiceVisible(final));

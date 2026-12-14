@@ -8,7 +8,7 @@ import { launchBrowser } from '../scripts/browser-tool.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
 import { visitJourney } from './story-driver.mjs';
 
-const output = process.env.NE_POLISH_OUTPUT ?? 'tests/results/production-polish';
+const output = process.env.NE_POLISH_OUTPUT ?? 'tests/results/gameplay-simplification/overview';
 const url = process.env.NE_URL ?? 'http://127.0.0.1:5173/';
 const { journeyStops } = vm.runInNewContext(bundle('src/content/journey.ts'));
 const { sceneList } = vm.runInNewContext(bundle('src/content/scenes.ts'));

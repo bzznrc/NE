@@ -8,7 +8,7 @@ import { finishScript, visitJourney } from './story-driver.mjs';
 const { sceneList } = vm.runInNewContext(bundle('src/content/scenes.ts'));
 const { journeyStops } = vm.runInNewContext(bundle('src/content/journey.ts'));
 const { LIVE_UI } = vm.runInNewContext(bundle('src/ui/Interface.ts'));
-const { ACTIVITY_UI } = vm.runInNewContext(bundle('src/render/ActivityStage.ts'));
+const { ACTIVITY_UI } = vm.runInNewContext(bundle('src/ui/ActivityInterface.ts'));
 const expected = [
   ['modena-2019', ['enrico']],
   ['windsor-town', ['my-door', 'work', 'visits']],
@@ -152,17 +152,17 @@ try {
       const kind = activityKinds[choice.id];
       await mouseAt(page, 'click', current.marker);
       if (current.sequence) {
-        await page.waitForFunction(({ section, kind }) => {
-          const state = window.__NE__.snapshot();
-          return state.timing?.kind === kind || state.script.currentSectionId === section;
-        }, { section: current.sequence, kind });
+        await page.waitForFunction(id => window.__NE__.snapshot().script.currentSectionId === id, current.sequence);
         await finishScript(page);
       }
-      await page.waitForFunction(kind => window.__NE__.snapshot().timing?.kind === kind, kind);
-      await page.waitForFunction(() => window.__choiceAuditText.some(item => item.text === 'Start · Enter'));
-      await mouseAt(page, 'click', center(ACTIVITY_UI.exit));
-      await page.waitForFunction(() => !window.__NE__.snapshot().timing);
-      await finishScript(page);
+      if (kind === 'platformer') {
+        await page.waitForFunction(() => !!window.__NE__.snapshot().platformer);
+        await mouseAt(page, 'click', center(ACTIVITY_UI.exit));
+        await page.waitForFunction(() => !window.__NE__.snapshot().transitioning && !window.__NE__.snapshot().platformer);
+      } else if (kind === 'climb') {
+        await page.waitForFunction(() => window.__NE__.snapshot().activityDialogue?.speaker === 'Enrico');
+        await finishScript(page);
+      }
       activities.push(kind);
     }
   }
