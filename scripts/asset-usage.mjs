@@ -37,6 +37,11 @@ for(const [file]of graph){
  }
 }
 const output={generatedAt:new Date().toISOString(),assets,uses,graph:Object.fromEntries([...graph].map(([file,deps])=>[path.relative('.',file).replaceAll('\\','/'),deps])),scenes:sceneList.map(s=>({id:s.location.id,activity:s.activity??null,companion:s.companion,protagonist:s.protagonist}))};
-const destination=process.argv[2];if(destination){fs.mkdirSync(path.dirname(destination),{recursive:true});fs.writeFileSync(destination,JSON.stringify(output,null,2));}
-else process.stdout.write(JSON.stringify(output,null,2));
-if(process.argv.includes('--runtime-map'))fs.writeFileSync('docs/RUNTIME_ASSETS.json',JSON.stringify(assets,null,2)+'\n');
+const args = process.argv.slice(2);
+const writeRuntimeMap = args.includes('--runtime-map');
+const destination = args.find(arg => arg !== '--runtime-map');
+if (destination) {
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  fs.writeFileSync(destination, JSON.stringify(output, null, 2));
+} else if (!writeRuntimeMap) process.stdout.write(JSON.stringify(output, null, 2));
+if (writeRuntimeMap) fs.writeFileSync('docs/RUNTIME_ASSETS.json', JSON.stringify(assets, null, 2) + '\n');
