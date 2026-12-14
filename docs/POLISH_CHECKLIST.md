@@ -23,7 +23,10 @@ In VS Code, run **Tasks: Run Task → NE: visual QA**. From a terminal, start
 opens an isolated browser, uses the real controls and produces
 [`all-settings.jpg`](../tests/results/gameplay-simplification/overview/all-settings.jpg)
 and full-size screenshots in the adjacent `settings` directory. The overview
-includes the later Vonder visit.
+includes the later Vonder visit. The same run checks the whole painting and
+its neutral margins at wide and tall window sizes in Long Walk, Wembley and
+Amsterdam. Set `NE_POLISH_VIEWPORT` to a size such as `1440x736` to capture
+the entire journey at that size.
 
 The [reviewed contact sheet](gameplay/all-settings.jpg) and
 [Modena comparison](polish/modena-comparison.jpg) are kept with the project.

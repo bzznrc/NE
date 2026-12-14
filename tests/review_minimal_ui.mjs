@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { launchBrowser } from '../scripts/browser-tool.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
+import { captureFittedStage } from './fitted-stage.mjs';
 import { finishScript, visitJourney } from './story-driver.mjs';
 
 const { LIVE_UI } = vm.runInNewContext(bundle('src/ui/Interface.ts'));
@@ -15,7 +16,6 @@ const read = page => page.evaluate(() => window.__NE__.snapshot());
 const ordinary = snapshot => snapshot.interactions.filter(action => action.action !== 'travel');
 const center = rect => ({ x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 });
 const labels = ['Call about home', 'Call about Windsor', 'Call about laundry'];
-const marginArt = page => page.locator('.viewport-fill > div').evaluateAll(nodes => nodes.map(node => node.style.backgroundImage));
 
 async function click(page, point) {
   const box = await page.locator('#game-root canvas').last().boundingBox();
@@ -23,23 +23,8 @@ async function click(page, point) {
   await page.mouse.click(box.x + point.x * box.width / 1672, box.y + point.y * box.height / 941);
 }
 
-async function checkFill(page, name) {
-  const screenshot = await page.screenshot({ path: `${output}/${name}.png` });
-  const colors = await page.evaluate(async png => {
-    const raw = Uint8Array.from(atob(png), char => char.charCodeAt(0));
-    const image = await createImageBitmap(new Blob([raw], { type: 'image/png' }));
-    const surface = new OffscreenCanvas(image.width, image.height);
-    const ctx = surface.getContext('2d');
-    ctx.drawImage(image, 0, 0);
-    const edges = [[2, image.height / 2], [image.width - 3, image.height / 2],
-      [image.width / 2, 2], [image.width / 2, image.height - 3]];
-    return edges.map(([x, y]) => {
-      const pixels = ctx.getImageData(x - 1, y - 1, 3, 3).data;
-      return [...pixels].filter((_, index) => index % 4 !== 3);
-    });
-  }, screenshot.toString('base64'));
-  assert.ok(colors.every(samples => samples.some((value, i) => value !== [33, 30, 34][i % 3])),
-    'art fills all four viewport edges, including the dark dialogue fade');
+async function checkFit(page, name) {
+  await captureFittedStage(page, `${output}/${name}.png`);
   checks.push(name);
 }
 
@@ -75,6 +60,7 @@ try {
   });
   await page.goto(url.href);
   await page.waitForFunction(() => !!window.__NE__);
+  await visitJourney(page, 'modena-2019');
   const canvas = page.locator('#game-root canvas').last();
   const bounds = await canvas.boundingBox();
   await page.mouse.move(bounds.x + bounds.width * 585 / 1672, bounds.y + bounds.height * 820 / 941);
@@ -87,9 +73,7 @@ try {
   const arrival = await read(page);
   assert.deepEqual(ordinary(arrival).map(action => action.label), labels);
   assert.ok(!(await page.evaluate(() => window.__minimalUiText)).includes('Journey'));
-  await checkFill(page, 'wide-windsor-choices');
-  const scenery = await marginArt(page);
-  assert.ok(scenery.length === 2 && scenery.every(source => source.startsWith('url("data:image/png;')));
+  await checkFit(page, 'wide-windsor-choices');
 
   const windsorCall = ordinary(arrival).find(action => action.id === 'work');
   await click(page, windsorCall.marker);
@@ -97,8 +81,7 @@ try {
   await page.keyboard.press('e');
   const painted = await page.evaluate(() => window.__minimalUiText);
   assert.ok(painted.every(text => !/^E\s*\/\s*click/i.test(text)), 'the completed line has no key hint');
-  await checkFill(page, 'wide-windsor-dialogue');
-  assert.deepEqual(await marginArt(page), scenery, 'speech adds a scrim without replacing any margin artwork');
+  await checkFit(page, 'wide-windsor-dialogue');
   const finished = await finishScript(page);
   assert.deepEqual(ordinary(finished).map(action => action.label), [labels[0], labels[2]]);
   assert.ok(finished.script.completedSectionIds.includes('phone'));
@@ -114,9 +97,7 @@ try {
 
   await click(page, center(LIVE_UI.journey));
   await page.waitForFunction(() => window.__NE__.snapshot().mode === 'journey');
-  await page.screenshot({ path: `${output}/wide-book-open.png` });
-  assert.deepEqual(await marginArt(page), scenery, 'the Journey menu cannot be baked into the viewport edge');
-  checks.push('Dialogue and Journey keep the cached scenery in both margins');
+  await checkFit(page, 'wide-book-open');
   await page.keyboard.press('Escape');
   await click(page, center(LIVE_UI.replay));
   await page.waitForFunction(() => {
@@ -135,7 +116,7 @@ try {
 
   await page.setViewportSize({ width: 640, height: 440 });
   await page.waitForTimeout(100);
-  await checkFill(page, 'compact-windsor-replay');
+  await checkFit(page, 'compact-windsor-replay');
   const compactText = await page.evaluate(() => window.__minimalUiText);
   assert.ok(labels.every(label => compactText.includes(label)), 'all three compact choice labels paint in full');
   const next = (await read(page)).interactions.find(action => action.id === '@next');
@@ -148,10 +129,10 @@ try {
 
   await page.setViewportSize({ width: 791, height: 850 });
   await visitJourney(page, 'tokyo-night');
-  await checkFill(page, 'tall-hanoi-arrival');
+  await checkFit(page, 'tall-hanoi-arrival');
   await page.setViewportSize({ width: 1680, height: 430 });
   await page.waitForTimeout(100);
-  await checkFill(page, 'ultrawide-hanoi-arrival');
+  await checkFit(page, 'ultrawide-hanoi-arrival');
   assert.deepEqual(errors, []);
   console.log(`PASS ${checks.length} minimal UI and viewport checks (${url.protocol})`);
 } finally {

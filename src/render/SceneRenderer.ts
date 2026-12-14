@@ -12,7 +12,7 @@ import { drawReadingCharacter, drawReadingMotes } from '../actors/ReadingAppeara
 import { drawIcecreamCharacter } from '../actors/IcecreamAppearance';
 import { Interface, type MusicControls } from '../ui/Interface';
 import { uiSurface } from '../ui/chrome';
-import { interfaceTokens as theme, uiText, type UiScrim } from '../ui/tokens';
+import { interfaceTokens as theme, uiText } from '../ui/tokens';
 import { scaleReviewActors } from '../platform/scaleReview';
 import { effectOpacity } from '../systems/SceneEffects';
 import { drawModenaPropShadow, drawModenaTable } from './ModenaTable';
@@ -70,7 +70,7 @@ export class SceneRenderer {
     this.lastView = view;
   }
 
-  render(onBackground?: (scrims: () => readonly UiScrim[]) => void): void {
+  render(): void {
     const c = this.ctx, g = this.game, state = g.state, location = g.location;
     this.updateDissolve();
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -79,14 +79,12 @@ export class SceneRenderer {
     c.clearRect(0, 0, location.width, location.height);
     if (g.atOpening) {
       c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
-      onBackground?.(() => []);
       if (state.mode === 'journey') this.ui.journey();
       this.transition();
       return;
     }
     if (g.interlude) {
       c.fillStyle = '#08090b'; c.fillRect(0, 0, location.width, location.height);
-      onBackground?.(() => this.ui.scrims());
       const call = g.interlude;
       if (call.display) {
         const opacity = call.phoneOpacity;
@@ -112,7 +110,6 @@ export class SceneRenderer {
     c.save();
     const climb = g.climbElapsedMs;
     c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
-    onBackground?.(() => this.ui.scrims());
     const staged = g.content.activity === 'seated-meal' || g.content.activity === 'canoe' || this.coast.active;
     if (staged) {
       this.japan.render();

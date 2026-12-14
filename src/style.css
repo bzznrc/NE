@@ -8,7 +8,7 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: #211e22;
+  background: #19171a;
 }
 
 #game-root {
@@ -29,27 +29,6 @@ canvas {
   outline: none;
   touch-action: none;
   image-rendering: auto;
-}
-
-.viewport-fill,
-.viewport-fill > div {
-  position: absolute;
-  pointer-events: none;
-}
-
-.viewport-fill {
-  inset: 0;
-}
-
-.viewport-fill > div {
-  background-size: 100% 100%;
-}
-
-.viewport-fill::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-  background-image: linear-gradient(var(--viewport-fill-fade), var(--viewport-fill-fade)), var(--viewport-fill-shading);
 }
 
 #loading {

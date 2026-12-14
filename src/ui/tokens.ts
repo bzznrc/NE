@@ -73,7 +73,7 @@ export function uiLines(c: CanvasRenderingContext2D, label: string, width: numbe
 }
 
 export type UiScrim = { y: number; height: number; top: number; bottom: number };
-export const scrimColor = (opacity: number) => `rgba(20,17,20,${opacity})`;
+const scrimColor = (opacity: number) => `rgba(20,17,20,${opacity})`;
 
 export function uiFade(c: CanvasRenderingContext2D, scrim: UiScrim): void {
   const fade = c.createLinearGradient(0, scrim.y, 0, scrim.y + scrim.height);

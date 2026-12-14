@@ -11,7 +11,6 @@ import { spriteFrame } from '../actors/Actor';
 import { supportingAnimationActive, supportingFrame } from '../actors/SupportingCharacters';
 import { installScaleReview, scaleReviewActors } from './scaleReview';
 import { visibleInteractions, interactionMarkerKind } from '../ui/Interface';
-import { ViewportFill } from './ViewportFill';
 import { TitleScreen } from '../ui/TitleScreen';
 
 export const VIEW = { width: 1672, height: 941 } as const;
@@ -92,7 +91,6 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   scoreScene();
   music.setForeground(!document.hidden && (document.hasFocus?.() ?? true));
   const renderer = new SceneRenderer(context, images, game, music);
-  const fill = inputCanvas.parentElement ? new ViewportFill(inputCanvas) : undefined;
   const input = new InputController(game, inputCanvas, music);
   const title = new TitleScreen(game, inputCanvas, images[game.location.background], () => music.unlock());
   const removeReview = installScaleReview(game);
@@ -114,7 +112,7 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
     if (disposed) return;
     disposed = true;
     game.focusLost(performance.now());
-    game.persist(true); title.dispose(); input.dispose(); music.dispose(); removeReview(); fill?.dispose();
+    game.persist(true); title.dispose(); input.dispose(); music.dispose(); removeReview();
     window.removeEventListener('pagehide', pageHide);
     window.removeEventListener('pageshow', pageShow);
     window.removeEventListener('storage', storageChanged);
@@ -158,7 +156,7 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
       scoreScene();
       const current = visualState(game, music.muted) + '|' + renderer.dissolveOpacity;
       if (current === previous) { rendering.skipped++; return false; }
-      renderer.render(scrims => fill?.update(surface, game, scrims, renderer.dissolveOpacity));
+      renderer.render();
       previous = current; rendering.painted++; return true;
     },
   };

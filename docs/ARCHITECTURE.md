@@ -37,7 +37,8 @@ Opening Journey or suspending the game freezes these presentations.
 
 `Interface` and `tokens` own dialogue, Journey, replay, the centered action row
 and route arrows. Each choice keeps its world approach. Navigation endpoints
-contain only x/y. `ViewportFill` extends the artwork beyond the playfield.
+contain only x/y. Both hosts center the complete painting at its native aspect
+ratio. A flat matte fills any space outside the playfield.
 
 `SceneForeground` draws a depth-sorted silhouette from the original room
 painting when the cast passes behind a painted prop. The same clipping helper

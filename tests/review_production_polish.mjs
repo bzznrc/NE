@@ -6,6 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { launchBrowser } from '../scripts/browser-tool.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
+import { captureFittedStage } from './fitted-stage.mjs';
 import { visitJourney } from './story-driver.mjs';
 
 const output = process.env.NE_POLISH_OUTPUT ?? 'tests/results/gameplay-simplification/overview';
@@ -15,9 +16,11 @@ const { sceneList } = vm.runInNewContext(bundle('src/content/scenes.ts'));
 const dir = path.join(output, 'settings');
 await fs.mkdir(dir, { recursive: true });
 
+const [width, height] = (process.env.NE_POLISH_VIEWPORT ?? '1672x941').split('x').map(Number);
+assert.ok([width, height].every(value => Number.isInteger(value) && value >= 320));
 const browser = await launchBrowser();
 try {
-  const page = await browser.newPage({ viewport: { width: 1672, height: 941 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   const errors = [], tiles = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => {
@@ -47,6 +50,13 @@ try {
     const label = `${title} / ${subtitle}${stop.visit ? ' (June 2026)' : ''}`;
     tiles.push({ label, src: bytes.toString('base64') });
   }
+  for (const [id, width, height] of [
+    ['windsor-long-walk', 1440, 736], ['wembley-olympic-way', 1920, 800], ['amsterdam-apartment', 1024, 840],
+  ]) {
+    await page.setViewportSize({width, height});
+    await visitJourney(page, id);
+    await captureFittedStage(page, path.join(output, `${id}-${width}x${height}.png`));
+  }
   assert.equal(new Set(journeyStops.map(stop => stop.sceneId)).size, 17);
   assert.deepEqual(errors, []);
 
@@ -69,7 +79,9 @@ try {
       await image.decode();
       const x = gutter + (index % columns) * (width + gutter);
       const y = gutter + Math.floor(index / columns) * (height + caption + gutter);
-      ctx.drawImage(image, x, y, width, height);
+      const scale = Math.min(width / image.width, height / image.height);
+      const w = image.width * scale, h = image.height * scale;
+      ctx.drawImage(image, x + (width - w) / 2, y + (height - h) / 2, w, h);
       ctx.fillText(tile.label, x + 3, y + height + 22, width - 6);
     }
     return canvas.toDataURL('image/jpeg', .94).split(',')[1];

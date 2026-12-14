@@ -122,17 +122,6 @@ export class Interface {
     if (this.music) uiIconButton(this.c, rect, this.music.muted ? 'music-muted' : 'music');
   }
 
-  /** Shared with the art outside the playfield, without sampling any UI pixels. */
-  scrims(): UiScrim[] {
-    const g = this.g, mode = g.state.mode;
-    if (mode === 'journey') return [];
-    const scrims = g.interlude ? [] : [titleScrim];
-    if (mode === 'dialogue' && (g.line || g.scriptPresentation.reactionPortrait)) {
-      scrims.push(dialogueLayout(this.c, g.line?.text ?? '').scrim);
-    }
-    return scrims.reverse();
-  }
-
   hud(): void {
     const c = this.c, g = this.g;
     if (g.state.mode === 'journey') return;
