@@ -13,6 +13,7 @@
     "test": "node scripts/test-core.mjs",
     "test:browser": "node tests/review_v2_story.mjs && node tests/review_v2_gameplay.mjs",
     "test:browser:smoke": "node tests/smoke_browser.mjs",
+    "test:visual": "node tests/review_production_polish.mjs",
     "test:browser:score": "node tests/review_score.mjs",
     "test:art": "python scripts/test-art.py",
     "test:scale": "node scripts/test-scale.mjs",

@@ -4,9 +4,9 @@ from PIL import Image, ImageDraw
 import json, os
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/os.environ.get('NE_SCALE_OUTPUT','tests/results/minimal/scale')
+OUT=ROOT/os.environ.get('NE_SCALE_OUTPUT','tests/results/production-polish/scale')
 report=json.loads((OUT/'report.json').read_text(encoding='utf-8'))
-ORDER=['modena-2019','windsor-town','windsor-long-walk','turin-square','turin-apartment','wembley-olympic-way','vonder-apartment','vonder-common','castle-garden','castle-top-rope','tokyo-night','osaka-sushi','toya-lake','toya-farm','amsterdam-canal','amsterdam-apartment','tenerife-coast']
+ORDER=['modena-2019','windsor-town','windsor-long-walk','turin-square','turin-apartment','wembley-olympic-way','vonder-apartment','vonder-common','castle-garden','castle-top-rope','tokyo-night','osaka-sushi','toya-lake','toya-farm','tenerife-coast','amsterdam-canal','amsterdam-apartment']
 
 def compose(rows, columns, title, description, filename, page_prefix):
     tile_width=300 if columns==6 else 420
@@ -42,10 +42,10 @@ for scene in ORDER:
     left=[capture for capture in captures if capture.get('facing')=='left' and capture.get('depth') in ['far','near']]
     primary.append((scene,ordinary))
     if left:mirrored.append((scene,left))
-compose(primary,6,'ACTUAL PHASER RUNTIME / natural-scale review / 17 settings','Nur far / middle / near, then Enrico. Fixed Osaka seating; whole-craft Toya. Posed inspections, not traversal proof.','all-17-calibration-sheet.jpg','calibration-scenes')
+compose(primary,6,'SCENE SCALE / 17 settings','Nur and Enrico at three floor depths. Hanoi and Osaka show the seats. Lake Toya shows the canoe.','all-17-calibration-sheet.jpg','calibration-scenes')
 compose(mirrored,4,'MIRRORED SILHOUETTE REVIEW / actual runtime','Nur far / near, Enrico far / near. Inspect contact pivots and clearance, not invented walking angles.','mirrored-scale-sheet.jpg','mirrored-scenes')
 
-if os.environ.get('NE_SCALE_CURRENT_ONLY') == '1':
+if os.environ.get('NE_SCALE_CURRENT_ONLY','1') == '1':
     print('Composed current 17-scene and mirrored review sheets; historical comparison not requested.')
     raise SystemExit(0)
 

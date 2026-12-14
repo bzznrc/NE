@@ -152,22 +152,24 @@ async function activityPage(id,kind){
 async function held(page,key,ms){await page.keyboard.down(key);await page.waitForTimeout(ms);await page.keyboard.up(key);}
 async function waitActivity(page,predicate,timeout=10000){await page.waitForFunction(predicate,undefined,{timeout,polling:'raf'});}
 
-async function jumpFromLedge(page,index,left,right,jump){
+async function standInRange(page,index,left,right,min,max,surfaceY){
  const player=async()=>(await state(page)).timing.platformer.players[index];
- // Settle in the takeoff zone before jumping. A continuous run-up can cross
- // the ledge between browser frames under load.
- for(let attempt=0;attempt<18;attempt++){
+ // Release and settle after each short input. The boost and takeoff depend
+ // on where both players stand, including under a slow portable redraw.
+ for(let attempt=0;attempt<32;attempt++){
   const p=await player();
-  assert.ok(p.grounded&&p.y===385,'Player is safely on the upper ledge');
-  if(p.x>=603&&p.x<=627){
-   await page.keyboard.down(right);
-   await page.keyboard.press(jump);
-   return;
-  }
-  await page.keyboard.press(p.x<603?right:left,{delay:p.x<560?145:45});
+  assert.ok(p.grounded&&p.y===surfaceY,'Player is on the expected surface');
+  if(p.x>=min&&p.x<=max)return;
+  const gap=p.x<min?min-p.x:p.x-max;
+  await page.keyboard.press(p.x<min?right:left,{delay:gap>40?145:50});
   await page.waitForFunction(i=>window.__NE__.snapshot().timing.platformer.players[i].vx===0,index);
  }
- throw Error('Could not settle on the platformer takeoff zone');
+ throw Error(`Could not settle player ${index} between ${min} and ${max}`);
+}
+async function jumpFromLedge(page,index,left,right,jump){
+ await standInRange(page,index,left,right,603,627,385);
+ await page.keyboard.down(right);
+ await page.keyboard.press(jump);
 }
 
 async function finishActivity(page,kind){
@@ -207,7 +209,12 @@ async function finishActivity(page,kind){
  }
  await collectAssetTrace(page);
  await page.reload();await page.waitForFunction(()=>!!window.__NE__);
- check(`${kind}: a new launch starts in Modena`,(await state(page)).scene==='modena-2019');
+ check(`${kind}: reload opens the title`,(await state(page)).mode==='title');
+ await page.getByRole('button',{name:'Continue',exact:true}).click();
+ await page.waitForFunction(()=>window.__NE__.snapshot().mode!=='title'&&!window.__NE__.snapshot().transitioning);
+ const restored=await state(page);
+ check(`${kind}: Continue restores the same visit and keeps its completed activity consumed`,
+  restored.scene===s.scene&&restored.storyFlowIndex===s.storyFlowIndex&&!restored.interactions.some(action=>action.id===activityChoice[kind]));
  const saved=await page.evaluate(()=>({canonical:JSON.parse(localStorage.getItem('ne.v06')),legacy:localStorage.getItem('no-expiration-date.v06')}));
  check(`${kind}: schema6 canonical save and recoverable legacy backup remain`,saved.canonical.version===6&&!!saved.legacy&&saved.canonical.memories.includes('future-stable-id'));
  if(ending?.kind===kind)check(`${kind}: the return and line do not replay after loading`,!(await state(page)).activityDialogue&&saved.canonical.activityBests[kind]>=s.timing.score);
@@ -221,9 +228,11 @@ try{
   const start=ACTIVITY_UI.start;
   await page.mouse.click(start.x+start.w/2,start.y+start.h/2);
   check('platformer: the visible Start button begins the run',(await state(page)).timing.phase==='running');
-  await page.keyboard.down('ArrowRight');await waitActivity(page,()=>window.__NE__.snapshot().timing.platformer.players[1].x>333);await page.keyboard.up('ArrowRight');await page.waitForTimeout(170);
-  await page.keyboard.down('d');await page.keyboard.press('w');
-  await waitActivity(page,()=>window.__NE__.snapshot().timing.platformer.players[0].standingOn===1,4000);await page.keyboard.up('d');await page.waitForTimeout(170);
+  await standInRange(page,1,'ArrowLeft','ArrowRight',335,355,500);
+  const partnerX=(await state(page)).timing.platformer.players[1].x;
+  await standInRange(page,0,'a','d',partnerX-10,partnerX+10,500);
+  await page.keyboard.press('w');
+  await waitActivity(page,()=>window.__NE__.snapshot().timing.platformer.players[0].standingOn===1,4000);
   check('platformer: Nur physically stands on Enrico to reach the raised platform',(await state(page)).timing.platformer.players[0].standingOn===1);
   await capture(page,'platformer-head-boost');
   await page.keyboard.down('d');await page.keyboard.press('w');await waitActivity(page,()=>window.__NE__.snapshot().timing.platformer.switch.active,5000);await page.keyboard.up('d');
@@ -262,6 +271,12 @@ try{
    if(limb===2) await page.mouse.click(260, 405);
    else await page.keyboard.press(String(limb + 1));
    const target = wallScreen(contact);
+   // Observe the short skid on animation frames while the larger PNG is
+   // being encoded. The three planted limbs can recover grip once it slips free.
+   const skid = name === 'foot' ? page.waitForFunction(({ index, y }) => {
+    const climb = window.__NE__.snapshot().timing.climb;
+    return climb.grip < .9 && climb.limbs[index].y > y + .008;
+   }, { index: limb, y: contact.y }) : null;
    await page.mouse.click(target.x, target.y);
    await page.waitForFunction(index => window.__NE__.snapshot().timing.climb.limbs[index].contact === 'wall', limb);
    const pose = (await state(page)).timing.climb;
@@ -273,10 +288,7 @@ try{
    }, target);
    check(`climb: rear hair occludes the overlapping ${name} and its wall cue`, sample);
    await capture(page, `climb-occluded-${name}`);
-   if (name === 'foot') {
-    await page.waitForFunction(() => window.__NE__.snapshot().timing.climb.grip < .9);
-    check('climb: a bare foot slides and weakens support', (await state(page)).timing.climb.limbs[limb].y > contact.y + .008);
-   }
+   if (skid) check('climb: a bare foot slides and weakens support', await (await skid).jsonValue());
    await page.keyboard.press('r');await page.keyboard.press('Enter');
   }
   const before=(await state(page)).timing.climb.limbs;
@@ -376,7 +388,7 @@ try{
      check(`${stop.sceneId}/${sectionId}: pending writing/photo has no fallback interaction`,section.beats.every(b=>b.type==='direction')
       &&(['wip','tbd'].includes(section.review_status)||section.beats.some(b=>b.action==='memory-photo')));continue;
     }
-    const movie=['book','visit','carbonara-heat','birthday','sushi','yingruo','flora'].includes(sectionId);
+    const movie=['adulting','book','visit','carbonara-heat','birthday','sushi','yingruo','flora'].includes(sectionId);
     if(movie)await recordStart(page);
     if(!entering)await page.mouse.click(point.marker.x,point.marker.y);
     await page.waitForFunction(id=>{const s=window.__NE__.snapshot();return s.script.currentSectionId===id||s.script.completedSectionIds.includes(id);},sectionId,{timeout:30000});
@@ -389,7 +401,7 @@ try{
       check(`${stop.sceneId}/${sectionId}: section completes without gating the route`,now.script.completedSectionIds.includes(sectionId));break;
      }
      const p=now.scriptPresentation;
-     const moment=p.timelapse?`timelapse-${p.timelapse.frame}`:p.sushiSteal?`sushi-${Math.min(2,Math.floor(p.sushiSteal.elapsedMs/800))}`:p.reading?'silent-reading':null;
+     const moment=p.reactionPortrait??(p.timelapse?.active?`timelapse-${p.timelapse.frame}`:p.sushiSteal?`sushi-${Math.min(2,Math.floor(p.sushiSteal.elapsedMs/800))}`:p.reading?'silent-reading':null);
      if(moment&&!eventFrames.has(moment)){
       eventFrames.add(moment);await capture(page,`${stop.sceneId}-${sectionId}-${moment}`);
      }
@@ -400,6 +412,8 @@ try{
      }else await page.waitForTimeout(30);
     }
     check(`${stop.sceneId}/${sectionId}: source cursor settles`,(await state(page)).script.currentSectionId!==sectionId);
+    if(sectionId==='adulting')check('Windsor: Nur reacts silently in the phone portrait slot',
+     eventFrames.has('nurFacepalm')&&await page.evaluate(()=>window.__v2AssetDraws.nurFacepalm?.scenes.includes('windsor-town')));
     if((await state(page)).timing){await page.keyboard.press('x');await page.waitForTimeout(80);}
     if(movie)await recordEnd(page,`story-${stop.sceneId}-${sectionId}`);
    }

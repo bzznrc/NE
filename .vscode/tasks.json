@@ -26,6 +26,14 @@
       "runOptions": { "instanceLimit": 1 }
     },
     {
+      "label": "NE: visual QA",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "call", "${workspaceFolder}/scripts/npm-windows.cmd", "test:visual"],
+      "dependsOn": "NE: dev server",
+      "problemMatcher": []
+    },
+    {
       "label": "NE: stop dev server",
       "type": "process",
       "command": "cmd.exe",

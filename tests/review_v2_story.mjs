@@ -58,6 +58,7 @@ await context.addInitScript(({assets,atlas,icecream})=>{
  window.__v2Paint=[];
  window.__v2TextBounds=[];
  window.__v2SushiFrames=[];
+ window.__v2ReactionFrames=[];
  window.__v2TimelapseFrames=[];
  window.__v2ReadingFrames=[];
  window.__v2PaintHistory=[];
@@ -102,7 +103,8 @@ await context.addInitScript(({assets,atlas,icecream})=>{
     if(!window.__v2IcecreamHeld){const snapshot=window.__NE__.snapshot();window.__v2IcecreamHeld={png:this.canvas.toDataURL('image/png').split(',')[1],player:snapshot.player,companion:snapshot.companion,actorCount:snapshot.actorCount};}
    });
   }
-  const capture=(bucket,frame)=>{if(!bucket.some(item=>item.frame===frame)){const item={frame,assetId:name.assetId,source,matrix:transform,png:null};bucket.push(item);queueMicrotask(()=>item.png=this.canvas.toDataURL('image/png').split(',')[1]);}};
+  const capture=(bucket,frame)=>{if(!bucket.some(item=>item.frame===frame)){const item={frame,assetId:name.assetId,source,destination,matrix:transform,png:null};bucket.push(item);queueMicrotask(()=>item.png=this.canvas.toDataURL('image/png').split(',')[1]);}};
+  if(name.assetIds.includes('nurFacepalm'))capture(window.__v2ReactionFrames,'facepalm');
   if(args.length===8&&name.assetIds.includes('mealFamilySteal')){
    capture(window.__v2SushiFrames,Math.floor(args[0]/(image.width/3)));
   }
@@ -202,6 +204,12 @@ async function play(page,scene,section,replay=false){
   }else await page.waitForTimeout(45);
  }
  const final=await state(page);check(`${scene.runtime_id}/${section.id}: completes with exact ordered speech`,final.script.completedSectionIds.includes(section.id)&&JSON.stringify(speech)===JSON.stringify(expected));
+ if(section.id==='adulting'){
+  const [pose]=await page.evaluate(()=>window.__v2ReactionFrames);
+  check('Windsor phone reaction is drawn fully inside the bottom portrait slot',pose&&pose.destination[1]+pose.destination[3]<=941);
+  const file=`${output}/windsor-facepalm.png`;
+  await fs.writeFile(file,Buffer.from(pose.png,'base64'));screenshots.push(file);
+ }
  if(scene.runtime_id==='toya-farm'){
   const paint=await page.evaluate(()=>({samples:window.__v2IcecreamPaintSamples,held:window.__v2IcecreamHeld}));
   const expected=Object.values(icecreamArt.poses).map(pose=>[pose.x,0,icecreamArt.width,icecreamArt.height]).sort((a,b)=>a[0]-b[0]);
@@ -300,7 +308,7 @@ try{
   const arrival=await state(page);
   check(`${step.runtime_id}: both travel arrows are visible on arrival`,arrival.interactions.filter(item=>item.kind==='<'||item.kind==='>').length===2);
   await capture(page,`${String(flowIndex).padStart(2,'0')}-${step.runtime_id}-arrival`);
-  const focused=['modena-2019','turin-apartment','windsor-long-walk','osaka-sushi','vonder-common','castle-top-rope'].includes(step.runtime_id);
+  const focused=['modena-2019','windsor-town','turin-apartment','windsor-long-walk','osaka-sushi','vonder-common','castle-top-rope'].includes(step.runtime_id);
   if(focused)await startMovie(page);
   for(const id of step.sections){
    const section=scene.sections.find(section=>section.id===id);

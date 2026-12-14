@@ -13,6 +13,8 @@ try {
     ['canoe', 'toya-lake', 12], ['surf', 'tenerife-coast', 15], ['windsurf', 'tenerife-coast', 15]]) {
     if (process.env.NE_V2_VISUAL_KIND && process.env.NE_V2_VISUAL_KIND !== kind) continue;
     const context = await browser.newContext({ viewport: { width: 1672, height: 941 } });
+    // Keep each recording on the dev modules it actually loaded, as in the story fixture.
+    await context.routeWebSocket('**', socket => socket.onMessage(() => {}));
     await context.addInitScript(({ sceneId, flowIndex }) => {
       const clear = CanvasRenderingContext2D.prototype.clearRect;
       CanvasRenderingContext2D.prototype.clearRect = function(...args) {
