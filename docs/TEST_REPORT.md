@@ -1,5 +1,36 @@
 # NE visual and V2 verification
 
+## Production polish, 14 December 2026
+
+The [Modena comparison](polish/modena-comparison.jpg) pairs matched keyboard
+input with the seated Goblet composition. The walk eases in, the foot stays
+planted on release and both chair seats meet the illustrated hips. The
+[Wembley comparison](polish/wembley-depth.jpg) shows the corrected rear pavement
+and scale. A separate [ordinary walk to the concert](../tests/results/production-polish/movement/wembley-approach.jpg)
+checks that the companion leaves the player visible.
+
+The [production contact sheet](polish/all-settings.jpg) covers all 17 settings
+and both Vonder visits. The [selected scenes](polish/selected-scenes.jpg) show
+the silent Windsor reaction, Turin montage, Castle, Osaka and two water sports.
+The [depth review](../tests/results/production-polish/scale/all-17-calibration-sheet.jpg)
+includes standing, fixed-seated and boat contact planes. All six Turin frames
+and all three coordinated sushi-steal poses were observed in the live renderer.
+
+Edge drove the authored route, all five activities, failures, retries and room
+returns. The [gameplay run](../tests/results/production-polish/gameplay/report.json)
+contains 208 checks and 14 recordings. A [separate motion review](../tests/results/production-polish/handoffs/motion-review.jpg)
+checks manual entries and exits and the cut from Tenerife to the call.
+See the [checklist and rerun commands](POLISH_CHECKLIST.md).
+
+`npm run check`, the production build and the portable export passed.
+The [release route](../tests/results/production-polish/production-route/report.json)
+traversed all 18 visits forward and back. Both releases passed the title/save
+smoke scenarios and all 18 score checks. The [delivery audit](../tests/results/production-polish/delivery.json)
+matched all 51 registered asset IDs against the served build and offline file.
+On the [exact portable export](../tests/results/production-polish/portable-activities/report.json),
+all five activities passed their manual completion and save checks. Vite reports
+the main JavaScript chunk at 1.93 MB before gzip.
+
 ## Enrico's graduated beard
 
 - Short, warm-brown cheek hair now blends into the fuller moustache and chin

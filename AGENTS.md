@@ -1,3 +1,9 @@
+# Production polish — 14 December 2026
+
+The player-facing title is **Nur & Enrico**. NE is the technical project name.
+Use [the visual checklist](docs/POLISH_CHECKLIST.md) for all-settings and motion
+review. Environmental animation is deferred pending the author's references.
+
 # Current V2 and visual handoff - 2 December 2026
 
 ## Reuse and activity design
@@ -15,7 +21,8 @@ presentation code where behavior is genuinely shared. Keep the platformer lift
 and exit, climbing supports, paddle handoff, wave shoulder and sail course
 readable in their own scenes. Keep retries short and travel available.
 
-Every fresh launch opens at the original Modena arrival. Loaded visits,
+Every fresh launch opens on the title over Modena. New Game starts at the
+original arrival. Continue restores the saved visit and checkpoint. Loaded visits,
 observations, sections, memories and bests remain available. Stage/window
 restoration from the browser Back cache keeps the current session active.
 Save writes merge accumulated progress. Suspension and close preserve the
@@ -112,8 +119,8 @@ Latest explicit user direction supersedes historical notes in docs/HISTORY.md.
 
 ## Product identity and save continuity
 
-NE is the full game name, not an abbreviation to expand. `src/core/identity.ts`
-owns GAME_NAME (`NE`), GAME_SLUG (`ne`), SAVE_KEY (`ne.v06`) and SCRIPT_SCHEMA
+The provisional player-facing title is `Nur & Enrico`. `src/core/identity.ts`
+owns PLAYER_TITLE, the project GAME_NAME (`NE`), GAME_SLUG (`ne`), SAVE_KEY (`ne.v06`) and SCRIPT_SCHEMA
 (`ne/dialogue-script/v1`). Runtime and build tooling reuse those constants.
 Its applyIdentity helper fills the single index.html host template for both
 Vite and portable export; do not restore a second hand-maintained HTML page.
@@ -257,7 +264,7 @@ story gate, water walking, combat, accounts, multiplayer or new destinations.
 
 ## Work and verify
 
-No Git metadata was supplied. Preserve user changes and personal references.
+Preserve user Git changes and personal references.
 Verified retired files/evidence are under .tools/archive; browser profiles can hold
 saves and are not disposable. No deployment or paid API without authorisation.
 The supplied photographs were authorised references for the requested built-in

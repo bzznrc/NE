@@ -1,4 +1,4 @@
-# NE
+# Nur & Enrico
 
 A personal browser game for Enrico and Nur, across 17 existing settings.
 The shared technical identity remains NE (`ne.v06` saves).
@@ -26,8 +26,9 @@ See [the visual asset audit](docs/VISUAL_ASSET_AUDIT.md) and
 
 ## Play
 
-Each new launch starts at Modena's arrival with its greeting available. Journey
-opens any place, and visits, completed scenes, memories and best scores stay saved.
+The title opens over Piazza della Pomposa. **New Game** starts with the Modena
+arrival and asks before replacing an existing game. **Continue** resumes the
+saved visit. **Journey** opens the place list, including the later Vonder visit.
 
 WASD/arrows or click to walk. Choose an action from the bottom center of the
 screen, or press E/Space/Enter nearby. Click the dialogue or press E to advance.
@@ -104,6 +105,9 @@ memories, visits, observations and unknown stable IDs. Optional route position
 and completed-interlude fields distinguish the Vonder visits without migration.
 
 ## Verify
+
+The [polish checklist](docs/POLISH_CHECKLIST.md) covers the Modena benchmark,
+the all-settings contact sheet, motion recordings and the VS Code visual QA task.
 
 `npm run check` runs source/playback, mechanics, save, navigation, geometry,
 scale and artwork checks. Python 3.13 with the pinned `requirements-art.txt` libraries is used for artwork.

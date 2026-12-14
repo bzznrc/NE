@@ -1,0 +1,54 @@
+# Visual polish checklist
+
+Use the Goblet greeting as the benchmark. Walk to Enrico, advance the four
+lines, watch both people reach their chairs, then stand and walk away. Inspect
+the approach and the last step at normal playback speed.
+
+- Soles meet the ground at rest, through a turn and on release. Travel speed
+  and stride agree as the figure crosses from the far plane to the foreground.
+- Compare height to a person, doorway or chair on the same plane. Check shoes,
+  hips, grips and ropes against the actual furniture or equipment. Walk past
+  foreground objects in both directions.
+- Both people settle into position for a conversation. Check speaker, facing,
+  exact caption, gesture and the first input after a line or action finishes.
+- Watch both sides of each travel or activity fade. Check the Turin montage,
+  Wembley and both Vonder visits, then Tenerife through the call to Amsterdam.
+- Check the title, dialogue and action row at desktop and small window sizes.
+  Reload, Continue, cancel a New Game and use Journey and both route arrows.
+
+## Rerun
+
+In VS Code, run **Tasks: Run Task → NE: visual QA**. From a terminal, start
+`npm run dev` and run `npm run test:visual` in a second terminal. The test
+opens an isolated browser, uses the real controls and produces
+[`all-settings.jpg`](../tests/results/production-polish/all-settings.jpg)
+and full-size screenshots in the adjacent `settings` directory. The overview
+includes the later Vonder visit.
+
+The [reviewed contact sheet](polish/all-settings.jpg) and
+[Modena comparison](polish/modena-comparison.jpg) are kept with the project.
+
+Use the existing focused runs for motion and depth. With the dev server running,
+run these in PowerShell from the repository root.
+
+```powershell
+$env:NE_SCALE_OUTPUT = 'tests/results/production-polish/scale'
+npm run test:browser:scale
+python scripts/compose-scale-review.py
+$env:NE_V2_STORY_OUTPUT = 'tests/results/production-polish/story'
+npm run test:browser:script
+$env:NE_V2_OUTPUT = 'tests/results/production-polish/gameplay'
+npm run test:browser:activities
+npm run test:browser:smoke
+```
+
+Open the full-size images where the sheet suggests a contact or overlap problem.
+Play the WebM files through the approach, action and return. Use their
+filmstrips to compare adjacent poses. After a fix, recapture the affected scene
+and recheck its neighboring transitions. `NE_V2_STORY_SCENES` accepts a
+comma-separated list of scene IDs for a focused story run.
+
+## Deferred polish backlog
+
+Environmental animation awaits the author's direction and references for leaves,
+water reflections, steam and distant lights.

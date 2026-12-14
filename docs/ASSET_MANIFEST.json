@@ -26,6 +26,10 @@
       "sha256": "7d70034556a77666378ce7981eaf84fece6f3ab4023cfd8c70f93b928673b963"
     },
     {
+      "file": "art-source/characters/likeness/nur-facepalm.png",
+      "sha256": "24e96f6ada78c27aa6c324a85c44413a76fd1d9022b9183a88b2a94c161e2a36"
+    },
+    {
       "file": "art-source/characters/pixel/guests.png",
       "sha256": "77855e805c2a155150e2251f36586cc90f3a62736d00d2f7bc3b0451853427cf"
     },
@@ -470,6 +474,11 @@
       "file": "public/assets/ui/enrico-portrait.webp",
       "bytes": 26688,
       "sha256": "7a3be938199f406232ba6a9aa5d206c6a8baa06f55372003c0c836e267fc72cf"
+    },
+    {
+      "file": "public/assets/ui/nur-facepalm.webp",
+      "bytes": 28288,
+      "sha256": "a868ab68a7141889cd59ca76cc7f224fbb78da13ddad937bd675c100728882b8"
     },
     {
       "file": "public/assets/ui/nur-portrait.webp",

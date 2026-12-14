@@ -3,7 +3,8 @@
 One `Game`, `SceneRenderer` and `InputController` serve Phaser/Vite and the portable
 host. `platform/shared.ts` owns lifecycle, asset loading, read-only `window.__NE__`
 diagnostics and dirty rendering. `index.html` is the only host template;
-`core/identity.ts` supplies NE, ne, ne.v06 and ne/dialogue-script/v1.
+`core/identity.ts` supplies the display title, NE, ne, ne.v06 and ne/dialogue-script/v1.
+The host template's native title buttons are bound by `TitleScreen` in both hosts.
 
 ## Story data
 
@@ -89,9 +90,11 @@ for visible choices. Saved entry completion prevents automatic openings from
 repeating on ordinary travel. Replay begins from the authored spawn and plays
 the opening again. Save merges retain the accumulated progress.
 
-Fresh launches open the original Modena arrival and load progress independently
-of the saved location. Ordinary saves update scene checkpoints and merge the
-accumulated progress from disk. Lifecycle saves retain the existing checkpoints.
+Fresh launches open the title. New Game starts at Modena and asks before replacing
+a save. Continue resumes the checkpoint and the current visit's consumed choices.
+Journey offers all route stops from the title. Ordinary saves merge accumulated
+progress from disk. A confirmed restart changes the save generation so that an
+older open tab cannot repopulate the new game. Lifecycle saves retain checkpoints.
 A browser Back cache restore continues the live session, with input released on
 suspension and the frame loop resumed on return.
 

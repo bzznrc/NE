@@ -22,7 +22,8 @@ the current visit and its choices from the authored opening.
 
 - Modena seats the couple with beers. Lake Garda awaits the author's photograph;
   departure writing remains WIP, with no substitute conversation or new memory ID.
-- Windsor keeps Nur on the phone. The Long Walk opens with the after-run
+- Windsor shows Nur's silent facepalm in the phone portrait slot before Enrico replies.
+  The Long Walk opens with the after-run
   call, and a separate button plays the silent Sapiens sequence.
 - Turin's square is a quiet crossing. The apartment opens with the 240-square-metre
   exchange and “rimango qualche giorno”, then six seasonal and hair-growth frames.
