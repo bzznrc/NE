@@ -25,7 +25,7 @@ test('Both hosts compile the V2 YAML as the sole live dialogue source', () => {
   assert.equal(document.title, GAME_NAME); assert.equal(document.schema, SCRIPT_SCHEMA); assert.equal(document.revision, 'v2');
   assert.equal(loaded.sourceHash, scriptSourceHash(fs.readFileSync(MASTER_SCRIPT_PATH, 'utf8')));
 });
-test('Both successful activities have the authored return and climb line', () => {
+test('The television and scripted climb have their authored return and climb line', () => {
   assert.deepEqual(sourceScenes.filter(scene => scene.activity_completion).map(scene => scene.activity_completion), [
     { kind: 'platformer' }, { kind: 'climb', dialogue: { speaker: 'Enrico', text: 'Taaac brava!' } },
   ]);
@@ -64,7 +64,7 @@ test('WIP/TBD remains directional and optional activities never become story req
   const beach = sourceScenes.find(scene => scene.runtime_id === 'tenerife-coast');
   assert.equal(beach.sections.find(section => section.id === 'water-intro').beats.some(beat => beat.type === 'dialogue'), false);
   for (const id of ['surf', 'windsurf']) assert.equal(beach.sections.find(section => section.id === id).optional, true);
-  assert.equal(sourceScenes.find(scene => scene.runtime_id === 'vonder-common').sections[0].gameplay.status, 'wip');
+  assert.equal(sourceScenes.find(scene => scene.runtime_id === 'vonder-common').sections[0].gameplay, undefined);
 });
 test('Story flow revisits Vonder after Japan then places the call between Tenerife and Amsterdam', () => {
   const flow = document.story_flow;

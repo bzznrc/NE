@@ -43,6 +43,11 @@ export class SupportingStage {
       layers.push({ depth: 780, draw: () => this.couchPlayers() });
       layers.push({ depth: 900, draw: () => this.couchForeground() });
     }
+    if (state.sceneId === 'vonder-common' && (state.lastCue === 'dramatic-entrance' || state.lastCue === 'serious-stare')) {
+      const t = state.lastCue === 'dramatic-entrance' ? Math.min(1, state.cueElapsedMs / 650)
+        : Math.min(1, Math.max(0, (930 - state.cueElapsedMs) / 370));
+      layers.push({ depth: 644, draw: () => this.partyDoor(t * t * (3 - 2 * t)) });
+    }
     if (state.sceneId === 'castle-top-rope') {
       layers.push({ depth: 734, draw: () => this.holds() });
       layers.push({ depth: 735, draw: () => this.ropes(false) });
@@ -59,6 +64,31 @@ export class SupportingStage {
       if (state.stove !== 'idle') layers.push({ depth: 605, draw: () => this.pan() });
     }
     return layers;
+  }
+
+  /** The painted door swings inward on Paul's entrance. Its hinge stays fixed
+   * while the latch recedes, leaving the actor just beyond the threshold. */
+  private partyDoor(open: number): void {
+    if (open <= 0) return;
+    const c = this.c, room = this.assets[this.game.location.background];
+    const x = 515, y = 377, w = 107, h = 265;
+    const edge = w * (1 - .27 * open);
+    c.save();
+    c.fillStyle = '#32262a';
+    c.fillRect(x, y, w, h);
+    c.fillStyle = '#6f4a38';
+    c.fillRect(x + w - 3, y, 3, h);
+    // Sample the original leaf, handle and door plaque. The far edge shortens
+    // about the eye line as it turns away from the viewer.
+    for (let col = 0; col < w; col += 3) {
+      const right = Math.min(w, col + 3);
+      const leftX = Math.round(col * edge / w);
+      const width = Math.round(right * edge / w) - leftX;
+      const inset = Math.round(8 * open * col / w);
+      if (width > 0) c.drawImage(room, x + col, y, right - col, h,
+        x + leftX, y + inset, width, h - 2 * inset);
+    }
+    c.restore();
   }
 
   private couchPlayers(): void {

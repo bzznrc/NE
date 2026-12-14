@@ -451,6 +451,8 @@ acts:
                 action_options:
                   actor: paul
                   cue: dramatic-entrance
+                  duration_ms: 720
+                  wait: true
               - type: dialogue
                 speaker: Paul
                 text: I'm still in shock over the sudden death of Archduchess Brunhilda von Prosecco.
@@ -463,16 +465,14 @@ acts:
                 action_options:
                   actor: paul
                   cue: serious-stare
+                  duration_ms: 950
+                  wait: true
             id: birthday
             interactions:
               - birthday
             memory_ids: []
             review_status: approved
-            gameplay:
-              status: wip
-              kind: lightweight-murder-mystery
-              summary: 'Optional small deduction activity: inspect clues in the common room, question friends, and
-                make an accusation. Keep it funny and compact; culprit and further spoken dialogue are not yet authored.'
+            gameplay_note: An explorable birthday party. Play the costume conversation and Paul's solemn entrance.
         runtime_id: vonder-common
       - number: 9
         id: london-castle-outside

@@ -199,7 +199,7 @@ export function createSupportingPresentation(sceneId: string): SupportingPresent
     // Positions, cues and stable identities are ready for supplied references.
     // A pending person is never drawn by borrowing another guest's likeness.
     state.actors = [actor('ollie', 560, 680, 'idle'), actor('sophie', 740, 670, 'idle'),
-      actor('jonathan', 1050, 665, 'idle'), actor('paul', 1300, 755, 'idle', 'floor', 'feet', 'left'),
+      actor('jonathan', 1050, 665, 'idle'), actor('paul', 569, 644, 'idle', 'floor', 'feet', 'left'),
       actor('french-group', 1150, 650, 'idle')];
   }
   return state;

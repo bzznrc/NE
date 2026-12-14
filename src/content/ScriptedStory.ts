@@ -299,6 +299,10 @@ export class ScriptedStory implements StoryScript {
                     this.approach(game, 'enrico', { x: 290, y: 680 });
                     return { ...supportingCueStatus(game.supporting, cue), pending: { kind: 'motion', actor: 'enrico', cueAfter: cue, cueActor: actor } };
                 }
+                if (cue === 'dramatic-entrance') {
+                    const guest = game.supporting.actors.find(person => person.id === actor);
+                    if (guest) for (const listener of game.actors) face(listener, guest.position);
+                }
                 cueSupporting(game.supporting, cue, actor, milliseconds);
                 const result = supportingCueStatus(game.supporting, cue);
                 return beat.action_options?.wait === true
