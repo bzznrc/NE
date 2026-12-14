@@ -20,6 +20,21 @@ try {
         return clear.apply(this, args);
       };
       const fill = CanvasRenderingContext2D.prototype.fillText;
+      window.__handoffs = {};
+      const shade = CanvasRenderingContext2D.prototype.fillRect;
+      CanvasRenderingContext2D.prototype.fillRect = function(x, y, w, h) {
+        const result = shade.call(this, x, y, w, h);
+        if (this.canvas !== window.__visualSurface || x || y || w !== 1672 || h !== 941
+            || this.globalAlpha >= .97 || this.globalAlpha <= .03) return result;
+        const state = window.__NE__.snapshot();
+        const remaining = state.rendering.dissolve;
+        if (!remaining || Math.abs(1 - Math.abs(2 * remaining - 1) - this.globalAlpha) > .001) return result;
+        const name = state.interlude ? 'call' : state.timing ? 'entry' : 'exit';
+        const frames = window.__handoffs[name] ??= { opacity: [] };
+        frames.opacity.push(remaining);
+        if (!frames.png && remaining < .5) frames.png = this.canvas.toDataURL('image/png').split(',')[1];
+        return result;
+      };
       CanvasRenderingContext2D.prototype.fillText = function(label, x, y, ...args) {
         if (this.canvas.width === 1672 && this.canvas.height === 941) {
           const m = this.getTransform(), width = this.measureText(String(label)).width;
@@ -39,20 +54,31 @@ try {
     if (await page.evaluate(() => window.__NE__.snapshot().script.entering)) await finishScript(page);
     const choice = await page.evaluate(id => window.__NE__.snapshot().interactions.find(action => action.id === id), choices[kind]);
     assert.ok(choice?.enabled, `${kind} has a usable authored action`);
+    await page.evaluate(async () => {
+      const movie=document.createElement('canvas');
+      movie.width=1672;movie.height=941;
+      const ctx=movie.getContext('2d'),copy=()=>ctx.drawImage(window.__visualSurface,0,0);
+      const stream=movie.captureStream(24);
+      const chunks = [], recorder = new MediaRecorder(stream, { mimeType: 'video/webm', videoBitsPerSecond:1800000 });
+      const started=new Promise(resolve=>{recorder.onstart=resolve;});
+      window.__visualCapture = { recorder, timer:setInterval(copy,1000/24), finished: new Promise(resolve => {
+        recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+        recorder.onstop = async () => {
+          stream.getTracks().forEach(track=>track.stop());
+          const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(new Blob(chunks));
+        };
+      }) }; recorder.start();await started;copy();
+    });
     await page.mouse.click(choice.marker.x, choice.marker.y);
     if (choice.sequence) {
       await page.waitForFunction(id => window.__NE__.snapshot().script.currentSectionId === id, choice.sequence);
       await finishScript(page);
     }
-    await page.waitForFunction(kind => window.__NE__.snapshot().timing?.kind === kind, kind);
+    await page.waitForFunction(kind => {
+      const state=window.__NE__.snapshot();
+      return state.timing?.kind === kind && window.__handoffs.entry && !state.rendering.dissolve;
+    }, kind);
     await page.screenshot({ path: `${output}/${kind}-ready.png` });
-    await page.evaluate(() => {
-      const chunks = [], recorder = new MediaRecorder(window.__visualSurface.captureStream(30), { mimeType: 'video/webm' });
-      window.__visualCapture = { recorder, finished: new Promise(resolve => {
-        recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-        recorder.onstop = async () => resolve(Array.from(new Uint8Array(await new Blob(chunks).arrayBuffer())));
-      }) }; recorder.start();
-    });
     await page.keyboard.press('Enter');
     if (kind === 'platformer') {
       await page.keyboard.down('d'); await page.keyboard.down('ArrowRight'); await page.waitForTimeout(380);
@@ -82,11 +108,25 @@ try {
       for (let n = 0; n < 3; n++) await page.keyboard.press('a');
       await page.screenshot({ path: `${output}/${kind}-capsize.png` });
     }
-    const bytes = await page.evaluate(async () => { window.__visualCapture.recorder.stop(); return await window.__visualCapture.finished; });
-    await fs.writeFile(`${output}/${kind}.webm`, Buffer.from(bytes));
-    assert.ok(bytes.length > 0, `${kind} recorded the live canvas`);
+    await page.keyboard.press('x');
+    await page.waitForFunction(()=>window.__handoffs.exit && !window.__NE__.snapshot().rendering.dissolve);
+    if(kind==='windsurf'){
+      await page.mouse.click(1608,500);
+      await page.waitForFunction(()=>window.__handoffs.call && !!window.__NE__.snapshot().interlude?.display);
+    }
+    const handoffs=await page.evaluate(()=>window.__handoffs);
+    for(const [name,frames] of Object.entries(handoffs)){
+      assert.ok(frames.opacity.length>=2 && frames.opacity.at(-1)<frames.opacity[0],`${kind} ${name} progressively changes the painted frame`);
+      await fs.writeFile(`${output}/${kind}-${name}-blend.png`,Buffer.from(frames.png,'base64'));
+      delete frames.png;
+    }
+    const bytes = Buffer.from(await page.evaluate(async () => {
+      const capture=window.__visualCapture;clearInterval(capture.timer);capture.recorder.stop();return await capture.finished;
+    }),'base64');
+    await fs.writeFile(`${output}/${kind}.webm`, bytes);
+    assert.ok(bytes.length > 10000, `${kind} recorded the live canvas`);
     assert.equal(errors.length, 0, `${kind}: ${errors.join('; ')}`);
-    results.push({ kind, sceneId, state, recordingBytes: bytes.length, errors });
+    results.push({ kind, sceneId, state, handoffs, recordingBytes: bytes.length, errors });
     await context.close();
   }
 } finally {

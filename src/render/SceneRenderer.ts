@@ -1,5 +1,5 @@
 ﻿import type { Game } from '../core/Game';
-import type { Actor, Assets, Rect } from '../core/types';
+import type { Actor, Assets, GameState, Rect } from '../core/types';
 import { spriteFrame, actorScale } from '../actors/Actor';
 import { drawCharacter, outfitForScene, type Protagonist } from '../actors/CharacterAppearance';
 import { calibrationHeight } from '../systems/SceneScale';
@@ -27,6 +27,10 @@ export class SceneRenderer {
   private readonly activity: ActivityStage;
   private readonly supporting: SupportingStage;
   private readonly ui: Interface;
+  private lastScene?: GameState;
+  private lastView?: string;
+  private outgoingFrame?: HTMLCanvasElement;
+  private dissolveStart?: number;
 
   constructor(readonly ctx: CanvasRenderingContext2D, readonly assets: Assets, readonly game: Game,
     music?: Pick<MusicControls, 'muted'>) {
@@ -37,8 +41,36 @@ export class SceneRenderer {
     this.ui = new Interface(ctx, assets, game, music);
   }
 
+  /** A brief visual handoff, independent of input and physics. The outgoing
+   * frame is copied only when entering/leaving an activity or cutting to the call. */
+  get dissolveOpacity(): number {
+    if (this.dissolveStart === undefined) return 0;
+    const t = Math.max(0, Math.min(1, (this.game.state.elapsed - this.dissolveStart) / .24));
+    return 1 - t * t * (3 - 2 * t);
+  }
+
+  private updateDissolve(): void {
+    const g = this.game;
+    const view = g.interlude ? 'call' : g.timing?.kind;
+    if (g.state !== this.lastScene || g.isTransitioning || g.state.mode === 'journey' || g.atOpening) {
+      this.dissolveStart = undefined;
+    } else if (view !== this.lastView) {
+      const source = this.ctx.canvas;
+      if (!this.outgoingFrame) {
+        this.outgoingFrame = document.createElement('canvas');
+        this.outgoingFrame.width = source.width;
+        this.outgoingFrame.height = source.height;
+      }
+      this.outgoingFrame.getContext('2d')!.drawImage(source, 0, 0);
+      this.dissolveStart = g.state.elapsed;
+    } else if (this.dissolveOpacity === 0) this.dissolveStart = undefined;
+    this.lastScene = g.state;
+    this.lastView = view;
+  }
+
   render(onBackground?: (scrims: () => readonly UiScrim[]) => void): void {
     const c = this.ctx, g = this.game, state = g.state, location = g.location;
+    this.updateDissolve();
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = 1;
     c.imageSmoothingEnabled = false;
@@ -121,6 +153,17 @@ export class SceneRenderer {
   }
 
   private transition(): void {
+    const remaining = this.dissolveOpacity;
+    if (this.outgoingFrame && remaining > 0) {
+      // Separate views at the middle of the dip so the two HUDs and casts
+      // never appear superimposed when the camera or equipment changes.
+      if (remaining > .5) this.ctx.drawImage(this.outgoingFrame, 0, 0);
+      this.ctx.save();
+      this.ctx.globalAlpha = 1 - Math.abs(2 * remaining - 1);
+      this.ctx.fillStyle = this.game.interlude ? '#08090b' : '#20171e';
+      this.ctx.fillRect(0, 0, this.game.location.width, this.game.location.height);
+      this.ctx.restore();
+    }
     const opacity = this.game.fade;
     if (opacity <= 0) return;
     this.ctx.fillStyle = `rgba(32,23,30,${opacity})`;

@@ -107,7 +107,7 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
     interactions: visibleInteractions(game).map(action => ({ id: action.id, sequence: action.sequence,
       action: action.action, label: action.label, target: action.target, enabled: action.enabled, position: { ...action.position },
       marker: { ...action.marker! }, hit: { ...action.hit }, kind: interactionMarkerKind(game, action) })),
-    rendering: { ...rendering }, music: music.snapshot() }), version };
+    rendering: { ...rendering, dissolve: renderer.dissolveOpacity }, music: music.snapshot() }), version };
   let previous = '', disposed = false, suspended = false;
   game.onAnnounce = announce;
   game.onScreenshot = () => screenshot(surface);
@@ -162,9 +162,9 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
       game.tick(deltaMs, timestampMs);
       title.update();
       scoreScene();
-      const current = visualState(game, music.muted);
+      const current = visualState(game, music.muted) + '|' + renderer.dissolveOpacity;
       if (current === previous) { rendering.skipped++; return false; }
-      renderer.render(scrims => fill?.update(surface, game, scrims));
+      renderer.render(scrims => fill?.update(surface, game, scrims, renderer.dissolveOpacity));
       previous = current; rendering.painted++; return true;
     },
   };

@@ -12,6 +12,7 @@ export class ViewportFill {
   private readonly softStrip = document.createElement('canvas');
   private artKey = '';
   private shadeKey = '';
+  private outgoing?: HTMLDivElement;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.backdrop.className = 'viewport-fill';
@@ -20,8 +21,21 @@ export class ViewportFill {
     canvas.before(this.backdrop);
   }
 
-  update(source: HTMLCanvasElement, game: Game, uiScrims: () => readonly UiScrim[]): void {
-    this.backdrop.style.setProperty('--viewport-fill-fade', `rgba(32,23,30,${game.interlude ? 0 : game.fade})`);
+  update(source: HTMLCanvasElement, game: Game, uiScrims: () => readonly UiScrim[], dissolve = 0): void {
+    const shade = 1 - Math.abs(2 * dissolve - 1);
+    const color = game.interlude && dissolve > 0 ? '8,9,11' : '32,23,30';
+    const fade = `rgba(${color},${Math.max(game.fade, shade)})`;
+    if (dissolve > .5 && this.edges.some(edge => !edge.hidden)) {
+      if (!this.outgoing) {
+        this.outgoing = this.backdrop.cloneNode(true) as HTMLDivElement;
+        this.backdrop.after(this.outgoing);
+      }
+      this.outgoing.style.setProperty('--viewport-fill-fade', fade);
+    } else if (this.outgoing) {
+      this.outgoing.remove();
+      this.outgoing = undefined;
+    }
+    this.backdrop.style.setProperty('--viewport-fill-fade', fade);
     const mode = game.state.mode;
     const climb = mode === 'world' && game.timing?.settings.kind === 'climb';
     const artKey = [innerWidth, innerHeight, game.location.background, Boolean(game.interlude), climb].join('|');
@@ -121,5 +135,5 @@ export class ViewportFill {
     ctx.drawImage(this.softStrip, 0, 0);
   }
 
-  dispose(): void { this.backdrop.remove(); }
+  dispose(): void { this.outgoing?.remove(); this.backdrop.remove(); }
 }
