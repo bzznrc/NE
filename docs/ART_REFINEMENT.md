@@ -35,10 +35,9 @@ Nur and Enrico need six active walking/idle/seated floor atlases: everyday,
 city and sports for each. Waterwear is represented by their complete canoe,
 surf and windsurf drawings rather than unused walking atlases. Portraits,
 registered meal/carrying poses and dedicated naturally held controller, book
-and ice-cream drawings cover the actual scene actions. Source water wardrobes,
-retired rear-climb sheets and Amsterdam reaching art remain provenance, not
-additional runtime variants. The scripted climb uses connected shaped
-limbs at actual contacts, with Enrico's dedicated whole belay pose. Supporting
+and ice-cream drawings cover the actual scene actions. The Castle ascent uses Nur's rear-facing poses in her sports atlas and Enrico's
+ordinary sports outfit. Original water wardrobes and Amsterdam reaching art
+remain in the source archive. Supporting
 roles need only their actual scene poses: Castle climbing/belaying expressions,
 Friso cooking, Turin's seated protagonists, Osaka eating/phone/care, and toddler Naru.
 Do not build unused wardrobes. Existing unidentified Graduates and belayer retain
@@ -49,8 +48,8 @@ their bindings and pending-reference status; do not invent visible identities.
 Clear held poses and purposeful changes are preferable to smoothing. Walking
 must have an unmistakable alternating step and grounded shoes without sliding,
 thigh-width changes or garment seams. Sitting uses complete bent-body drawings.
-Nur's scripted reach shifts her weight on three planted contacts while Enrico
-takes in slack. Keep the whole-body silhouette and connections through the joints.
+Nur climbs in a series of short pulls with a pause between changes of weight.
+Enrico tends the rope from the mat.
 Props remain on measured palms/grips; the one translation phone stays singular.
 
 ## Exploration and interface
@@ -69,14 +68,9 @@ furniture and painted near people; review full silhouettes and both facings.
 
 ## Castle wall
 
-Preserve the exact hall composition, geometry and lighting. Keep the original
-dense decorative side walls and a sparse irregular central route. Draw the same
-16 rounded, colored holds in both room and zoom. Painted ropes descend from
-the clips to the floor. Scripted friends keep their independent live ropes
-and actual body contacts. The optional moment shows Nur reaching while Enrico
-belays. Its 1.9x view
-samples the exact [411,330,880,495] rectangle of the same hall texture, so a switch
-of view cannot rearrange the wall or introduce a different set of holds.
+Use the complete rope-corrected painting. The front and side panels share the
+same illustrated holds. Keep the whole hall in view throughout the ascent.
+Yingruo, Flora and Namrata keep their authored positions and cues.
 
 ## Acceptance and evidence
 

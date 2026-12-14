@@ -32,8 +32,7 @@ draws the TV using the floor-atlas cast. Its controls appear only inside the TV.
 
 `StageDirections` advances the canoe and the two optional beach rides inside
 the ordinary script timeline. `JapanStage` and `CoastStage` place complete
-illustrations on their calibrated water planes. `ClimbStage` samples the room's
-wall, projects a supported reach and draws the rope through Enrico's belay device.
+illustrations on their calibrated water planes. The Castle renderer draws both sports outfits and the rope in the ordinary hall view.
 Opening Journey or suspending the game freezes these presentations.
 
 `Interface` and `tokens` own dialogue, Journey, replay, the centered action row

@@ -13,9 +13,7 @@ packs identical frames, and reduces delivered image bytes without lossy encoding
 - Nur and Enrico have six floor atlases: everyday, city and sports for each.
   Waterwear appears in the complete canoe, surf and windsurf drawings. Unused
   water walking atlases and the retired rear-climb atlases are not loaded.
-- The climbing body uses connected, shaped three-dimensional limbs and fixed
-  bone lengths. Reach, planted supports, load and settle follow the four actual
-  contacts. The complete belay drawing and rope contacts remain independent.
+- The Castle ascent uses the shared sports outfits and the existing full hall painting.
 - The sofa uses two complete held-controller drawings. Fingers and controllers
   belong to the same illustration; the controllers face the players. No sticker
   props or animated button-press hands remain.
@@ -40,7 +38,7 @@ Image payload falls **27.4%** and the decoded RGBA upper bound falls **13.6%**,
 including the newly corrected held-object drawings. The RGBA figure is
 `width × height × 4` summed over images, not measured browser resident memory.
 
-Each retained floor atlas has six unique physical cells and ten logical poses.
+Each floor atlas uses six cells for ten logical floor poses. Nur's sports atlas also contains her rear-facing ascent poses.
 The mapping is `[0,0,1,2,1,0,3,4,3,5]`: idle/neutral and repeated gait positions
 share exact drawings. All 80 pre-packing logical frames were verified RGBA-exact;
 the existing eight-step walking cadence, dimensions, pivots and proportions do

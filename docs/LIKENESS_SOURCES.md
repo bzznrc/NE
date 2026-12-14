@@ -17,8 +17,8 @@ compiled assets, the production bundle or portable HTML.
 | --- | --- | --- |
 | walking-source.png | Six active floor atlases and protagonist portraits; all eight source outfit anchors remain provenance | [Record](../art-source/characters/likeness/walking-production.json) |
 | seated.png | Complete seated drawings in the six active floor atlases; water seating source retained, not shipped as unused walking art | [Record](../art-source/characters/likeness/seated-production.json) |
-| nur-climb-rear.png | Historical whole-pose source only; retired runtime atlas replaced by the connected scripted climbing body | [Record](../art-source/characters/likeness/nur-climb-rear-production.json) |
-| enrico-climb-rear.png | Historical whole-pose source only; Enrico now uses his dedicated complete belay drawing | [Record](../art-source/characters/likeness/enrico-climb-rear-production.json) |
+| nur-climb-rear.png | Whole rear-facing poses for Nur's shared sports atlas. | [Record](../art-source/characters/likeness/nur-climb-rear-production.json) |
+| enrico-climb-rear.png | Historical whole-pose source. Enrico belays in his shared sports outfit. | [Record](../art-source/characters/likeness/enrico-climb-rear-production.json) |
 | canoe.png | Complete craft and both occupants | [Record](../art-source/characters/likeness/canoe-production.json) |
 | water.png | Nur surf and Enrico windsurf bodies | [Record](../art-source/characters/likeness/water-production.json) |
 | enrico-arrival.png | Historical source only; Turin suitcase poses and the unused runtime sheet are retired | [Record](../art-source/characters/likeness/enrico-arrival-production.json) |

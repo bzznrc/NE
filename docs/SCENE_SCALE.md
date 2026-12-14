@@ -13,8 +13,7 @@ Current navigation/camera refinements are documented in
 [ART_REFINEMENT.md](ART_REFINEMENT.md), [UI/exploration notes](ART_REFINEMENT_UI.md)
 and [Castle notes](ART_REFINEMENT_CASTLE.md). Amsterdam now has a connected
 foreground promenade; the historical six-pixel lane below is superseded.
-The Castle camera samples a registered rectangle directly from the room's wall
-texture. Both views draw the same holds at the same world coordinates.
+The Castle ascent uses the full hall and its calibrated wall plane.
 
 `src/systems/SceneScale.ts` is the only scale calculation. Each scene supplies
 one `SceneCalibration` in `src/content/scaleProfiles.ts`. Floor, seated and water
@@ -79,8 +78,7 @@ Only add a plane when artwork requires it. Each uses the same two-anchor rule:
   sushi plate/reaching hand visible without drawing body fragments. Remeasure
   these clearances if the coordinated family source changes.
 - **Wall:** Castle uses 190 px throughout the vertical route, matching the adult
-  at its floor base. This replaces the old 178 px wall reference. Ascending does
-  not shrink the body; body, hands, feet, holds and rope share route contacts.
+  at its floor base. This replaces the old 178 px wall reference. The same scale applies at every height.
 - **Boat:** Toya uses Y568:122 -> Y835:208. Scale one canoe, both occupants,
   paddles and wake contacts together. No ordinary walking body goes on water.
 - **Board:** Tenerife uses Y445:96 -> Y630:158, distinct from the beach plane.
@@ -169,13 +167,10 @@ at logical (88,186); the normal ground reference stays (88,246). Neither sitting
 pose bounds nor individual limbs are stretched to fit a chair. Existing chair
 plane calibration and actor relative heights remain unchanged.
 
-## Climbing close-up
+## Castle ascent
 
-The Castle camera samples the hall's central wall at 1.9x. Both views use
-registered hold coordinates. Nur's three planted contacts stay on those holds
-as her right hand reaches. The wall plane sets her body scale throughout the
-motion. Enrico uses the floor plane at his foot contact, with the rope joined
-to the harness, guide hand and brake hand of his complete belay illustration.
+Nur keeps the same wall-plane scale from the mat to the top. Enrico stands on
+the calibrated floor below. Both are visible in the ordinary hall framing.
 
 ## Scripted contacts inside existing rooms
 

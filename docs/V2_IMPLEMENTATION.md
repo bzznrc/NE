@@ -21,8 +21,7 @@ one black-screen interlude, with no new map.
 - Simultaneous local cooperative platforming on the TV with partner boosts,
   a switch, working lift, jumps/falls and an exit requiring both players. On
   success the scene fades back to the apartment.
-- One supported reach for Nur on the Castle wall. Enrico belays below and speaks
-  after the view returns to the room.
+- Nur ascends the Castle wall in the ordinary room view. Enrico belays below and speaks after the ascent.
 - Both paddles respond during the wasp conversation. The crossing ends with a
   quick getaway. Each Tenerife marker starts a short illustrated ride.
 - Additive schema-6 route/interlude fields with valid legacy recovery and unknown

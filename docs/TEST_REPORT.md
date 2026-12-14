@@ -1,5 +1,21 @@
 # Gameplay and visual verification
 
+## Long Walk and Castle
+
+| Scene | What to look for | Running game |
+| --- | --- | --- |
+| The Long Walk | The entry call ends with Enrico standing at the bench. Extra dialogue advances leave him there. Choosing **Read Sapiens** starts the silent book animation. | [Call, choice and reading](gameplay/long-walk.jpg) · [Recording](gameplay/long-walk.webm) |
+| Castle | Both side walls stay in frame as Nur ascends the painted front wall. Enrico belays below, then delivers his authored line. Continue restores the line if it was still unread. | [Still](gameplay/castle.jpg) · [Recording](gameplay/castle.webm) |
+
+The full project check passed typechecking and 517 checks. The production and
+offline builds passed. Edge passed [32 Long Walk checks](../tests/results/gameplay-simplification/long-walk/story-report.json),
+[36 Castle story checks](../tests/results/castle-hall/story/story-report.json) and
+all seven ascent checks in both the [developer build](../tests/results/room-staging/final-castle/report.json)
+and [offline game](../tests/results/room-staging/offline-castle/report.json).
+The [delivery audit](../tests/results/room-staging/delivery.json) matched all 49
+registered images in both releases. The [contact sheet](gameplay/all-settings.jpg)
+covers 18 visits across the 17 settings.
+
 ## Gameplay simplification, 14 December 2026
 
 The developer build ran in Edge through 17 settings and 18 visits. The route
@@ -11,7 +27,6 @@ both room endings, the interlude and the complete route.
 | Moment | What was verified | Actual capture |
 | --- | --- | --- |
 | Vonder television | Both keysets work together. A rider stays planted on a moving partner. The upper switch raises the lift. The first player at the exit waits for the second. The TV displays the finished level on the return to the sofa. | [Still](gameplay/platformer.jpg) / [Recording](gameplay/platformer.webm) |
-| Castle | Three contacts stay planted while Nur reaches. The rope clears her hair, meets her harness and passes through Enrico's belay device. Continue restores his unread line after an interrupted return. | [Still](gameplay/castle.jpg) / [Recording](gameplay/castle.webm) |
 | Lake Toya | Both paddle keys fit the action label at 640 pixels wide. Either paddle moves the canoe during dialogue. The wasp quickens the strokes. Reading alone finishes the crossing. Continue keeps the completed landing. | [Still](gameplay/canoe.jpg) / [Recording](gameplay/canoe.webm) |
 | Tenerife | The partner on the sand watches each ride. The takeoff and return keep both walkers clear of each other. The grips, sail, soles and boards stay together. | [Surf](gameplay/surf.webm) / [Windsurf](gameplay/windsurf.webm) / [Surf still](gameplay/surf.jpg) / [Windsurf still](gameplay/windsurf.jpg) |
 | Birthday | Nur and Enrico turn as the door opens. Paul's two lines and the pause for his stare play before exploration resumes. The guest likenesses still await references. | [Still](gameplay/birthday.jpg) / [Recording](gameplay/birthday.webm) |

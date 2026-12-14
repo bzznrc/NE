@@ -10,7 +10,7 @@ registration notes are preserved in the linked production JSON files.
 | [Nur's Windsor facepalm](../art-source/characters/likeness/nur-facepalm.png) | [Exact prompt and portrait reference](../art-source/characters/likeness/nur-facepalm-production.json) | nurFacepalm shows the silent phone reaction in the dialogue portrait slot. |
 | [Six-frame Enrico timelapse](../art-source/characters/likeness/enrico-timelapse.png) | [Production JSON](../art-source/characters/likeness/enrico-timelapse-production.json) | public/assets/characters/enrico-timelapse.png |
 | [Natsumi and Naru sushi theft](../art-source/characters/likeness/meal-family-steal.png) | [Production JSON](../art-source/characters/likeness/meal-family-steal-production.json) | public/assets/characters/meal-family-steal.png |
-| [Enrico belaying](../art-source/characters/likeness/enrico-belay.png) | [Production JSON](../art-source/characters/likeness/enrico-belay-production.json) | public/assets/characters/enrico-belay.png |
+| [Nur climbing](../art-source/characters/likeness/nur-climb-rear.png) | [Pose source prompt](../art-source/characters/likeness/nur-climb-rear-production.json), [pelvis pins](../art-source/characters/likeness/climbing.json) | Nur’s sports atlas packs three whole climbing poses after its six floor cells. |
 | [Nur and Enrico holding controllers](../art-source/characters/likeness/couch-gaming.png) | [Production JSON](../art-source/characters/likeness/couch-gaming-production.json) | couchGaming: two complete static seated bodies with inward-facing controls and wrapped fingers |
 | [Enrico holding closed/open book](../art-source/characters/likeness/enrico-reading-pair.png) | [Production JSON](../art-source/characters/likeness/enrico-reading-pair-production.json), [registration](../art-source/characters/likeness/reading-pair.json) | enricoReading: two registered complete poses; the book is part of each illustration |
 | [Nur and Enrico holding ice creams](../art-source/characters/likeness/icecream-holding-pixel-v2.png) | [Production JSON](../art-source/characters/likeness/icecream-holding-pixel-v2-production.json), [registration](../art-source/characters/likeness/icecream-holding.json) | icecreamHolding packs two complete figures. The cones stay in their illustrated grips throughout the pause. |
@@ -33,15 +33,11 @@ The three floor atlases also supply Enrico's moving Vonder avatar.
 The [contextual poses](../art-source/characters/beard-trim/context/gradient/production.json)
 and [six Turin frames](../art-source/characters/beard-trim/timelapse/cheek-side-density-v2-production.json)
 have their own registered cheek detail to match their face angles and lighting.
-The wide Castle hall and climb zoom share the sparse wall from the
-[Castle wall source recipe](../art-source/environments/castle-sparse-production.json).
+The Castle uses the complete rope-corrected hall. Its painted front and side
+walls keep their original hold shapes, lighting and density.
+[Room painting](../art-source/environments/castle-interior-ropes-v1.png) ·
+[Original source prompt](../art-source/environments/castle-refinement-production.json)
 
-The scripted Nur reach uses a connected drawing in
-`src/actors/ContactClimber.ts`, painted as one coherent body from four actual
-contacts with fixed-length arm/leg geometry. It uses the shared scene calibration
-and existing sports palette. Knees and elbows bend in depth, one limb reaches at
-a time, and three planted contacts support the other limbs. Tapered closed
-contours, articulated wrists and shoes replace round-stroked tube limbs.
 The cooperative TV level is original code-native pixel artwork, as requested by V2.
 
 Runtime PNG/WebP choices and asset IDs are recorded in [RUNTIME_ASSETS.json](RUNTIME_ASSETS.json).

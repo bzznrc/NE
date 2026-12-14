@@ -15,8 +15,7 @@ Latest hair, glasses, wardrobe and helmet direction:
 Current refinement direction: [ART_REFINEMENT.md](ART_REFINEMENT.md). The cast
 now uses restrained warm pixel clusters and quiet faces; that brief supersedes
 older higher-detail illustration guidance below. Environment composition stays
-approved, with the explicitly requested Castle rope correction and same-source
-native-resolution close-up. Travel arrows sit at fixed screen edges; point labels
+approved, with the rope-corrected Castle hall in full view. Travel arrows sit at fixed screen edges; point labels
 are removed and nearby points are separated.
 
 Keep the approved warm detailed illustrated pixel scenery, amber light and
@@ -62,7 +61,7 @@ See CHARACTER_STYLE.md for the concise specification and contact-sheet workflow.
 Turin: tall balcony windows, wood floor, large GLASS dining table. Vonder: BLUE
 sofa, 55-inch TV. Amsterdam: bright open kitchen/living area, GREEN LEATHER sofa,
 matching footstool and wall-mounted TV. Castle: London's modern indoor TOP-ROPE
-centre, ropes/trusses, with an optional belayed reach. Toya: one canoe with two
+centre, ropes/trusses, with an optional belayed ascent. Toya: one canoe with two
 seated occupants; Nur surfs and Enrico windsurfs at Tenerife.
 
 Use SceneScale's authored near/far adult reference heights for each background,
@@ -84,8 +83,7 @@ activity grips/contacts and paused/resumed motion. JSON checks supplement screen
 and motion clips; they cannot approve aesthetic quality or likeness.
 
 
-The Castle close-up uses the room's wall, a planted reach for Nur and the
-registered belay illustration. The canoe and boards keep their whole drawings
+The Castle ascent uses the ordinary room view and complete sports poses for both protagonists. The canoe and boards keep their whole drawings
 and equipment grips. Keep the ordinary action row clear during these shots.
 
 ## Scripted supporting cast

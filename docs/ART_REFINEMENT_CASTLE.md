@@ -1,20 +1,21 @@
-# Castle wall and reach
+# Castle hall
 
-The wide hall and the 1.9x closer view use the same `castleHall` painting.
-The closer framing samples the rectangle at (411, 330), 880 by 495 world pixels.
-`CASTLE_HOLDS` in `ContactClimber.ts` registers the sixteen coloured rocks in
-both views. Nur's left hand and both shoes stay planted as her right hand
-reaches and closes. Her hips follow the reach. The live rope moves with her
-harness and the registered guide hand, device and brake hand on Enrico's
-complete belay drawing.
+The room uses one full-width painting. Its front wall and side walls share
+the same illustrated holds, wall volumes, ropes and lighting.
+[Selected room painting](../art-source/environments/castle-interior-ropes-v1.png) ·
+[Original source prompt](../art-source/environments/castle-refinement-production.json)
 
-Yingruo, Flora and Namrata retain their own scripted poses, wall contacts and
-ropes. Their upper endpoints meet the blue clip at (898, 206) and the green
-clip at (1162, 226). The decorative outer-wall ropes pass behind the bench
-and shelf where they meet the floor.
+Nur faces the wall as she climbs. Each step cycles through three complete
+rear-view poses from her sports atlas. She plants her feet, reaches, then
+lifts a knee. The drawings share one scale and alternate sides as she moves.
+Her rope runs from her waist through the yellow clip at (731, 207) to Enrico's
+hands. He belays from below in his usual sports outfit.
+[Nur's source poses](../art-source/characters/likeness/nur-climb-rear.png)
 
-The selected painting is `art-source/environments/castle-interior-route-v4.png`.
-The environment compiler reproduces it with `build-environments.py --castle-only`.
-The [composition record](../art-source/environments/castle-route-production.json)
-and [source prompt](../art-source/environments/castle-sparse-production.json)
-describe its illustrated sources.
+Yingruo, Flora and Namrata keep their separate scripted staging.
+The painted blue clip at (898, 206) and green clip at (1162, 226) anchor the
+friends' ropes.
+
+Run `python scripts/build-environments.py --castle-only` to reproduce
+the lossless runtime painting. The compiler repairs two pixels of raster
+bleed along the outer edges.

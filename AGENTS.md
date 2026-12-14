@@ -18,7 +18,7 @@ whole eating, drinking and phone gestures to meet prop and furniture contacts.
 The Vonder TV is the only minigame. Keep simultaneous movement, head boosts,
 lift, checkpoint and the shared exit readable. Elsewhere use the existing story
 player, registered poses and short animations. Either paddle key moves the canoe
-during dialogue. Both water rides and the belayed Castle reach play on their own.
+during dialogue. Both water rides and the belayed Castle ascent play on their own.
 
 Every fresh launch opens on the title over Modena. New Game starts at the
 original arrival. Continue restores the saved visit and checkpoint. Loaded visits,
@@ -39,11 +39,13 @@ standing floor actors replace table seating and luggage staging.
 Room actions use one fixed, centered bottom row of labeled choices. The choices
 keep their authored world approaches, and route arrows stay visible and usable
 in dialogue. Osaka keeps the physical phone and regular dialogue caption.
-Castle shares one wall painting and hold coordinates between room and close-up.
+Long Walk opens with the phone call. Its optional Read Sapiens button starts the
+separate reading interaction after exploration resumes. The book has an ochre
+spine and two teal covers.
 
-The book has an ochre spine and two teal covers. The one Castle wall texture
-supplies both the wide view and the activity crop. Shared route coordinates
-register the holds in both views. Goblet uses the complete terrace painting and
+Castle stays in the full room during the ascent. Use the existing sports
+outfits, belay rope and painted holds across the front and side walls.
+Goblet uses the complete terrace painting and
 repaired paving. Temporary stove and timelapse effects fade when they finish.
 Successful Castle and Vonder activities fade back to the same room. Their V2
 `activity_completion` entries own the settings and Enrico's exact climb line.
@@ -57,7 +59,8 @@ craft/people illustration so fingers occlude shafts. The scripted reach
 uses fixed 3D bones, tapered contours, depth-bending knees/elbows and timed
 weight shifts with planted supports. Match the shared cast palette.
 
-Six floor atlases store six unique drawings each. Actor animation still has its
+Each floor atlas stores six shared floor drawings. Nur's sports atlas also holds
+her rear-facing ascent poses. Floor animation retains its
 existing ten logical states/eight-step cadence through actors/atlasLayout.ts.
 Water sports use their complete contextual illustrations, with no unused
 water-walking sheets. content/runtimeImageFormats.ts selects measured lossless

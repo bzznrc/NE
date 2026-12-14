@@ -47,8 +47,9 @@ Optional activities never gate travel, conversations or existing memories.
   Stand on one another to reach the switch, raise the lift and reach the exit together.
   Get both players onto the ledge to establish a checkpoint before the final jump.
   Start with Enter or a movement key. R restarts the level and X returns to the room.
-- At **Castle**, choose Climb to watch Nur reach the next hold while Enrico belays.
-  The view returns to the hall for his line.
+- At **The Long Walk**, finish the phone call, then choose **Read Sapiens** at your leisure.
+- At **Castle**, choose **Climb** to watch Nur ascend the wall while Enrico belays.
+  The camera stays in the hall.
 - On **Lake Toya**, press A for Enrico's paddle stroke or L for Nur's as you read.
   Either person can paddle alone. E advances dialogue. The canoe glides to shore
   after the wasp exchange even if you only read.
