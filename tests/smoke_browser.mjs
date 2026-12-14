@@ -1,103 +1,163 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { launchBrowser } from '../scripts/browser-tool.mjs';
 import { finishScript, visitJourney } from './story-driver.mjs';
 
 const url = new URL(process.env.NE_URL ?? 'http://127.0.0.1:5173/');
 const away = new URL('/__ne_smoke_elsewhere', url.protocol === 'file:' ? 'http://127.0.0.1:5173' : url);
-const start = 'modena-2019';
 const browser = await launchBrowser({ ignoreDefaultArgs: ['--disable-back-forward-cache'] });
 const state = page => page.evaluate(() => window.__NE__.snapshot());
 const save = page => page.evaluate(() => JSON.parse(localStorage.getItem('ne.v06')));
 const ready = page => page.waitForFunction(() => !!window.__NE__);
+const button = (page, name) => page.getByRole('button', { name, exact: true });
 const errors = [];
+const titleImages = process.env.NE_TITLE_EVIDENCE;
+
+async function captureTitle(page, name) {
+  if (!titleImages) return;
+  await fs.mkdir(titleImages, { recursive: true });
+  await page.screenshot({ path: path.join(titleImages, name + '.png') });
+}
+
+async function start(page, name) {
+  await button(page, name).click();
+  await page.waitForFunction(() => {
+    const s = window.__NE__.snapshot();
+    return s.mode !== 'title' && !s.transitioning;
+  });
+}
 
 async function clickAction(page, id) {
   const marker = (await state(page)).interactions.find(action => action.id === id);
-  assert.ok(marker?.enabled);
+  assert.ok(marker?.enabled, id);
   const canvas = await page.locator('canvas').boundingBox();
-  assert.ok(canvas);
   await page.mouse.click(canvas.x + marker.marker.x * canvas.width / 1672,
     canvas.y + marker.marker.y * canvas.height / 941);
 }
 
 async function clickTravel(page, direction, destination) {
-  await clickAction(page, `@${direction}`);
+  await clickAction(page, '@' + direction);
   await page.waitForFunction(scene => {
-    const snapshot = window.__NE__.snapshot();
-    return snapshot.scene === scene && !snapshot.transitioning;
+    const s = window.__NE__.snapshot();
+    return s.scene === scene && !s.transitioning;
   }, destination);
 }
 
 try {
-  const context = await browser.newContext({ viewport: { width: 800, height: 500 } });
+  const context = await browser.newContext({ viewport: { width: 1100, height: 620 } });
+  await context.routeWebSocket('**', socket => socket.onMessage(() => {}));
+  context.on('page', page => page.on('pageerror', error => errors.push(error.message)));
   await context.addInitScript(() => {
     window.addEventListener('pageshow', event => { window.__smokeRestored = event.persisted; });
   });
   await context.route(away.href, route => route.fulfill({ contentType: 'text/html', body: '<title>Other page</title>' }));
   const olderTab = await context.newPage();
-  olderTab.on('pageerror', error => errors.push(error.message));
   await olderTab.addInitScript(() => {
     if (sessionStorage.getItem('ne-smoke-fixture')) return;
     sessionStorage.setItem('ne-smoke-fixture', '1');
     localStorage.setItem('ne.v06', JSON.stringify({
       version: 6, sceneId: 'amsterdam-apartment', visited: ['amsterdam-apartment'],
-      memories: ['future-smoke-memory'],
-      scenes: { 'modena-2019': { completedConversation: true, scriptSections: ['greet'], observations: ['enrico'] } },
-      activityBests: { climb: 4321 },
+      memories: ['future-smoke-memory'], scenes: { 'amsterdam-apartment': {
+        completedConversation: false, observations: ['future-observation'], player: { x: 1014, y: 814 },
+      } }, activityBests: { climb: 4321 },
     }));
   });
   await olderTab.goto(url.href);
   await ready(olderTab);
+  assert.equal(await olderTab.title(), 'Nur & Enrico');
+  assert.equal((await state(olderTab)).mode, 'title');
+  assert.equal(await button(olderTab, 'Continue').isVisible(), true);
+  await captureTitle(olderTab, 'title');
+  const untouched = await save(olderTab);
+  await button(olderTab, 'New Game').dblclick();
+  assert.equal((await state(olderTab)).mode, 'title');
+  assert.deepEqual(await save(olderTab), untouched);
+  if (!await button(olderTab, 'Start over').isVisible()) await button(olderTab, 'New Game').click();
+  assert.ok(await button(olderTab, 'Start over').isVisible());
+  assert.equal(await olderTab.evaluate(() => document.activeElement?.textContent), 'Cancel');
+  await captureTitle(olderTab, 'confirm-restart');
+  await olderTab.keyboard.press('Escape');
+  await button(olderTab, 'Journey').click();
+  assert.equal((await state(olderTab)).mode, 'journey');
+  await olderTab.keyboard.press('Escape');
+  assert.equal((await state(olderTab)).mode, 'title');
+  const muted = (await state(olderTab)).music.muted;
+  await olderTab.keyboard.press('v');
+  assert.equal((await state(olderTab)).music.muted, !muted);
+  await olderTab.keyboard.press('v');
+  assert.deepEqual(await save(olderTab), untouched);
+  await start(olderTab, 'Continue');
   const first = await state(olderTab);
-  assert.equal(first.scene, start);
-  assert.equal(first.stage, 'arrive');
-  assert.deepEqual(first.memories, ['future-smoke-memory']);
-  await clickAction(olderTab, 'enrico');
-  await olderTab.waitForFunction(() => window.__NE__.snapshot().script.currentSectionId === 'greet');
-  const greeted = await finishScript(olderTab);
-  assert.ok(greeted.script.completedSectionIds.includes('greet'));
-  assert.ok(!greeted.interactions.some(action => action.id === 'enrico'));
-  console.log('PASS An existing save opens with a clickable Modena greeting that disappears after use');
+  assert.equal(first.scene, 'amsterdam-apartment');
+  assert.equal(first.player.x, 1014); assert.equal(first.player.y, 814);
+  assert.ok(first.memories.includes('future-smoke-memory'));
+  assert.ok(first.observations.includes('future-observation'));
+  console.log('PASS Title, cancel, Journey close and Continue restore the original save and feet position');
 
   const tab = await context.newPage();
-  tab.on('pageerror', error => errors.push(error.message));
-  await tab.goto(url.href);
-  await ready(tab);
+  await tab.goto(url.href); await ready(tab);
+  await visitJourney(tab, 'modena-2019');
+  await clickAction(tab, 'enrico');
+  await tab.waitForFunction(() => window.__NE__.snapshot().script.currentSectionId === 'greet');
+  await finishScript(tab);
+  await tab.reload(); await ready(tab); await start(tab, 'Continue');
+  assert.ok(!(await state(tab)).interactions.some(action => action.id === 'enrico'));
   await clickTravel(tab, 'next', 'windsor-town');
-  await clickTravel(tab, 'previous', start);
+  await clickTravel(tab, 'previous', 'modena-2019');
   assert.ok((await state(tab)).interactions.some(action => action.id === 'enrico'));
+  await tab.reload(); await ready(tab); await start(tab, 'Continue');
+  assert.ok((await state(tab)).interactions.some(action => action.id === 'enrico'));
+  console.log('PASS Continue keeps this visit’s consumed choices and preserves fresh choices on a return visit');
+
+  await visitJourney(tab, 'vonder-apartment', 14);
+  await tab.reload(); await ready(tab); await start(tab, 'Continue');
+  assert.equal((await state(tab)).storyFlowIndex, 14);
+  await visitJourney(tab, 'tenerife-coast');
+  await clickAction(tab, '@next');
+  await tab.waitForFunction(() => !!window.__NE__.snapshot().interlude);
+  await tab.reload(); await ready(tab); await start(tab, 'Continue');
+  assert.equal((await state(tab)).interlude.id, 'uniqlo-call');
+  console.log('PASS Continue distinguishes the Vonder revisit and restarts the authored Uniqlo call');
+
   await visitJourney(tab, 'turin-square');
-  assert.equal((await save(tab)).sceneId, 'turin-square');
-  // Use document navigation so the older tab commits its pagehide save.
   await olderTab.goto(away.href);
   assert.equal((await save(tab)).sceneId, 'turin-square');
   assert.ok((await save(tab)).visited.includes('windsor-town'));
-  console.log('PASS Both arrows work and the older tab preserves newer progress');
-
+  assert.equal((await save(tab)).activityBests.climb, 4321);
   await tab.goto(away.href);
   await tab.evaluate(() => history.back());
   await tab.waitForURL(url.href, { waitUntil: 'commit' });
-  await tab.waitForFunction(() => window.__smokeRestored === true || !!window.__NE__);
+  await ready(tab);
   const cached = await tab.evaluate(() => window.__smokeRestored === true);
-  await ready(tab);
-  assert.equal((await state(tab)).scene, cached ? 'turin-square' : start);
-  await tab.keyboard.press('j');
-  assert.equal((await state(tab)).mode, 'journey');
-  await tab.keyboard.press('Escape');
-  assert.equal((await state(tab)).mode, 'world');
-  console.log(`PASS Browser Back returns a responsive game (${cached ? 'cached session' : 'fresh load'})`);
+  if (!cached) await start(tab, 'Continue');
+  assert.equal((await state(tab)).scene, 'turin-square');
+  await tab.keyboard.press('j'); assert.equal((await state(tab)).mode, 'journey');
+  await tab.keyboard.press('Escape'); assert.equal((await state(tab)).mode, 'world');
+  console.log('PASS Older tabs retain newer checkpoints and browser Back restores responsive play');
 
-  await tab.reload();
-  await ready(tab);
-  const relaunched = await state(tab);
-  assert.equal(relaunched.scene, start);
-  assert.equal(relaunched.stage, 'arrive');
-  assert.ok(relaunched.interactions.some(action => action.id === 'enrico'));
-  assert.ok(relaunched.visited.includes('turin-square'));
-  assert.ok(relaunched.memories.includes('future-smoke-memory'));
-  assert.equal((await save(tab)).activityBests.climb, 4321);
+  await olderTab.goto(url.href); await ready(olderTab); await start(olderTab, 'Continue');
+  await tab.reload(); await ready(tab);
+  await button(tab, 'New Game').click(); await start(tab, 'Start over');
+  assert.equal((await state(tab)).stage, 'arrive');
+  assert.deepEqual((await save(tab)).memories, []);
+  await olderTab.goto(away.href);
+  assert.deepEqual((await save(tab)).visited, ['modena-2019']);
+  assert.ok(!(await save(tab)).activityBests);
+  console.log('PASS A confirmed restart opens Modena and old tabs cannot reinsert the previous game');
+
+  const clean = await browser.newContext({ viewport: { width: 390, height: 700 } });
+  const fresh = await clean.newPage();
+  await fresh.goto(url.href); await ready(fresh);
+  assert.equal(await button(fresh, 'Continue').count(), 0);
+  await captureTitle(fresh, 'title-mobile');
+  await fresh.reload(); await ready(fresh);
+  assert.equal(await save(fresh), null);
+  await start(fresh, 'New Game');
+  assert.equal((await state(fresh)).scene, 'modena-2019');
+  assert.ok((await state(fresh)).interactions.some(action => action.id === 'enrico'));
+  console.log('PASS A fresh title creates no save until the player starts');
   assert.deepEqual(errors, []);
-  console.log('PASS Reload starts at the beginning and retains visits, memories and bests');
 } finally {
   await browser.close();
 }

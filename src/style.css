@@ -60,6 +60,59 @@ canvas {
   font: 24px/1.5 'Segoe UI', Arial, sans-serif;
 }
 
+#title-screen {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  color: #fbf4eb;
+  background-image: linear-gradient(0deg, rgba(28, 20, 28, .94), rgba(31, 22, 30, .65) 17%, transparent 51%), var(--title-art);
+  background-size: cover;
+  background-position: center;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.title-content {
+  width: min(100%, 177.7vh);
+  margin-inline: auto;
+  padding: 0 clamp(24px, 7vw, 140px) max(6vh, 18px);
+}
+
+#game-title {
+  margin: 0 0 .23em;
+  font: normal clamp(46px, min(6.7vw, 13vh), 108px)/1.05 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.045em;
+  text-shadow: 0 2px 12px rgba(20, 13, 19, .45);
+}
+
+.title-actions {
+  display: flex;
+  gap: clamp(18px, 2.4vw, 42px);
+}
+
+.title-actions button {
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(16px, 1.6vw, 25px);
+  cursor: pointer;
+  text-underline-offset: .36em;
+}
+
+.title-actions button:hover,
+.title-actions button:focus-visible {
+  outline: none;
+  color: #ffe3c3;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+#title-prompt { margin: .75em 0 .1em; font-size: clamp(16px, 1.45vw, 23px); }
+
 #announcement {
   position: absolute;
   width: 1px;

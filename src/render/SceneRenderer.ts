@@ -43,6 +43,13 @@ export class SceneRenderer {
     c.globalAlpha = 1;
     c.imageSmoothingEnabled = false;
     c.clearRect(0, 0, location.width, location.height);
+    if (g.atOpening) {
+      c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
+      onBackground?.(() => []);
+      if (state.mode === 'journey') this.ui.journey();
+      this.transition();
+      return;
+    }
     if (g.interlude) {
       c.fillStyle = '#08090b'; c.fillRect(0, 0, location.width, location.height);
       onBackground?.(() => this.ui.scrims());
@@ -65,6 +72,7 @@ export class SceneRenderer {
       this.ui.hud();
       if (state.mode === 'dialogue') this.ui.dialogue();
       if (state.mode === 'journey') this.ui.journey();
+      this.transition();
       return;
     }
     c.save();
@@ -109,10 +117,14 @@ export class SceneRenderer {
     if (state.debug && !this.activity.activeClimbing) this.debug();
     if (state.scaleGuide && state.mode === 'world' && !this.coast.active && !this.activity.activeClimbing) this.scaleStudy();
     if (!this.activity.activeClimbing) this.supporting.debug();
-    if (g.fade > 0) {
-      c.fillStyle = `rgba(32,23,30,${g.fade})`;
-      c.fillRect(0, 0, location.width, location.height);
-    }
+    this.transition();
+  }
+
+  private transition(): void {
+    const opacity = this.game.fade;
+    if (opacity <= 0) return;
+    this.ctx.fillStyle = `rgba(32,23,30,${opacity})`;
+    this.ctx.fillRect(0, 0, this.game.location.width, this.game.location.height);
   }
 
   private shadow(actor: Actor): void {

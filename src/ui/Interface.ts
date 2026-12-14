@@ -73,7 +73,7 @@ export function routeInteractions(game: Game): VisibleInteraction[] {
 /** The choice group stays centered at the bottom. Its screen hit areas and
  * the authored world approaches are independent. */
 export function visibleInteractions(game: Game): VisibleInteraction[] {
-  if (game.interlude || game.state.mode === 'journey' || scaleReviewActors(game)) return [];
+  if (game.interlude || game.atOpening || game.state.mode === 'journey' || scaleReviewActors(game)) return [];
   const route = routeInteractions(game);
   if (game.state.mode !== 'world' || game.timing || ['seating', 'leaving'].includes(game.state.stage)) return route;
   const actions = game.activeInteractions;
@@ -212,7 +212,7 @@ export class Interface {
     uiButton(c, JOURNEY_UI.close, 'Close', 'quiet', 21);
     uiButton(c, JOURNEY_UI.test, 'Test ' + (g.reviewMode ? 'on' : 'off'), g.reviewMode ? 'selected' : 'quiet', 19);
     this.roster();
-    const currentStop = g.journey.selectedSceneId === g.location.id
+    const currentStop = !g.atOpening && g.journey.selectedSceneId === g.location.id
       && g.journey.selectedFlowIndex === (g.routeStop?.flowIndex ?? g.flowIndex);
     uiButton(c, JOURNEY_UI.visit, currentStop ? 'Resume' : 'Go', 'primary', 23);
     c.restore();

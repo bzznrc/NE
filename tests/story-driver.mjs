@@ -11,15 +11,19 @@ export async function visitJourney(page, sceneId, flowIndex) {
   const stop = journeyStops[index];
   await page.waitForFunction(() => !!window.__NE__);
   const current = await page.evaluate(() => window.__NE__.snapshot());
-  if (current.scene === sceneId && current.storyFlowIndex === stop.flowIndex && !current.transitioning) return;
-  if (current.mode !== 'journey') await page.keyboard.press('j');
+  if (current.mode === 'title') await page.getByRole('button', { name: 'Journey', exact: true }).click();
+  else if (current.mode !== 'journey') {
+    if (current.scene === sceneId && current.storyFlowIndex === stop.flowIndex && !current.transitioning) return;
+    await page.keyboard.press('j');
+  }
   await page.keyboard.press('Home');
   for (let step = 0; step < Math.floor(index / 5); step++) await page.keyboard.press('PageDown');
   for (let step = 0; step < index % 5; step++) await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await page.waitForFunction(({ sceneId, flowIndex }) => {
     const state = window.__NE__.snapshot();
-    return state.scene === sceneId && state.storyFlowIndex === flowIndex && !state.transitioning;
+    return state.scene === sceneId && state.mode !== 'title' && state.mode !== 'journey'
+      && state.storyFlowIndex === flowIndex && !state.transitioning;
   }, stop);
 }
 

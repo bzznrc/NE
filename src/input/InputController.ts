@@ -1,5 +1,5 @@
 ﻿import type { Game } from '../core/Game';
-import { GAME_NAME } from '../core/identity';
+import { PLAYER_TITLE } from '../core/identity';
 import { inRect, type Point } from '../core/types';
 import { LIVE_UI, JOURNEY_UI, journeyRows, clampJourneyScroll, interactionAt, type MusicControls } from '../ui/Interface';
 import { climbPointerCursor } from '../render/ClimbStage';
@@ -15,8 +15,9 @@ export class InputController {
   constructor(readonly game: Game, readonly canvas: HTMLCanvasElement, private music?: MusicControls) {
     canvas.tabIndex = 0;
     const musicHint = music ? ' Press V to toggle music.' : '';
-    canvas.setAttribute('aria-label', `${GAME_NAME}. Arrows or WASD to walk, E to interact nearby, or choose an action at the bottom of the screen. The left and right edge arrows visit the previous and next place. J, M or Escape opens Journey. In Journey use up/down to select a place and Enter to visit. Page Up/Down moves five places. T toggles the session Test control.${musicHint}`);
+    canvas.setAttribute('aria-label', `${PLAYER_TITLE}. Arrows or WASD to walk, E to interact nearby, or choose an action at the bottom of the screen. The left and right edge arrows visit the previous and next place. J, M or Escape opens Journey. In Journey use up/down to select a place and Enter to visit. Page Up/Down moves five places. T toggles the session Test control.${musicHint}`);
     this.on(window, 'keydown', (event: KeyboardEvent) => {
+      if (game.state.mode === 'title' && event.key.toLowerCase() !== 'v') return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'F3', 'F4', 'Tab', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) event.preventDefault();
       if (music && event.isTrusted && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
         const toggle = event.key.toLowerCase() === 'v';
@@ -113,7 +114,7 @@ export class InputController {
     }
     if (g.scriptAction && !g.line && inRect(point, LIVE_UI.scriptAction)) { g.action(); return; }
     if (state.mode === 'dialogue') {
-      if (inRect(point, LIVE_UI.dialogue)) g.advance();
+      if (inRect(point, LIVE_UI.dialogue)) g.action();
       return;
     }
     const activityAction = activityActionAt(g, point);

@@ -340,6 +340,8 @@ test('Cached pagehide pauses a live shared session; pageshow restores input and 
   count(name){return listeners.get(name)?.size??0;}};};
  const store=mem(),win=Object.assign(target(),{location:{search:''},localStorage:store});
  const nodes=new Map(),doc=Object.assign(target(),{hidden:false,getElementById(id){if(!nodes.has(id))nodes.set(id,{});return nodes.get(id);}});
+ const title=Object.assign(target(),{style:{setProperty(){}},querySelector:()=>({}),querySelectorAll:()=>[]});
+ doc.querySelector=()=>title;
  const surface=Object.assign(target(),{width:1672,height:941,style:{},setAttribute(){},focus(){}});
  const gradient={addColorStop(){}};
  const context=new Proxy({canvas:surface,measureText:text=>({width:String(text).length*12}),
@@ -353,6 +355,7 @@ test('Cached pagehide pauses a live shared session; pageshow restores input and 
  const {assets:paths}=vm.runInNewContext(bundle('src/content/scenes.ts'));
  const images=Object.fromEntries(Object.keys(paths).map(id=>[id,{width:2112,height:512}]));
  const session=createSession(surface,images),game=session.game,diagnostics=win.__NE__;
+ assert.equal(game.state.mode,'title');assert.equal(game.newGame(),'started');tick(game,1);
  now=20;assert.equal(session.update(20,now),true);
  const listenerCount=win.count('keydown');assert.equal(listenerCount,1);
  for(let cycle=0;cycle<3;cycle++){

@@ -8,6 +8,19 @@
 </head>
 <body>
   <div id="game-root"></div>
+  <section id="title-screen" aria-labelledby="game-title" hidden>
+    <div class="title-content">
+      <h1 id="game-title">__GAME_NAME__</h1>
+      <p id="title-prompt" role="status" hidden></p>
+      <div class="title-actions">
+        <button type="button" value="continue" hidden>Continue</button>
+        <button type="button" value="new">New Game</button>
+        <button type="button" value="journey">Journey</button>
+        <button type="button" value="restart" hidden>Start over</button>
+        <button type="button" value="cancel" hidden>Cancel</button>
+      </div>
+    </div>
+  </section>
   <div id="loading">__GAME_NAME__...</div>
   <p id="announcement" aria-live="polite"></p>
   <noscript>JavaScript is needed to play __GAME_NAME__.</noscript>

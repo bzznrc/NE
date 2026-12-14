@@ -12,6 +12,7 @@ import { supportingAnimationActive, supportingFrame } from '../actors/Supporting
 import { installScaleReview, scaleReviewActors } from './scaleReview';
 import { visibleInteractions, interactionMarkerKind } from '../ui/Interface';
 import { ViewportFill } from './ViewportFill';
+import { TitleScreen } from '../ui/TitleScreen';
 
 export const VIEW = { width: 1672, height: 941 } as const;
 
@@ -90,7 +91,7 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   const context = surface.getContext('2d', { alpha: false });
   if (!context) throw new Error('Canvas 2D is unavailable.');
   const persistence = storage();
-  const game = new Game(persistence, new URLSearchParams(location.search).has('review'));
+  const game = new Game(persistence, new URLSearchParams(location.search).has('review'), 'title');
   const music = new MusicPlayer(persistence);
   const scoreScene = () => music.setScene(game.location.worldId, game.state.mode,
     storyFlow[game.flowIndex]?.type === 'interlude', game.sceneTransition);
@@ -99,6 +100,7 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   const renderer = new SceneRenderer(context, images, game, music);
   const fill = inputCanvas.parentElement ? new ViewportFill(inputCanvas) : undefined;
   const input = new InputController(game, inputCanvas, music);
+  const title = new TitleScreen(game, inputCanvas, images[game.location.background], () => music.unlock());
   const removeReview = installScaleReview(game);
   const rendering = { painted: 0, skipped: 0 };
   const diagnostics = { snapshot: () => ({ ...game.snapshot(),
@@ -112,14 +114,13 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   window.__NE__ = diagnostics;
   const loading = document.getElementById('loading');
   if (loading) loading.hidden = true;
-  inputCanvas.focus();
-  announce(`${game.location.title}. ${game.content.introduction}`);
+  title.update();
 
   const dispose = () => {
     if (disposed) return;
     disposed = true;
     game.focusLost(performance.now());
-    game.persist(true); input.dispose(); music.dispose(); removeReview(); fill?.dispose();
+    game.persist(true); title.dispose(); input.dispose(); music.dispose(); removeReview(); fill?.dispose();
     window.removeEventListener('pagehide', pageHide);
     window.removeEventListener('pageshow', pageShow);
     window.removeEventListener('storage', storageChanged);
@@ -142,7 +143,9 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   const storageChanged = (event: StorageEvent) => {
     if (disposed) return;
     if (event.key === MUSIC_MUTE_KEY) { music.applyStoredPreference(event.newValue); return; }
-    if (event.key !== SAVE_KEY || event.newValue === null) return;
+    if (event.key !== SAVE_KEY) return;
+    if (game.atOpening) { game.refreshTitleSave(); title.update(); return; }
+    if (event.newValue === null) return;
     // Repair an overlapping write using live local progress, never the older
     // event payload. Background reconciliation cannot claim another tab's place.
     game.persist(true);
@@ -157,6 +160,7 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
       if (disposed || suspended) return false;
       setUiViewport(Math.min(innerWidth, innerHeight * VIEW.width / VIEW.height));
       game.tick(deltaMs, timestampMs);
+      title.update();
       scoreScene();
       const current = visualState(game, music.muted);
       if (current === previous) { rendering.skipped++; return false; }

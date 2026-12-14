@@ -141,12 +141,12 @@ try {
   await page.goto(url.href);
   await ready(page);
   await page.bringToFront();
-  check('The initial Modena scene waits for real input before opening an audio context',
+  check('The title waits for real input before opening an audio context',
     (await state(page)).music.phase === 'locked' && (await audio(page)).contexts === 0);
 
-  await page.keyboard.press('c');
+  await visitJourney(page, 'modena-2019');
   const italy = await audible(page, 'italy');
-  check('An actual keypress starts the live stereo score',
+  check('Starting from Journey unlocks the live stereo score',
     italy.contexts === 1 && italy.loops.length === 1 && italy.loops[0].channels === 2);
 
   const beforeJourney = (await state(page)).music;
@@ -227,7 +227,8 @@ try {
   } else {
     check('Browser Back fresh load obeys startup autoplay policy',
       (await state(page)).scene === 'modena-2019' && (await state(page)).music.phase === 'locked');
-    await page.keyboard.press('c');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await page.waitForFunction(() => window.__NE__.snapshot().mode !== 'title' && !window.__NE__.snapshot().transitioning);
     await page.waitForFunction(() => window.__NE__.snapshot().music.phase === 'playing');
   }
 
@@ -243,7 +244,8 @@ try {
   await page.keyboard.press('v');
   await page.reload();
   await ready(page);
-  await page.keyboard.press('c');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.waitForFunction(() => window.__NE__.snapshot().mode !== 'title' && !window.__NE__.snapshot().transitioning);
   check('Reload observes the separate mute preference while preserving progress',
     (await state(page)).music.muted && (await audio(page)).contexts === 0
     && (await state(page)).memories.includes('future-score-fixture-memory'));
