@@ -31,6 +31,7 @@ BEARD_RECIPES = tuple(BEARD_SOURCE / f'{group}-patches.json'
                       for group in ('floor', 'context', 'timelapse'))
 SCRIPTED_SOURCES = {
     'couch-gaming.png': 'likeness/couch-gaming.png',
+    'couch-high-five.png': 'likeness/couch-high-five.png',
     'supporting-yingruo.png': 'likeness/supporting-yingruo.png',
     'supporting-namrata.png': 'likeness/supporting-namrata.png',
     'supporting-friso.png': 'supporting/friso-pixel.png',
@@ -45,6 +46,7 @@ SCRIPTED_SOURCES = {
 # bodies are already in the floor atlases. These crops keep source resolution.
 SCRIPTED_CROPS = {
     'couch-gaming.png': [(200, 0, 800, 887), (980, 0, 1570, 887)],
+    'couch-high-five.png': [(377, 12, 871, 884), (888, 12, 1369, 884)],
     'meal-nur.png': [(543, 0, 1075, 724), (1580, 0, 2172, 724)],
     'meal-enrico.png': [(724, 0, 1448, 724)],
 }
@@ -139,6 +141,29 @@ def apply_beard_trim(image, filename):
     image.putalpha(alpha)
 
 
+# Native-source footwear bands include only Enrico's two casual outfits.
+# The cool upper and laces are distinct from the warm trousers and ink sole.
+CASUAL_SHOES = {
+    'walking-source.png': (210, 816, 752, 887), 'seated.png': (280, 805, 824, 887),
+    'couch-gaming.png': (1210, 743, 1510, 880), 'enrico-reading-pair.png': (535, 598, 1750, 715),
+    'icecream-holding-pixel-v2.png': (840, 903, 1115, 1010), 'enrico-timelapse.png': (100, 598, 2078, 702),
+}
+
+def white_sneakers(image, filename):
+    band = CASUAL_SHOES.get(filename)
+    if not band:
+        return
+    pixels = np.array(image.crop(band))
+    rgb = pixels[:, :, :3].astype(float)
+    red, green, blue = rgb.transpose(2, 0, 1)
+    upper = np.minimum(blue - red, blue - green)
+    ink = np.clip((green - 36) / 15, 0, 1) * np.clip((upper + 7) / 9, 0, 1)
+    midtone = np.median(green[(upper > 5) & (green > 46) & (pixels[:, :, 3] > 200)])
+    light = np.clip(213 + (green - midtone) * 2.4, 125, 246)
+    ivory = light[:, :, None] + np.array([4, 2, -2])
+    pixels[:, :, :3] = np.round(rgb + (ivory - rgb) * ink[:, :, None]).astype('uint8')
+    image.paste(Image.fromarray(pixels), band[:2])
+
 def retouched_source(path):
     """Integrate approved tiny art details without replacing faces or poses.
 
@@ -204,6 +229,7 @@ def retouched_source(path):
             pixels[inside, :3] = np.clip(pigment + shade, 0, 255).astype('uint8')
         image = Image.fromarray(pixels)
     apply_beard_trim(image, path.name)
+    white_sneakers(image, path.name)
     image.putalpha(original_alpha)
     return image
 
@@ -357,9 +383,14 @@ WALKING_HIPS = {
                'active': [(73, 182), (93, 182)], 'water': [(74, 184), (94, 184)]},
 }
 MAX_WALK_ANGLE_DEGREES = 12
+# The final Turin drawing has a narrower trouser seam and overlapping soles.
+WALKING_HEMS['enrico']['turin'] = [(0, 172), (72, 172), (83, 180), (87, 172), (176, 172)]
+WALKING_HIPS['enrico']['turin'] = [(66, 172), (90, 172)]
+LEG_DIVIDERS['enrico']['turin'] = [(83,170), (80,178), (77,190), (75,200), (75,219),
+    (76,228), (78,233), (80,235), (82,238), (83,241), (83,256)]
 # Native cloth underlap hides rotation resampling at this trouser root. The
 # original fixed upper layer still ends at its real hem; no skin strip is added.
-WALKING_ROOT_UNDERLAP = {('nur', 'everyday'): 9, ('enrico', 'active'): 5}
+WALKING_ROOT_UNDERLAP = {('nur', 'everyday'): 9, ('enrico', 'active'): 5, ('enrico','turin'): 5}
 
 if SOURCE_FAMILY == 'likeness':
     # Measured on the newly registered whole drawings. The short blazer ends
@@ -431,7 +462,7 @@ def castle_poses():
     return cells
 
 
-def compile_atlas(master, who, outfit):
+def compile_atlas(master, who, outfit, standing_only=False):
     upper, near, far = parts(master, who, outfit)
     walking_upper = upper
     # One registered torso and two intact limbs, with a small hip hinge.
@@ -459,9 +490,10 @@ def compile_atlas(master, who, outfit):
         frame.alpha_composite(walking_upper)
         frames.append(frame)
     # Dedicated complete seated drawings use the same atlas cell contract.
-    frames.append(compile_seated(who, outfit))
+    if not standing_only:
+        frames.append(compile_seated(who, outfit))
     extra = castle_poses() if (who, outfit) == ('nur', 'active') else []
-    atlas = Image.new('RGBA', (W * D * (PACKED_COLUMNS + len(extra)), H * D))
+    atlas = Image.new('RGBA', (W * D * (PACKED_COLUMNS - int(standing_only) + len(extra)), H * D))
     packed = {}
     for logical, frame in enumerate(frames):
         index = LOGICAL_TO_PACKED[logical]
@@ -474,6 +506,17 @@ def compile_atlas(master, who, outfit):
     for column, cell in enumerate(extra, PACKED_COLUMNS):
         atlas.alpha_composite(cell, (column * W * D, 0))
     return atlas
+
+
+def turin_master():
+    # Register the final complete drawing at the same sole, scale and floor
+    # contact as its frame in SupportingStage.timelapseActor.
+    final = prepare_sheet(retouched_source(SOURCE / 'enrico-timelapse.png')).crop((1780, 0, 2172, 724))
+    scale = HEIGHT['enrico'] * D / 610
+    image = final.resize((round(final.width * scale), round(final.height * scale)), Image.Resampling.LANCZOS)
+    master = Image.new('RGBA', (W * D, H * D))
+    master.alpha_composite(image, (round(PIVOT[0] * D - (1984 - 1780) * scale), round(PIVOT[1] * D - 678 * scale)))
+    return master
 
 
 def compile_seated(who, outfit, source_path=None):
@@ -614,6 +657,8 @@ def main():
             head = master.crop((0, 0, W * D, PORTRAIT_BOTTOM[who] * D))
             save_runtime_image(head.crop(head.getbbox()), ROOT / f'public/assets/ui/{who}-portrait.png', optimize=True)
     contact_sheet(masters)
+    save_runtime_image(compile_atlas(turin_master(), 'enrico', 'turin', standing_only=True),
+                       OUT / 'enrico-turin-walk.png', optimize=True)
     supporting_cast()
     scripted_character_assets()
     save_runtime_image(compile_reading(), OUT / 'enrico-reading.png', optimize=True)

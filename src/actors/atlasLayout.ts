@@ -38,7 +38,7 @@ export function characterSourceRect(image: { width: number; height: number }, lo
   const column = logicalFrame < LOGICAL_TO_PACKED.length ? LOGICAL_TO_PACKED[logicalFrame]
     : ATLAS_COLUMNS + logicalFrame - LOGICAL_TO_PACKED.length;
   if (!Number.isInteger(logicalFrame) || column === undefined || column >= columns ||
-      density <= 0 || (columns !== ATLAS_COLUMNS && !extended))
+      density <= 0 || (columns !== ATLAS_COLUMNS && columns !== ATLAS_COLUMNS - 1 && !extended))
     throw new Error(`Invalid registered character atlas/frame: ${image.width}x${image.height}, logical ${logicalFrame}.`);
   return { x: column * ATLAS_CELL_WIDTH * density, y: 0,
     width: ATLAS_CELL_WIDTH * density, height: ATLAS_CELL_HEIGHT * density };

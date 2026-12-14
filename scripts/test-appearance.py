@@ -61,6 +61,7 @@ details = json.loads(compiler.FACE_DETAIL_METADATA.read_text())
 for filename, targets in details['targets'].items():
     source = Image.open(compiler.SOURCE / filename).convert('RGBA')
     compiler.apply_beard_trim(source, filename)
+    compiler.white_sneakers(source, filename)
     original_detail = np.array(source)
     retouched_detail = np.array(compiler.retouched_source(compiler.SOURCE / filename))
     difference = np.any(original_detail != retouched_detail, axis=2)
@@ -88,6 +89,7 @@ check('Osaka Nur: only the complete eating and handset drawings ship with their 
               for x, y, w, h in details['targets']['meal-nur.png']))
 book_source = Image.open(compiler.SOURCE / details['bookTarget']).convert('RGBA')
 compiler.apply_beard_trim(book_source, details['bookTarget'])
+compiler.white_sneakers(book_source, details['bookTarget'])
 book_original = np.array(book_source)
 book_detail = np.array(compiler.retouched_source(compiler.SOURCE / details['bookTarget']))
 book_mask = Image.new('L', (book_original.shape[1], book_original.shape[0]))
@@ -119,6 +121,28 @@ for filename, patches in compiler.beard_patches().items():
           all(changes) and not np.any(difference & ~allowed)
           and source.getchannel('A').tobytes() == trimmed.getchannel('A').tobytes())
 
+
+for filename, (left, top, right, bottom) in compiler.CASUAL_SHOES.items():
+    original = Image.open(compiler.SOURCE / filename).convert('RGBA')
+    painted = original.copy()
+    compiler.white_sneakers(painted, filename)
+    before = np.asarray(original).astype(int)
+    after = np.asarray(painted).astype(int)
+    inside = before[top:bottom,left:right]
+    changed = np.any(before != after, axis=2)
+    upper = (inside[:,:,3] > 220) & (inside[:,:,2] > inside[:,:,0] + 4) & (inside[:,:,1] > 48)
+    outside = changed.copy(); outside[top:bottom,left:right] = False
+    check(f'{filename}: casual sneaker uppers become white within their original silhouettes',
+          np.count_nonzero(upper) > 400 and np.median(after[top:bottom,left:right,1][upper]) > 200
+          and not outside.any() and np.array_equal(before[:,:,3],after[:,:,3]))
+
+turin_walk = open_art(ROOT / 'public/assets/characters/enrico-turin-walk.png').convert('RGBA')
+turin_head = compiler.turin_master().crop((0,0,width,150*density))
+check('Turin: all five gait cells keep the registered final montage head, height and ground contact',
+      turin_walk.size == (width*5,height) and all(
+          turin_walk.crop((i*width,0,(i+1)*width,150*density)).tobytes() == turin_head.tobytes()
+          and abs(turin_walk.crop((i*width,0,(i+1)*width,height)).getbbox()[3] / density - 246) <= 2
+          for i in range(5)))
 
 if compiler.SOURCE_FAMILY == 'likeness':
     idle = {(who, outfit): frame(open_art(ROOT / 'public/assets/characters' /

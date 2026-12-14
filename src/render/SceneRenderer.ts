@@ -1,7 +1,7 @@
 ﻿import type { Game } from '../core/Game';
 import type { Actor, Assets, GameState, Rect } from '../core/types';
 import { spriteFrame, actorScale } from '../actors/Actor';
-import { drawCharacter, outfitForScene, type Protagonist } from '../actors/CharacterAppearance';
+import { drawCharacter, grownInTurin, outfitForScene, type Protagonist } from '../actors/CharacterAppearance';
 import { calibrationHeight } from '../systems/SceneScale';
 import { JapanStage } from './JapanStage';
 import { CoastStage } from './CoastStage';
@@ -205,6 +205,7 @@ export class SceneRenderer {
     if (drawIcecreamCharacter(this.ctx, this.assets, this.game, actor)) return;
     drawCharacter(this.ctx, this.assets, {
       who: actor.id as Protagonist,
+      atlas: actor.id === 'enrico' && grownInTurin(this.game) ? 'enricoTurin' : undefined,
       outfit: outfitForScene(this.game.location.id),
       frame: spriteFrame(actor).col,
       x: actor.x, y: actor.y,

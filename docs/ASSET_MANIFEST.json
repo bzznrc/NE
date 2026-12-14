@@ -58,6 +58,10 @@
       "sha256": "ca1347b7620c8e35d7318fc1c781f9e6360778227c5d43d2966e557de4905760"
     },
     {
+      "file": "art-source/characters/likeness/couch-high-five.png",
+      "sha256": "3b7e313e4173ad469efefdc08b35054749a7a979772f68a4d0334aa22d711493"
+    },
+    {
       "file": "art-source/characters/likeness/supporting-yingruo.png",
       "sha256": "6773516d8c88a0d20c5fb34347e43f0f8b6a5306c560ff8806440f91f6fbc2a9"
     },
@@ -214,8 +218,13 @@
     },
     {
       "file": "public/assets/characters/couch-gaming.webp",
-      "bytes": 423816,
-      "sha256": "da2dc832531f2ad6115098f4305550b559455e3de5fb81cc188ca5f3297b8f4a"
+      "bytes": 421748,
+      "sha256": "fa1549564c3139472f83668f6390d70db1f4570f70630c5e7c5789979bc3d585"
+    },
+    {
+      "file": "public/assets/characters/couch-high-five.webp",
+      "bytes": 500100,
+      "sha256": "19e2efa705d206edcaf5214868fcd6ea70a6caf9de4fae4461ac9559206afc08"
     },
     {
       "file": "public/assets/characters/enrico-active.webp",
@@ -224,28 +233,33 @@
     },
     {
       "file": "public/assets/characters/enrico-city.webp",
-      "bytes": 242150,
-      "sha256": "7c6ec00d7ae9dd9c998889f024166819f4bcf5bd54a0fc4f6d7ace02b6dc1897"
+      "bytes": 246892,
+      "sha256": "f9e91c3e27364faaebd353b838e7effea0e3d20478fda8a6eb4cc9b353c3e464"
     },
     {
       "file": "public/assets/characters/enrico-reading.webp",
-      "bytes": 196372,
-      "sha256": "1cf0940757fd19bd3bd97cde540135b9cf8ff40c26dcb26ed6d30ace0bf551a3"
+      "bytes": 196174,
+      "sha256": "49e590413c12d5baa859b59e55d2f873a65dc4cfe546b3e0977260e59403d9c0"
     },
     {
       "file": "public/assets/characters/enrico-timelapse.webp",
-      "bytes": 627334,
-      "sha256": "9e3674007b98a2b3564226901f87108f43984a66e927bb062a31373ab419ea2b"
+      "bytes": 627962,
+      "sha256": "f482942099752796135d0ffe8e77ebb7e81411435eeea846f42e12a2aa4217d5"
+    },
+    {
+      "file": "public/assets/characters/enrico-turin-walk.webp",
+      "bytes": 164910,
+      "sha256": "0db7b0e8e5720569203d199b663e38a331cea24a62ebc4a4d1842d8d3a853950"
     },
     {
       "file": "public/assets/characters/enrico.webp",
-      "bytes": 244336,
-      "sha256": "1f64277790655063a80025a63b9a159b59d9f1e2fcb6da6d3c7e44e83550d392"
+      "bytes": 248994,
+      "sha256": "61413390f395af427af201a8df0e4d75ca62d034994637476a94841f0b6a5ba3"
     },
     {
       "file": "public/assets/characters/icecream-holding.webp",
-      "bytes": 122538,
-      "sha256": "a4fcf8710c9267630fc8d0178e3134f640449f81e8b5a1bf33d3c6e56b72f030"
+      "bytes": 123078,
+      "sha256": "2ead8ca0292dd50d884f2d83a8345bc0ce5f9451ab1437ee396ce98b9756f0df"
     },
     {
       "file": "public/assets/characters/meal-enrico.webp",
@@ -319,8 +333,8 @@
     },
     {
       "file": "public/assets/final-places/amsterdam-home.webp",
-      "bytes": 1576576,
-      "sha256": "0e965d1093d75dee5916b24b4bb43429e36b0010d56cda124882c55d9e99bccb"
+      "bytes": 1574870,
+      "sha256": "94f84be24b493e5f89886124d904a0ce8e98cdb36aa1243f9e9a71953d682e0e"
     },
     {
       "file": "public/assets/final-places/enrico-windsurf.webp",

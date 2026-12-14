@@ -1,4 +1,5 @@
 import type { Assets, Direction } from '../core/types';
+import type { Game } from '../core/Game';
 import { ATLAS_CELL_HEIGHT, ATLAS_CELL_WIDTH, ATLAS_FOOT_PIVOT_Y, ATLAS_PIVOT_X, ATLAS_SEAT_PIVOT_Y, characterSourceRect } from './atlasLayout';
 
 export type Protagonist = 'nur' | 'enrico';
@@ -11,8 +12,8 @@ export const CHARACTERS = {
 } as const;
 
 export const OUTFITS: Record<Outfit, { label: string; description: string }> = {
-  everyday: { label: 'Everyday', description: 'Nur: black tank, dark cropped trousers and sandals. Enrico: plain light-blue Oxford, brown chinos and navy shoes.' },
-  city: { label: 'City', description: 'Nur: short tailored blue-grey blazer and light blouse. Enrico: navy jacket, light-blue Oxford, brown chinos and navy shoes.' },
+  everyday: { label: 'Everyday', description: 'Nur: black tank, dark cropped trousers and sandals. Enrico: plain light-blue Oxford, brown chinos and white sneakers.' },
+  city: { label: 'City', description: 'Nur: short tailored blue-grey blazer and light blouse. Enrico: navy jacket, light-blue Oxford, brown chinos and white sneakers.' },
   active: { label: 'Sports', description: 'Plain grey technical tops, dark shorts and trainers; Enrico retains his navy baseball cap.' },
   water: { label: 'Water sports', description: 'Coordinated black/charcoal shorty suits with grey panels and dark water shoes; flotation is contextual.' },
 };
@@ -68,8 +69,15 @@ export const CANOE_POSE = {
 } as const;
 
 export const appearanceAssets: Record<string, string> = {};
+appearanceAssets.enricoTurin = 'assets/characters/enrico-turin-walk.png';
+
+export function grownInTurin(game: Game): boolean {
+  return game.location.id === 'turin-apartment' && game.scriptSectionCompleted('visit');
+}
+
 appearanceAssets.nurFacepalm = 'assets/ui/nur-facepalm.png';
 appearanceAssets.couchGaming = 'assets/characters/couch-gaming.png';
+appearanceAssets.couchHighFive = 'assets/characters/couch-high-five.png';
 appearanceAssets.icecreamHolding = 'assets/characters/icecream-holding.png';
 appearanceAssets.enricoReading = 'assets/characters/enrico-reading.png';
 for (const who of ['nur', 'enrico'] as const) {
@@ -87,11 +95,12 @@ export interface CharacterDraw {
   scale: number;
   direction: Direction;
   contact?: 'feet' | 'seat';
+  atlas?: string;
 }
 
 /** Atlas poses share the same cell. A fixed seat can register its pelvis. */
 export function drawCharacter(c: CanvasRenderingContext2D, assets: Assets, p: CharacterDraw): void {
-  const key = outfitAsset(p.who, p.outfit), image = assets[key];
+  const key = p.atlas ?? outfitAsset(p.who, p.outfit), image = assets[key];
   if (!image) throw new Error(`Missing registered character atlas: ${key}`);
   const source = characterSourceRect(image, p.frame);
   const pivotY = p.contact === 'seat' ? ATLAS_SEAT_PIVOT_Y : ATLAS_FOOT_PIVOT_Y;

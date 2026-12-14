@@ -1,10 +1,12 @@
 /** Physical file choices only; generated after exact RGBA verification. */
 export const RUNTIME_IMAGE_FORMATS: Readonly<Record<string, string>> = {
   "assets/characters/couch-gaming.png": "assets/characters/couch-gaming.webp",
+  "assets/characters/couch-high-five.png": "assets/characters/couch-high-five.webp",
   "assets/characters/enrico-active.png": "assets/characters/enrico-active.webp",
   "assets/characters/enrico-city.png": "assets/characters/enrico-city.webp",
   "assets/characters/enrico-reading.png": "assets/characters/enrico-reading.webp",
   "assets/characters/enrico-timelapse.png": "assets/characters/enrico-timelapse.webp",
+  "assets/characters/enrico-turin-walk.png": "assets/characters/enrico-turin-walk.webp",
   "assets/characters/enrico.png": "assets/characters/enrico.webp",
   "assets/characters/icecream-holding.png": "assets/characters/icecream-holding.webp",
   "assets/characters/meal-enrico.png": "assets/characters/meal-enrico.webp",
