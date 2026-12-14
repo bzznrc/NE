@@ -19,8 +19,9 @@ export const modena:LocationDefinition={
  obstacles:[{x:386,y:653,w:63,h:52},{x:345,y:589,w:43,h:31},{x:520,y:603,w:99,h:56},{x:759,y:598,w:73,h:124},{x:886,y:691,w:190,h:64},{x:1130,y:685,w:505,h:49}],
  props:[
   {id:'bollard-front',asset:'bollardFront',x:386,y:562,w:66,h:139,depth:681},
-  {id:'left-chair',asset:'chair',x:827,y:622,w:77,h:116,depth:701},
-  {id:'right-chair',asset:'chairRight',x:1058,y:622,w:77,h:116,depth:701},
+  // The inward seat edges meet the hips of the registered seated drawings.
+  {id:'left-chair',asset:'chair',x:835,y:613,w:77,h:116,depth:692},
+  {id:'right-chair',asset:'chairRight',x:1048,y:613,w:77,h:116,depth:692},
   {id:'table',asset:'table',x:875,y:627,w:220,h:108,depth:738},
  ],
  interactions:[

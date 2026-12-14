@@ -21,6 +21,8 @@ export interface Actor extends Point {
     walkDistance: number;
     moving: boolean;
     speed: number;
+    pace: number;
+    settleTime: number;
 }
 export interface DialogueLine {
     speaker: string;

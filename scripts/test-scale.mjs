@@ -47,6 +47,12 @@ for(const [id,actorFeet,paintedFeet,paintedHeight] of [
   assert.ok(calibrationHeight(actorFeet,scenes[id].location.calibration)>paintedHeight);
 });
 test('Long Walk adult has natural stature beside the measured bench seat',()=>assert.ok(calibrationHeight(790,scenes['windsor-long-walk'].location.calibration)>=215));
+test('Olympic Way feet stay on the promenade below the stadium entrance',()=>{
+ const place=scenes['wembley-olympic-way'].location,nav=new Navigation(place.walkArea,place.obstacles,place.width,place.height);
+ assert.equal(nav.walkable({x:840,y:660}),false);
+ assert.ok(nav.walkable({x:840,y:740}));
+ assert.ok(calibrationHeight(715,place.calibration)<65);
+});
 test('Hanoi seated actors share the same plane and their hips meet the top step',()=>{
  const {calibration,seats}=scenes['tokyo-night'].location;
  for(const seat of Object.values(seats)) assert.ok(Math.abs(seat.y-60*contactScale(seat.y,calibration,'chair')-726)<2);

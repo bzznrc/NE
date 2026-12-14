@@ -7,7 +7,9 @@ const study=(location:LocationDefinition):SceneDefinition=>({
  location,protagonist:'nur',companion:true,memories:[],observations:{}});
 
 const way=baseLocation('wembley-olympic-way','england','Wembley','Olympic Way','Our London years','olympicWay');
-way.walkArea=[{x:175,y:905},{x:190,y:817},{x:515,y:765},{x:707,y:682},{x:766,y:637},{x:903,y:637},{x:969,y:690},{x:1147,y:769},{x:1390,y:816},{x:1390,y:905}];
+// The stadium entrance ends at Y714. Only the paving this side of the
+// steps and inside the banner poles belongs to the pedestrian route.
+way.walkArea=[{x:175,y:905},{x:190,y:855},{x:515,y:799},{x:707,y:751},{x:766,y:720},{x:903,y:720},{x:969,y:749},{x:1147,y:790},{x:1390,y:843},{x:1390,y:905}];
 way.spawn={x:685,y:844};way.companionSpawn={x:865,y:840};
 way.interactions=[
  {...observe('stadium','Talk about the concert',840,740),marker:{x:840,y:540}}

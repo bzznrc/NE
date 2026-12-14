@@ -30,6 +30,27 @@ const mem=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)
 test('Starts in an explorable world as Nur, not a screenshot dialogue',()=>{const g=new Game();assert.equal(g.state.mode,'world');assert.equal(g.state.player.id,'nur');assert.equal(g.state.stage,'arrive');assert.equal(g.progress.memories.length,0);});
 test('Walking changes world-space feet and the distance gait',()=>{const g=new Game();g.keyDown('d');tick(g,.3);assert.ok(g.state.player.x>modena.spawn.x);assert.ok(g.state.player.walkDistance>0);assert.ok(spriteFrame(g.state.player).col>0);assert.equal(g.state.player.direction,'right');assert.equal(g.state.player.pose,'walk');});
 
+test('A walk pushes off, stops on key release and checkpoints the planted foot',()=>{
+ const store=mem(),game=new Game(store),player=game.state.player;
+ const x=player.x;game.keyDown('d');game.tick(20);const first=player.x-x;
+ tick(game,.2);const cruising=player.x;game.tick(20);
+ assert.ok(first>0&&first<(player.x-cruising)*.4);
+ const stop=player.x;game.keyUp('d');tick(game,.2);
+ assert.equal(player.x,stop);assert.equal(spriteFrame(player).col,CHARACTER_ART.idle);
+ assert.equal(new SaveStore(store).load().scenes['modena-2019'].player.x,stop);
+});
+test('A path carries a stride through a corner and brakes onto its exact endpoint',()=>{
+ const actor=createActor('nur',{x:0,y:0});actor.path=[{x:24,y:0},{x:24,y:38}];
+ const steps=[];let passedCorner=false;
+ for(let i=0;i<100&&actor.path.length;i++){
+  const {x,y}=actor,hadCorner=actor.path.length===2;
+  followPath(actor,.02);
+  if(hadCorner&&actor.path.length===1){assert.ok(actor.y>0&&actor.moving);passedCorner=true;}
+  steps.push(Math.hypot(actor.x-x,actor.y-y));
+ }
+ assert.ok(passedCorner);assert.equal(actor.x,24);assert.equal(actor.y,38);
+ assert.ok(steps.at(-2)<Math.max(...steps)*.75);assert.equal(actor.path.length,0);
+});
 test('Diagonal speed is normalised',()=>{const a=new Game(),b=new Game();a.keyDown('d');b.keyDown('d');b.keyDown('w');tick(a,.1);tick(b,.1);const da=Math.hypot(a.state.player.x-modena.spawn.x,a.state.player.y-modena.spawn.y),db=Math.hypot(b.state.player.x-modena.spawn.x,b.state.player.y-modena.spawn.y);assert.ok(Math.abs(da-db)<.5);});
 test('Feet remain inside the walkable area on a sustained boundary push',()=>{const g=new Game();g.keyDown('a');tick(g,20);assert.ok(g.nav.walkable(g.state.player));assert.ok(g.state.player.x>140);});
 test('Independent table collision blocks the feet',()=>{const g=new Game();Object.assign(g.state.player,{x:980,y:800});g.keyDown('w');tick(g,5);assert.ok(g.state.player.y>=762);assert.ok(g.nav.walkable(g.state.player));});
@@ -86,7 +107,7 @@ test('Navigation endpoints contain coordinates, never the target actor identity'
 test('Following a rich point cannot copy identity, speed or the target path',()=>{
  const target=createActor('nur',{x:10,y:10}),follower=createActor('enrico',{x:11,y:10});
  const path=[target];follower.path=path;follower.speed=123;
- followPath(follower,.02);
+ for(let frame=0;follower.path.length&&frame<20;frame++)followPath(follower,.02);
  assert.equal(follower.id,'enrico');assert.equal(follower.speed,123);
  assert.equal(follower.path,path);assert.notEqual(follower.path,target.path);
  assert.equal(follower.x,10);assert.equal(follower.y,10);

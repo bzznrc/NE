@@ -17,7 +17,7 @@ import { effectOpacity } from '../systems/SceneEffects';
 import { drawModenaPropShadow, drawModenaTable } from './ModenaTable';
 import { drawContactShadow } from './SceneContacts';
 import { foregroundLayers } from './SceneForeground';
-import { ATLAS_FOOT_PIVOT_Y, ATLAS_SEAT_PIVOT_Y } from '../actors/atlasLayout';
+import { ATLAS_FOOT_PIVOT_Y, ATLAS_SEAT_PIVOT_Y, soleContacts } from '../actors/atlasLayout';
 
 /** One layered scene renderer for both hosts. Content, actors and all interface
  * state remain independent of the background illustrations. */
@@ -117,8 +117,20 @@ export class SceneRenderer {
 
   private shadow(actor: Actor): void {
     const c = this.ctx, scale = actorScale(actor);
+    const effects = this.game.scriptPresentation.effects;
+    if (effects.icecream === 'in-use' || (effects.book === 'in-use' && actor.id === 'enrico')) {
+      drawContactShadow(c, actor.x, actor.y + 1, 32 * scale, 9 * scale, .43);
+      return;
+    }
     const stairSeat = actor.pose === 'sit' && this.game.location.id === 'tokyo-night';
-    drawContactShadow(c, actor.x, actor.y + 1, 32 * scale, (stairSeat ? 4 : 9) * scale, .43);
+    const facing = actor.direction === 'right' ? 1 : -1;
+    const soles = soleContacts(actor.id, spriteFrame(actor).col);
+    const center = (soles[0][0] + soles[1][0]) / 2;
+    drawContactShadow(c, actor.x + center * facing * scale, actor.y, 40 * scale, 8 * scale, .25);
+    for (const [x, y] of soles) {
+      drawContactShadow(c, actor.x + x * facing * scale, actor.y + (y + 1) * scale,
+        18 * scale, 4 * scale, .52);
+    }
     if (stairSeat) {
       const hip = actor.y - (ATLAS_FOOT_PIVOT_Y - ATLAS_SEAT_PIVOT_Y) * scale;
       const behind = actor.direction === 'right' ? -7 : 7;

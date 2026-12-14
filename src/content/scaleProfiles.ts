@@ -35,9 +35,9 @@ export const scaleProfiles: Record<string, SceneCalibration> = {
     reference: 'The tall balcony doors span roughly425px at floor545; an adult is about270px there. The glass table top is roughly175px above its floor, fitting a300px nearby adult.',
   },
   'wembley-olympic-way': {
-    far: { feetY: 600, adultHeight: 90, x: 840, label: 'rear promenade' },
+    far: { feetY: 715, adultHeight: 55, x: 840, label: 'stadium entrance' },
     near: { feetY: 905, adultHeight: 250, x: 700, label: 'near promenade' },
-    reference: 'Foreground planters stand about100px above the paving near875; an adult should clearly exceed twice that height. Use shop entrances and planters, never the stadium arch.',
+    reference: 'The lower stadium entrance doors are about 65px high at Y710. The foreground planters rise about 100px above the paving near Y875.',
   },
   'vonder-apartment': {
     far: { feetY: 665, adultHeight: 300, x: 546, label: 'kitchen floor' },

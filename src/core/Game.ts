@@ -8,7 +8,7 @@ import { journeyStops, journeyStop } from '../content/journey';
 import { storyFlow, interludes } from '../content/masterScript';
 import { Interlude } from '../content/Interlude';
 import { returnToShore } from '../content/StageDirections';
-import { createActor, face, followPath, perspective, recordTravel, actorScale } from '../actors/Actor';
+import { createActor, face, followPath, walkDirection, actorScale } from '../actors/Actor';
 import { ActivitySession } from '../activities/ActivitySession';
 import { activityForScene } from '../activities/settings';
 import type { ActivityKind } from '../activities/types';
@@ -310,6 +310,8 @@ export class Game {
         for (const actor of this.actors) {
             actor.path = [];
             actor.moving = false;
+            actor.pace = 0;
+            actor.settleTime = 0;
             if (actor.pose !== 'sit') actor.pose = 'idle';
         }
         this.pending = null;
@@ -690,7 +692,9 @@ export class Game {
             companion.path = this.nav.path(companion, player);
             this.followerClock = .35;
         }
-        if (separation >= spacing && separation <= spacing + 20) {
+        // Keep pace alongside a walking partner inside the comfort band. Cutting
+        // the route on every crossing made the follower repeatedly stop and start.
+        if (separation >= spacing && separation <= spacing + 20 && (!player.moving || walkingAway)) {
             companion.path = [];
             this.followerClock = 0;
         }
@@ -711,6 +715,7 @@ export class Game {
         if (s.mode === 'journey')
             return;
         s.elapsed += dt;
+        for (const actor of this.actors) actor.settleTime = Math.max(0, actor.settleTime - dt);
         if (this.interlude) {
             this.interlude.update(Math.max(0, Math.min(delta, 100)));
             const line = this.interlude.line;
@@ -738,12 +743,12 @@ export class Game {
         }
         if (s.stage === 'seating' || s.stage === 'leaving') {
             const a = followPath(s.player, dt), b = followPath(s.companion, dt);
+            if (s.stage === 'seating') {
+                if (a) { s.player.pose = 'sit'; s.player.direction = 'right'; }
+                if (b) { s.companion.pose = 'sit'; s.companion.direction = 'left'; }
+            }
             if (a && b) {
                 if (s.stage === 'seating') {
-                    s.player.pose = 'sit';
-                    s.companion.pose = 'sit';
-                    s.player.direction = 'right';
-                    s.companion.direction = 'left';
                     s.stage = 'conversation';
                     s.mode = 'dialogue';
                     this.keys.clear();
@@ -764,21 +769,18 @@ export class Game {
         }
         const dx = Number(this.keys.has('d') || this.keys.has('arrowright')) - Number(this.keys.has('a') || this.keys.has('arrowleft'));
         const dy = Number(this.keys.has('s') || this.keys.has('arrowdown')) - Number(this.keys.has('w') || this.keys.has('arrowup'));
-        const p = s.player, before = { x: p.x, y: p.y };
+        const p = s.player, before = { x: p.x, y: p.y }, wasMoving = p.moving;
         if (dx || dy) {
             p.path = [];
             this.pending = null;
             s.target = null;
-            face(p, { x: p.x + dx, y: p.y + dy });
-            const step = p.speed * perspective(p.y, p.calibration) * dt / Math.hypot(dx, dy);
-            Object.assign(p, this.nav.slide(p, dx * step, dy * step));
-            recordTravel(p, before, dt);
-            if (p.moving) p.pose = 'walk';
-            else if (p.pose !== 'sit') p.pose = 'idle';
+            walkDirection(p, dx, dy, dt, (point, x, y) => this.nav.slide(point, x, y));
         }
         else
             followPath(p, dt, (q, x, y) => this.nav.slide(q, x, y));
-        if (distance(p, before) > .01) this.endStationaryUse();
+        const travelled = distance(p, before) > .01;
+        if (travelled) this.endStationaryUse();
+        if (!p.moving && (wasMoving || travelled)) this.persist();
         if (!p.path.length)
             s.target = null;
         if (this.pending) {

@@ -48,7 +48,7 @@ inspectable X position, label and reference rationale used by F4.
 | Windsor Long Walk | 575:70 -> 905:305 | Bench seat about 65 px above the path near Y790 implies a roughly 220-235 px adult there. The old actor was about 164 px there; now 223 px. |
 | Turin square | 715:127 -> 905:246 | Arcade openings about 170 px at floor Y725, with smaller visitors farther behind. Existing calibration retained. |
 | Turin apartment | 570:268 -> 905:335 | Tall balcony doors about 425 px at floor Y545; glass table roughly 175 px above its floor. Existing adult/table fit retained. |
-| Olympic Way | 600:90 -> 905:250 | Near planters about 100 px above paving around Y875. Modest increase; the stadium arch is not a human reference. |
+| Olympic Way | 715:55 -> 905:250 | The lower stadium entrance doors are about 65 px high at Y710. Near planters are about 100 px high at Y875. The playable paving begins in front of the steps. |
 | Vonder apartment | 665:300 -> 905:390 | Kitchen counter about 170 px near floor Y640. Middle adult is about 339 px at Y770. Both couch poses share the floor scale with hips set on the cushions and shoes near the rug. |
 | Vonder common room | 650:220 -> 905:400 | Rear door about 270 px at floor Y645 and foreground chair backs about 230 px. Modest increase at both ends. |
 | Castle garden | 655:148 -> 905:240 | Foreground bench about 120 px, distant entrance door about 160 px. Existing local fit retained. |
