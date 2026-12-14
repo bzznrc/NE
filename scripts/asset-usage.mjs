@@ -27,6 +27,7 @@ for(const scene of sceneList){
  if(!['canoe','seated-meal'].includes(scene.activity)){
   add(outfitAsset(scene.protagonist,SCENE_OUTFITS[id]),`ordinary-actor:${id}`);
   if(scene.companion)add(outfitAsset(scene.protagonist==='nur'?'enrico':'nur',SCENE_OUTFITS[id]),`ordinary-companion:${id}`);
+  if(id==='turin-apartment')add('enricoTurin','floor appearance after the Turin montage');
  }
 }
 for(const [file]of graph){

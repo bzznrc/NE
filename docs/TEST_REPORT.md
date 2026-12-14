@@ -1,10 +1,36 @@
 # Gameplay and visual verification
 
+## Scene framing, movement and character continuity
+
+| Running game | Verified behavior |
+| --- | --- |
+| [Windsor, Wembley and Amsterdam edges](gameplay/viewport-comparison.jpg) | The entire painting stays centered and proportional. At wide and tall window sizes the space outside it is a uniform matte. The edge arrows remain usable. |
+| [Amsterdam sink detail](gameplay/sink-comparison.jpg) | The clipped dispenser is gone. The worktop, sink rim and two oil bottles remain. |
+| [The Long Walk](gameplay/long-walk.webm) | Enrico takes the call standing empty-handed on the path. Only choosing **Read Sapiens** sends him to the bench. |
+| [Turin through Wembley](gameplay/turin-continuity.jpg) | After the montage, Enrico can walk with his grown hair and beard. Continue retains this appearance. Wembley restores his usual haircut, and replaying Turin starts before the growth. His casual sneakers are white across the walking and contextual poses. |
+| [Vonder victory](gameplay/vonder-victory.webm) | Both players reach the exit, meet palms, get up and walk onto the playable floor. |
+
+A mouse click at (730, 650) in the Turin apartment reproduced Enrico's repeated
+turns after Nur stopped. The same click now leaves both actors at rest. The
+shared follower picks a walkable spot beside the player and uses the same
+spacing rule to decide when to stop. [Before](../tests/results/scene-refinement/movement-before.json) · [After](../tests/results/scene-refinement/movement-after.json)
+
+Typecheck and 530 project checks passed. The production sweep covered 18 visits
+across all 17 settings. The Windsor and Turin browser runs passed 32 and 43
+checks respectively. The full Vonder win passed 15 checks in each of the
+developer and offline games. Both release formats delivered all 51 registered
+images. [Contact sheet](gameplay/all-settings.jpg) · [Delivery audit](../tests/results/scene-refinement/delivery.json)
+
+The built-in image generator supplied the [paired couch pose](../art-source/characters/likeness/couch-high-five.png)
+and [localized sink repair](../art-source/final-places/amsterdam-sink-edge.png).
+The reference and exact prompt are recorded for [the high-five](../art-source/characters/likeness/couch-high-five-production.json)
+and [the sink](../art-source/final-places/amsterdam-sink-edge-production.json).
+
 ## Long Walk and Castle
 
 | Scene | What to look for | Running game |
 | --- | --- | --- |
-| The Long Walk | The entry call ends with Enrico standing at the bench. Extra dialogue advances leave him there. Choosing **Read Sapiens** starts the silent book animation. | [Call, choice and reading](gameplay/long-walk.jpg) · [Recording](gameplay/long-walk.webm) |
+| The Long Walk | Enrico takes the entry call standing on the path. Extra dialogue advances leave him there. Choosing **Read Sapiens** starts the silent book animation. | [Call, choice and reading](gameplay/long-walk.jpg) · [Recording](gameplay/long-walk.webm) |
 | Castle | Both side walls stay in frame as Nur ascends the painted front wall. Enrico belays below, then delivers his authored line. Continue restores the line if it was still unread. | [Still](gameplay/castle.jpg) · [Recording](gameplay/castle.webm) |
 
 The full project check passed typechecking and 517 checks. The production and
@@ -26,7 +52,7 @@ both room endings, the interlude and the complete route.
 
 | Moment | What was verified | Actual capture |
 | --- | --- | --- |
-| Vonder television | Both keysets work together. A rider stays planted on a moving partner. The upper switch raises the lift. The first player at the exit waits for the second. The TV displays the finished level on the return to the sofa. | [Still](gameplay/platformer.jpg) / [Recording](gameplay/platformer.webm) |
+| Vonder television | Both keysets work together. A rider stays planted on a moving partner. The upper switch raises the lift. The first player at the exit waits for the second. The couple high-five, get up and walk into the room while the finished level stays on the TV. | [Platformer](gameplay/platformer.webm) / [High-five](gameplay/vonder-high-five.jpg) / [Return recording](gameplay/vonder-victory.webm) |
 | Lake Toya | Both paddle keys fit the action label at 640 pixels wide. Either paddle moves the canoe during dialogue. The wasp quickens the strokes. Reading alone finishes the crossing. Continue keeps the completed landing. | [Still](gameplay/canoe.jpg) / [Recording](gameplay/canoe.webm) |
 | Tenerife | The partner on the sand watches each ride. The takeoff and return keep both walkers clear of each other. The grips, sail, soles and boards stay together. | [Surf](gameplay/surf.webm) / [Windsurf](gameplay/windsurf.webm) / [Surf still](gameplay/surf.jpg) / [Windsurf still](gameplay/windsurf.jpg) |
 | Birthday | Nur and Enrico turn as the door opens. Paul's two lines and the pause for his stare play before exploration resumes. The guest likenesses still await references. | [Still](gameplay/birthday.jpg) / [Recording](gameplay/birthday.webm) |

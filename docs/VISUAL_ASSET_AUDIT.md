@@ -10,7 +10,10 @@ packs identical frames, and reduces delivered image bytes without lossy encoding
 
 ## Required drawings and motion
 
-- Nur and Enrico have six floor atlases: everyday, city and sports for each.
+- Nur and Enrico use everyday, city and sports floor atlases. Casual Enrico
+  wears white sneakers in his shared and contextual poses. Five walking cells
+  derived from the final montage drawing carry his grown appearance through
+  the rest of the Turin apartment visit.
   Waterwear appears in the complete canoe, surf and windsurf drawings. Unused
   water walking atlases and the retired rear-climb atlases are not loaded.
 - The Castle ascent uses the shared sports outfits and the existing full hall painting.

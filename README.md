@@ -46,8 +46,9 @@ Optional activities never gate travel, conversations or existing memories.
   left/right to move and up to jump.
   Stand on one another to reach the switch, raise the lift and reach the exit together.
   Get both players onto the ledge to establish a checkpoint before the final jump.
+  After the shared exit, Nur and Enrico high-five and get up from the sofa.
   Start with Enter or a movement key. R restarts the level and X returns to the room.
-- At **The Long Walk**, finish the phone call, then choose **Read Sapiens** at your leisure.
+- At **The Long Walk**, Enrico takes the call standing on the path. Choose **Read Sapiens** at your leisure.
 - At **Castle**, choose **Climb** to watch Nur ascend the wall while Enrico belays.
   The camera stays in the hall.
 - On **Lake Toya**, press A for Enrico's paddle stroke or L for Nur's as you read.

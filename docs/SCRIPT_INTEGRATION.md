@@ -30,8 +30,9 @@ the current visit and its choices from the authored opening.
   Friso cooks while Nur and Enrico stand. The stove button plays the carbonara
   shout and retreat. The arrival no longer uses luggage or extra timelapse props.
 - Vonder gaming opens the original cooperative platformer after the short
-  authored title. Reaching the exit together fades back to the apartment. The
-  Barilla conversation occupies only the later revisit.
+  authored title. Reaching the exit together returns to the blue sofa. Nur and
+  Enrico high-five, stand and walk clear of the furniture. The Barilla
+  conversation occupies only the later revisit.
 - The January 2025 murder mystery preserves every approved party line and Paul's
   entrance/stare cues. The painted door opens as the leads turn to its threshold. Ollie, Sophie, Jonathan, Paul and the French group have
   explicit reference-pending integration roles.

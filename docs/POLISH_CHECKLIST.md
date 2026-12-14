@@ -46,7 +46,8 @@ npm run test:browser:smoke
 ```
 
 Open the full-size images where the sheet suggests a contact or overlap problem.
-Watch the TV head boost, lift and both players reaching the exit. Check the Long Walk call ends in exploration and reading waits for the button.
+Watch the TV head boost, lift and both players reaching the exit. On return, check that their palms
+meet on the sofa, both stand, and walking resumes on clear floor. Check the Long Walk call ends in exploration and reading waits for the button.
 Watch Nur climb from the mat toward the top of the Castle wall. Both side walls
 and Enrico should remain in view throughout.
 At Toya, paddle under a line, then read without paddling. Watch both boards

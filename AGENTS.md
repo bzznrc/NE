@@ -34,12 +34,13 @@ entry and use normal dialogue advancement. Return visits keep optional action
 buttons, including Yingruo's repeat rope cue. Her `entry_only` line is excluded
 from repeats. The Turin square is a quiet crossing and the 240-square-metre
 exchange plays in the apartment, before the visit and timelapse. Turin's
-standing floor actors replace table seating and luggage staging.
+standing floor actors replace table seating and luggage staging. Enrico keeps his
+grown hair and beard after the timelapse for the rest of that Turin visit.
 
 Room actions use one fixed, centered bottom row of labeled choices. The choices
 keep their authored world approaches, and route arrows stay visible and usable
 in dialogue. Osaka keeps the physical phone and regular dialogue caption.
-Long Walk opens with the phone call. Its optional Read Sapiens button starts the
+Enrico takes the Long Walk opening call standing on the path. Its optional Read Sapiens button starts the
 separate reading interaction after exploration resumes. The book has an ochre
 spine and two teal covers.
 
@@ -49,15 +50,13 @@ Goblet uses the complete terrace painting and
 repaired paving. Temporary stove and timelapse effects fade when they finish.
 Successful Castle and Vonder activities fade back to the same room. Their V2
 `activity_completion` entries own the settings and Enrico's exact climb line.
-Vonder shows the seated gaming poses until a player moves or interacts.
+After a Vonder win, the couple high-five on the sofa, stand and return to exploration.
 
 Current visual coverage: complete seated gaming grips, closed/open book poses,
 and transient whole-body ice-cream poses in the current standing pixel style.
 Do not restore separate controller,
 book or cone overlays on empty hands. Canoe paddles draw behind the complete
-craft/people illustration so fingers occlude shafts. The scripted reach
-uses fixed 3D bones, tapered contours, depth-bending knees/elbows and timed
-weight shifts with planted supports. Match the shared cast palette.
+craft/people illustration so fingers occlude shafts. Nur's Castle ascent alternates whole rear-facing poses in her sports atlas.
 
 Each floor atlas stores six shared floor drawings. Nur's sports atlas also holds
 her rear-facing ascent poses. Floor animation retains its

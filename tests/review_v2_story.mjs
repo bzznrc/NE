@@ -193,9 +193,14 @@ async function play(page,scene,section,replay=false){
       await capture(page,'long-walk-entry-call');
      }
     }
-    const evidence=async()=>page.evaluate(text=>{const normal=value=>value.replace(/\s+/gu,' ').trim();return [...window.__v2PaintHistory,{text:window.__v2Paint.join(' '),bounds:window.__v2TextBounds}].findLast(frame=>normal(frame.bounds.filter(item=>item.top>600).map(item=>item.text).join(' ')).includes(normal(text)));},line.text);
-    let painted=await evidence();
-    if(!painted){await page.keyboard.press('e');await page.waitForTimeout(70);painted=await evidence();}
+    const rendered = await page.waitForFunction(text => {
+     const normal = value => value.replace(/\s+/gu, ' ').trim();
+     const frames = [...window.__v2PaintHistory, {bounds: window.__v2TextBounds}];
+     return frames.findLast(frame => normal(frame.bounds.filter(item => item.top > 600)
+       .map(item => item.text).join(' ')).includes(normal(text)));
+    }, line.text, {timeout: 15000});
+    const painted = await rendered.jsonValue();
+    await rendered.dispose();
     check(`${scene.runtime_id}/${section.id} beat ${s.script.currentBeatIndex}: exact speech paints`,!!painted);
     const bounds=painted.bounds;
     const overflow=bounds.filter(item=>item.left<0||item.right>1672||item.top<0||item.bottom>941);
@@ -338,6 +343,28 @@ try{
   await capture(page,`${String(flowIndex).padStart(2,'0')}-${step.runtime_id}-actions`);
   if(focused)await finishMovie(page,step.runtime_id+'-staged-story');
   await collectDraws(page,step.runtime_id,flowIndex);
+  if(step.runtime_id==='turin-apartment'){
+   const drawn=id=>page.waitForFunction(id=>window.__v2CurrentImageDraws?.some(draw=>draw.assetIds.includes(id)),id);
+   await drawn('enricoTurin');
+   await page.keyboard.press('d',{delay:300});
+   await capture(page,'turin-grown-after-montage');
+   await page.reload();await page.getByRole('button',{name:'Continue',exact:true}).click();
+   await drawn('enricoTurin');
+   await page.waitForFunction(()=>!window.__NE__.snapshot().transitioning);
+   check('Continue restores Enrico’s grown Turin appearance', (await state(page)).scene==='turin-apartment');
+   await capture(page,'turin-grown-continued');
+   await click(page,{x:1608,y:500});
+   await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return s.scene==='wembley-olympic-way'&&!s.transitioning;});
+   await drawn('enrico-city');
+   check('Wembley uses the regular city appearance after Turin',!(await page.evaluate(()=>window.__v2CurrentImageDraws.some(draw=>draw.assetIds.includes('enricoTurin')))));
+   await capture(page,'wembley-after-turin');
+   await visitJourney(page,'turin-apartment',flowIndex);
+   await click(page,{x:1536,y:64});
+   await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return s.script.currentSectionId==='news'&&!s.transitioning;});
+   await drawn('enrico');
+   check('Replay starts Turin with the original haircut',!(await state(page)).script.completedSectionIds.includes('visit'));
+   await capture(page,'turin-replay-before-montage');
+  }
   await page.close();
  }
  check('Every requested setting and source section renders in the actual browser',new Set(drawPages.map(item=>item.sceneId)).size===(requested?.length??17)&&sections.length===sources.filter(scene=>!requested||requested.includes(scene.runtime_id)).reduce((count,scene)=>count+scene.sections.length,0));
