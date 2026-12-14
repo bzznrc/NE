@@ -112,6 +112,18 @@ test('Following a rich point cannot copy identity, speed or the target path',()=
  assert.equal(follower.path,path);assert.notEqual(follower.path,target.path);
  assert.equal(follower.x,10);assert.equal(follower.y,10);
 });
+test('A follower settles beside a stopped player in Turin, including the edge of the floor',()=>{
+ const g=new Game(undefined,true);g.travel('turin-apartment');tick(g,1);finish(g);
+ for(const target of [{x:730,y:650},{x:720,y:900},{x:220,y:895}]) {
+  g.navigate(target);tick(g,8);
+  const c=g.state.companion;
+  const settled={x:c.x,y:c.y,direction:c.direction,walkDistance:c.walkDistance};
+  tick(g,3);
+  assert.deepEqual({x:c.x,y:c.y,direction:c.direction,walkDistance:c.walkDistance},settled);
+  assert.equal(c.pose,'idle');assert.equal(c.path.length,0);
+  assert.ok(g.nav.walkable(c));
+ }
+});
 test('Amsterdam blank-floor clicks preserve Nur and Enrico through follower turns',()=>{
  const g=new Game(undefined,true);g.travel('amsterdam-apartment');tick(g,1);
  // Four ordinary click destinations reproduce the old stale-path identity bug.

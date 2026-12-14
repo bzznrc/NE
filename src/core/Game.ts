@@ -700,63 +700,41 @@ export class Game {
     }
     private companionSpace(spacing: number): Point | undefined {
         const { player, companion } = this.state;
-        const separation = distance(companion, player);
-        const stacked = this.bodiesOverlap();
         const angle = Math.atan2(companion.y - player.y, companion.x - player.x);
-        const reachable = [0, .25, -.25, .5, -.5, .75, -.75, 1].map(turn => {
+        const candidates = [0, .25, -.25, .5, -.5, .75, -.75, 1].map(turn => {
             const radians = angle + turn * Math.PI;
             return this.nav.nearest({
                 x: player.x + Math.cos(radians) * spacing * 1.25,
                 y: player.y + Math.sin(radians) * spacing * 1.25,
             });
-        }).filter(point => this.nav.line(companion, point));
-        const clear = stacked ? reachable.filter(point => !this.bodiesOverlap(point)) : [];
-        const candidates = clear.length ? clear : reachable.filter(point => distance(point, player) > separation + 4);
-        // At the end of a promenade there may be no room farther outward.
-        // Yield continuously toward the open side rather than remaining trapped
-        // against the boundary inside the player's silhouette.
-        const outward = candidates.filter(point => (point.x - companion.x) * (companion.x - player.x)
-            + (point.y - companion.y) * (companion.y - player.y) >= 0);
-        // Prefer the shortest safe step aside. A narrow lane can offer less
-        // room than the ideal gap; use its best reachable clearance instead.
-        const outwardRoomy = outward.filter(point => distance(point, player) >= spacing);
-        const roomy = outwardRoomy.length ? outwardRoomy : candidates.filter(point => distance(point, player) >= spacing);
-        const choices = roomy.length ? roomy : outward.length ? outward : candidates;
-        choices.sort((a, b) => roomy.length ? distance(companion, a) - distance(companion, b)
-            : distance(b, player) - distance(a, player));
-        return choices[0];
+        }).filter(point => distance(point, player) >= spacing && !this.bodiesOverlap(point));
+        candidates.sort((a, b) => distance(companion, a) - distance(companion, b));
+        // Prefer a clear step. Around furniture, keep the same standing-space
+        // rule and let ordinary navigation find a route to it.
+        return candidates.find(point => this.nav.line(companion, point))
+            ?? candidates.find(point => this.nav.path(companion, point).length > 0);
     }
     private followCompanion(dt: number): void {
         const { player, companion } = this.state;
         const spacing = 100 * Math.max(actorScale(player), actorScale(companion));
-        const separation = distance(companion, player);
+        const comfortable = (point: Point) => {
+            const gap = distance(point, player);
+            return gap >= spacing && gap <= spacing * 1.6 && !this.bodiesOverlap(point);
+        };
         this.followerClock -= dt;
-        const close = separation < spacing;
-        const destination = companion.path.at(-1);
-        const stacked = !player.moving && this.bodiesOverlap();
-        const walkingAway = destination && (destination.x - companion.x) * (companion.x - player.x)
-            + (destination.y - companion.y) * (companion.y - player.y) >= 0;
-
-        // A follower must also yield when the player walks towards them. Merely
-        // stopping the follower allowed the player to stop inside their body.
-        if ((stacked && (!destination || this.bodiesOverlap(destination)) && this.followerClock <= 0)
-            || close && (this.followerClock <= 0 || (destination && !walkingAway))) {
-            const point = this.companionSpace(spacing);
-            companion.path = point ? [point] : [];
-            this.followerClock = .35;
-        } else if (!stacked && separation > spacing + 20 && this.followerClock <= 0) {
-            companion.path = this.nav.path(companion, player);
-            this.followerClock = .35;
-        }
-        // Keep pace alongside a walking partner inside the comfort band. Cutting
-        // the route on every crossing made the follower repeatedly stop and start.
-        if (!stacked && separation >= spacing && separation <= spacing + 20 && (!player.moving || walkingAway)) {
+        // Judge the destination by the same rule as the resting position. A
+        // follower sent to the player's feet would keep chasing, then yielding.
+        if (comfortable(companion) && (!player.moving || !companion.path.length)) {
             companion.path = [];
-            this.followerClock = 0;
+        } else if (this.followerClock <= 0) {
+            const destination = companion.path.at(-1);
+            if (!destination || !comfortable(destination)) {
+                const target = this.companionSpace(spacing);
+                companion.path = target ? this.nav.path(companion, target) : [];
+            }
+            this.followerClock = .2;
         }
-        const hadPath = companion.path.length > 0;
-        if (followPath(companion, dt, (point, x, y) => this.nav.slide(point, x, y)) && hadPath)
-            this.followerClock = 0;
+        followPath(companion, dt, (point, x, y) => this.nav.slide(point, x, y));
     }
     tick(delta: number, timestampMs?: number): void {
         this.clockMs = timestampMs === undefined ? this.clockMs + Math.max(0, delta) : Math.max(this.clockMs, timestampMs);
