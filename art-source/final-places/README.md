@@ -12,3 +12,7 @@ mask remain provenance. Exact built-in imagegen prompt/review is in
 depth-matched texture in the original preparation. See
 `docs/DECLUTTER_ENVIRONMENT_AUDIT.md` for the complete17-background review.
 Walking character atlases are unchanged from v0.8.
+
+The Amsterdam home uses the original room with a small repair beside the sink.
+The [source record](amsterdam-sink-edge-production.json) gives its placement and
+exact prompt. Rebuild with `python scripts/build-environments.py --amsterdam-home-only`.

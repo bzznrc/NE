@@ -4,6 +4,7 @@ atlases are unchanged. The inpaint removes painted actors, not whole scene featu
 """
 from pathlib import Path
 import shutil
+import runpy
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 import cv2
@@ -17,7 +18,7 @@ def poly_mask(size,pts):
 def save(im,name):
  im.convert('RGBA' if im.mode=='RGBA' else 'RGB').save(OUT/name,optimize=True)
 
-home=Image.open(SRC/'amsterdam-home-source.png').convert('RGB');save(home,'amsterdam-home.png')
+runpy.run_path(str(Path(__file__).with_name('build-environments.py')))['compile_amsterdam_home']()
 # The old person-shaped cloned-floor mask left a visible empty silhouette.
 # Built-in imagegen restored continuous perspective paving in a versioned full
 # source. Copy it intact; never run the historical clone polygon over this image.
@@ -77,5 +78,4 @@ save(wa,'enrico-windsurf.png')
 print('Water pixels removed from actor mattes; Enrico has short fair hair and fine brown rims.')
 
 # Character source of truth: retain refined cast after rebuilding historical scenery.
-import runpy
 runpy.run_path(str(Path(__file__).with_name("build-cast.py")), run_name="__main__")

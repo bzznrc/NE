@@ -146,6 +146,15 @@ def compile_hanoi():
         write(image, PLACES / 'hanoi-concon-house.png')
 
 
+def compile_amsterdam_home():
+    source = ROOT / 'art-source/final-places'
+    recipe = json.loads((source / 'amsterdam-sink-edge-production.json').read_text(encoding='utf-8'))
+    room = Image.open(source / recipe['base']).convert('RGB')
+    with Image.open(source / recipe['patch']) as repair:
+        room.paste(repair, tuple(recipe['at']), repair.getchannel('A'))
+    write(room, ROOT / 'public/assets/final-places/amsterdam-home.png')
+
+
 def compile_sheet_places():
     source = SOURCE / 'places-master.png'
     if not source.exists():
@@ -191,6 +200,7 @@ def compile_all():
     compile_castle()
     compile_modena()
     compile_hanoi()
+    compile_amsterdam_home()
 
 
 if __name__ == '__main__':
@@ -199,6 +209,7 @@ if __name__ == '__main__':
     selection.add_argument('--castle-only', action='store_true')
     selection.add_argument('--modena-only', action='store_true')
     selection.add_argument('--hanoi-only', action='store_true')
+    selection.add_argument('--amsterdam-home-only', action='store_true')
     options = parser.parse_args()
     if options.castle_only:
         compile_castle()
@@ -206,5 +217,7 @@ if __name__ == '__main__':
         compile_modena()
     elif options.hanoi_only:
         compile_hanoi()
+    elif options.amsterdam_home_only:
+        compile_amsterdam_home()
     else:
         compile_all()

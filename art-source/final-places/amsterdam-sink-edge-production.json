@@ -1,0 +1,7 @@
+{
+  "base": "amsterdam-home-source.png",
+  "patch": "amsterdam-sink-edge.png",
+  "at": [1648, 426],
+  "workflow": "Built-in imagegen precise object removal. Input was the source kitchen crop [1372,353,1672,619]. The selected native-size repair is 24 by 112 pixels. Its transparency feathers the top, bottom and interior edge into the original room; the outer edge reaches the canvas boundary.",
+  "prompt": "Precise object removal on the attached cropped kitchen illustration. Remove the partially cut-off white bottle/cylinder with the black cap/base and the small floating black shapes at the extreme right edge of the image, above the sink rim and immediately to the right of the two olive oil bottles. Extend the existing warm cream wall behind it and the discreet grey countertop below so the space beside the sink is empty and clean. Keep the two olive oil bottles, red pot, cooker, oven, metal sink and foreground worktop as drawn. Keep exact perspective, geometry, colors, pixel scale, flat light, existing modest pixel details, and the framing of this source image, down to its outer edges. The right edge is the physical edge of the final game painting. No new objects, faucet or text. Return the corrected illustration with the exact reference composition."
+}
