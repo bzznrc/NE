@@ -1,9 +1,9 @@
 # Gameplay and visual verification
 
-Enrico's casual tennis shoes were checked while standing in Modena, walking in
-Windsor, reading on the bench and after the Turin montage. The close-ups show
-the toe shape, white rubber sole and heel tab at matching poses.
-[Gameplay comparison](gameplay/enrico-tennis-shoes.png)
+Nur and Enrico wear the same white court shoe with green and blue heel tabs
+respectively. The Castle garden shows both colourways of their running shoe.
+Browser checks covered both casual outfits, the sports stride, Nur's raised
+foot during the climb and the return to dialogue. [In-game comparison](gameplay/shared-footwear.png)
 
 ## Scene framing, movement and character continuity
 

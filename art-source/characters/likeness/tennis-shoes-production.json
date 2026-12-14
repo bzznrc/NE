@@ -4,36 +4,57 @@
   "generated": "tennis-shoes-reference.png",
   "source": "tennis-shoes.png",
   "prompt": "Use case: precise-object-edit. Make a production sprite sheet for Enrico's footwear in a small hand-pixelled adventure. Reference image is ONLY a style/angle guide: it shows crops of the game's old shoes. Draw the NEW shoe separately for compositing under existing brown chinos. Exactly TWO disconnected single shoes stacked vertically, each facing RIGHT with heel at left, sole horizontal and ankle opening above the heel. TOP: a low-profile white leather court tennis sneaker at SIDE-on slight three-quarter angle showing its outside and a little of the laces. BOTTOM: the same shoe at a more frontal three-quarter angle, toe still points right, foreshortened. Each is a CLOSED upper shoe with continuous material between heel and tongue: no open gap through which a backdrop can be seen. Round blunt white toe box, low ankle, flat continuous warm-white cupsole without a heel step, mostly plain bright matte white leather upper, two short distinct off-white lace bars, very small muted forest green heel tab like a vintage Stan Smith. No logo, letters, colored stripes, silver, blue, shine, gradients, shadows on ground, pants, legs, other items or marks. GENUINELY transparent surrounding pixels. Style: warm dark brown stepped pixel outline, big simple flat colour clusters, slight warm chalk shadow below the eyestay, no glossy highlights. Draw as if each shoe is a tiny 32 by 15 pixel game sprite scaled up without smoothing. Each shoe shown whole with generous transparent margins from the other and canvas edge. A quiet narrative sprite, not a retail illustration. Use plentiful white across both the toe and the quarters so it reads as white leather at miniature size.",
-  "integration": "Two shoe views share the same matte leather and warm cupsole. Each pair is layered beneath the original trouser cuffs at the original ground contacts. The finished native-resolution pairs are stacked in source order. Each placement gives source x, source y, width, height and sheet y.",
+  "integration": "Both characters wear the approved white court shoe. Enrico has a blue heel tab and Nur has a green tab. Each native ankle and sole is registered to its original pose. Placements are source x, source y, width, height and sheet y.",
   "placements": {
-    "walking-source.png": [
-      [222, 818, 158, 69, 0],
-      [595, 818, 158, 69, 69]
-    ],
-    "seated.png": [
-      [282, 804, 151, 83, 138],
-      [665, 804, 153, 83, 221]
-    ],
-    "couch-gaming.png": [
-      [1225, 721, 280, 156, 304]
-    ],
-    "enrico-reading-pair.png": [
-      [582, 573, 239, 133, 460],
-      [1491, 573, 239, 133, 593]
-    ],
-    "icecream-holding-pixel-v2.png": [
-      [850, 890, 263, 118, 726]
-    ],
-    "enrico-timelapse.png": [
-      [134, 593, 201, 95, 844],
-      [489, 593, 200, 95, 939],
-      [830, 593, 202, 95, 1034],
-      [1173, 593, 202, 95, 1129],
-      [1520, 593, 200, 95, 1224],
-      [1871, 593, 202, 95, 1319]
-    ],
-    "couch-high-five.png": [
-      [945, 744, 280, 138, 1414]
-    ]
+    "enrico": {
+      "walking-source.png": [
+        [222, 818, 158, 69, 0],
+        [595, 818, 158, 69, 69]
+      ],
+      "seated.png": [
+        [282, 804, 151, 83, 138],
+        [665, 804, 153, 83, 221]
+      ],
+      "couch-gaming.png": [
+        [1225, 721, 280, 156, 304]
+      ],
+      "enrico-reading-pair.png": [
+        [582, 573, 239, 133, 460],
+        [1491, 573, 239, 133, 593]
+      ],
+      "icecream-holding-pixel-v2.png": [
+        [850, 890, 263, 118, 726]
+      ],
+      "enrico-timelapse.png": [
+        [134, 593, 201, 95, 844],
+        [489, 593, 200, 95, 939],
+        [830, 593, 202, 95, 1034],
+        [1173, 593, 202, 95, 1129],
+        [1520, 593, 200, 95, 1224],
+        [1871, 593, 202, 95, 1319]
+      ],
+      "couch-high-five.png": [
+        [945, 744, 280, 138, 1414]
+      ]
+    },
+    "nur": {
+      "walking-source.png": [
+        [228, 383, 151, 61, 1552],
+        [605, 386, 150, 58, 1613]
+      ],
+      "seated.png": [
+        [299, 377, 132, 71, 1671],
+        [682, 379, 137, 69, 1742]
+      ],
+      "couch-gaming.png": [
+        [485, 744, 241, 120, 1811]
+      ],
+      "couch-high-five.png": [
+        [561, 751, 266, 126, 1931]
+      ],
+      "icecream-holding-pixel-v2.png": [
+        [427, 904, 234, 98, 2057]
+      ]
+    }
   }
 }

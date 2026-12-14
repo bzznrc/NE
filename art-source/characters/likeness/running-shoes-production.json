@@ -1,0 +1,31 @@
+{
+  "tool": "Built-in imagegen",
+  "reference": "https://www.newbalance.com/pd/made-in-usa-990v6/M990GL6-2A-14.html",
+  "generated": "running-shoes-reference.png",
+  "source": "running-shoes.png",
+  "prompt": "Use case: illustration-story. A tiny character-footwear sprite sheet for a warm pixel-art narrative game. Draw the same New Balance 990v6 grey/white running sneaker in THREE separate views, stacked vertically with wide transparent gaps. Top shoe: right-facing side profile. Middle shoe: front three-quarter, toe toward viewer's right. Bottom shoe: rear three-quarter looking at the heel, toe points away and very slightly right. Each is a SINGLE shoe, no feet or legs. Center each view in its own row. Stylized low grey suede and mesh upper, broad sweeping medium-grey overlays on darker mesh from heel to toe, simple pale N side panel, two light lace marks, layered chunky WHITE foam midsole with small dark rubber contact pads, rounded toe with gentle lift. Rear view shows grey heel counter above the white foam stack. Shared geometry on every row. Pixel craft, only 5–6 neutral greys including warm dark outline, readable as 32x18 pixel sprites blown up by nearest neighbour. Flat graphic colour clusters and crisp stair-step edges, no fine texture, busy crosshatching or shine. Sole horizontal and complete. Transparent background, no cast shadows, writing, labels or boxes. The two protagonists will use this one drawing in their respective palettes.",
+  "integration": "One side, three-quarter and rear drawing supplies both colourways. Grey suede, charcoal mesh and white foam for Nur. Black mesh, charcoal overlays and a grey sole for Enrico. Rear views follow the three authored wall poses. Placements are source x, source y, width, height and sheet y.",
+  "placements": {
+    "nur": {
+      "walking-source.png": [
+        [978, 380, 153, 64, 0]
+      ],
+      "seated.png": [
+        [1080, 376, 131, 72, 130]
+      ],
+      "nur-climb-rear.png": [
+        [127, 379, 187, 60, 281],
+        [570, 379, 188, 60, 341],
+        [1015, 312, 177, 127, 401]
+      ]
+    },
+    "enrico": {
+      "walking-source.png": [
+        [973, 820, 154, 66, 64]
+      ],
+      "seated.png": [
+        [1058, 808, 144, 79, 202]
+      ]
+    }
+  }
+}

@@ -132,9 +132,9 @@ for who in compiler.HEIGHT:
             ys, xs = np.where(solid)
             seed = min(zip(xs, ys), key=lambda point: (point[0] - 88 * density) ** 2 + (point[1] - 120 * density) ** 2)
             ImageDraw.floodfill(mask, tuple(map(int, seed)), 128)
-            # Ignore individual antialias specks; a detached thigh/foot has many
-            # pixels and fails this root-continuity check.
-            gait_connected.append(int((np.array(mask) == 255).sum()) < 20)
+            # Allow isolated resampling specks. A slice of heel travelling with
+            # the other leg leaves a visible streak even at the smallest scale.
+            gait_connected.append(int((np.array(mask) == 255).sum()) <= 3)
         check(f'{who}/{outfit}: every walking pose keeps hips and whole legs visibly connected', all(gait_connected))
 
 for who, adult_height in [('nur', 208), ('enrico', 222)]:

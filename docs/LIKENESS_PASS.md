@@ -28,9 +28,9 @@ natural warm brown deepening on face, neck and hands without other new markers.
 
 | Outfit | Nur | Enrico |
 | --- | --- | --- |
-| Everyday | Existing black tank, dark cropped trousers and sandals | Plain light-blue Oxford, brown chinos, white sneakers |
-| Office/city | Short hip-length tailored blue-grey dress jacket/blazer over light blouse, dark trousers and closed shoes | Navy blue jacket, light-blue Oxford, brown chinos, white sneakers |
-| Sport | Plain neutral grey technical top, existing dark shorts/trainers | Plain neutral grey technical top, dark shorts, blue/navy trainers and existing baseball cap |
+| Everyday | Black tank, dark cropped trousers, white tennis shoes with green tabs | Light-blue Oxford, brown chinos, white tennis shoes with blue tabs |
+| Office/city | Short blue-grey blazer, light blouse, dark trousers and green-tab tennis shoes | Navy jacket, light-blue Oxford, brown chinos and blue-tab tennis shoes |
+| Sport | Grey technical top, dark shorts, grey and white 990v6-style running shoes | Grey technical top, dark shorts, black and grey 990v6-style running shoes and navy cap |
 | Water | Black/charcoal shorty suit with subtle grey panels/seams, dark water shoes | Matching black/charcoal/grey shorty suit, dark water shoes |
 
 Nur's office request is interpreted as a normal short tailored blazer replacing
