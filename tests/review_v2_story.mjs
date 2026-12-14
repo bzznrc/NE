@@ -187,7 +187,7 @@ async function play(page,scene,section,replay=false){
    if(!seenBeats.has(s.script.currentBeatIndex)){
     const next=expected[speech.length];assert.deepEqual(line,next,`${scene.runtime_id}/${section.id} exact speech`);speech.push(line);seenBeats.add(s.script.currentBeatIndex);
     if(section.id==='running'){
-     check('The entry call keeps the book closed',!s.scriptPresentation.reading&&!s.scriptPresentation.readingPhase);
+     check('Enrico takes the entry call standing on the path without his book',s.player.pose==='idle' && !s.scriptPresentation.effects.book && !s.scriptPresentation.reading);
      if(speech.length===1){
       await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return s.revealed>=s.script.currentLine.text.length;});
       await capture(page,'long-walk-entry-call');

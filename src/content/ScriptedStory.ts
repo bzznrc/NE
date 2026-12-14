@@ -12,7 +12,7 @@ type PendingDirection =
     | { kind: 'reading'; elapsedMs: number }
     | { kind: 'canoe-away' | 'water-ride' }
     | { kind: 'seating' }
-    | { kind: 'motion'; actor: Actor['id']; resumeSameBeat?: boolean; reading?: boolean; benchCall?: boolean; companionWalk?: boolean; watch?: Point; cueAfter?: string; cueActor?: string };
+    | { kind: 'motion'; actor: Actor['id']; resumeSameBeat?: boolean; reading?: boolean; companionWalk?: boolean; watch?: Point; cueAfter?: string; cueActor?: string };
 
 interface Playback {
     section: ScriptSection | null;
@@ -251,8 +251,7 @@ export class ScriptedStory implements StoryScript {
                     return { status: 'enacted', pending: { kind: 'pause', remainingMs: milliseconds } };
                 }
                 if (game.location.id === 'windsor-long-walk') {
-                    this.approach(game, 'enrico', READING_BENCH.approach);
-                    return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', benchCall: true } };
+                    return { status: 'enacted' };
                 }
                 return { status: 'preserved-gap', detail: 'The exact phone-vibration direction is retained; this setting has no visible handset or vibration staging.' };
             case 'facepalm':
@@ -339,7 +338,6 @@ export class ScriptedStory implements StoryScript {
         game.state.player.moving = false;
         for (const id of section.interactions) game.state.observations.add(id);
         game.completeScriptSection(section.id, section.trigger === 'entry' && !wasEntry);
-        if (game.location.id === 'windsor-long-walk' && section.id === 'running') game.endStationaryUse();
         if (game.location.id === 'modena-2019') {
             game.state.stage = 'together';
         }
@@ -426,16 +424,16 @@ export class ScriptedStory implements StoryScript {
             const arrived = actors.map(move).every(Boolean);
             if (pending.watch) face(actor, pending.watch);
             if (arrived) {
-                if (pending.reading || pending.benchCall) actor.direction = 'right';
-                actor.pose = pending.reading || pending.benchCall ? 'sit' : 'idle'; actor.moving = false;
-                if (pending.reading || pending.benchCall) {
+                actor.pose = pending.reading ? 'sit' : 'idle';
+                actor.moving = false;
+                if (pending.reading) {
+                    actor.direction = 'right';
                     holdEffect(effects, 'book');
-                    if (pending.reading) {
-                        game.scriptPresentation.readingPhase = 'opening';
-                        game.scriptPresentation.readingElapsedMs = 0;
-                    }
+                    game.scriptPresentation.readingPhase = 'opening';
+                    game.scriptPresentation.readingElapsedMs = 0;
+                    state.pending = { kind: 'reading', elapsedMs: 0 };
+                    return true;
                 }
-                if (pending.reading) { state.pending = { kind: 'reading', elapsedMs: 0 }; return true; }
                 if (pending.cueAfter) cueSupporting(game.supporting, pending.cueAfter, pending.cueActor, 2200);
                 state.pending = null;
                 if (!pending.resumeSameBeat) state.beatIndex++;

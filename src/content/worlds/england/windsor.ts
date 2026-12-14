@@ -14,7 +14,7 @@ export const windsor:SceneDefinition={location:town,protagonist:'enrico',compani
 };
 const walk=baseLocation('windsor-long-walk','england','Windsor','The Long Walk','2019-2020','longWalk');
 walk.walkArea=[{x:450,y:901},{x:488,y:853},{x:410,y:812},{x:252,y:806},{x:241,y:780},{x:426,y:777},{x:595,y:782},{x:738,y:650},{x:791,y:578},{x:865,y:578},{x:920,y:660},{x:1085,y:791},{x:1260,y:901}];
-walk.obstacles=[{x:190,y:650,w:190,h:122}];walk.spawn={x:415,y:795};
+walk.obstacles=[{x:190,y:650,w:190,h:122}];walk.spawn={x:864,y:842};
 walk.interactions=[
  {...observe('book','Read Sapiens',330,795),marker:{x:378,y:730},buttonOnly:true}
 ];

@@ -197,7 +197,7 @@ acts:
             trigger: entry
             beats:
               - type: direction
-                text: Enrico stops running, sits on a bench with a book; his phone vibrates.
+                text: Enrico stops on the path when his phone vibrates and takes the call standing.
                 action: phone
               - type: dialogue
                 speaker: Nur
@@ -397,6 +397,7 @@ acts:
               player_1: WASD (movement/jump)
               player_2: arrow keys (movement/jump)
               scope: One short, clear 2D level with original simple visuals. Do not copy proprietary game art.
+              staging: On success, return to the blue sofa. Nur and Enrico high-five, get up and walk onto the open floor.
           - title: 'Later revisit — Barilla meeting, June 2026'
             optional: false
             beats:

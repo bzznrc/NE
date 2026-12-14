@@ -190,6 +190,8 @@ test('The Long Walk opens with the call and waits for Read Sapiens, including af
   play(arrival,'running',{observe:g=>{
     assert.equal(g.snapshot().scriptPresentation.reading,false);
     assert.equal(g.scriptPresentation.readingPhase,undefined);
+    assert.equal(g.scriptPresentation.effects.book,undefined);
+    assert.equal(g.state.player.pose,'idle');
     assert.equal(g.scriptPresentation.effects.motes,undefined);
   }});
   assert.equal(arrival.scriptPresentation.effects.book,undefined);
