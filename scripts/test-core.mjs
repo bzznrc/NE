@@ -148,6 +148,16 @@ test('A companion at the canal boundary yields continuously back into the open p
   assert.ok(Math.hypot(g.state.player.x-g.state.companion.x,g.state.player.y-g.state.companion.y)>80*actorScale(g.state.player),'both silhouettes have settled standing room');
  }
 });
+test('A foreground companion leaves the smaller walker visible on Olympic Way',()=>{
+ const game=new Game();game.travel('wembley-olympic-way');tick(game,1);
+ game.navigate({x:840,y:740});tick(game,8);
+ const {player,companion}=game.state;
+ assert.equal(player.x,840);assert.equal(player.y,740);
+ assert.ok(Math.abs(companion.x-player.x)>=51*(actorScale(player)+actorScale(companion)));
+ assert.ok(game.nav.walkable(companion));assert.equal(companion.pose,'idle');
+ const settled={x:companion.x,y:companion.y};tick(game,2);
+ assert.equal(companion.x,settled.x);assert.equal(companion.y,settled.y);
+});
 test('Restoring a saved player near the companion establishes free space before rendering',()=>{
  const store=mem(),g=new Game(store,true);g.travel('amsterdam-apartment');tick(g,1);
  const point=g.activeInteractions.find(action=>action.id==='kitchen')??entry(g);g.navigate({x:1270,y:717},point.id);tick(g,3);finish(g);g.persist();

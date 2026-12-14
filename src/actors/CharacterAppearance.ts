@@ -64,6 +64,7 @@ export function windBoomContacts() {
 export const CANOE_POSE = {
  width:500,pivotX:250,pivotY:160,
  grips:[{x:-62,y:-101},{x:96,y:-100}],
+ paddle: { width: 28, height: 154, gripInset: 5, waterline: 12 },
 } as const;
 
 /** One complete authored capsize composition. At this common waterline both

@@ -81,9 +81,11 @@ export class JapanStage {
    // remains threaded through the upper and lower grip throughout its arc.
    const angle=-.46+impulse*.16;
    c.save();c.translate(x,y);c.rotate(angle);
-   c.drawImage(this.assets.paddle,-12,-4,24,132);c.restore();
+   const paddle=pose.paddle;
+   c.drawImage(this.assets.paddle,-paddle.width/2,-paddle.gripInset,paddle.width,paddle.height);c.restore();
    const splashAge=scriptedStroke ? (1-impulse)*.6 : age-.045;
-   drawSplash(c,x-Math.sin(angle)*122,y+Math.cos(angle)*122,splashAge,18+flow*8,.55+flow*.45);
+   const surfaceX=x-Math.tan(angle)*(paddle.waterline-y);
+   drawSplash(c,surfaceX,paddle.waterline,splashAge,18+flow*8,.55+flow*.45);
   }
   // The complete illustrated hands wrap the shaft. Draw the rigid paddles
   // behind this drawing so fingers and the near hull provide real occlusion.

@@ -8,7 +8,8 @@ import { journeyStops, journeyStop } from '../content/journey';
 import { storyFlow, interludes } from '../content/masterScript';
 import { Interlude } from '../content/Interlude';
 import { returnToShore } from '../content/StageDirections';
-import { createActor, face, followPath, walkDirection, actorScale } from '../actors/Actor';
+import { createActor, face, followPath, walkDirection, actorScale, perspective } from '../actors/Actor';
+import { CHARACTERS } from '../actors/CharacterAppearance';
 import { ActivitySession } from '../activities/ActivitySession';
 import { activityForScene } from '../activities/settings';
 import type { ActivityKind } from '../activities/types';
@@ -190,7 +191,7 @@ export class Game {
         if (p && content.companion && s.stage === 'together'
             && content.activity !== 'seated-meal' && content.activity !== 'canoe') {
             const spacing = 100 * Math.max(actorScale(s.player), actorScale(s.companion));
-            if (distance(s.player, s.companion) < spacing) {
+            if (distance(s.player, s.companion) < spacing || this.bodiesOverlap()) {
                 // Only the protagonist position is saved. Establish the other
                 // actor's free space before the scene's first visible frame.
                 const point = this.companionSpace(spacing);
@@ -343,7 +344,7 @@ export class Game {
             || this.content.activity === 'seated-meal' || this.content.activity === 'canoe'
             || this.coast.phase !== 'beach') return false;
         const spacing = 100 * Math.max(actorScale(player), actorScale(companion));
-        if (distance(player, companion) >= spacing) return false;
+        if (distance(player, companion) >= spacing && !this.bodiesOverlap()) return false;
         const target = this.companionSpace(spacing);
         if (!target) return false;
         companion.path = this.nav.path(companion, target);
@@ -646,18 +647,33 @@ export class Game {
         this.markScriptChanged();
         this.persist();
     }
+    /** A companion closer to the camera can cover their partner even when the
+     * two foot contacts are well apart. Check the upright silhouettes too. */
+    private bodiesOverlap(point: Point = this.state.companion): boolean {
+        const { player, companion } = this.state;
+        const playerScale = actorScale(player), otherScale = perspective(point.y, companion.calibration);
+        // The six floor atlases span at most 50.5 logical pixels to either side
+        // of the foot pivot through the entire stride (48 at rest).
+        if (Math.abs(player.x - point.x) >= 51 * (playerScale + otherScale)) return false;
+        const playerHeight = CHARACTERS[player.id].adultHeight * playerScale;
+        const otherHeight = CHARACTERS[companion.id].adultHeight * otherScale;
+        const sharedHeight = Math.min(player.y, point.y) - Math.max(player.y - playerHeight, point.y - otherHeight);
+        return sharedHeight > .55 * Math.min(playerHeight, otherHeight);
+    }
     private companionSpace(spacing: number): Point | undefined {
         const { player, companion } = this.state;
         const separation = distance(companion, player);
+        const stacked = this.bodiesOverlap();
         const angle = Math.atan2(companion.y - player.y, companion.x - player.x);
-        const candidates = [0, .25, -.25, .5, -.5, .75, -.75, 1].map(turn => {
+        const reachable = [0, .25, -.25, .5, -.5, .75, -.75, 1].map(turn => {
             const radians = angle + turn * Math.PI;
             return this.nav.nearest({
                 x: player.x + Math.cos(radians) * spacing * 1.25,
                 y: player.y + Math.sin(radians) * spacing * 1.25,
             });
-        }).filter(point => distance(point, player) > separation + 4
-            && this.nav.line(companion, point));
+        }).filter(point => this.nav.line(companion, point));
+        const clear = stacked ? reachable.filter(point => !this.bodiesOverlap(point)) : [];
+        const candidates = clear.length ? clear : reachable.filter(point => distance(point, player) > separation + 4);
         // At the end of a promenade there may be no room farther outward.
         // Yield continuously toward the open side rather than remaining trapped
         // against the boundary inside the player's silhouette.
@@ -679,22 +695,24 @@ export class Game {
         this.followerClock -= dt;
         const close = separation < spacing;
         const destination = companion.path.at(-1);
+        const stacked = !player.moving && this.bodiesOverlap();
         const walkingAway = destination && (destination.x - companion.x) * (companion.x - player.x)
             + (destination.y - companion.y) * (companion.y - player.y) >= 0;
 
         // A follower must also yield when the player walks towards them. Merely
         // stopping the follower allowed the player to stop inside their body.
-        if (close && (this.followerClock <= 0 || (destination && !walkingAway))) {
+        if ((stacked && (!destination || this.bodiesOverlap(destination)) && this.followerClock <= 0)
+            || close && (this.followerClock <= 0 || (destination && !walkingAway))) {
             const point = this.companionSpace(spacing);
             companion.path = point ? [point] : [];
             this.followerClock = .35;
-        } else if (separation > spacing + 20 && this.followerClock <= 0) {
+        } else if (!stacked && separation > spacing + 20 && this.followerClock <= 0) {
             companion.path = this.nav.path(companion, player);
             this.followerClock = .35;
         }
         // Keep pace alongside a walking partner inside the comfort band. Cutting
         // the route on every crossing made the follower repeatedly stop and start.
-        if (separation >= spacing && separation <= spacing + 20 && (!player.moving || walkingAway)) {
+        if (!stacked && separation >= spacing && separation <= spacing + 20 && (!player.moving || walkingAway)) {
             companion.path = [];
             this.followerClock = 0;
         }
