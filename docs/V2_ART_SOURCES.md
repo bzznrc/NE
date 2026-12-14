@@ -7,6 +7,7 @@ registration notes are preserved in the linked production JSON files.
 
 | Complete source asset | Exact prompt / registration | Runtime output |
 | --- | --- | --- |
+| [Nur's Windsor facepalm](../art-source/characters/likeness/nur-facepalm.png) | [Exact prompt and portrait reference](../art-source/characters/likeness/nur-facepalm-production.json) | nurFacepalm shows the silent phone reaction in the dialogue portrait slot. |
 | [Six-frame Enrico timelapse](../art-source/characters/likeness/enrico-timelapse.png) | [Production JSON](../art-source/characters/likeness/enrico-timelapse-production.json) | public/assets/characters/enrico-timelapse.png |
 | [Natsumi and Naru sushi theft](../art-source/characters/likeness/meal-family-steal.png) | [Production JSON](../art-source/characters/likeness/meal-family-steal-production.json) | public/assets/characters/meal-family-steal.png |
 | [Enrico belaying](../art-source/characters/likeness/enrico-belay.png) | [Production JSON](../art-source/characters/likeness/enrico-belay-production.json) | public/assets/characters/enrico-belay.png |

@@ -1,6 +1,7 @@
-import type { Assets, Point } from '../core/types';
+import type { Actor, Assets, Point } from '../core/types';
 import type { Game } from '../core/Game';
-import { drawCharacter, outfitForScene } from '../actors/CharacterAppearance';
+import { outfitForScene } from '../actors/CharacterAppearance';
+import { actorScale } from '../actors/Actor';
 import { drawCouchCharacter } from '../actors/CouchAppearance';
 import { drawRegisteredPose } from '../actors/supportingArt';
 import { activityContactScale } from '../content/scaleProfiles';
@@ -30,7 +31,7 @@ export class SupportingStage {
     return this.game.location.id === 'vonder-apartment' && (this.game.state.sequence === 'games'
       || this.game.couchAfterGame || this.game.timing?.settings.kind === 'platformer');
   }
-  get hideOrdinaryActors(): boolean { return this.couchGaming || !!this.game.scriptPresentation.timelapse?.active; }
+  get hideOrdinaryActors(): boolean { return this.couchGaming; }
 
   layers(): Layer[] {
     const state = this.game.supporting;
@@ -112,10 +113,9 @@ export class SupportingStage {
     c.clip(); c.drawImage(this.assets[this.game.location.background], 0, 0, 1672, 941); c.restore();
   }
 
-  /** Six authored whole-body frames share one scale, floor contact and timing. */
+  /** Draw the seasonal light over the scene. The cast keeps its floor contacts. */
   private timelapse(): void {
     const lapse = this.game.scriptPresentation.timelapse;
-    const image = this.assets.enricoTimelapse;
     if (!lapse) return;
     const c = this.c, frame = lapse.frame;
     c.save();
@@ -140,24 +140,28 @@ export class SupportingStage {
       }
       c.restore();
     }
-    if (!lapse.active || !image) { c.restore(); return; }
-    c.globalAlpha = 1;
-    const baseline = 785;
-    const scale = activityContactScale('turin-apartment', 'floor', baseline);
-    for (const x of [760, 980]) drawContactShadow(c, x, baseline + 1, 32 * scale, 9 * scale, .43);
-    drawCharacter(c, this.assets, { who: 'nur', outfit: 'everyday', frame: 0,
-      x: 760, y: baseline, scale, direction: 'right' });
+    // A brief, restrained shutter between the six discrete illustrations.
+    if (lapse.active) {
+      const shutter = Math.max(0, 1 - lapse.elapsedMs % 1100 / 135);
+      c.globalAlpha = shutter * .22; c.fillStyle = '#f1dcc1'; c.fillRect(0, 0, 1672, 941);
+    }
+    c.restore();
+  }
+
+  timelapseActor(actor: Actor): boolean {
+    const lapse = this.game.scriptPresentation.timelapse;
+    if (actor.id !== 'enrico' || !lapse?.active) return false;
     const edges = [0, 380, 735, 1084, 1431, 1780, 2172];
     const feet = [235, 587, 934, 1285, 1632, 1984];
-    const size = scale * 222 / 610;
-    c.imageSmoothingEnabled = false;
-    c.drawImage(image, edges[frame], 0, edges[frame + 1] - edges[frame], 724,
-      980 - (feet[frame] - edges[frame]) * size, baseline - 678 * size,
-      (edges[frame + 1] - edges[frame]) * size, 724 * size);
-    // A brief, restrained shutter between the six discrete illustrations.
-    const shutter = Math.max(0, 1 - lapse.elapsedMs % 1100 / 135);
-    c.globalAlpha = shutter * .34; c.fillStyle = '#f1dcc1'; c.fillRect(0, 0, 1672, 941);
+    const frame = lapse.frame, size = actorScale(actor) * 222 / 610;
+    const width = edges[frame + 1] - edges[frame];
+    const c = this.c;
+    c.save(); c.translate(actor.x, actor.y);
+    c.scale(actor.direction === 'right' ? size : -size, size);
+    c.drawImage(this.assets.enricoTimelapse, edges[frame], 0, width, 724,
+      edges[frame] - feet[frame], -678, width, 724);
     c.restore();
+    return true;
   }
 
   private actor(actor: SupportingActor): void {

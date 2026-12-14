@@ -1,0 +1,8 @@
+{
+  "source": "nur-facepalm.png",
+  "tool": "built-in image_gen",
+  "reference": "public/assets/ui/nur-portrait.webp",
+  "transparent_background": true,
+  "prompt": "Edit the supplied transparent Nur dialogue portrait into one complete silent facepalm reaction portrait for a tiny narrative pixel-art game. Preserve this exact warm brown-haired woman, shoulder-length hair, dark round glasses, earring, black sleeveless top, skin and outline palette, right-facing three-quarter direction, square head-and-shoulders framing and restrained chunky pixel drawing. Her eyes softly close behind her glasses and one naturally attached hand with several visible fingers rests diagonally against her forehead just above her glasses, elbow and forearm flowing up from the shoulder within the lower crop. The expression is fond incredulity. Match the reference's apparent sprite resolution so the hand reads even at 50 pixels tall. A single whole portrait on genuine transparent alpha. No handset, speech, text, frame or effects.",
+  "use": "Whole silent phone reaction during the Windsor laundry exchange, in the existing dialogue portrait slot."
+}

@@ -139,6 +139,7 @@ export class SceneRenderer {
   }
 
   private actor(actor: Actor): void {
+    if (this.supporting.timelapseActor(actor)) return;
     if (drawReadingCharacter(this.ctx, this.assets, this.game, actor)) return;
     if (drawIcecreamCharacter(this.ctx, this.assets, this.game, actor)) return;
     drawCharacter(this.ctx, this.assets, {

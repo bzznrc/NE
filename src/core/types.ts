@@ -108,6 +108,7 @@ export interface DirectionRecord {
 export interface ScriptAction { kind: string; label: string }
 export interface ScriptPresentation {
     effects: SceneEffects;
+    reactionPortrait?: 'nurFacepalm';
     readingPhase?: 'opening' | 'reading' | 'closing';
     readingElapsedMs?: number;
     sushiSteal?: { elapsedMs: number; durationMs: number };

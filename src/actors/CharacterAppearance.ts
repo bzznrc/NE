@@ -72,6 +72,7 @@ export const CANOE_CAPSIZE_POSE = { asset: 'canoeCapsize', width: 500, pivotX: 2
   pivotY: 500 * 375 / 2172, sourceWidth: 2172, sourceHeight: 724 } as const;
 
 export const appearanceAssets: Record<string, string> = {};
+appearanceAssets.nurFacepalm = 'assets/ui/nur-facepalm.png';
 appearanceAssets.couchGaming = 'assets/characters/couch-gaming.png';
 appearanceAssets.icecreamHolding = 'assets/characters/icecream-holding.png';
 appearanceAssets.canoeCapsize = 'assets/characters/canoe-capsize.png';

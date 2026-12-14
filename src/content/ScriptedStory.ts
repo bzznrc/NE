@@ -1,7 +1,7 @@
 import type { Game } from '../core/Game';
 import type { Actor, DialogueLine, DirectionRecord, MealPhase, Point, RuntimeScript, ScriptAction, ScriptDirectionBeat, ScriptSection, StoryScript } from '../core/types';
 import { face, followPath } from '../actors/Actor';
-import { cueSupporting, setSupportingSpeaker, supportingCueStatus } from '../actors/SupportingCharacters';
+import { cueSupporting, setSupportingSpeaker, supportingCharacters, supportingCueStatus } from '../actors/SupportingCharacters';
 import { routePoint } from '../activities/settings';
 import { READING_BENCH } from '../actors/ReadingAppearance';
 import { startWaterRide } from './StageDirections';
@@ -12,7 +12,7 @@ type PendingDirection =
     | { kind: 'timelapse'; elapsedMs: number }
     | { kind: 'reading'; elapsedMs: number }
     | { kind: 'seating' }
-    | { kind: 'motion'; actor: Actor['id']; resumeSameBeat?: boolean; reading?: boolean; benchCall?: boolean; companionWalk?: boolean; cueAfter?: string; cueActor?: string };
+    | { kind: 'motion'; actor: Actor['id']; resumeSameBeat?: boolean; reading?: boolean; benchCall?: boolean; companionWalk?: boolean; watch?: Point; cueAfter?: string; cueActor?: string };
 
 interface Playback {
     section: ScriptSection | null;
@@ -173,12 +173,14 @@ export class ScriptedStory implements StoryScript {
         const state = this.state(game);
         const section = state.section;
         if (!section) return;
+        delete game.scriptPresentation.reactionPortrait;
         game.markScriptChanged();
         while (state.beatIndex < section.beats.length) {
             const beat = section.beats[state.beatIndex];
             if (beat.type === 'dialogue') {
                 if (beat.entry_only && !state.entering) { state.beatIndex++; continue; }
                 setSupportingSpeaker(game.supporting, beat.speaker);
+                this.faceSpeaker(game, beat.speaker);
                 if (beat.stage?.cue) cueSupporting(game.supporting, beat.stage.cue, beat.stage.actor, beat.stage.duration_ms);
                 if (beat.stage?.meal) this.meal(game, beat.stage.meal, beat.stage.actor ?? beat.speaker.toLowerCase(), beat.stage.duration_ms ?? 1500);
                 game.state.mode = 'dialogue';
@@ -205,6 +207,20 @@ export class ScriptedStory implements StoryScript {
     private meal(game: Game, phase: MealPhase, speaker: string, durationMs: number): void {
         game.scriptPresentation.meal = { phase, speaker, elapsedMs: 0, durationMs };
         game.markScriptChanged();
+    }
+
+    private faceSpeaker(game: Game, speaker: string): void {
+        const floorActors = game.actors.filter(actor => actor.pose !== 'sit');
+        const supporting = game.supporting.actors.find(actor => actor.visible
+            && supportingCharacters[actor.id].art && supportingCharacters[actor.id].name === speaker);
+        const lead = floorActors.find(actor => actor.id === speaker.toLowerCase());
+        const target = supporting?.position ?? lead;
+        if (!target) return;
+        for (const actor of floorActors) {
+            if (actor === lead) continue;
+            face(actor, target);
+            if (lead) face(lead, actor);
+        }
     }
 
     private actor(game: Game, who: Actor['id']): Actor {
@@ -263,7 +279,9 @@ export class ScriptedStory implements StoryScript {
                     return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', benchCall: true } };
                 }
                 return { status: 'preserved-gap', detail: 'The exact phone-vibration direction is retained; this setting has no visible handset or vibration staging.' };
-            case 'facepalm': return { status: 'preserved-gap', detail: 'Nur remains on the telephone; a dedicated facepalm portrait is awaiting artwork.' };
+            case 'facepalm':
+                game.scriptPresentation.reactionPortrait = 'nurFacepalm';
+                return { status: 'enacted', pending: { kind: 'pause', remainingMs: 950 } };
             case 'care':
                 // Natsumi puts down the handset to attend to Naru.
                 releaseEffect(game.scriptPresentation.effects, 'phone');
@@ -310,7 +328,8 @@ export class ScriptedStory implements StoryScript {
             case 'gesture':
                 if (game.location.id === 'turin-apartment' && beat.action_options?.actor === 'enrico') {
                     this.approach(game, 'enrico', { x: 420, y: 700 });
-                    return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico' } };
+                    const friso = game.supporting.actors.find(actor => actor.id === 'friso');
+                    return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', watch: friso?.position } };
                 }
                 game.state.player.direction = 'right';
                 if (game.content.companion) game.state.companion.direction = 'right';
@@ -426,9 +445,13 @@ export class ScriptedStory implements StoryScript {
         } else if (state.pending?.kind === 'motion') {
             const pending = state.pending;
             const actor = this.actor(game, pending.actor);
-            if (pending.companionWalk) for (const other of game.actors) if (other !== actor) followPath(other, dt, (point, x, y) => game.nav.slide(point, x, y));
-            if (followPath(actor, dt, (point, x, y) => game.nav.slide(point, x, y))) {
-                actor.direction = pending.reading || pending.benchCall ? 'right' : 'left';
+            const move = (a: Actor) => followPath(a, dt, (point, x, y) => game.nav.slide(point, x, y));
+            const actors = pending.companionWalk ? game.actors : [actor];
+            // Both walkers must finish even when their routes around scenery differ.
+            const arrived = actors.map(move).every(Boolean);
+            if (pending.watch) face(actor, pending.watch);
+            if (arrived) {
+                if (pending.reading || pending.benchCall) actor.direction = 'right';
                 actor.pose = pending.reading || pending.benchCall ? 'sit' : 'idle'; actor.moving = false;
                 if (pending.reading || pending.benchCall) {
                     holdEffect(effects, 'book');

@@ -17,7 +17,7 @@ const dialogueWidth = 1192;
 function dialogueLayout(c: CanvasRenderingContext2D, text: string) {
   const rows = uiLineLayout(c, text, dialogueWidth, 29);
   const leading = uiSize(29) * 1.3;
-  const textY = 893 - (rows.length - 1) * leading;
+  const textY = 893 - Math.max(0, rows.length - 1) * leading;
   const speakerY = textY - uiSize(29) - 22;
   const scrim: UiScrim = { y: Math.max(300, speakerY - 115), height: 1056 - speakerY, top: 0, bottom: .95 };
   return { rows, leading, textY, speakerY, scrim };
@@ -131,7 +131,9 @@ export class Interface {
     const scrims = g.interlude ? [] : [titleScrim];
     const activityScrim = activityScrimFor(g);
     if (activityScrim) scrims.push(activityScrim);
-    if (mode === 'dialogue' && g.line) scrims.push(dialogueLayout(this.c, g.line.text).scrim);
+    if (mode === 'dialogue' && (g.line || g.scriptPresentation.reactionPortrait)) {
+      scrims.push(dialogueLayout(this.c, g.line?.text ?? '').scrim);
+    }
     return scrims.reverse();
   }
 
@@ -168,16 +170,18 @@ export class Interface {
 
   dialogue(): void {
     const c = this.c, g = this.g, line = g.line;
-    if (!line) return;
+    const reaction = g.scriptPresentation.reactionPortrait;
+    if (!line && !reaction) return;
     const textX = 280;
-    const { rows, leading, textY, speakerY, scrim } = dialogueLayout(c, line.text);
+    const { rows, leading, textY, speakerY, scrim } = dialogueLayout(c, line?.text ?? '');
     uiFade(c, scrim);
-    const portrait = this.assets[line.speaker.toLowerCase() + 'Portrait'];
+    const portrait = this.assets[reaction ?? line!.speaker.toLowerCase() + 'Portrait'];
     if (portrait) {
       const crop = { x: 155, y: textY - 42, w: 82, h: 82 };
       c.save(); c.beginPath(); c.roundRect(crop.x, crop.y, crop.w, crop.h, theme.radius); c.clip();
       uiImage(c, portrait, { ...crop, y: crop.y - 5, h: 92 }); c.restore();
     }
+    if (!line) return;
     uiText(c, line.speaker, textX, speakerY, 20, theme.accent);
     if (line.delivery) {
       c.save(); c.font = uiFont(20);

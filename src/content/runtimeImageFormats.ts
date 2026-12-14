@@ -49,6 +49,7 @@ export const RUNTIME_IMAGE_FORMATS: Readonly<Record<string, string>> = {
   "assets/places/vonder-common.png": "assets/places/vonder-common.webp",
   "assets/places/windsor-town.png": "assets/places/windsor-town.webp",
   "assets/ui/enrico-portrait.png": "assets/ui/enrico-portrait.webp",
+  "assets/ui/nur-facepalm.png": "assets/ui/nur-facepalm.webp",
   "assets/ui/nur-portrait.png": "assets/ui/nur-portrait.webp"
 };
 export const runtimeImagePath = (logicalPath: string): string => RUNTIME_IMAGE_FORMATS[logicalPath] ?? logicalPath;

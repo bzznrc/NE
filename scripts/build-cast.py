@@ -70,7 +70,7 @@ def preflight_sources():
     """Resolve every selected source before the compiler writes any output."""
     required = [SOURCE / name for name in [
         'walking-source.png', 'seated.json', 'water.png',
-        'canoe.png', 'enrico-timelapse.png',
+        'canoe.png', 'enrico-timelapse.png', 'nur-facepalm.png',
     ]]
     required += [GUEST_SOURCE, READING_METADATA, ICECREAM_METADATA, FACE_DETAIL_METADATA,
                  *(CHARACTER_SOURCE / path for path in SCRIPTED_SOURCES.values())]
@@ -570,6 +570,12 @@ def compile_icecream():
     return compile_pose_pair(ICECREAM_METADATA)
 
 
+def compile_facepalm():
+    portrait = Image.open(SOURCE / 'nur-facepalm.png').convert('RGBA')
+    portrait.thumbnail((172, 172), Image.Resampling.BOX)
+    return portrait
+
+
 def main():
     selected_sources = preflight_sources()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -588,6 +594,7 @@ def main():
     scripted_character_assets()
     save_runtime_image(compile_reading(), OUT / 'enrico-reading.png', optimize=True)
     save_runtime_image(compile_icecream(), OUT / 'icecream-holding.png', optimize=True)
+    save_runtime_image(compile_facepalm(), ROOT / 'public/assets/ui/nur-facepalm.png', optimize=True)
     metadata = {'frameWidth': W * D, 'frameHeight': H * D, 'columns': PACKED_COLUMNS, 'rows': 1,
                 'logicalToPacked': LOGICAL_TO_PACKED,
                 'logicalFrame': [W, H], 'density': D, 'footPivot': [coordinate * D for coordinate in PIVOT],
