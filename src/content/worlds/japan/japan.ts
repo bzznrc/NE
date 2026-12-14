@@ -22,7 +22,7 @@ const lake=baseLocation('toya-lake','japan','Toya','Out on the lake','Hokkaido /
 lake.walkArea=[{x:450,y:810},{x:428,y:717},{x:502,y:621},{x:664,y:568},{x:1100,y:568},{x:1325,y:631},{x:1350,y:760},{x:1190,y:818},{x:600,y:835}];
 lake.spawn={x:657,y:775};lake.companionSpawn={x:792,y:775};
 lake.interactions=[
- {...observe('view','Paddle together · A / L',945,666),marker:{x:945,y:640},markerKind:'activity'}
+ {...observe('view','Paddle · A / L',945,666),marker:{x:945,y:640},markerKind:'activity'}
 ];
 export const toyaLake=study(lake);
 toyaLake.activity='canoe';

@@ -69,7 +69,8 @@ await context.addInitScript(({assets,atlas,icecream})=>{
   window.__v2CurrentImageDraws=[];window.__v2FrameNumber++;
   const snapshot=window.__NE__?.snapshot();window.__v2FrameContext=snapshot?{scene:snapshot.scene,flowIndex:snapshot.storyFlowIndex,
    section:snapshot.script.currentSectionId,beat:snapshot.script.currentBeatIndex,mode:snapshot.mode,
-   activity:snapshot.platformer?'platformer':snapshot.coast.phase,reading:snapshot.scriptPresentation.readingPhase??null,
+   platformer:!!snapshot.platformer,climbing:snapshot.climbElapsedMs!==null,
+   coast:snapshot.scene==='tenerife-coast'?snapshot.coast.phase:null,reading:snapshot.scriptPresentation.readingPhase??null,
    timelapse:snapshot.scriptPresentation.timelapse?.active?snapshot.scriptPresentation.timelapse.frame:null,
    meal:snapshot.scriptPresentation.meal.phase,icecream:snapshot.scriptPresentation.effects.icecream==='in-use'}:{};
  }return clear.apply(this,args);};
@@ -160,6 +161,10 @@ async function play(page,scene,section,replay=false){
   check('Legacy ice-cream observation does not create held cones on arrival',!(await state(page)).scriptPresentation.icecream&&!(await page.evaluate(()=>window.__v2CurrentImageDraws.some(draw=>draw.assetIds.includes('icecreamHolding')))));
  }
  const before=await state(page),target=before.interactions.find(item=>item.sequence===section.id);
+ if(scene.runtime_id==='toya-lake'&&target){
+  await page.waitForFunction(label=>window.__v2Paint.includes(label),target.label);
+  check('The complete paddle action and both key labels are visible',target.label.includes('A / L'));
+ }
  const hidden=['wip','tbd'].includes(section.review_status)||section.beats.some(beat=>beat.action==='memory-photo');
  if(hidden){check(`${scene.runtime_id}/${section.id}: unapproved/pending content has no interaction marker`,!target);sections.push({sceneId:scene.runtime_id,sectionId:section.id,availability:'pending-no-marker',speech:[]});return;}
  if(section.trigger==='entry'&&!replay){
