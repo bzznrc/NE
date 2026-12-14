@@ -339,6 +339,7 @@ export class ScriptedStory implements StoryScript {
         game.state.player.moving = false;
         for (const id of section.interactions) game.state.observations.add(id);
         game.completeScriptSection(section.id, section.trigger === 'entry' && !wasEntry);
+        if (game.location.id === 'windsor-long-walk' && section.id === 'running') game.endStationaryUse();
         if (game.location.id === 'modena-2019') {
             game.state.stage = 'together';
         }
@@ -429,8 +430,10 @@ export class ScriptedStory implements StoryScript {
                 actor.pose = pending.reading || pending.benchCall ? 'sit' : 'idle'; actor.moving = false;
                 if (pending.reading || pending.benchCall) {
                     holdEffect(effects, 'book');
-                    game.scriptPresentation.readingPhase = pending.reading ? 'opening' : 'reading';
-                    game.scriptPresentation.readingElapsedMs = 0;
+                    if (pending.reading) {
+                        game.scriptPresentation.readingPhase = 'opening';
+                        game.scriptPresentation.readingElapsedMs = 0;
+                    }
                 }
                 if (pending.reading) { state.pending = { kind: 'reading', elapsedMs: 0 }; return true; }
                 if (pending.cueAfter) cueSupporting(game.supporting, pending.cueAfter, pending.cueActor, 2200);

@@ -636,6 +636,7 @@ export class Game {
         let nearestDistance = Infinity;
         if (this.state.mode === 'world') {
             for (const interaction of this.activeInteractions) {
+                if (interaction.buttonOnly) continue;
                 const candidateDistance = distance(this.state.player, interaction.position);
                 if (candidateDistance < interaction.radius && candidateDistance < nearestDistance) {
                     nearest = interaction;
@@ -871,7 +872,7 @@ export class Game {
                 ...(this.scriptPresentation.canoe ? { canoe: { ...this.scriptPresentation.canoe, strokes: { ...this.scriptPresentation.canoe.strokes } } } : {}),
                 meal: { ...this.scriptPresentation.meal },
                 effects: { ...this.scriptPresentation.effects },
-                reading: this.scriptPresentation.effects.book === 'in-use',
+                reading: this.scriptPresentation.readingPhase !== undefined,
                 icecream: this.scriptPresentation.effects.icecream === 'in-use',
                 phone: this.scriptPresentation.effects.phone === 'in-use',
                 ...(this.scriptPresentation.timelapse ? { timelapse: { ...this.scriptPresentation.timelapse } } : {}),

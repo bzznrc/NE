@@ -184,9 +184,23 @@ test('The stove is a separate carbonara visual gag with Friso exact reaction and
   assert.equal(game.snapshot().supporting.stoveOpacity,0);
   assert.equal(game.supporting.actors.find(actor=>actor.id==='friso').pose,'idle');
 });
-test('Enrico reads Sapiens silently, opens/reads/closes the book and finishes without on-screen speech',()=>{
-  const game=new Game(undefined,true);visit(game,'windsor-long-walk');const phases=new Set();
-  play(game,'running');
+test('The Long Walk opens with the call and waits for Read Sapiens, including after Continue',()=>{
+  const saved=storage(),arrival=new Game(saved,true);visit(arrival,'windsor-long-walk');const phases=new Set();
+  assert.equal(arrival.snapshot().script.currentSectionId,'running');
+  play(arrival,'running',{observe:g=>{
+    assert.equal(g.snapshot().scriptPresentation.reading,false);
+    assert.equal(g.scriptPresentation.readingPhase,undefined);
+    assert.equal(g.scriptPresentation.effects.motes,undefined);
+  }});
+  assert.equal(arrival.scriptPresentation.effects.book,undefined);
+  assert.equal(arrival.state.player.pose,'idle');
+  const game=new Game(saved,false,'title');game.continueGame();tick(game,1200);
+  assert.equal(game.location.id,'windsor-long-walk');assert.equal(game.state.mode,'world');
+  for (const key of ['e',' ','enter']) { game.keyDown(key);game.keyUp(key);tick(game,200); }
+  assert.equal(game.snapshot().script.currentSectionId,null);
+  const book=game.activeInteractions.find(action=>action.id==='book');
+  assert.equal(book.label,'Read Sapiens'); assert.equal(game.state.nearest,null);
+  game.navigate(book.position,book.id);
   const lines=play(game,'book',{observe:g=>{if(g.scriptPresentation.readingPhase)phases.add(g.scriptPresentation.readingPhase);assert.equal(g.line,undefined);}});
   assert.deepEqual(lines,[]);assert.deepEqual([...phases],['opening','reading','closing']);assert.equal(game.scriptPresentation.readingPhase,'closing');
   assert.ok(game.scriptPresentation.readingElapsedMs>=4700);assert.equal(game.scriptPresentation.effects.book,'in-use');

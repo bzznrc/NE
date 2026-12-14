@@ -186,6 +186,13 @@ async function play(page,scene,section,replay=false){
   if(line){
    if(!seenBeats.has(s.script.currentBeatIndex)){
     const next=expected[speech.length];assert.deepEqual(line,next,`${scene.runtime_id}/${section.id} exact speech`);speech.push(line);seenBeats.add(s.script.currentBeatIndex);
+    if(section.id==='running'){
+     check('The entry call keeps the book closed',!s.scriptPresentation.reading&&!s.scriptPresentation.readingPhase);
+     if(speech.length===1){
+      await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return s.revealed>=s.script.currentLine.text.length;});
+      await capture(page,'long-walk-entry-call');
+     }
+    }
     const evidence=async()=>page.evaluate(text=>{const normal=value=>value.replace(/\s+/gu,' ').trim();return [...window.__v2PaintHistory,{text:window.__v2Paint.join(' '),bounds:window.__v2TextBounds}].findLast(frame=>normal(frame.bounds.filter(item=>item.top>600).map(item=>item.text).join(' ')).includes(normal(text)));},line.text);
     let painted=await evidence();
     if(!painted){await page.keyboard.press('e');await page.waitForTimeout(70);painted=await evidence();}
@@ -209,6 +216,14 @@ async function play(page,scene,section,replay=false){
   }else await page.waitForTimeout(45);
  }
  const final=await state(page);check(`${scene.runtime_id}/${section.id}: completes with exact ordered speech`,final.script.completedSectionIds.includes(section.id)&&JSON.stringify(speech)===JSON.stringify(expected));
+ if(section.id==='running'){
+  await page.keyboard.press('e');await page.keyboard.press('Space');await page.keyboard.press('Enter');
+  const waiting=await state(page);
+  check('Exploration after the call waits for the Read Sapiens button',
+   waiting.mode==='world' && !waiting.script.currentSectionId && !waiting.scriptPresentation.effects.book &&
+   waiting.interactions.some(item=>item.id==='book'&&item.label==='Read Sapiens'&&item.enabled));
+  await capture(page,'long-walk-read-choice');
+ }
  if(section.id==='adulting'){
   const [pose]=await page.evaluate(()=>window.__v2ReactionFrames);
   check('Windsor phone reaction is drawn fully inside the bottom portrait slot',pose&&pose.destination[1]+pose.destination[3]<=941);

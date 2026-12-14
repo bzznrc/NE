@@ -134,6 +134,7 @@ export interface Interactable {
     memoryId?: string;
     marker?: Point;
     markerKind?: 'activity';
+    buttonOnly?: boolean;
 }
 export interface Prop {
     id: string;
