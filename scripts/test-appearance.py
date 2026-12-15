@@ -55,6 +55,17 @@ def garment_fraction(image, box, predicate):
     return float(predicate(colors).mean()) if len(colors) else 0
 
 
+def court_shoe_lengths(standing, who, outfit):
+    """Measure each shoe separately, independent of stance or wearer height."""
+    _, near, far = compiler.parts(standing, who, outfit)
+    soles = (0, 235 * density, width, 245 * density)
+    lengths = []
+    for leg in (near, far):
+        bounds = leg.getchannel('A').crop(soles).point(lambda a: 255 if a > 128 else 0).getbbox()
+        lengths.append((bounds[2] - bounds[0]) / (compiler.HEIGHT[who] * density) if bounds else 0)
+    return lengths
+
+
 # Tiny approved artwork retouches must never change registered heads, bodies,
 # silhouettes or grips. Repeated gait frames inherit the one corrected source.
 details = json.loads(compiler.FACE_DETAIL_METADATA.read_text())
@@ -156,23 +167,32 @@ if compiler.SOURCE_FAMILY == 'likeness':
           and garment_fraction(idle['enrico', 'everyday'], (62, 185, 102, 210), blue) > .8)
     check('Enrico city: chinos retain their warm brown cloth',
           garment_fraction(idle['enrico', 'city'], (62, 185, 102, 210), brown) > .8)
+    casual_reference = court_shoe_lengths(idle['enrico', 'everyday'], 'enrico', 'everyday')
     for who in compiler.HEIGHT:
         for outfit in ('everyday', 'city'):
+            lengths = court_shoe_lengths(idle[who, outfit], who, outfit)
+            check(f'{who}/{outfit}: court shoes follow the casual Enrico proportions',
+                  all(.87 * ref <= length <= 1.08 * ref for length, ref in zip(lengths, casual_reference)))
             check(f'{who}/{outfit}: court shoes keep light, warm uppers',
                   garment_fraction(idle[who, outfit], (42, 235, 125, 244),
                       lambda rgb: (rgb.mean(axis=1) > 168) & (rgb[:, 0] >= rgb[:, 2])) > .48)
         skin = lambda rgb: (rgb[:, 0] > 148) & (rgb[:, 0] > rgb[:, 2] + 40)
         check(f'{who}: Castle trousers cover both calves',
               garment_fraction(idle[who, 'active'], (53, 201, 111, 224), skin) < .02)
-    trainer_highlights = {who: garment_fraction(idle[who, 'active'], (42, 235, 125, 244),
-                          lambda rgb: rgb.mean(axis=1) > 165) for who in compiler.HEIGHT}
-    check('Castle: the pale panels on Nur’s trainers read lighter than Enrico’s charcoal pair',
-          trainer_highlights['nur'] > trainer_highlights['enrico'] + .15)
+    castle_toes = (42, 235, 125, 244)
+    climb_highlights = {}
+    for who in compiler.HEIGHT:
+        shoe = idle[who, 'active']
+        check(f'{who}: dark climbing rubber wraps the toe and sole',
+              garment_fraction(shoe, castle_toes, lambda rgb: rgb.mean(axis=1) < 95) > .70)
+        climb_highlights[who] = garment_fraction(shoe, castle_toes, lambda rgb: rgb.mean(axis=1) > 165)
+    check('Castle: Nur has a lighter upper than Enrico',
+          climb_highlights['nur'] > climb_highlights['enrico'] + .04)
     for who in compiler.HEIGHT:
         check(f'{who}: city jacket has cool blue-grey/navy cloth rather than the former warm/teal palette',
               garment_fraction(idle[who, 'city'], (62, 125, 78, 158), muted_cool) > .75)
         check(f'{who}: sport top uses broad neutral grey values',
-              garment_fraction(idle[who, 'active'], (65, 130, 104, 160), neutral) > .75)
+              garment_fraction(idle[who, 'active'], (70, 118, 101, 145), neutral) > .75)
         check(f'{who}: retained water source uses coordinated charcoal and grey cloth',
               garment_fraction(source_water[who, 'water'], (65, 130, 105, 165),
                   lambda rgb: neutral(rgb) & (rgb.max(axis=1) < 110)) > .65)

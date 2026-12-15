@@ -14,7 +14,7 @@ export const CHARACTERS = {
 export const OUTFITS: Record<Outfit, { label: string; description: string }> = {
   everyday: { label: 'Everyday', description: 'Nur wears a black tank and dark cropped trousers. Enrico wears a white T-shirt and straight blue trousers. Both wear white tennis shoes.' },
   city: { label: 'City', description: 'Nur wears a short blue-grey blazer and dark trousers. Enrico wears a navy jacket over a light-blue Oxford and brown chinos. Both wear white tennis shoes.' },
-  active: { label: 'Climbing', description: 'Both wear grey technical tops, climbing trousers and harnesses. Nur wears grey and white trainers. Enrico wears black and grey trainers and his navy cap.' },
+  active: { label: 'Climbing', description: 'Both wear grey technical tops, climbing trousers and harnesses. Their climbing shoes have dark rubber toes and one strap. Nur’s uppers are light slate and Enrico’s are charcoal. He wears his navy cap.' },
   water: { label: 'Water sports', description: 'Coordinated black/charcoal shorty suits with grey panels and dark water shoes; flotation is contextual.' },
 };
 

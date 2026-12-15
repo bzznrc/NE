@@ -30,7 +30,7 @@ natural warm brown deepening on face, neck and hands without other new markers.
 | --- | --- | --- |
 | Everyday | Black tank, dark cropped trousers, white tennis shoes | White T-shirt, straight blue trousers and white tennis shoes |
 | Office/city | Short blue-grey blazer, light blouse, dark trousers and green-tab tennis shoes | Navy jacket, light-blue Oxford, brown chinos and blue-tab tennis shoes |
-| Castle | Grey technical top, climbing trousers, harness and grey/white trainers | Grey technical top, climbing trousers, harness, black/grey trainers and navy cap |
+| Castle | Grey technical top, climbing trousers, harness and slate climbing shoes with dark rubber toes | Grey technical top, climbing trousers, harness, charcoal climbing shoes and navy cap |
 | Water | Black/charcoal shorty suit with subtle grey panels/seams, dark water shoes | Matching black/charcoal/grey shorty suit, dark water shoes |
 
 Nur's office request is interpreted as a normal short tailored blazer replacing
