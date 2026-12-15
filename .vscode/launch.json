@@ -4,12 +4,13 @@
     {
       "name": "NE — Edge",
       "type": "msedge",
-      "request": "launch",
-      "url": "http://127.0.0.1:5173/",
+      "request": "attach",
+      "address": "127.0.0.1",
+      "port": 9237,
+      "timeout": 30000,
+      "urlFilter": "http://127.0.0.1:5173/*",
       "webRoot": "${workspaceFolder}",
-      "preLaunchTask": "NE: dev server",
-      "postDebugTask": "NE: stop dev server",
-      "userDataDir": "${workspaceFolder}/.tools/edge-debug",
+      "preLaunchTask": "NE: open game for debugging",
       "sourceMaps": true
     }
   ]

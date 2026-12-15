@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
+    "debug:edge": "node scripts/debug-edge.mjs",
+    "dev:ready": "node scripts/debug-edge.mjs --server-only",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",

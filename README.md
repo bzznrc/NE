@@ -11,8 +11,10 @@ Use Node 22.19+ or 24. `npm ci` installs the locked dependencies.
 npm run dev
 ```
 
-Open http://127.0.0.1:5173/. F5 selects **NE — Edge** using the existing
-managed Windows launcher. `npm run dev:stop` stops only that managed server.
+Open http://127.0.0.1:5173/, or press F5 from any file in the NE workspace.
+**NE — Edge** starts the local server and opens the game in its saved Edge profile.
+The debugger attaches once the game tab is ready. Shift+F5 detaches, and the next
+F5 reuses the game tab. `npm run dev:stop` stops the managed server.
 A local Node fallback is available through `scripts\npm-windows.cmd dev`.
 `npm run build` creates `dist/`; `npm run preview` serves it on strict loopback
 4173. `npm run build:portable` creates the self-contained `preview/PLAY.html`.

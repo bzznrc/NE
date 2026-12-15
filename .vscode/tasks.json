@@ -2,26 +2,19 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "NE: open game for debugging",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "call", "${workspaceFolder}/scripts/npm-windows.cmd", "debug:edge"],
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "panel": "dedicated" }
+    },
+    {
       "label": "NE: dev server",
       "type": "process",
       "command": "cmd.exe",
-      "args": ["/d", "/c", "call", "${workspaceFolder}/scripts/npm-windows.cmd", "dev"],
-      "isBackground": true,
-      "problemMatcher": {
-        "owner": "vite",
-        "pattern": {
-          "regexp": "^(.+):(\\d+):(\\d+): (.*)$",
-          "file": 1,
-          "line": 2,
-          "column": 3,
-          "message": 4
-        },
-        "background": {
-          "activeOnStart": true,
-          "beginsPattern": "NE development server",
-          "endsPattern": "Local:.*http://127\\.0\\.0\\.1:5173/"
-        }
-      },
+      "args": ["/d", "/c", "call", "${workspaceFolder}/scripts/npm-windows.cmd", "dev:ready"],
+      "problemMatcher": [],
       "presentation": { "reveal": "silent", "panel": "dedicated" },
       "runOptions": { "instanceLimit": 1 }
     },
