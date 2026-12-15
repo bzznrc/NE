@@ -1,23 +1,15 @@
-import type {SceneContent,SceneDefinition} from '../core/types';
-import {assets as modenaAssets,modena,memory,observations} from './worlds/italian-roots/modena';
+import type {SceneContent} from '../core/types';
+import {assets as modenaAssets} from './worlds/italian-roots/modena';
 import {attachMasterScript} from './masterScript';
-import {windsor,longWalk} from './worlds/england/windsor';
-import {turinSquare,turinHome} from './worlds/turin/turin';
-import {olympicWay,vonderHome,vonderCommon,castleGarden,castleHall} from './worlds/england/london';
-import {japanScenes,japanAssets} from './worlds/japan/japan';
-import {hanoi} from './worlds/vietnam/hanoi';
-import {amsterdamScenes} from './worlds/amsterdam/amsterdam';
-import {tenerifeCoast} from './worlds/islands/tenerife';
+import {japanAssets} from './worlds/japan/japan';
+import {sceneDefinitions} from './worlds';
 import {scaleProfiles} from './scaleProfiles';
 import {validateCalibration} from '../systems/SceneScale';
 import {appearanceAssets} from '../actors/CharacterAppearance';
 import {supportingArtAssets} from '../actors/supportingArt';
 import {mealAssets} from '../actors/MealAppearance';
 import {runtimeImagePath} from './runtimeImageFormats';
-const modenaDefinition:SceneDefinition={location:modena,protagonist:'nur',companion:true,
- memories:[memory],observations,nextScene:'windsor-town'};
-const definitions:SceneDefinition[]=[modenaDefinition,windsor,longWalk,turinSquare,turinHome,olympicWay,vonderHome,vonderCommon,castleGarden,castleHall,hanoi,...japanScenes,...amsterdamScenes,tenerifeCoast];
-export const sceneList:SceneContent[]=definitions.map(attachMasterScript);
+export const sceneList:SceneContent[]=sceneDefinitions.map(attachMasterScript);
 export const modenaContent=sceneList[0];
 for(const scene of sceneList){
  const calibration=scaleProfiles[scene.location.id];

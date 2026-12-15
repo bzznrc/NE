@@ -179,6 +179,25 @@ def compile_sheet_places():
         write(extend_clean_edges(plate, SHEET_FRINGES[name]), PLACES / f'{name}.png')
 
 
+def osaka_dining(plate):
+    source = ROOT / 'art-source/japan'
+    recipe = json.loads((source / 'osaka-dining-production.json').read_text(encoding='utf-8'))
+    room = plate.convert('RGBA')
+    with Image.open(source / 'osaka-dining-floor.png') as floor:
+        room.alpha_composite(floor, tuple(recipe['floorOrigin']))
+    shadows = Image.new('RGBA', room.size)
+    for x, y, rx, ry in recipe['floorShadows']:
+        ImageDraw.Draw(shadows).ellipse((x - rx, y - ry, x + rx, y + ry), fill=(42, 24, 29, 62))
+    room.alpha_composite(shadows.filter(ImageFilter.GaussianBlur(4)))
+    for kind, x, y, width, mirror in recipe['pieces']:
+        with Image.open(source / f'osaka-dining-{kind}.png') as art:
+            piece = art.resize((width, round(art.height * width / art.width)), Image.Resampling.LANCZOS)
+        if mirror:
+            piece = piece.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        room.alpha_composite(piece, (x, y))
+    return room
+
+
 def compile_japan_places():
     image = Image.open(ROOT / 'art-source/japan/background-plates.png').convert('RGB')
     destination = ROOT / 'public/assets/japan'
@@ -188,6 +207,8 @@ def compile_japan_places():
         'toya-farm': (837, 472, 1672, 941),
     }.items():
         plate = image.crop(box).resize((1672, 941), Image.Resampling.LANCZOS)
+        if name == 'osaka-sushi':
+            plate = osaka_dining(plate)
         write(extend_clean_edges(plate, SHEET_FRINGES[name]), destination / f'{name}.png')
 
 

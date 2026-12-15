@@ -25,11 +25,11 @@ export const modena:LocationDefinition={
   {id:'table',asset:'table',x:875,y:627,w:220,h:108,depth:738},
  ],
  interactions:[
-  {id:'enrico',label:'Say ciao to Enrico',position:{x:930,y:789},radius:145,hit:{x:903,y:548,w:133,h:238},action:'greet'},
+  {id:'enrico',label:'Say ciao to Enrico',position:{x:930,y:837},radius:145,hit:{x:903,y:578,w:133,h:272},action:'greet'},
   {id:'weekend',label:'Talk about the weekend',position:{x:1178,y:810},radius:100,hit:{x:1193,y:733,w:54,h:54},marker:{x:1220,y:760},action:'weekend'},
   {id:'exit',label:'Walk home together',position:{x:1295,y:855},radius:82,hit:{x:1278,y:743,w:54,h:54},marker:{x:1305,y:770},action:'leave'}
  ],
- spawn:{x:340,y:850},companionSpawn:{x:966,y:786},
+ spawn:{x:340,y:850},companionSpawn:{x:966,y:850},
  seats:{nur:{x:874,y:729},enrico:{x:1067,y:729}},
  stand:{nur:{x:854,y:796},enrico:{x:1056,y:796}},exit:{x:1295,y:855}
 };

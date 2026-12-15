@@ -103,7 +103,8 @@ test('The Castle ascent crosses the full wall using three complete alternating s
 test('Nur and the floor belayer use their ordinary sports atlases and calibrated contacts throughout', () => {
  const context = climbDrawContext(), nur={width:3168,height:512}, enrico={width:2112,height:512};
  const wallScale = activityContactScale('castle-top-rope','wall',740);
- const floorScale = activityContactScale('castle-top-rope','floor',797)*222/208;
+ // Enrico's standing atlas already includes his own model height.
+ const floorScale = activityContactScale('castle-top-rope','floor',797);
  let path,rope;
  context.beginPath=()=>{path=[];}; context.moveTo=context.lineTo=(x,y)=>path.push({x,y});
  context.quadraticCurveTo=(_x,_y,x,y)=>path.push({x,y});

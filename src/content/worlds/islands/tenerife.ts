@@ -5,7 +5,7 @@ const beach=baseLocation('tenerife-coast','islands','Tenerife','Beach & sea','Ou
 // The sand and the two illustrated water rides share one setting.
 beach.walkArea=[{x:490,y:909},{x:470,y:821},{x:511,y:735},{x:614,y:729},{x:754,y:766},{x:911,y:795},{x:1236,y:838},{x:1320,y:897},{x:1250,y:921},{x:1170,y:905},{x:1145,y:864},{x:908,y:840},{x:855,y:914}];
 // Both board approaches lead right. Leave Enrico one stride behind Nur on the open sand.
-beach.obstacles=[];beach.spawn={x:643,y:849};beach.companionSpawn={x:513,y:856};
+beach.obstacles=[];beach.spawn={x:665,y:819};beach.companionSpawn={x:513,y:819};
 const start={...observe('water','Beach and sea',886,808),marker:{x:1040,y:760}};
 const surf={...observe('surf-marker','Nur · Surfing',758,797),marker:{x:970,y:630},markerKind:'activity' as const};
 const windsurf={...observe('windsurf-marker','Enrico · Windsurfing',1090,835),marker:{x:1130,y:760},markerKind:'activity' as const};

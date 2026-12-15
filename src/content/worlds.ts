@@ -1,3 +1,18 @@
+import type { SceneDefinition } from '../core/types';
+import { modena, memory, observations } from './worlds/italian-roots/modena';
+import { windsor, longWalk } from './worlds/england/windsor';
+import { turinSquare, turinHome } from './worlds/turin/turin';
+import { olympicWay, vonderHome, vonderCommon, castleGarden, castleHall } from './worlds/england/london';
+import { japanScenes } from './worlds/japan/japan';
+import { hanoi } from './worlds/vietnam/hanoi';
+import { amsterdamScenes } from './worlds/amsterdam/amsterdam';
+import { tenerifeCoast } from './worlds/islands/tenerife';
+
+const goblet: SceneDefinition = { location: modena, protagonist: 'nur', companion: true,
+ memories: [memory], observations, nextScene: 'windsor-town' };
+export const sceneDefinitions = [goblet, windsor, longWalk, turinSquare, turinHome, olympicWay,
+ vonderHome, vonderCommon, castleGarden, castleHall, hanoi, ...japanScenes, ...amsterdamScenes, tenerifeCoast];
+
 export const worlds = [
  {id:'italian-roots',name:'Italian Roots',places:['Modena','Vignola'],optional:false,status:'Modena slice implemented; Vignola family context retained, no extra scene committed'},
  {id:'england',name:'England',places:['Windsor','London','Wembley','The Castle'],optional:false,status:'Windsor, Long Walk, Wembley/Vonder and Castle setting drafts implemented'},

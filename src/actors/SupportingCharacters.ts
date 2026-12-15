@@ -96,21 +96,21 @@ export const supportingCharacters: Record<SupportingCharacterId, SupportingChara
     ...pending('yugo', 'Yugo'), adultHeight: 222,
     referenceStatus: 'existing-approved-art', artStatus: 'reference-draft',
     referenceNote: 'Established game artwork supplies the identity reference. New complete MealAppearance poses are integrated drafts for visual review.',
-    visualSpecification: 'art-source/characters/supporting/meal-yugo-pixel-production.json',
+    visualSpecification: 'art-source/characters/osaka/guests-production.json',
     poses: { seated: [0] },
   },
   natsumi: {
     ...pending('natsumi', 'Natsumi'),
     referenceStatus: 'existing-approved-art', artStatus: 'reference-draft',
     referenceNote: 'Established mother/child game artwork supplies the reference. New coordinated MealAppearance poses are integrated drafts for visual review.',
-    visualSpecification: 'art-source/characters/supporting/meal-family-pixel-production.json',
+    visualSpecification: 'art-source/characters/osaka/guests-production.json',
     poses: { seated: [0], gesturing: [0] },
   },
   naru: {
     ...pending('naru', 'Naru'), adultHeight: 94,
     referenceStatus: 'existing-approved-art', artStatus: 'reference-draft',
     referenceNote: 'Established child artwork supplies the reference. The new shared MealAppearance high-chair poses are drafts, never a scaled adult.',
-    visualSpecification: 'art-source/characters/supporting/meal-family-pixel-production.json',
+    visualSpecification: 'art-source/characters/osaka/guests-production.json',
     poses: { seated: [0] },
   },
 };
@@ -191,7 +191,7 @@ export function createSupportingPresentation(sceneId: string): SupportingPresent
       }
     }
   } else if (sceneId === 'turin-apartment') {
-    state.actors = [actor('friso', 200, 625, 'idle', 'floor', 'feet', 'left'),
+    state.actors = [actor('friso', 190, 604, 'idle', 'floor', 'feet', 'left'),
       actor('graduate-1', 1438, 476, 'seated', 'floor', 'pelvis', 'left'),
       actor('graduate-2', 1546, 511, 'seated', 'floor', 'pelvis', 'left'),
       actor('graduate-3', 1544, 582, 'seated', 'floor', 'pelvis', 'left')];

@@ -2,7 +2,8 @@
 import type { Actor, Assets, GameState, Rect } from '../core/types';
 import { spriteFrame, actorScale } from '../actors/Actor';
 import { drawCharacter, grownInTurin, outfitForScene, type Protagonist } from '../actors/CharacterAppearance';
-import { calibrationHeight } from '../systems/SceneScale';
+import { REFERENCE_BODY_HEIGHT, calibrationHeight } from '../systems/SceneScale';
+import { PROTAGONIST_HEIGHT } from '../actors/castProportions';
 import { JapanStage } from './JapanStage';
 import { CoastStage } from './CoastStage';
 import { drawCastleAscent } from './ClimbStage';
@@ -231,7 +232,7 @@ export class SceneRenderer {
     c.save();
     for (const guide of [calibration.far, calibration.near]) {
       if (guide.x === undefined) continue;
-      const actual = calibrationHeight(guide.feetY, calibration) * (g.state.player.id === 'enrico' ? 222 / 208 : 1);
+      const actual = calibrationHeight(guide.feetY, calibration) * PROTAGONIST_HEIGHT[g.state.player.id] / REFERENCE_BODY_HEIGHT;
       const ghost: Actor = { ...g.state.player, x: guide.x, y: guide.feetY, pose: 'idle', moving: false, direction: 'right' };
       c.globalAlpha = .45; this.actor(ghost); c.globalAlpha = 1;
       c.strokeStyle = '#9fe7d8'; c.lineWidth = 2;

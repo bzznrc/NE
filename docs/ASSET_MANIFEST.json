@@ -11,7 +11,7 @@
     },
     {
       "file": "art-source/characters/likeness/seated.json",
-      "sha256": "73debd8de7b64ddc5d477a0e3d4291913122325b7afe11325d600de69518a7cd"
+      "sha256": "25cd57d878fcc11dc881c6447244410e90b4368e0ecafd585c06c2d474749a55"
     },
     {
       "file": "art-source/characters/likeness/water.png",
@@ -196,13 +196,13 @@
     },
     {
       "file": "public/assets/characters/enrico-active.webp",
-      "bytes": 198400,
-      "sha256": "59e4dd75e4509f7b8947a8a73200fe7e405b6ee6b48c853d6bb6e620767ddc8f"
+      "bytes": 196694,
+      "sha256": "2207e5f92d2e301756df9bb207b8332bdee1bff6f6261939baeb13c672a6bea6"
     },
     {
       "file": "public/assets/characters/enrico-city.webp",
-      "bytes": 238042,
-      "sha256": "344517c1228d0edaff36dd79ac1cdfd212ef9d165bfdd42e0091d0669ac70a0e"
+      "bytes": 234350,
+      "sha256": "aeaaad064638ea86500391c94fdcf9ad2a2fc82208c3ac1e61ed8ffcdac24ac4"
     },
     {
       "file": "public/assets/characters/enrico-reading.webp",
@@ -221,8 +221,8 @@
     },
     {
       "file": "public/assets/characters/enrico.webp",
-      "bytes": 200978,
-      "sha256": "168df203fb2e6695a34931280ee9a3abe88753fc4bfbc9c9d14d49fa5338dd62"
+      "bytes": 199120,
+      "sha256": "a093aabe483ce36c928282328aa29952c5650d175f284bb675b493e35bee4f6d"
     },
     {
       "file": "public/assets/characters/icecream-holding.webp",
@@ -256,18 +256,18 @@
     },
     {
       "file": "public/assets/characters/nur-active.webp",
-      "bytes": 371066,
-      "sha256": "7491f4930593c9ad914e1eb5c5703ea146698043d8e5c9887b3e03056e302076"
+      "bytes": 373538,
+      "sha256": "8fbcea5c65fdc71f632a3599ab7b4edb1d7ac362eaea4e08cf86a6270cb5f975"
     },
     {
       "file": "public/assets/characters/nur-city.webp",
-      "bytes": 216076,
-      "sha256": "e2ce3c92c8015249f6053f660d46b90666c04b65174f3c9d9b6af358641e59e6"
+      "bytes": 219424,
+      "sha256": "bdbae40c821c93c4aa2a0f573a0e5b1e572bb3ac45e760a3f77dd73f81e3c365"
     },
     {
       "file": "public/assets/characters/nur.webp",
-      "bytes": 208752,
-      "sha256": "cb86e984f4c8aea8cc9d4ff9edcb310e8cfdf3bcd0fce0d278b01b12530ce75a"
+      "bytes": 211566,
+      "sha256": "ce7df0cdbfeb53ed05e6157d040d353d93a9a3f459ecef6f9535ef442f152b27"
     },
     {
       "file": "public/assets/characters/outfits.json",
@@ -331,8 +331,8 @@
     },
     {
       "file": "public/assets/japan/osaka-sushi.webp",
-      "bytes": 1249630,
-      "sha256": "1cd60919129af6470fbb8baf22de284ab028408b4992f634d49193d1e3e43e4b"
+      "bytes": 1320736,
+      "sha256": "8524124ebfcaab3429ce652fedfb16311c98ab71bbae6ddeeca409c6e4b03d03"
     },
     {
       "file": "public/assets/japan/paddle.webp",

@@ -8,6 +8,7 @@ const { supportingCharacters: cast, createSupportingPresentation: create, update
   supportingFrame: frame, supportingActorScale: scale, supportingPin: pin,
   supportingCueStatus: status, TURIN_PAN: pan,
   CASTLE_TOP_CLIPS: topClips } = vm.runInNewContext(bundle('src/actors/SupportingCharacters.ts'));
+const { mealGuestArt } = vm.runInNewContext(bundle('src/actors/mealGuestArt.ts'));
 const checks = [];
 function test(name, run) {
   try { run(); checks.push({ name, pass: true }); console.log('PASS', name); }
@@ -32,6 +33,21 @@ test('References and the authorised Friso placeholder remain explicit', () => {
     assert.equal(cast[id].referenceStatus, 'existing-approved-art');
     assert.equal(cast[id].artStatus, 'reference-draft', 'New meal drawings do not inherit approval from their older art references');
     assert.ok(cast[id].visualSpecification);
+  }
+});
+test('Osaka guest gestures share the Castle head proportions and a stable seated reach to the floor', () => {
+  // Crown, chin and near sole in the finished source drawings (native pixels).
+  for (const [sheet, crown, chin, sole] of [
+    [mealGuestArt.yugo, 13, 201, 702], [mealGuestArt.family, 30, 219, 687],
+    [mealGuestArt.steal, 30, 219, 687],
+  ]) {
+    for (const frame of sheet.frames) {
+      const sourceToLogical = frame.height / frame.source.h;
+      const head = (chin - crown) * sourceToLogical;
+      assert.ok(head >= 58 && head <= 63, sheet.asset + ' head at the reference adult scale');
+      const seatToSole = sole * sourceToLogical - frame.pins.pelvis.y;
+      assert.ok(seatToSole >= 62 && seatToSole <= 69, sheet.asset + ' seated leg reach');
+    }
   }
 });
 test('Pending cast has real event positions but no invented visible body', () => {

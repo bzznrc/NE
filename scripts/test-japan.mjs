@@ -61,7 +61,7 @@ check('Phone transfer slides flat on the clear tabletop with a contact shadow an
   assert.ok(Math.hypot(phone.position.x-previous.x,phone.position.y-previous.y)<22,'lower/slide/lift stays continuous');
   assert.ok(phone.position.x>=start.from.x&&phone.position.x<=start.to.x);
   if(phone.progress>=.3&&phone.progress<=.7){
-   assert.equal(phone.onTable,true);assert.equal(phone.position.y,674);
+   assert.equal(phone.onTable,true);assert.equal(phone.position.y,669);
    assert.equal(phone.rotation,0,'the sliding handset never tilts above the sushi');
    assert.equal(phone.contact,1);
   }
@@ -75,8 +75,8 @@ check('Phone transfer slides flat on the clear tabletop with a contact shadow an
   fill(){},stroke(){},fillRect(){},
  };
  drawMealPhone(context,presentation);
- assert.equal(shadows.length,1);assert.equal(shadows[0][1],676);
- assert.equal(shapes.length,1);assert.deepEqual(shapes[0].slice(0,4),[-23,-11,46,22]);
+ assert.equal(shadows.length,1);assert.equal(shadows[0][1],start.tableY+1);
+ assert.equal(shapes.length,1);assert.deepEqual(shapes[0].slice(0,4),[-15,-7,30,14]);
  assert.deepEqual(rotations,[0]);
 });
 check('Dinner reuses both everyday seated atlas cells and places the complete guest family behind the table',()=>{
@@ -122,11 +122,23 @@ check('Dinner reuses both everyday seated atlas cells and places the complete gu
  assert.equal(child.sharesCompletePoseWith,'natsumi');assert.equal(child.asset,mother.asset);
  assert.equal(child.scale,mother.scale,'child remains part of the complete mother/high-chair drawing');
  assert.ok(child.uprightEquivalentHeight<mother.uprightEquivalentHeight*.5,'Naru uses child proportions, not a small adult');
- const cushions={nur:[1094,716],enrico:[899,720],yugo:[706,749],natsumi:[1265,717],naru:[1462,749]};
- for(const actor of snapshot.actors){
-  const [x,y]=cushions[actor.id];
-  assert.ok(Math.hypot(actor.pelvis.x-x,actor.pelvis.y-y)<3,actor.id+' sits on their own painted cushion');
+ const furniture=JSON.parse(fs.readFileSync('art-source/japan/osaka-dining-production.json'));
+ const stools=furniture.pieces.filter(([piece])=>piece==='stool');
+ const occupied=new Set();
+ for(const {id,pelvis,sole} of snapshot.actors.filter(a=>a.id!=='naru')){
+  const stool=stools.find(([,x,y,width])=>Math.abs(pelvis.x-(x+width*.50))<4&&Math.abs(pelvis.y-(y+width*.15))<3);
+  assert.ok(stool,id+' sits in the centre of a cushion');
+  occupied.add(stool);
+  const [,x,y,width]=stool;
+  assert.ok(sole.x>x+width*.65,id+' projects forward over the seat');
+  assert.ok(Math.abs(sole.y-(y+width*445/439))<4,id+' rests a shoe on the same floor as the stool');
  }
+ assert.equal(occupied.size,4,'each adult occupies their own stool');
+ const [,left,top,width]=furniture.pieces.find(([piece])=>piece==='highchair');
+ assert.ok(Math.abs(child.pelvis.x-(left+width*.44))<7&&Math.abs(child.pelvis.y-(top+width*.60))<5,
+  'Naru sits on the child cushion behind the tray');
+ assert.ok(child.sole.x>left+width*.20&&child.sole.x<left+width*.64,'Naru has room between the front uprights');
+ assert.ok(child.sole.y>child.pelvis.y+25&&child.sole.y<top+width*1.04,'shoes dangle above the footrest');
  const front=draws.at(-1);
  assert.deepEqual([front.x,front.y,front.width,front.height],[0,0,1672,941]);
  for(const [actor,phase] of [['nur','eat'],['enrico','drink']]){

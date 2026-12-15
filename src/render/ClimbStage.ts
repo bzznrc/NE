@@ -1,6 +1,6 @@
 import type { Assets, Point } from '../core/types';
 import { castleAscentPose } from '../actors/CastleAscent';
-import { CHARACTERS, drawCharacter, outfitForScene } from '../actors/CharacterAppearance';
+import { drawCharacter, outfitForScene } from '../actors/CharacterAppearance';
 import { activityContactScale } from '../content/scaleProfiles';
 import { drawContactShadow } from './SceneContacts';
 
@@ -9,7 +9,7 @@ const outfit = outfitForScene(room);
 const anchor = { x: 731, y: 207 };
 const belayerFeet = { x: 817, y: 797 };
 const wallScale = activityContactScale(room, 'wall', 740);
-const floorScale = activityContactScale(room, 'floor', belayerFeet.y) * CHARACTERS.enrico.adultHeight / CHARACTERS.nur.adultHeight;
+const floorScale = activityContactScale(room, 'floor', belayerFeet.y);
 
 function contact(at: Point, x: number, y: number, scale: number, angle: number): Point {
   return { x: at.x + scale * (x * Math.cos(angle) - y * Math.sin(angle)),

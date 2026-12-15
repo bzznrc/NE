@@ -31,7 +31,7 @@ toyaLake.memories=[{id:'toya-water-memory',title:'Perfectly calm. Almost.',subti
 
 const farm=baseLocation('toya-farm','japan','Toya','Ice cream & a summer festival','Hokkaido / August 2026','toyaFarm');
 farm.walkArea=[{x:553,y:899},{x:528,y:830},{x:475,y:770},{x:717,y:723},{x:904,y:671},{x:1071,y:677},{x:1126,y:732},{x:1276,y:799},{x:1394,y:899}];
-farm.spawn={x:727,y:842};farm.companionSpawn={x:926,y:833};
+farm.spawn={x:727,y:842};farm.companionSpawn={x:926,y:842};
 farm.interactions=[
  {...observe('icecream','Get ice cream',608,774),marker:{x:584,y:652}}
 ];

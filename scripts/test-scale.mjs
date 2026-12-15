@@ -3,12 +3,30 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {bundle} from './build-portable.mjs';
 const {sceneList,scenes}=vm.runInNewContext(bundle('src/content/scenes.ts'));
-const {calibrationHeight,contactScale,validateCalibration}=vm.runInNewContext(bundle('src/systems/SceneScale.ts'));
+const {ARRIVAL_ADULT_HEIGHT,REFERENCE_BODY_HEIGHT,calibrationHeight,contactScale,validateCalibration}=vm.runInNewContext(bundle('src/systems/SceneScale.ts'));
+const {actorScale}=vm.runInNewContext(bundle('src/actors/Actor.ts'));
+const {PROTAGONIST_HEIGHT}=vm.runInNewContext(bundle('src/actors/castProportions.ts'));
+const {mealSnapshot}=vm.runInNewContext(bundle('src/actors/MealAppearance.ts'));
 const {Game}=vm.runInNewContext(bundle('src/core/Game.ts'));
 const {Navigation}=vm.runInNewContext(bundle('src/systems/Navigation.ts'));
 const results=[];
 function test(name,run){try{run();results.push({name,pass:true});console.log('PASS '+name);}catch(error){results.push({name,pass:false,error:String(error)});console.error('FAIL '+name+' '+error);}}
 for(const {location,companion} of sceneList){
+  test(`${location.id}: both characters start at their Castle stature`,()=>{
+    const game=new Game();
+    if(game.location.id!==location.id){
+      game.travel(location.id);
+      for(let ms=0;ms<800;ms+=20)game.tick(20);
+    }
+    const meal=game.content.activity==='seated-meal' ? mealSnapshot(game.scriptPresentation) : undefined;
+    for(const actor of game.actors){
+      const expected=ARRIVAL_ADULT_HEIGHT*PROTAGONIST_HEIGHT[actor.id]/REFERENCE_BODY_HEIGHT;
+      const scale=game.content.activity==='canoe' ? contactScale(actor.y,location.calibration,'boat') : actorScale(actor);
+      const actual=meal ? meal.actors.find(person=>person.id===actor.id).uprightEquivalentHeight
+        : scale*PROTAGONIST_HEIGHT[actor.id];
+      assert.ok(Math.abs(actual-expected)<.01, `${actor.id} arrives at ${actual}px, expected ${expected}px`);
+    }
+  });
   test(`${location.id}: one valid, continuous, bounded human-height profile`,()=>{
     const calibration=location.calibration;
     validateCalibration(calibration);

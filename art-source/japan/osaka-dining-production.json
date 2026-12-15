@@ -1,0 +1,43 @@
+{
+  "floorOrigin": [566, 488],
+  "floorShadows": [
+    [938, 784, 256, 26],
+    [670, 801, 62, 12],
+    [825, 763, 45, 9],
+    [947, 763, 45, 9],
+    [1070, 770, 46, 9],
+    [1240, 797, 60, 10]
+  ],
+  "pieces": [
+    ["stool", 785, 688, 81, true],
+    ["stool", 907, 688, 81, true],
+    ["stool", 1026, 687, 89, true],
+    ["stool", 611, 705, 104, true],
+    ["table", 688, 606, 502, false],
+    ["highchair", 1173, 634, 140, false]
+  ],
+  "contacts": "Each stool is registered from its cushion to the local shoe/floor plane. The high chair opens toward the front-left, leaving both legs visible. The table and high chair occlude the live cast only along the outlines in JapanStage.",
+  "artwork": [
+    {
+      "source": "osaka-dining-floor.png",
+      "input": "Registered Osaka plate from background-plates.png",
+      "tool": "Built-in imagegen, foreground restoration cropped and feathered",
+      "prompt": "Precise furniture removal on this existing warm pixel-illustrated Osaka restaurant shop. The attached image is the target environment; keep the exact aspect, point of view, contents and room framing. Completely remove ONLY the foreground party dining table with the sushi and its five chairs at the bottom right. The foreground wall and tiled aisle must continue uninterrupted where that foreground table and chairs used to stand. The entire bottom right floor and wood wall must be clear of furniture, objects, outlines and cast furniture shadows. Match the precise existing perspective and texture, tiled shiny muted purple-brown floor, horizontal receding wall baseboard and wood panels. Retain the little tables, chairs and menu in the far background, all lighting, posters, divider, woodwork and decor from the original in their exact places. No characters. Do not shift the distant restaurant fixtures or widen the room. No new objects, tables or chairs anywhere. The original foreground table and seats will later be placed back at actor scale; this is only an unobstructed plate edit."
+    },
+    {
+      "source": "osaka-dining-table.png",
+      "input": "Registered Osaka plate from background-plates.png",
+      "tool": "Built-in imagegen, complete reconstructed table and original setting outlined",
+      "prompt": "Precise furniture edit to this existing lightly pixelated, warm illustrated Osaka sushi restaurant background for a game. The attached image is the target. Remove ALL seating belonging to the ONE large foreground sushi table: remove the wooden chair at the left end, the three wooden chairs along its back, AND the baby high chair at the right end. Paint the empty background behind these five chairs (the same purple-brown square-tiled floor below, the same wood wall on the right, and continued distant room). Leave the large foreground table completely intact, retain exactly the same top, four table legs, front apron, location, drinks and sushi plates. The table stands on its four legs with clear space below. Keep all other distant and midground tables, furniture and chairs, the architecture, floor tiles, wood grain and style. Change nothing else. No new stools, no new chairs; the five foreground seating positions must be empty for independent character and furniture artwork to be placed later. DO NOT crop, zoom, change perspective or relocate elements. Same framing and dimensions as reference. No people, no overlays or text."
+    },
+    {
+      "sources": [
+        "osaka-dining-stool.png",
+        "osaka-dining-highchair.png"
+      ],
+      "input": "Registered Osaka plate from background-plates.png",
+      "tool": "Built-in imagegen, cropped from the transparent furniture pair",
+      "prompt": "Game environment furniture sprites on transparent: generate a separated pair of EMPTY restaurant seats in the warm wood, amber lighting, stepped painterly pixel illustration style of the input Osaka restaurant. The input is a style and material reference. Wide two-item atlas with a generous clear gap, entirely transparent surround, each item fully visible with no shadows beyond the feet. LEFT: A simple short, backless, straight-legged Japanese dining stool, square seat with a muted dark umber padded cushion, 3/4 front view. Clearly show the front edge and a little of the seat top, with subtle diagonal toward viewer's right. Slim turned-square honey wood legs, plain sturdy joinery; the seat top is wider than its height above the floor, compact and functional, suitable for a seated adult. RIGHT: a small vintage wooden toddler high chair, directly facing the viewer and turned ONLY SLIGHTLY to the viewer's LEFT (visible right side), with a gentle pale caramel seat, small ivory/light tan padded back, modest narrow front tray at belly height, two short arm rests, two slightly splayed front legs left and right beneath the OUTER SIDES of the seat. A single narrow low crosswise footrest under the seat. Clear empty space between the legs for dangling toddler shoes. The FRONT OF THE TRAY runs nearly HORIZONTALLY across the image. Moderate top-front view as in reference. Correct safe wooden furniture construction, both natural proportional width and height. The tall chair should be about twice as tall as the small stool. No people, no room, no text, no ground, no outline glow, no graph, no arrows. Restrained illustrated anime background art, warm soft shadowing and simple wood grain at pixel game resolution."
+    }
+  ]
+}

@@ -9,7 +9,7 @@ street.walkArea=[{x:474,y:936},{x:474,y:860},{x:498,y:817},{x:515,y:780},
  {x:550,y:780},{x:556,y:850},{x:598,y:875},{x:635,y:890},
  {x:738,y:890},{x:780,y:903},{x:780,y:936}];
 street.obstacles=[];
-street.spawn={x:535,y:900};street.companionSpawn={x:696,y:910};
+street.spawn={x:487,y:900};street.companionSpawn={x:612,y:900};
 street.interactions=[
  {...observe('canal','Find the bakery',535,845),marker:{x:504,y:638}}
 ];
@@ -22,7 +22,7 @@ const home=baseLocation('amsterdam-apartment','amsterdam','Amsterdam','Our apart
 // Reference kitchen on the right, sofa/footstool left, table in the near left.
 // The clear central/right floor is the walking corridor, not the furniture.
 home.walkArea=[{x:782,y:916},{x:791,y:804},{x:671,y:728},{x:674,y:667},{x:793,y:652},{x:1028,y:611},{x:1128,y:619},{x:1187,y:701},{x:1345,y:775},{x:1473,y:824},{x:1495,y:916}];
-home.obstacles=[];home.spawn={x:975,y:839};home.companionSpawn={x:1220,y:832};
+home.obstacles=[];home.spawn={x:884,y:672};home.companionSpawn={x:1070,y:672};
 home.interactions=[
  {...observe('home','Talk by the green sofa',720,740),marker:{x:645,y:675}}
 ];

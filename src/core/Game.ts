@@ -874,7 +874,7 @@ export class Game {
             scene: this.location.id, mode: s.mode, stage: s.stage,
             sequence: s.sequence, line: s.lineIndex, revealed: Math.floor(s.revealed),
             player: { id: s.player.id, x: s.player.x, y: s.player.y, direction: s.player.direction,
-                pose: s.player.pose, scale, height: scale * (s.player.id === 'nur' ? 208 : 222) },
+                pose: s.player.pose, scale, height: scale * CHARACTERS[s.player.id].adultHeight },
             companion: { id: s.companion.id, x: s.companion.x, y: s.companion.y, pose: s.companion.pose },
             memories: [...this.progress.memories],
             visited: [...this.progress.visited], observations: [...s.observations],
