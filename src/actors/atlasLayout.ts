@@ -21,8 +21,8 @@ const walkingSoles = [
   [[-26, -1], [26, -6]],
 ] as const;
 const seatedSoles = {
-  nur: [[39, -5], [56, -9]],
-  enrico: [[44, -2], [64, -6]],
+  nur: [[35, -3], [57, -7]],
+  enrico: [[40, -5], [61, -9]],
 } as const;
 
 export function soleContacts(who: 'nur' | 'enrico', logicalFrame: number) {

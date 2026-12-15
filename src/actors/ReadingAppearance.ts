@@ -2,6 +2,8 @@ import type { Actor, Assets } from '../core/types';
 import type { Game } from '../core/Game';
 import { actorScale } from './Actor';
 import { CHARACTERS } from './CharacterAppearance';
+import { uprightFromHead } from './castProportions';
+import { REFERENCE_BODY_HEIGHT } from '../systems/SceneScale';
 import { definePoseSheet, drawRegisteredPose } from './supportingArt';
 import { effectOpacity } from '../systems/SceneEffects';
 
@@ -13,7 +15,7 @@ export const READING_BENCH = {
 
 /** Two whole illustrations include the book and its actual finger grips. Both
  * share the compiler's single source scale and identical seat registration. */
-export const READING_ART = definePoseSheet('enricoReading', 'right', 530.25, [
+export const READING_ART = definePoseSheet('enricoReading', 'right', uprightFromHead(155), [
   { crop: [0, 0, 315, 521], pins: { pelvis: [93.75, 363.75] } },
   { crop: [315, 0, 630, 521], pins: { pelvis: [408.75, 363.75] } },
 ]);
@@ -25,7 +27,7 @@ export function drawReadingCharacter(c: CanvasRenderingContext2D, assets: Assets
   if (game.scriptPresentation.effects.book !== 'in-use' || actor.id !== 'enrico') return false;
   const image = assets.enricoReading;
   if (!image) return false;
-  const scale = actorScale(actor) * CHARACTERS.enrico.adultHeight / 208;
+  const scale = actorScale(actor) * CHARACTERS.enrico.adultHeight / REFERENCE_BODY_HEIGHT;
   const phase = game.scriptPresentation.readingPhase;
   const frame = READING_ART.frames[phase === 'reading' ? 1 : 0];
   drawRegisteredPose(c, image, frame, READING_BENCH.seat, frame.pins.pelvis!, scale);

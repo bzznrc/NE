@@ -1,13 +1,16 @@
 import type { Actor, Assets, Point } from '../core/types';
 import { drawCharacter, type Protagonist } from './CharacterAppearance';
 import { actorScale, followPath } from './Actor';
+import { PROTAGONIST_HEIGHT, uprightFromHead } from './castProportions';
 
 /** Complete dedicated gaming bodies: controllers, thumbs and curled fingers
  * belong to each illustration. Fixed source registration never fits or assembles
  * individual limbs, clothing, hands or props at runtime. */
 export const COUCH_GAMING_ART = {
   asset: 'couchGaming',
-  sourceToLogical: .24,
+  // Both couch sheets were drawn together at the same density. Nur's
+  // crown-to-chin measure registers the complete pair, including their props.
+  sourceToLogical: PROTAGONIST_HEIGHT.nur / uprightFromHead(240),
   poses: {
     nur: { source: { x: 0, y: 0, w: 600, h: 887 }, seat: { x: 226, y: 636 } },
     enrico: { source: { x: 600, y: 0, w: 590, h: 887 }, seat: { x: 798, y: 642 } },

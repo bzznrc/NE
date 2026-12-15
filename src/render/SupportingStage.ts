@@ -1,6 +1,7 @@
 import type { Actor, Assets, Point } from '../core/types';
 import type { Game } from '../core/Game';
 import { outfitForScene } from '../actors/CharacterAppearance';
+import { PROTAGONIST_HEIGHT } from '../actors/castProportions';
 import { actorScale } from '../actors/Actor';
 import { drawCouchCharacter, drawCouchVictory, startsStanding, VONDER_COOP_SEATS } from '../actors/CouchAppearance';
 import { drawRegisteredPose } from '../actors/supportingArt';
@@ -190,7 +191,7 @@ export class SupportingStage {
     if (actor.id !== 'enrico' || !lapse?.active) return false;
     const edges = [0, 380, 735, 1084, 1431, 1780, 2172];
     const feet = [235, 587, 934, 1285, 1632, 1984];
-    const frame = lapse.frame, size = actorScale(actor) * 222 / 610;
+    const frame = lapse.frame, size = actorScale(actor) * PROTAGONIST_HEIGHT.enrico / 610;
     const width = edges[frame + 1] - edges[frame];
     const c = this.c;
     c.save(); c.translate(actor.x, actor.y);

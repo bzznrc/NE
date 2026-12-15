@@ -1,5 +1,6 @@
 import type { Assets, Direction } from '../core/types';
 import type { Game } from '../core/Game';
+import { PROTAGONIST_HEIGHT, uprightFromHead } from './castProportions';
 import { ATLAS_CELL_HEIGHT, ATLAS_CELL_WIDTH, ATLAS_FOOT_PIVOT_Y, ATLAS_PIVOT_X, ATLAS_SEAT_PIVOT_Y, characterSourceRect } from './atlasLayout';
 
 export type Protagonist = 'nur' | 'enrico';
@@ -7,8 +8,8 @@ export type Outfit = 'everyday' | 'city' | 'active' | 'water';
 
 /** Identity and physical dimensions are invariant across clothing and poses. */
 export const CHARACTERS = {
-  nur: { adultHeight: 208, hair: 'loose shoulder-length dark waves with a centre part', glasses: 'thin warm metal rounded-square rims' },
-  enrico: { adultHeight: 222, hair: 'short tapered sides with a medium wavy top/front', glasses: 'dark rounded panto/tortoise rims' },
+  nur: { adultHeight: PROTAGONIST_HEIGHT.nur, hair: 'loose shoulder-length dark waves with a centre part', glasses: 'thin warm metal rounded-square rims' },
+  enrico: { adultHeight: PROTAGONIST_HEIGHT.enrico, hair: 'short tapered sides with a medium wavy top/front', glasses: 'dark rounded panto/tortoise rims' },
 } as const;
 
 export const OUTFITS: Record<Outfit, { label: string; description: string }> = {
@@ -46,9 +47,9 @@ export const outfitAsset = (who: Protagonist, outfit: Outfit): string =>
 /** Pose measurements are source-art units, independent of environmental scale.
  * Water fallback metrics are standing-equivalent adults, never the sail bounds. */
 export const ACTIVITY_POSES = {
- nurSurf: { asset:'nurSurf', width:156, height:125, pivotX:78, pivotY:120, adultHeight:148 },
+ nurSurf: { asset:'nurSurf', width:156, height:125, pivotX:78, pivotY:120, adultHeight:uprightFromHead(36.5) },
  enricoWind: {
-  asset:'enricoWind', width:75, height:113, pivotX:37.5, pivotY:112, adultHeight:148,
+  asset:'enricoWind', width:75, height:113, pivotX:37.5, pivotY:112, adultHeight:uprightFromHead(34.5),
   // Measured hands in the logical draw box; raster density is independent.
   frontGrip:{x:6.5,y:39}, rearGrip:{x:23,y:45.5},
   boomClew:{x:-115,y:-77}, boomOuterControl:{x:-74,y:-80}, boomInnerControl:{x:-60,y:-62},

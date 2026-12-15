@@ -65,7 +65,10 @@ PIVOT = (layout_number('ATLAS_PIVOT_X'), layout_number('ATLAS_FOOT_PIVOT_Y'))
 SEAT = (PIVOT[0], layout_number('ATLAS_SEAT_PIVOT_Y'))
 OUTFITS = ['everyday', 'city', 'active', 'water']
 RUNTIME_OUTFITS = ['everyday', 'city', 'active']
-HEIGHT = {'nur': 208, 'enrico': 222}
+MODEL = (ROOT / 'src/actors/castProportions.ts').read_text(encoding='utf-8')
+HEIGHT = {who: int(re.search(rf'export const {who.upper()}_HEIGHT = (\d+);', MODEL)[1])
+          for who in ('nur', 'enrico')}
+HEAD_TO_HEIGHT = float(re.search(r'export const HEAD_TO_HEIGHT = ([\d.]+);', MODEL)[1])
 PORTRAIT_BOTTOM = {'nur': 124, 'enrico': 102} if SOURCE_FAMILY == 'likeness' else {'nur': 100, 'enrico': 87}
 
 
@@ -506,7 +509,7 @@ def compile_seated(who, outfit, source_path=None):
     box = (round(column * source.width / 4), top,
            round((column + 1) * source.width / 4), bottom)
     complete = silhouette(source.crop(box), crop=False)
-    scale = configuration['baseSourceScale'] * HEIGHT[who] / configuration['referenceAdultHeight']
+    scale = D * HEIGHT[who] * HEAD_TO_HEIGHT / character['crownToChin']
     sized = complete.resize(tuple(round(value * scale) for value in complete.size),
                             Image.Resampling.LANCZOS)
     offset = tuple(round(target * D - origin * scale)

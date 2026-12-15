@@ -66,6 +66,25 @@ def court_shoe_lengths(standing, who, outfit):
     return lengths
 
 
+def measured_head_fraction(cell, who):
+    """Measure the crown and lower cheek in the shipped right-facing illustration."""
+    pixels = np.asarray(cell).astype(np.int16)
+    red, green, blue, alpha = pixels.transpose(2, 0, 1)
+    crown = np.where(alpha > 128)[0].min()
+    full_height = compiler.HEIGHT[who] * density
+    cheek_row = crown + round(full_height * .24)
+    warm = (alpha > 128) & (red > 120) & (red > green + 19) & (green > blue + 6)
+    cheek = np.flatnonzero(warm[cheek_row])
+    if not cheek.size:
+        return 0
+    # Sample inside the jaw below the rims. Five non-skin pixels distinguish
+    # its lower outline from single-pixel dithering in Enrico's beard.
+    x = cheek.max() - round(full_height * .05)
+    below_cheek = ~warm[cheek_row:crown + round(full_height * .43), x]
+    jaw = np.flatnonzero(np.convolve(below_cheek, np.ones(5), 'valid') == 5)
+    return (cheek_row + jaw[0] - crown) / full_height if jaw.size else 0
+
+
 # Tiny approved artwork retouches must never change registered heads, bodies,
 # silhouettes or grips. Repeated gait frames inherit the one corrected source.
 details = json.loads(compiler.FACE_DETAIL_METADATA.read_text())
@@ -243,11 +262,15 @@ seated_config = json.loads((compiler.SOURCE / 'seated.json').read_text())
 check('Whole-body seating preserves the existing chair-contact contract',
       seated_config['logicalFrame'] == [176, 256]
       and seated_config['seatContact'] == [88, 186]
-      and seated_config['referenceAdultHeight'] == 208)
+      and all(seated_config['characters'][who]['crownToChin'] > 0 for who in compiler.HEIGHT))
 for who in ['nur', 'enrico']:
     for outfit in ['everyday', 'city', 'active']:
         name = who if outfit == 'everyday' else f'{who}-{outfit}'
-        seated = frame(open_art(ROOT / f'public/assets/characters/{name}.png').convert('RGBA'), 9)
+        atlas = open_art(ROOT / f'public/assets/characters/{name}.png').convert('RGBA')
+        standing, seated = frame(atlas, 0), frame(atlas, 9)
+        check(f'{who}/{outfit}: standing and seated head proportions match the Castle model',
+              all(abs(measured_head_fraction(cell, who) - compiler.HEAD_TO_HEIGHT) < .02
+                  for cell in (standing, seated)))
         alpha = np.array(seated.getchannel('A')) > 128
         ys, xs = np.where(alpha)
         seed = np.argmin((xs - 88 * density) ** 2 + (ys - 178 * density) ** 2)
@@ -297,6 +320,15 @@ check('Canoe replacement has detailed art for both occupants and craft',
       canoe.width >= 1000 and canoe.height >= 400)
 check('Both canoe paddle pivots register with the occupants upper hands',
       len(canoe_grips) == 2 and all(warm_skin_near(canoe, point, math.ceil(2 * canoe_scale)) for point in canoe_grips))
+if canoe_match:
+    # Measure the actual occupants at the runtime craft width. The bounding
+    # boxes isolate their heads from raised hands and the gunwale.
+    projected = canoe.resize((round(logical_width * density), round(canoe.height / canoe_scale * density)),
+                             Image.Resampling.NEAREST)
+    for who, head_box in [('nur', (80, 0, 174, 98)), ('enrico', (252, 0, 335, 106))]:
+        head = projected.crop(tuple(v * density for v in head_box))
+        check(f'Toya: seated {who} shares the Castle head size at the boat contact',
+              abs(measured_head_fraction(head, who) - compiler.HEAD_TO_HEIGHT) < .02)
 (ROOT / 'tests/results').mkdir(parents=True, exist_ok=True)
 (ROOT / 'tests/results/appearance-report.json').write_text(json.dumps({
     'total': len(checks), 'passed': sum(check['pass'] for check in checks), 'checks': checks,

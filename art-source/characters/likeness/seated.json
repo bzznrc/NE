@@ -4,11 +4,10 @@
   "logicalFrame": [176, 256],
   "density": 2,
   "seatContact": [88, 186],
-  "baseSourceScale": 0.9,
-  "referenceAdultHeight": 208,
-  "method": "One complete illustrated body; uniform scale per person and authored seat contact translation. No limb rotation, cut-joint assembly or per-outfit body fitting.",
+  "method": "The crown-to-chin measurement in native source pixels gives all four complete outfits one scale per person. Their pelvis pins register to the shared atlas seat.",
   "characters": {
     "nur": {
+      "crownToChin": 130,
       "sourceRows": [0, 448],
       "seatPins": {
         "everyday": [276, 323],
@@ -18,6 +17,7 @@
       }
     },
     "enrico": {
+      "crownToChin": 139,
       "sourceRows": [448, 887],
       "seatPins": {
         "everyday": [260, 316],
