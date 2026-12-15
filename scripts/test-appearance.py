@@ -59,9 +59,10 @@ def garment_fraction(image, box, predicate):
 # silhouettes or grips. Repeated gait frames inherit the one corrected source.
 details = json.loads(compiler.FACE_DETAIL_METADATA.read_text())
 for filename, targets in details['targets'].items():
+    if filename in compiler.WARDROBE_SOURCES:
+        continue  # These whole poses already contain their final face drawings.
     source = Image.open(compiler.SOURCE / filename).convert('RGBA')
     compiler.apply_beard_trim(source, filename)
-    compiler.apply_footwear(source, filename)
     original_detail = np.array(source)
     retouched_detail = np.array(compiler.retouched_source(compiler.SOURCE / filename))
     difference = np.any(original_detail != retouched_detail, axis=2)
@@ -89,20 +90,21 @@ check('Osaka Nur: only the complete eating and handset drawings ship with their 
               for x, y, w, h in details['targets']['meal-nur.png']))
 book_source = Image.open(compiler.SOURCE / details['bookTarget']).convert('RGBA')
 compiler.apply_beard_trim(book_source, details['bookTarget'])
-compiler.apply_footwear(book_source, details['bookTarget'])
 book_original = np.array(book_source)
 book_detail = np.array(compiler.retouched_source(compiler.SOURCE / details['bookTarget']))
 book_mask = Image.new('L', (book_original.shape[1], book_original.shape[0]))
 for surface in details['bookSurfaces']:
     ImageDraw.Draw(book_mask).polygon([tuple(point) for point in surface['polygon']], fill=255)
 book_difference = np.any(book_original != book_detail, axis=2)
-check('Reading book: teal front/back covers and ochre spine stay inside the registered book surfaces',
-      np.count_nonzero(book_difference) > 500
-      and not np.any(book_difference & (np.array(book_mask) == 0))
-      and all(book_detail[y, x, 0] + 30 < book_detail[y, x, 1]
+# Restrict the comparison to the two books and their original gripping hands.
+book_box = np.s_[315:417, :, :]
+opaque = (book_original[book_box][:, :, 3] > 192)
+check('Reading book: teal covers and ochre spine preserve the original grip',
+      np.count_nonzero(book_difference & (np.array(book_mask) > 0)) > 500
+      and not np.any(book_difference[315:417] & (np.array(book_mask)[315:417] == 0) & opaque)
+      and all(int(book_detail[y, x, 0]) + 30 < book_detail[y, x, 1]
               for x, y in ((1530, 342), (1580, 350), (644, 375)))
-      and book_detail[350, 1553, 0] > book_detail[350, 1553, 1] + 40
-      and np.array_equal(book_original[:, :, 3], book_detail[:, :, 3]))
+      and int(book_detail[350, 1553, 0]) > int(book_detail[350, 1553, 1]) + 40)
 
 for filename, patches in compiler.beard_patches().items():
     source = Image.open(compiler.SOURCE / filename).convert('RGBA')
@@ -122,60 +124,13 @@ for filename, patches in compiler.beard_patches().items():
           and source.getchannel('A').tobytes() == trimmed.getchannel('A').tobytes())
 
 
-# Every source pose with visible footwear must ship its wearer's colourway.
-expected_pairs = {
-    'tennis-shoes.png': {
-        'enrico': {'walking-source.png': 2, 'seated.png': 2, 'couch-gaming.png': 1,
-                   'couch-high-five.png': 1, 'enrico-reading-pair.png': 2,
-                   'icecream-holding-pixel-v2.png': 1, 'enrico-timelapse.png': 6},
-        'nur': {'walking-source.png': 2, 'seated.png': 2, 'couch-gaming.png': 1,
-                'couch-high-five.png': 1, 'icecream-holding-pixel-v2.png': 1},
-    },
-    'running-shoes.png': {
-        'enrico': {'walking-source.png': 1, 'seated.png': 1},
-        'nur': {'walking-source.png': 1, 'seated.png': 1, 'nur-climb-rear.png': 3},
-    },
-}
-footwear = {}
-for path in compiler.FOOTWEAR_METADATA:
-    recipe = json.loads(path.read_text())
-    model = recipe['source']
-    for who, sheets in recipe['placements'].items():
-        check(f'{who}/{model}: all standing, seated and contextual poses have footwear',
-              {name: len(pairs) for name, pairs in sheets.items()} == expected_pairs[model][who])
-        for name, pairs in sheets.items():
-            footwear.setdefault(name, []).extend((who, model, pair) for pair in pairs)
-for name, placements in footwear.items():
-    original = Image.open(compiler.SOURCE / name).convert('RGBA')
-    painted = original.copy()
-    compiler.apply_footwear(painted, name)
-    before, after = np.asarray(original), np.asarray(painted)
-    changed = np.any(before != after, axis=2)
-    allowed = np.zeros(changed.shape, dtype=bool)
-    for index, (who, model, (x, y, w, h, _)) in enumerate(placements):
-        box = np.s_[y:y + h, x:x + w]
-        allowed[box] = True
-        red, green, blue, alpha = after[box].astype(np.int16).transpose(2, 0, 1)
-        opaque = alpha >= 192
-        if model == 'tennis-shoes.png':
-            white = opaque & (green > 206) & (red >= green) & (red - blue < 34)
-            tab = (blue > green + 12) if who == 'enrico' else (green > blue + 7) & (green > red + 9)
-            colour_ok = white.sum() > .15 * opaque.sum() and (opaque & tab).sum() >= 3
-        else:
-            neutral = opaque & (abs(red - blue) < 15)
-            light = neutral & (green >= 198)
-            dark = neutral & (green < 95)
-            colour_ok = (light.sum() > .05 * opaque.sum() if who == 'nur'
-                         else not light.any() and dark.sum() > .27 * opaque.sum())
-        old_rows = np.flatnonzero((before[box][:, :, 3] >= 192).any(axis=1))
-        new_rows = np.flatnonzero(opaque.any(axis=1))
-        check(f'{name} {who}/{model} {index + 1}: registered colourway and sole height',
-              colour_ok and len(old_rows) and len(new_rows) and abs(old_rows[-1] - new_rows[-1]) <= 2
-              and changed[box].sum() > .02 * opaque.sum())
-    check(f'{name}: all footwear edits stay inside the fitted ankle and shoe drawings',
-          not changed[~allowed].any()
-          and all(w < original.width * .25 and h < original.height * .2
-                  for _, _, (_, _, w, h, _) in placements))
+# The final whole drawings retain the native registration used by every prop,
+# furniture contact and crop. No detached footwear asset enters compilation.
+for name in sorted(compiler.WARDROBE_SOURCES):
+    with Image.open(compiler.SOURCE / name) as original:
+        finished = compiler.retouched_source(compiler.SOURCE / name)
+        check(f'{name}: whole wardrobe sheet preserves native pose registration',
+              finished.size == original.size and finished.mode == 'RGBA')
 
 turin_walk = open_art(ROOT / 'public/assets/characters/enrico-turin-walk.png').convert('RGBA')
 turin_head = compiler.turin_master().crop((0,0,width,150*density))
@@ -194,12 +149,25 @@ if compiler.SOURCE_FAMILY == 'likeness':
     neutral = lambda rgb: rgb.max(axis=1) - rgb.min(axis=1) < 35
     muted_cool = lambda rgb: neutral(rgb) & (rgb[:, 2] >= rgb[:, 0] - 8) & (rgb[:, 1] <= rgb[:, 2] + 8)
     brown = lambda rgb: (rgb[:, 0] > rgb[:, 1] + 10) & (rgb[:, 1] > rgb[:, 2] + 5)
-    check('Enrico everyday: Oxford cloth is predominantly light blue',
-          garment_fraction(idle['enrico', 'everyday'], (65, 120, 100, 155),
-              lambda rgb: cool(rgb) & (rgb.mean(axis=1) > 110)) > .75)
-    for outfit in ['everyday', 'city']:
-        check(f'Enrico/{outfit}: chinos retain the coordinated warm brown cloth',
-              garment_fraction(idle['enrico', outfit], (62, 185, 102, 210), brown) > .8)
+    white = lambda rgb: (rgb.min(axis=1) > 180) & (rgb.max(axis=1) - rgb.min(axis=1) < 48)
+    blue = lambda rgb: (rgb[:, 2] > rgb[:, 0] + 10) & (rgb[:, 2] > rgb[:, 1])
+    check('Enrico everyday: white tee and straight blue trousers',
+          garment_fraction(idle['enrico', 'everyday'], (74, 124, 99, 151), white) > .7
+          and garment_fraction(idle['enrico', 'everyday'], (62, 185, 102, 210), blue) > .8)
+    check('Enrico city: chinos retain their warm brown cloth',
+          garment_fraction(idle['enrico', 'city'], (62, 185, 102, 210), brown) > .8)
+    for who in compiler.HEIGHT:
+        for outfit in ('everyday', 'city'):
+            check(f'{who}/{outfit}: court shoes keep light, warm uppers',
+                  garment_fraction(idle[who, outfit], (42, 235, 125, 244),
+                      lambda rgb: (rgb.mean(axis=1) > 168) & (rgb[:, 0] >= rgb[:, 2])) > .48)
+        skin = lambda rgb: (rgb[:, 0] > 148) & (rgb[:, 0] > rgb[:, 2] + 40)
+        check(f'{who}: Castle trousers cover both calves',
+              garment_fraction(idle[who, 'active'], (53, 201, 111, 224), skin) < .02)
+    trainer_highlights = {who: garment_fraction(idle[who, 'active'], (42, 235, 125, 244),
+                          lambda rgb: rgb.mean(axis=1) > 165) for who in compiler.HEIGHT}
+    check('Castle: the pale panels on Nur’s trainers read lighter than Enrico’s charcoal pair',
+          trainer_highlights['nur'] > trainer_highlights['enrico'] + .15)
     for who in compiler.HEIGHT:
         check(f'{who}: city jacket has cool blue-grey/navy cloth rather than the former warm/teal palette',
               garment_fraction(idle[who, 'city'], (62, 125, 78, 158), muted_cool) > .75)

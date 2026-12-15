@@ -1,9 +1,15 @@
 # Gameplay and visual verification
 
-Nur and Enrico wear the same white court shoe with green and blue heel tabs
-respectively. The Castle garden shows both colourways of their running shoe.
-Browser checks covered both casual outfits, the sports stride, Nur's raised
-foot during the climb and the return to dialogue. [In-game comparison](gameplay/shared-footwear.png)
+The finished character drawings include the shoes, trouser hems and Castle
+harnesses. Browser review covered walking in Amsterdam and the Castle garden,
+the ascent and belay, the sofa high-five, the Turin montage and the Osaka meal.
+The portable build also passed the wardrobe and ascent checks.
+[In-game wardrobe comparison](gameplay/wardrobe.jpg)
+
+Toya uses one lake surface for both paddles while the hull bobs. In a recorded
+Enrico stroke the lower blade disappeared on the drive and emerged over the
+gunwale on recovery. Both sampled frames had zero blade pixels below the
+waterline. [Stroke comparison](gameplay/paddle-stroke.jpg) · [Crossing](gameplay/canoe.webm)
 
 ## Scene framing, movement and character continuity
 

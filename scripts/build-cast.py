@@ -26,7 +26,9 @@ GUEST_SOURCE = CHARACTER_SOURCE / 'pixel/guests.png'
 READING_METADATA = SOURCE / 'reading-pair.json'
 ICECREAM_METADATA = SOURCE / 'icecream-holding.json'
 FACE_DETAIL_METADATA = SOURCE / 'face-detail-retouches.json'
-FOOTWEAR_METADATA = (SOURCE / 'tennis-shoes-production.json', SOURCE / 'running-shoes-production.json')
+WARDROBE = CHARACTER_SOURCE / 'wardrobe'
+WARDROBE_METADATA = WARDROBE / 'production.json'
+WARDROBE_SOURCES = frozenset(json.loads(WARDROBE_METADATA.read_text(encoding='utf-8'))['sources'])
 BEARD_SOURCE = CHARACTER_SOURCE / 'beard-trim'
 BEARD_RECIPES = tuple(BEARD_SOURCE / f'{group}-patches.json'
                       for group in ('floor', 'context', 'timelapse'))
@@ -76,7 +78,7 @@ def preflight_sources():
     required += [GUEST_SOURCE, READING_METADATA, ICECREAM_METADATA, FACE_DETAIL_METADATA,
                  *(CHARACTER_SOURCE / path for path in SCRIPTED_SOURCES.values())]
     if SOURCE_FAMILY == 'likeness':
-        required += [*BEARD_RECIPES, *FOOTWEAR_METADATA]
+        required += [*BEARD_RECIPES, WARDROBE_METADATA]
     missing = [path for path in required if not path.is_file()]
     if missing:
         raise ValueError('Incomplete selected cast source family: ' + ', '.join(str(path) for path in missing))
@@ -89,7 +91,7 @@ def preflight_sources():
     detail = json.loads(FACE_DETAIL_METADATA.read_text())
     required += [SOURCE / detail['eyeReference']]
     if SOURCE_FAMILY == 'likeness':
-        required.extend(SOURCE / json.loads(recipe.read_text())['source'] for recipe in FOOTWEAR_METADATA)
+        required.extend(WARDROBE / Path(name).with_suffix('.webp') for name in sorted(WARDROBE_SOURCES))
         for filename, patches in beard_patches().items():
             if SOURCE / filename not in required:
                 raise ValueError(f'Unregistered Enrico cheek source: {filename}')
@@ -99,7 +101,7 @@ def preflight_sources():
         raise ValueError('Incomplete selected cast pose sources: ' + ', '.join(str(path) for path in missing))
     selected = tuple(dict.fromkeys(required))
     for path in selected:
-        if path.suffix == '.png':
+        if path.suffix in ('.png', '.webp'):
             with Image.open(path) as image:
                 image.verify()
     return selected
@@ -143,27 +145,18 @@ def apply_beard_trim(image, filename):
     image.putalpha(alpha)
 
 
-def apply_footwear(image, filename):
-    """Register complete ankle and shoe drawings before building whole poses."""
-    for path in FOOTWEAR_METADATA:
-        recipe = json.loads(path.read_text())
-        pairs = [pair for wearer in recipe['placements'].values() for pair in wearer.get(filename, [])]
-        if pairs:
-            with Image.open(SOURCE / recipe['source']) as sheet:
-                for x, y, width, height, sheet_y in pairs:
-                    image.paste(sheet.crop((0, sheet_y, width, sheet_y + height)), (x, y))
-
 def retouched_source(path):
     """Integrate approved tiny art details without replacing faces or poses.
 
     The generative reference proposes a rounded eye with a tiny highlight.
     Measured lens masks remove painted stripes using local colour samples.
     Only the reference eye enters the cleaned lens interior. No head, rim,
-    outline, body or registration is substituted. Book pigment stays inside
-    the measured cover and spine surfaces, clear of fingers and pages.
+    outline, body or registration is substituted.
     Enrico's cheek art is masked to each pose at native source resolution.
     """
     path = Path(path).resolve()
+    if SOURCE_FAMILY == 'likeness' and path.parent == SOURCE and path.name in WARDROBE_SOURCES:
+        return Image.open(WARDROBE / path.with_suffix('.webp').name).convert('RGBA')
     image = Image.open(path).convert('RGBA')
     if path.parent != SOURCE:
         return image
@@ -206,20 +199,8 @@ def retouched_source(path):
             pixels = np.array(detail)
             pixels[:, :, 3][~interior] = 0
             image.alpha_composite(Image.fromarray(pixels), (x, y))
-    if path.name == recipe['bookTarget']:
-        pixels = np.array(image)
-        luminance = np.array(image.convert('L'), dtype=float)
-        for surface in recipe['bookSurfaces']:
-            mask = Image.new('1', image.size)
-            ImageDraw.Draw(mask).polygon([tuple(point) for point in surface['polygon']], fill=1)
-            inside = np.array(mask) & (luminance >= 55) & (luminance < 187)
-            shade = np.clip((luminance[inside] - surface['tone']) * .6, -34, 30)[:, None]
-            pigment = np.array(recipe['bookColors'][surface['material']])
-            pixels[inside, :3] = np.clip(pigment + shade, 0, 255).astype('uint8')
-        image = Image.fromarray(pixels)
     apply_beard_trim(image, path.name)
     image.putalpha(original_alpha)
-    apply_footwear(image, path.name)
     return image
 
 
@@ -348,15 +329,15 @@ WALKING_HEMS = {
 # and shoes. It never cuts a hidden foot out of an overlapping source pose.
 LEG_DIVIDERS = {
     'nur': {
-        'everyday': [(86, 170), (85, 188), (84, 195), (82, 205), (82, 225), (84, 230), (87, 236), (87, 256)],
-        'city': [(84, 170), (83, 197), (82, 205), (82, 225), (83, 230), (85.5, 235), (86.5, 240), (86.5, 256)],
-        'active': [(86, 170), (86, 190), (85, 195), (83, 200), (82, 225), (83, 230), (86.5, 236), (86.5, 256)],
+        'everyday': [(87,170),(87.5,190),(84,205),(83,225),(87,239),(88,256)],
+        'city': [(86,170),(86,195),(84,205),(83,225),(87.5,239),(88,256)],
+        'active': [(87,170),(85.5,200),(84,215),(83.5,230),(87,236),(88,240),(88,256)],
         'water': [(86, 170), (86, 190), (85, 195), (83, 200), (82, 225), (83, 230), (86, 235), (87, 240), (87, 256)],
     },
     'enrico': {
-        'everyday': [(82, 170), (82, 190), (80, 195), (79, 205), (80, 225), (82, 230), (85, 235), (85.5, 240), (85.5, 256)],
-        'city': [(83, 170), (83, 190), (81.5, 195), (80, 205), (81, 225), (83, 230), (85.5, 235), (86, 240), (86, 256)],
-        'active': [(83, 170), (83, 190), (82, 195), (80, 200), (79, 205), (81, 225), (81.5, 230), (84.5, 236), (84.5, 256)],
+        'everyday': [(85,170),(84,196),(82.5,205),(82,225),(85,233),(89,239),(89,256)],
+        'city': [(86,170),(86,195),(84,205),(83,225),(85,233),(88,239),(88,256)],
+        'active': [(85,170),(84,196),(82.5,205),(81.5,225),(84.5,233),(87,238),(87,256)],
         'water': [(83, 170), (83, 185), (82, 190), (81.5, 195), (79, 200), (78.5, 205), (80, 225), (81, 230), (84.25, 235), (85.25, 240), (85.25, 256)],
     },
 }
@@ -375,8 +356,7 @@ MAX_WALK_ANGLE_DEGREES = 12
 # The final Turin drawing has a narrower trouser seam and overlapping soles.
 WALKING_HEMS['enrico']['turin'] = [(0, 172), (72, 172), (83, 180), (87, 172), (176, 172)]
 WALKING_HIPS['enrico']['turin'] = [(66, 172), (90, 172)]
-LEG_DIVIDERS['enrico']['turin'] = [(83,170), (80,178), (77,190), (75,200), (75,219),
-    (76,228), (78,233), (80,235), (82,238), (83,241), (83,256)]
+LEG_DIVIDERS['enrico']['turin'] = [(86,170),(85,196),(83,205),(83,225),(85.5,233),(89,239),(89,256)]
 # Native cloth underlap hides rotation resampling at this trouser root. The
 # original fixed upper layer still ends at its real hem; no skin strip is added.
 WALKING_ROOT_UNDERLAP = {('nur', 'everyday'): 9, ('enrico', 'active'): 5, ('enrico','turin'): 5}
@@ -386,8 +366,6 @@ if SOURCE_FAMILY == 'likeness':
     # above the crotch; the former Y195 cardigan cut would freeze thigh fabric.
     WALKING_HEMS['nur']['city'] = [(0, 176), (80, 176), (83, 191),
                                    (87, 191), (92, 176), (176, 176)]
-    LEG_DIVIDERS['enrico']['everyday'] = [(82, 170), (82, 190), (81.5, 195),
-        (80, 205), (80, 225), (82, 230), (85, 235), (86.5, 240), (86.5, 256)]
     WALKING_ROOT_UNDERLAP.update({('nur', 'city'): 9,
         ('enrico', 'everyday'): 7, ('enrico', 'city'): 7})
 
@@ -672,7 +650,7 @@ def main():
         'frameWidth': W * D, 'frameHeight': H * D, 'logicalFrame': [W, H],
         'pivot': list(PIVOT), 'activityArtStatus': 'photo-referenced restrained pixel cast'}, indent=2))
     (ROOT / 'docs/ASSET_MANIFEST.json').write_text(json.dumps({
-        'version': '0.9.0', 'pass': 'enrico-beard-blend', 'personal_photographs_bundled': False,
+        'version': '0.9.0', 'pass': 'integrated-wardrobe', 'personal_photographs_bundled': False,
         'character_raster_density': D,
         'character_source_family': SOURCE_FAMILY,
         'character_sources': [{'file': path.relative_to(ROOT).as_posix(),

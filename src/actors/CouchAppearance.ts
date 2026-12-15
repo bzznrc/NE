@@ -58,8 +58,8 @@ export function leaveCouch(actor: Actor, beforeMs: number, nowMs: number, dt: nu
 }
 
 const palms = {
-  nur: { source: [0,0,494,872], palm: [476,210], seat: [207,639], away: -.19 },
-  enrico: { source: [494,0,481,872], palm: [515,210], seat: [776,617], away: .19 },
+  nur: { source: [0,0,494,872], palm: [486,210], seat: [207,639], away: -.19 },
+  enrico: { source: [494,0,481,872], palm: [502,210], seat: [776,617], away: .19 },
 } as const;
 
 /** The two authored palm edges meet for a beat, with both bodies turning

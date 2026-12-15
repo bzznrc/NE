@@ -3,6 +3,11 @@
 
 # Likeness revision sources
 
+The [wardrobe source record](../art-source/characters/wardrobe/production.json)
+selects the finished full-size sheets for walking, sitting, climbing, reading,
+the sofa, ice cream, Enrico's drinking gesture and the six Turin frames.
+It also indexes the original generated drawings and their exact prompts.
+
 [LIKENESS_PASS.md](LIKENESS_PASS.md) is the current appearance brief.
 [ART_REFINEMENT.md](ART_REFINEMENT.md) continues to define the restrained pixel
 style. These whole-pose edits use built-in imagegen, with the previous selected
@@ -17,8 +22,8 @@ compiled assets, the production bundle or portable HTML.
 | --- | --- | --- |
 | walking-source.png | Six active floor atlases and protagonist portraits; all eight source outfit anchors remain provenance | [Record](../art-source/characters/likeness/walking-production.json) |
 | seated.png | Complete seated drawings in the six active floor atlases; water seating source retained, not shipped as unused walking art | [Record](../art-source/characters/likeness/seated-production.json) |
-| tennis-shoes.png | One white court shoe fitted to 22 casual poses. Nur wears green heel tabs and Enrico wears blue. | [Artwork, prompt and placements](../art-source/characters/likeness/tennis-shoes-production.json) |
-| running-shoes.png | A shared 990v6-style shoe in two colourways across seven sports poses, including the three wall poses | [Artwork, reference and placements](../art-source/characters/likeness/running-shoes-production.json) |
+| tennis-shoes.png | Earlier casual footwear study. Green and blue tabs supplied the colour reference for the finished figures. | [Original study](../art-source/characters/likeness/tennis-shoes-production.json) |
+| running-shoes.png | Earlier dark and light trainer studies for the Castle outfits. | [Original study](../art-source/characters/likeness/running-shoes-production.json) |
 | nur-climb-rear.png | Whole rear-facing poses for Nur's shared sports atlas. | [Record](../art-source/characters/likeness/nur-climb-rear-production.json) |
 | enrico-climb-rear.png | Historical whole-pose source. Enrico belays in his shared sports outfit. | [Record](../art-source/characters/likeness/enrico-climb-rear-production.json) |
 | canoe.png | Complete craft and both occupants | [Record](../art-source/characters/likeness/canoe-production.json) |

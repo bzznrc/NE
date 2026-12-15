@@ -28,9 +28,9 @@ natural warm brown deepening on face, neck and hands without other new markers.
 
 | Outfit | Nur | Enrico |
 | --- | --- | --- |
-| Everyday | Black tank, dark cropped trousers, white tennis shoes with green tabs | Light-blue Oxford, brown chinos, white tennis shoes with blue tabs |
+| Everyday | Black tank, dark cropped trousers, white tennis shoes | White T-shirt, straight blue trousers and white tennis shoes |
 | Office/city | Short blue-grey blazer, light blouse, dark trousers and green-tab tennis shoes | Navy jacket, light-blue Oxford, brown chinos and blue-tab tennis shoes |
-| Sport | Grey technical top, dark shorts, grey and white 990v6-style running shoes | Grey technical top, dark shorts, black and grey 990v6-style running shoes and navy cap |
+| Castle | Grey technical top, climbing trousers, harness and grey/white trainers | Grey technical top, climbing trousers, harness, black/grey trainers and navy cap |
 | Water | Black/charcoal shorty suit with subtle grey panels/seams, dark water shoes | Matching black/charcoal/grey shorty suit, dark water shoes |
 
 Nur's office request is interpreted as a normal short tailored blazer replacing
@@ -40,7 +40,10 @@ faces. Existing flotation jackets, canoe, boards, sail and other props remain.
 
 ## Production
 
-Version new selected sources under art-source/characters/likeness/. Preserve the
+The [wardrobe sheets](../art-source/characters/wardrobe/production.json) include
+the hems, shoes and harnesses in the finished figures. Keep the footwear simple
+at game scale. Green and blue heel accents can disappear with distance or pose.
+Earlier selected sources live under art-source/characters/likeness/. Preserve the
 pixel family as the preceding baseline. Use built-in imagegen whole-pose edits,
 keeping canvas layout, silhouettes where practical, pose order, source contacts,
 scale and transparent separation. Do not paste faces, stretch bodies or recolour

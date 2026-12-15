@@ -1,0 +1,28 @@
+{
+  "sources": [
+    "walking-source.png",
+    "seated.png",
+    "couch-gaming.png",
+    "couch-high-five.png",
+    "icecream-holding-pixel-v2.png",
+    "meal-enrico.png",
+    "enrico-reading-pair.png",
+    "enrico-timelapse.png",
+    "nur-climb-rear.png"
+  ],
+  "registration": "Each lossless WebP is a finished native-size replacement for the named likeness sheet. Preserve the existing pose, prop and contact coordinate system. The original book and montage heads are retained.",
+  "generations": [
+    {
+      "source": "reference/casual.png",
+      "prompt": "Precisely edit image 1, our established Enrico animation model sheet, as a pixel artist making an in-place wardrobe revision. MATCH each of its 6 silhouettes, positions, proportions, hand gestures, facial identity, hair, glasses, beard, skin, crop and view as closely as possible. Change ONLY clothing and integrate shoes into the whole drawings: Enrico now wears an untucked plain warm WHITE short-sleeve crewneck T-SHIRT (bare forearms through to upper arm, no shirt collar/buttons), subdued medium-blue straight-leg trousers slightly wider below knees with simple drape over the tops of the shoes. Simple off-white low-top court shoes drawn *with* the hems in the original warm dark ink weight, compact round toes, about 2 large shades, single tiny lace mark at most, muted blue at heel only if natural. Use image 2 as the guide to HOW to draw footwear at tiny sprite scale, simple contiguous inked cloth, cuff and foot contours. Visually identical character across poses. Flat pixel shapes, affectionate quiet faces, preserve existing art style with stepped contours. No elaborate shoe detailing or product illustrations. EXACT six cell arrangement on transparent canvas: top row standing facing RIGHT, seated facing RIGHT hands on lap, seated facing RIGHT holding black controller; lower row seated facing LEFT one open palm raised for high-five, standing facing RIGHT holding ice cream, waist-up seated facing RIGHT raising mug of beer (original lower crop at knee). Keep real seat/sole/hand positions and body sizes within each cell, no seat drawings, no new props, no writing or guide marks. Genuine transparent alpha."
+    },
+    {
+      "source": "reference/castle.png",
+      "prompt": "Precisely edit the first image as an in-place costume revision for our narrative game's Castle climbing region. Preserve the SPECIFIC faces, hair, glasses, cap, gray shirts, hands, body poses, source angles, same heights, feet placements, rope contacts and whole sheet layout. Each of the 7 complete bodies now wears full-length, comfortably straight climbing TROUSERS and a visible climbing harness. Roughed muted slate plum-charcoal trousers for Nur, dark blue-slate climbing trousers for Enrico. Simple padded dark waist belt, warm ochre buckle/belay loop at front, straps down to snug upper-thigh loops in desaturated grey/ochre. Back shows waist belt connected to two thigh loops, no front buckle on the back. Use second image of Flora and Yingruo as EXACT scale, drawing style and visual density reference for the harness, trousers, hems and shoes. Shoes are compact low running shoes drawn into whole poses with SAME warm ink outlines as the leg; understated soft grey and off-white for Nur, dark charcoal and muted grey for Enrico. SIMPLIFY to 2–3 large pixel shades, minimal rounded toe and sole, absolutely no N logo, detailed mesh, intricate laces or bright product rendering. Feet and cloth meet with natural overlap. EXACT existing layout 4 columns x 2 rows, same front and back orientation as image 1: TOP = Nur standing, Enrico standing, Nur seated, Enrico seated. BOTTOM = Nur rear planted, Nur rear left hand reaching, Nur rear left hand reaching/right knee raised. Bottom right cell stays EMPTY. No ropes, chairs, gear dangling from knees, walls, text or new props. Preserve genuine transparent background. Match the restrained warm flat pixel art of both references. Keep rear poses distinct and all 7 figures complete, no adjusted animation or invented pose."
+    },
+    {
+      "source": "reference/court.png",
+      "prompt": "Precise native model-sheet edit for a tiny illustrated narrative game. The first image shows the exact nine full poses, identity, garments, prop contacts and 3x3 layout. Repaint only from the mid-shin down, in the *same drawing as the rest of the leg*, for every character: replace the old pasted-on large bright white shoes with modest flat soft warm-white leather tennis shoes. The second reference shows how Yingruo and Flora's shoes are tiny, understated, warm outlined, contiguous with the hems, drawn simply with the same brush as their legs. Aim for THAT simplicity. Use compact round toes, warm charcoal-brown contour the same weight as the trousers, a large off-white upper, thin warm grey sole and a single subdued lace stroke at most. Simplify shoes noticeably. Slight ankle if exposed on Nur's cropped dark trousers. If a tiny tab is discernible, muted green for Nur and blue for Enrico, never conspicuous. Preserve EXACT pose/foot and ankle positions, direction, baseline, head/leg proportions and all other clothing: no harness on these casual figures. Three columns three rows, same exact subjects and clear separation. Transparent empty background, no letters, props other than the existing controller and cone. Full intact figures. The drawings should feel like a single warm sprite family, no glossy accessories, no product photography."
+    }
+  ]
+}
