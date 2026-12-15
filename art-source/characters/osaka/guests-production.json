@@ -1,0 +1,36 @@
+{
+  "sources": [
+    "meal-yugo.webp",
+    "meal-family.webp",
+    "meal-family-steal.webp"
+  ],
+  "cellPixels": [
+    860,
+    800
+  ],
+  "framesPerSheet": 3,
+  "originalPoses": [
+    "../supporting/meal-yugo-pixel.png",
+    "../supporting/meal-family-pixel.png",
+    "../likeness/meal-family-steal.png"
+  ],
+  "registration": "The finished frames include the adults’ legs and the child's dangling feet. MealAppearance owns the cushion and prop contacts. The coordinated family frames retain separate adult and high-chair positions.",
+  "artwork": [
+    {
+      "source": "seated-reference.png",
+      "tool": "Built-in imagegen",
+      "inputs": [
+        "The three original pose sheets shown above, stacked as a cast reference."
+      ],
+      "prompt": "Extend the three established Osaka game guests from the attached cast reference to full-length seated drawings. Deliver ONE clean transparent sprite sheet, three completely separate people in one horizontal row, generous clear space between each body. First: Yugo, dark short tousled hair, cream short-sleeve crew tee, holding beer, warm muted brown trousers and compact dark brown shoes, sits turned 3/4 to his RIGHT, thighs extending forward to the right, both bent knees and feet fully shown below the hips. Second: Natsumi, long brown hair, ivory V-neck tee, muted olive trousers and plain warm brown flats, seated slightly toward her RIGHT on an invisible chair with her thighs toward camera, knees bent and two feet resting on floor beneath. Third: her much smaller toddler Naru, bear bib, light tee and tan shorts, sits on an invisible high-chair seat looking slightly left, his short dangling legs, socks and tiny reddish shoes naturally separated, tiny shoes lower than seat. Leave all chairs/table/ground/background out; keep ONLY the three floating seated figures. No props except Yugo's mug. No plate, no seat, no markings or lettering. Adults should have heads the SAME size as the corresponding source drawings relative to torso; both adults drawn at identical scale and height, toddler physically child sized. These are sprite outpaintings: use the exact game character identities, broad flat pixel-colour clusters and stepped warm brown ink widths and shading from the reference, particularly on the new lower bodies. Entire chairs and all contact shadows transparent. All figures need clear space above crown and below soles. Clean transparent palette, no glow or background haze, no checkerboard; restrained illustrated pixel art."
+    },
+    {
+      "source": "naru-reach.png",
+      "tool": "Built-in imagegen",
+      "inputs": [
+        "Contact sheet of the three seated Naru poses, derived from meal-family-steal.png and seated-reference.png."
+      ],
+      "prompt": "Edit the MIDDLE character from this production sprite strip into a single full seated Naru sprite on transparency, centered, only ONE figure. Match exactly this little boy's appearance, tousled hair shapes, eye size, bear bib, cream T-shirt, tan shorts, red toddler shoes and bent knees with short dangling legs. Scale/proportions, facing left, seated thigh level and face should match. Specifically raise his reaching arm from the shoulder: his arm extends to the viewer's LEFT almost straight, slight upward angle, grabbing one small orange-topped piece of nigiri between his fingers. The sushi must be LEVEL WITH THE TIP OF HIS NOSE, just in front of his face and horizontally to the left; he is sneaking the food off a high chair tray. His leftmost fingertips are level with his nose, his elbow is just below his chin. His other hand rests in his lap on the right. No plate, no tray, no furniture, no floor, no shadow or background. Warm dark outline, broad flat pixel clusters, quiet colors as the reference. All of his original body, both shoes and food visible with transparent margins."
+    }
+  ]
+}

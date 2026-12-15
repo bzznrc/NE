@@ -69,9 +69,9 @@ sample coordinates, independent of any change in capture position.
 
 Only add a plane when artwork requires it. Each uses the same two-anchor rule:
 
-- **Chair:** Modena uses 205.5 px and Osaka 298 px upright-equivalent adults,
-  constant across their fixed pelvis contacts. Do not sample a seated pelvis Y
-  as a floor foot; retain chair registration and the table foreground mask.
+- Modena's chair uses a 205.5 px upright-equivalent adult. Osaka's chair
+  plane runs from 385 px on the three rear cushions to 405 px in the end chair.
+  Register each seated figure at its cushion.
   Osaka's current whole-pose contacts meet the painted table and the separate
   high-chair tray. JapanStage clips the existing foreground to the actual wood,
   glasses and near tray; MealAppearance's source-space clearances keep the

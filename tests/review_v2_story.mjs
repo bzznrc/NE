@@ -58,6 +58,7 @@ await context.addInitScript(({assets,atlas,icecream})=>{
  window.__v2Paint=[];
  window.__v2TextBounds=[];
  window.__v2SushiFrames=[];
+ window.__v2MealGestures=[];
  window.__v2ReactionFrames=[];
  window.__v2TimelapseFrames=[];
  window.__v2ReadingFrames=[];
@@ -109,6 +110,9 @@ await context.addInitScript(({assets,atlas,icecream})=>{
   if(args.length===8&&name.assetIds.includes('mealFamilySteal')){
    capture(window.__v2SushiFrames,Math.floor(args[0]/(image.width/3)));
   }
+  if(name.assetIds.includes('mealEnrico'))capture(window.__v2MealGestures,'drink');
+  if(name.assetIds.includes('mealNur')&&args[0]===0)capture(window.__v2MealGestures,'eat');
+  if(name.assetIds.includes('mealFamily')&&args[0]===image.width/3)capture(window.__v2MealGestures,'translate');
   if(args.length===8&&name.assetIds.includes('enricoTimelapse'))capture(window.__v2TimelapseFrames,[0,380,735,1084,1431,1780].indexOf(args[0]));
   if(name.assetIds.includes('enricoReading')){
    const snapshot=window.__NE__?.snapshot();
@@ -274,6 +278,12 @@ async function play(page,scene,section,replay=false){
   check('The Goblet beers clear after the characters finish standing',true);
  }
  if(section.id==='sushi'){
+  const gestures=await page.evaluate(()=>window.__v2MealGestures);
+  for(const item of gestures){
+   const file=`${output}/osaka-seated-${item.frame}.png`;
+   await fs.writeFile(file,Buffer.from(item.png,'base64'));screenshots.push(file);
+  }
+  check('Osaka shows the seated drinking, eating and translation poses', ['drink','eat','translate'].every(id=>gestures.some(g=>g.frame===id)));
   const painted=await page.evaluate(()=>window.__v2SushiFrames);
   for(const item of painted){seenFrames.sushi.add(item.frame);const file=`${output}/osaka-sushi-steal-${item.frame}.png`;await fs.writeFile(file,Buffer.from(item.png,'base64'));if(!screenshots.includes(file))screenshots.push(file);}
   check('Osaka: every sushi pose is an actual complete sheet draw',JSON.stringify(painted.map(item=>item.frame))===JSON.stringify([0,1,2]));

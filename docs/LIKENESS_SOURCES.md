@@ -5,7 +5,10 @@
 
 The [wardrobe source record](../art-source/characters/wardrobe/production.json)
 selects the finished full-size sheets for walking, sitting, climbing, reading,
-the sofa, ice cream, Enrico's drinking gesture and the six Turin frames.
+the sofa, ice cream and the six Turin frames. Osaka's prop gestures use
+the [full seated drawings](../art-source/characters/osaka/seated-gestures-production.json).
+The [Osaka guest sheets](../art-source/characters/osaka/guests-production.json)
+register Yugo, Natsumi and Naru on the adult cushions and the high chair.
 It also indexes the original generated drawings and their exact prompts.
 
 [LIKENESS_PASS.md](LIKENESS_PASS.md) is the current appearance brief.
@@ -29,8 +32,8 @@ compiled assets, the production bundle or portable HTML.
 | canoe.png | Complete craft and both occupants | [Record](../art-source/characters/likeness/canoe-production.json) |
 | water.png | Nur surf and Enrico windsurf bodies | [Record](../art-source/characters/likeness/water-production.json) |
 | enrico-arrival.png | Historical source only; Turin suitcase poses and the unused runtime sheet are retired | [Record](../art-source/characters/likeness/enrico-arrival-production.json) |
-| meal-nur.png | Four source poses. The runtime packs the complete eating and handset gestures with registered pupils. Resting uses the shared seated atlas frame. | [Source record](../art-source/characters/likeness/meal-nur-production.json), [eye retouch](../art-source/characters/likeness/face-detail-retouches-production.json) |
-| meal-enrico.png | Three source poses. The runtime packs the complete drinking gesture and uses the shared seated atlas frame at rest. | [Record](../art-source/characters/likeness/meal-enrico-production.json) |
+| meal-nur.png | Original eating and handset gestures used to author the full seated drawings. Resting uses the shared seated atlas. | [Original poses](../art-source/characters/likeness/meal-nur-production.json) |
+| meal-enrico.png | Original drinking gesture used to author the full seated drawing. Resting uses the shared seated atlas. | [Original poses](../art-source/characters/likeness/meal-enrico-production.json) |
 | placement.png | Historical complete reaching source only; retired Amsterdam placement art is not shipped | [Record](../art-source/characters/likeness/placement-production.json) |
 | supporting-yingruo.png | Three helmet-free suspended poses | [Record](../art-source/characters/likeness/supporting-yingruo-production.json) |
 | supporting-flora.png | Three helmet-free wall poses | [Record](../art-source/characters/likeness/supporting-flora-production.json) |

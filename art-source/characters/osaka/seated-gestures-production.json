@@ -1,0 +1,10 @@
+{
+  "tool": "Built-in image generation",
+  "source": "seated-gestures.png",
+  "references": [
+    "Original mealNur eating and handset poses and mealEnrico drinking gesture, arranged side by side",
+    "Both full everyday seated drawings from the shared floor atlases"
+  ],
+  "prompt": "Extend the 3 existing meal gestures in image 1 to complete seated bodies in image 2's native illustrated game style. Transparent PNG, wide sheet with three even cells on a single row. Each person sits on an invisible individual chair facing right, viewed slightly from front; knees bent, both legs and two shoes fully visible, feet flat. No ground, table, furniture or labels. Preserve EXACT hair, eyes, original faces, upper-body silhouette, gesture and held props of image 1: LEFT Nur raises sushi with chopsticks, MIDDLE identical Nur holds one black telephone out in her right hand, RIGHT Enrico has a full beer mug with proper handle and grips. Maintain scale and style alignment across all three poses. Continue Nur's plum brown cropped trousers, short exposed ankles, moderately wide white low-profile tennis shoes with tiny green tab. Enrico wears straight relaxed blue trousers over rounded white low-top shoes. Copy image 2's sitting anatomy, leg length and shoe proportions. Use warm dark outlines, original pixel shading, modest detail, preserve recognizable features; high-fidelity extension of existing drawings. All three entire bodies from crowns to soles with thin transparent padding, non-overlapping.",
+  "contacts": "Native x/y measured on the 2172 by 724 source. Nur eating seat (425,527); Nur telephone seat (1044,527), handset (1274,334); Enrico drinking seat (1669,527)."
+}

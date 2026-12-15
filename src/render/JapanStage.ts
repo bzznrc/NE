@@ -12,8 +12,13 @@ import {drawBackdropCutout, type CutoutOutline} from './SceneForeground';
 // Each contour follows a piece of foreground furniture in the Osaka painting.
 // The open chair seats and floor retain the original depth between the pieces.
 const sushiForeground: readonly CutoutOutline[] = [
- [[706,608],[834,606],[1036,604],[1198,602],[1295,598],[1353,600],
-  [1401,618],[1425,637],[1435,650],[1436,688],[1409,703],[778,720],[706,626]],
+ [[706,608],[1036,604],[1350,599],[1453,630],[1380,656],[1412,682],
+  [1409,703],[778,720],[706,626]],
+ // The near left table leg and high-chair rails occlude shins; the open
+ // spaces between those pieces still show the diners' legs and shoes.
+ [[777,703],[802,704],[802,916],[795,921],[772,919],[772,910]],
+ [[630,582],[639,579],[646,597],[674,605],[694,757],[689,862],
+  [674,865],[677,774],[662,655],[650,624],[640,615]],
  [[929,574],[944,577],[950,582],[948,626],[946,639],[955,647],[950,653],
   [918,655],[912,649],[918,639],[916,587],[920,578]],
  [[1142,573],[1157,573],[1165,581],[1164,622],[1162,638],[1171,646],
@@ -21,6 +26,8 @@ const sushiForeground: readonly CutoutOutline[] = [
  [[1364,662],[1381,655],[1406,655],[1430,660],[1463,677],[1508,684],
   [1543,674],[1555,675],[1562,684],[1553,696],[1510,705],[1466,707],
   [1411,694],[1372,681],[1364,675]],
+ [[1485,683],[1552,675],[1557,696],[1546,702],[1496,711],[1450,922],
+  [1431,920],[1478,708],[1475,699]],
 ];
 
 /** Small presentation components for fixed-seated and canoe scenes.

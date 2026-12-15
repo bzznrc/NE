@@ -54,6 +54,8 @@ At Toya, press A and L separately during a line. Each blade disappears beneath
 the lake during the drive and briefly clears the surface on recovery. Let the
 canoe keep moving while reading. Watch both boards
 leave and return to the beach. Check that the ordinary arrows remain available.
+In Osaka, follow each adult from the cushion to the shoes below the table.
+Watch the translation change hands and Naru reach over his high-chair tray.
 Play the WebM files through the approach, action and return. Use their
 filmstrips to compare adjacent poses. After a fix, recapture the affected scene
 and recheck its neighboring transitions. `NE_V2_STORY_SCENES` accepts a

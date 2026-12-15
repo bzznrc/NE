@@ -39,19 +39,19 @@ SCRIPTED_SOURCES = {
     'supporting-namrata.png': 'likeness/supporting-namrata.png',
     'supporting-friso.png': 'supporting/friso-pixel.png',
     'supporting-flora.png': 'likeness/supporting-flora.png',
-    'meal-nur.png': 'likeness/meal-nur.png',
-    'meal-enrico.png': 'likeness/meal-enrico.png',
-    'meal-yugo.png': 'supporting/meal-yugo-pixel.png',
-    'meal-family.png': 'supporting/meal-family-pixel.png',
-    'meal-family-steal.png': 'likeness/meal-family-steal.png',
+    'meal-nur.png': 'osaka/seated-gestures.png',
+    'meal-enrico.png': 'osaka/seated-gestures.png',
+    'meal-yugo.png': 'osaka/meal-yugo.webp',
+    'meal-family.png': 'osaka/meal-family.webp',
+    'meal-family-steal.png': 'osaka/meal-family-steal.webp',
 }
 # Keep only complete gestures that need their own artwork; ordinary seated
 # bodies are already in the floor atlases. These crops keep source resolution.
 SCRIPTED_CROPS = {
     'couch-gaming.png': [(200, 0, 800, 887), (980, 0, 1570, 887)],
     'couch-high-five.png': [(377, 12, 871, 884), (888, 12, 1369, 884)],
-    'meal-nur.png': [(543, 0, 1075, 724), (1580, 0, 2172, 724)],
-    'meal-enrico.png': [(724, 0, 1448, 724)],
+    'meal-nur.png': [(250, 0, 660, 724), (870, 0, 1325, 724)],
+    'meal-enrico.png': [(1540, 0, 1960, 724)],
 }
 OUT = ROOT / 'public/assets/characters'
 REVIEW = ROOT / 'tests/results/cast'
@@ -76,6 +76,8 @@ def preflight_sources():
         'canoe.png', 'enrico-timelapse.png', 'nur-facepalm.png', 'climbing.json', 'nur-climb-rear.png',
     ]]
     required += [GUEST_SOURCE, READING_METADATA, ICECREAM_METADATA, FACE_DETAIL_METADATA,
+                 CHARACTER_SOURCE / 'osaka/guests-production.json',
+                 CHARACTER_SOURCE / 'osaka/seated-gestures-production.json',
                  *(CHARACTER_SOURCE / path for path in SCRIPTED_SOURCES.values())]
     if SOURCE_FAMILY == 'likeness':
         required += [*BEARD_RECIPES, WARDROBE_METADATA]
@@ -93,6 +95,8 @@ def preflight_sources():
     if SOURCE_FAMILY == 'likeness':
         required.extend(WARDROBE / Path(name).with_suffix('.webp') for name in sorted(WARDROBE_SOURCES))
         for filename, patches in beard_patches().items():
+            if filename in WARDROBE_SOURCES:
+                continue  # These finished drawings already contain their final faces.
             if SOURCE / filename not in required:
                 raise ValueError(f'Unregistered Enrico cheek source: {filename}')
             required += [BEARD_SOURCE / patch['patch'] for patch in patches]

@@ -7,39 +7,38 @@ import { definePoseSheet, drawRegisteredPose } from './supportingArt';
 import type { RawFrame } from './supportingArt';
 import type { SupportingArt, SupportingFrame } from './SupportingCharacters';
 import { effectOpacity } from '../systems/SceneEffects';
+import { drawContactShadow } from '../render/SceneContacts';
 
 type MealActor = 'nur' | 'enrico' | 'yugo' | 'family';
 type Presentation = Pick<ScriptPresentation, 'meal' | 'effects' | 'sushiSteal'>;
 const sceneId = 'osaka-sushi';
 const seatingOrder = ['nur', 'enrico', 'yugo', 'family'] as const;
 
-function familyFrames(pelvis: readonly (readonly [number, number])[],
+function familyFrames(seat: readonly [number, number],
   tool?: { column: number; point: readonly [number, number] }): RawFrame[] {
-  const width = 724;
-  return pelvis.map(([x, y], column) => ({
-    crop: [column * width, 0, (column + 1) * width, 724],
-    pins: { pelvis: [x, y], ...(tool?.column === column ? { tool: tool.point } : {}) },
+  const width = 860;
+  return [0,1,2].map(column => ({
+    crop: [column * width, 0, (column + 1) * width, 800],
+    pins: { pelvis: [column * width + seat[0], seat[1]],
+      ...(tool?.column === column ? { tool: [column * width + tool.point[0], tool.point[1]] as const } : {}) },
   }));
 }
 
 /** Protagonists reuse the floor-atlas chair pose. These complete sheets cover
  * only distinct prop gestures and the independent guests. */
 const art: Record<MealActor, SupportingArt> = {
-  nur: definePoseSheet('mealNur', 'right', 750, [
-    { crop: [0, 0, 532, 724], pins: { pelvis: [244, 570] } },
-    { crop: [532, 0, 1124, 724], pins: { pelvis: [819, 570], tool: [985, 424] } },
+  nur: definePoseSheet('mealNur', 'right', 755, [
+    { crop: [0, 0, 410, 724], pins: { pelvis: [175, 527] } },
+    { crop: [410, 0, 865, 724], pins: { pelvis: [584, 527], tool: [814, 334] } },
   ]),
-  enrico: definePoseSheet('mealEnrico', 'right', 850, [
-    { crop: [0, 0, 724, 724], pins: { pelvis: [326, 625] } },
+  enrico: definePoseSheet('mealEnrico', 'right', 755, [
+    { crop: [0, 0, 420, 724], pins: { pelvis: [129, 527] } },
   ]),
-  yugo: definePoseSheet('mealYugo', 'right', 1100, familyFrames(
-    [[350, 730], [1074, 730], [1798, 730]])),
-  family: definePoseSheet('mealFamily', 'right', 800, familyFrames(
-    [[275, 690], [999, 690], [1723, 690]],
-    { column: 1, point: [1020, 422] })),
+  yugo: definePoseSheet('mealYugo', 'right', 745, familyFrames([150,494])),
+  family: definePoseSheet('mealFamily', 'right', 710, familyFrames([125,486],
+    { column: 1, point: [182,270] })),
 };
-const stealArt = definePoseSheet('mealFamilySteal', 'right', 800, familyFrames(
-  [[275, 690], [999, 690], [1723, 690]]));
+const stealArt = definePoseSheet('mealFamilySteal', 'right', 710, familyFrames([125,486]));
 
 function stealFrame(presentation: Presentation): number | undefined {
   const steal = presentation.sushiSteal;
@@ -51,12 +50,12 @@ function stealFrame(presentation: Presentation): number | undefined {
 const seats: Record<MealActor, Point & { adultHeight: number }> = {
   // Nur sits beside Natsumi so the authored phone pass is a short shared-table
   // gesture, rather than an object travelling across the other two adults.
-  nur: { x: 1136, y: 630, adultHeight: CHARACTERS.nur.adultHeight },
+  nur: { x: 1094, y: 716, adultHeight: CHARACTERS.nur.adultHeight },
   // Whole-pose registrations put relaxed hands at the real wood edge. The
   // family uses the lower high-chair tray contact, independently of that edge.
-  enrico: { x: 968, y: 625, adultHeight: CHARACTERS.enrico.adultHeight },
-  yugo: { x: 784, y: 617, adultHeight: 222 },
-  family: { x: 1356, y: 682, adultHeight: 208 },
+  enrico: { x: 899, y: 720, adultHeight: CHARACTERS.enrico.adultHeight },
+  yugo: { x: 706, y: 749, adultHeight: 222 },
+  family: { x: 1265, y: 717, adultHeight: 208 },
 };
 
 function chairScale(who: MealActor): number {
@@ -75,26 +74,48 @@ function pin(who: MealActor, frame: SupportingFrame, name: 'pelvis' | 'tool'): P
 
 /** Furniture occlusion leaves the complete drawing's plate and reaching hand
  * on top of the table. These are source-space clearances, not extra body draws. */
-export function mealTableClearances(presentation: Presentation): Point[][] {
-  const index = stealFrame(presentation);
-  if (index === undefined) return [];
-  const frame = stealArt.frames[index];
+function sourcePoint(who: MealActor, frame: SupportingFrame, x: number, y: number): Point {
   const unit = frame.width / frame.source.w, origin = frame.pins.pelvis!;
-  const seat = seats.family, size = scale('family');
-  const project = ([x, y]: readonly number[]): Point => ({
-    x: seat.x + (x * unit - origin.x) * size,
-    y: seat.y + (y * unit - origin.y) * size,
-  });
-  // The small plate belongs to the coordinated mother/child source. Its oval
-  // boundary keeps the mother's blouse behind the table in all three poses.
-  const plate = [[173, 639], [181, 626], [211, 616], [218, 607], [255, 602],
-    [288, 614], [322, 623], [339, 638], [323, 652], [287, 663], [222, 664], [188, 652]];
-  const clearances = [plate];
-  if (index === 1) clearances.push([
-    [188, 574], [208, 552], [252, 535], [309, 532], [357, 514], [392, 490],
-    [432, 505], [444, 549], [406, 561], [355, 576], [299, 598], [255, 607], [214, 598],
-  ]);
-  return clearances.map(polygon => polygon.map(project));
+  const seat = seats[who], size = scale(who);
+  return { x: seat.x + (x * unit - origin.x) * size,
+    y: seat.y + (y * unit - origin.y) * size };
+}
+
+export function mealTableClearances(presentation: Presentation): Point[][] {
+  const holder = mealPhone(presentation).heldBy;
+  if (holder === 'nur') {
+    const frame = art.nur.frames[1];
+    // Outline of the extended forearm and handset in the second native crop.
+    const arm = [[100,258],[160,281],[176,307],[245,316],[310,300],[342,311],
+      [429,309],[441,317],[440,346],[407,369],[370,369],[345,382],[312,384],
+      [264,365],[151,367],[112,349],[95,311]];
+    return [arm.map(([x,y]) => sourcePoint('nur', frame, x, y))];
+  }
+  const index = stealFrame(presentation);
+  if (holder !== 'natsumi') return [];
+  const frame = index === undefined ? art.family.frames[1] : stealArt.frames[index];
+  // The sleeve, bent elbow and handset stay connected over the rear edge.
+  const hand = index === undefined
+    ? [[30,303],[38,264],[53,240],[81,232],[94,254],[85,270],[96,281],
+      [98,305],[91,313],[91,329],[106,319],[126,304],[132,282],[149,268],
+      [159,266],[166,237],[210,235],[212,241],[199,299],[192,303],[187,316],
+      [173,327],[148,334],[138,349],[119,374],[100,390],[82,399],[67,401],
+      [57,395],[49,377],[44,354],[40,306]]
+    : [[32,313],[41,260],[65,231],[82,231],[98,254],[90,269],[101,283],
+      [100,311],[91,323],[91,329],[114,312],[124,287],[141,269],[164,266],
+      [179,272],[188,246],[228,247],[222,302],[221,329],[211,359],[195,355],
+      [190,338],[179,330],[163,323],[150,324],[144,332],[133,336],[123,351],
+      [105,375],[91,391],[71,400],[58,399],[47,391],[40,372],[38,349],[42,314]];
+  const clearances = [hand];
+  if (index !== undefined) clearances.push([[219,313],[225,283],[238,287],[247,308],
+    [241,318],[244,344],[247,367],[242,383],[232,393],[217,394],[207,390],
+    [197,376],[193,363],[191,340],[188,332],[172,325],[165,316],[170,308]]);
+  if (index !== undefined) clearances.push([[332,391],[343,379],[361,374],[369,364],
+    [394,363],[408,374],[430,379],[442,388],[439,400],[416,408],[359,409],[337,402]]);
+  if (index === 1) clearances.push([[365,371],[366,354],[378,344],[395,343],[408,351],
+    [422,346],[437,351],[440,364],[425,373],[401,374],[448,386],[473,386],[483,401],
+    [475,429],[452,427],[410,408],[379,392]]);
+  return clearances.map(polygon => polygon.map(([x,y]) => sourcePoint('family', frame, x, y)));
 }
 
 /** Exactly one phone: held in a complete pose at either end, one independent
@@ -159,6 +180,15 @@ function mealPose(who: MealActor, presentation: Presentation, phone: ReturnType<
 
 export function drawMealCharacters(c: CanvasRenderingContext2D, assets: Assets, presentation: Presentation): void {
   const phone = mealPhone(presentation);
+  // Stable sole contacts throughout seated gestures. Naru's feet hang above
+  // the floor, supported by the high chair.
+  for (const who of seatingOrder) {
+    const chair = chairScale(who), seat = seats[who];
+    const feet = who === 'family' ? sourcePoint(who, art.family.frames[0], 236, 685)
+      : who === 'yugo' ? sourcePoint(who, art.yugo.frames[0], 319, 696)
+      : { x: seat.x + (who === 'nur' ? 35 : 40) * chair, y: seat.y + 54 * chair };
+    drawContactShadow(c, feet.x, feet.y, 31 * chair, 5 * chair, .35);
+  }
   for (const who of seatingOrder) {
     const pose = mealPose(who, presentation, phone), seat = seats[who];
     if ('who' in pose) {
@@ -201,7 +231,7 @@ export function mealSnapshot(presentation: Presentation) {
   const family = actors[3];
   return { phone, actors: [...actors, {
     ...family, id: 'naru', sharesCompletePoseWith: 'natsumi',
-    pelvis: { x: family.pelvis.x + 102, y: family.pelvis.y }, uprightEquivalentHeight: 94 * family.scale,
+    pelvis: sourcePoint('family', art.family.frames[0], 488, 545), uprightEquivalentHeight: 94 * family.scale,
   }] };
 }
 

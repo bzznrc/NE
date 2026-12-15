@@ -1,10 +1,15 @@
 # Gameplay and visual verification
 
-The finished character drawings include the shoes, trouser hems and Castle
-harnesses. Browser review covered walking in Amsterdam and the Castle garden,
-the ascent and belay, the sofa high-five, the Turin montage and the Osaka meal.
-The portable build also passed the wardrobe and ascent checks.
-[In-game wardrobe comparison](gameplay/wardrobe.jpg)
+Nur's court shoes and Enrico's jacket-outfit shoes use Enrico's everyday pair
+as the proportion reference. Edge captures show both walking outfits and the
+Castle shoes in the garden and on the wall. [Footwear comparison](gameplay/shoe-proportions.jpg)
+
+In Osaka, Yugo uses the left end chair. Enrico, Nur and Natsumi occupy the
+three rear chairs, and Naru sits in the high chair. The full seated drawings
+keep knees and shoes visible below the tabletop throughout the drink, sushi
+and translation gestures. Each of the developer, production and offline builds
+passed all 28 Osaka browser checks.
+[Seating comparison](gameplay/osaka-seating.jpg) · [Meal recording](gameplay/osaka-seating.webm)
 
 Toya uses one lake surface for both paddles while the hull bobs. In a recorded
 Enrico stroke the lower blade disappeared on the drive and emerged over the

@@ -77,8 +77,8 @@ export const scaleProfiles: Record<string, SceneCalibration> = {
     near: { feetY: 900, adultHeight: 320, x: 1040, label: 'front room adult' },
     reference: 'This is a fixed seated composition: chair/pelvis fit and table occlusion, not floor walking. Matched adult references preserve the two protagonists relative heights.',
     planes: { chair: {
-      far: { feetY: 600, adultHeight: 298 }, near: { feetY: 800, adultHeight: 298 },
-      reference: 'One shared upright-equivalent adult at equal pelvis/table depth; the foreground masks the lower bodies.',
+      far: { feetY: 717, adultHeight: 385 }, near: { feetY: 749, adultHeight: 405 },
+      reference: 'The three rear cushions share the back plane. The end chair sits closer to the camera. Seat contacts register the whole figures behind the apron and legs.',
     } },
   },
   'toya-lake': {

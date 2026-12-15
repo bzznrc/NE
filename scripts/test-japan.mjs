@@ -89,7 +89,8 @@ check('Dinner reuses both everyday seated atlas cells and places the complete gu
  const draws=[],stack=[];let transform={x:0,y:0,sx:1,sy:1};
  const context={
   save(){stack.push({...transform});},restore(){transform=stack.pop();},
-  beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){},rect(){},
+  beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){},rect(){},fillRect(){},
+  createRadialGradient(){return {addColorStop(){}};},
   translate(x,y){transform.x+=x*transform.sx;transform.y+=y*transform.sy;},
   scale(x,y){transform.sx*=x;transform.sy*=y;},
   drawImage(image,...coordinates){
@@ -121,7 +122,11 @@ check('Dinner reuses both everyday seated atlas cells and places the complete gu
  assert.equal(child.sharesCompletePoseWith,'natsumi');assert.equal(child.asset,mother.asset);
  assert.equal(child.scale,mother.scale,'child remains part of the complete mother/high-chair drawing');
  assert.ok(child.uprightEquivalentHeight<mother.uprightEquivalentHeight*.5,'Naru uses child proportions, not a small adult');
- assert.ok(child.pelvis.x>=1400&&child.pelvis.x<=1560&&child.pelvis.y>=600&&child.pelvis.y<=700,'Naru stays in the authored high-chair contact area');
+ const cushions={nur:[1094,716],enrico:[899,720],yugo:[706,749],natsumi:[1265,717],naru:[1462,749]};
+ for(const actor of snapshot.actors){
+  const [x,y]=cushions[actor.id];
+  assert.ok(Math.hypot(actor.pelvis.x-x,actor.pelvis.y-y)<3,actor.id+' sits on their own painted cushion');
+ }
  const front=draws.at(-1);
  assert.deepEqual([front.x,front.y,front.width,front.height],[0,0,1672,941]);
  for(const [actor,phase] of [['nur','eat'],['enrico','drink']]){

@@ -91,14 +91,10 @@ for filename, targets in details['targets'].items():
           and np.array_equal(original_detail[:, :, 3], retouched_detail[:, :, 3]))
 meal_art = compiler.compile_scripted_pose('meal-nur.png')
 meal_runtime = open_art(ROOT / 'public/assets/characters/meal-nur.png').convert('RGBA')
-meal_source = compiler.retouched_source(compiler.SOURCE / 'meal-nur.png')
-meal_crops = compiler.SCRIPTED_CROPS['meal-nur.png']
-check('Osaka Nur: only the complete eating and handset drawings ship with their registered eyes',
-      meal_runtime.size == meal_art.size == (1124, 724) and meal_art.tobytes() == meal_runtime.tobytes()
-      and all(any(left <= x < right for left, _, right, _ in meal_crops)
-              and np.count_nonzero(np.all(np.asarray(meal_source.crop((x, y, x + w, y + h)))[:, :, :3]
-                                           < [140, 100, 75], axis=2)) >= 20
-              for x, y, w, h in details['targets']['meal-nur.png']))
+check('Osaka Nur: both registered gestures contain seated legs and shoes through the soles',
+      meal_runtime.size == meal_art.size == (865, 724) and meal_art.tobytes() == meal_runtime.tobytes()
+      and all(np.count_nonzero(np.asarray(meal_runtime.crop((left, 640, right, 718)))[:, :, 3] > 192) > 2500
+              for left, right in ((0, 410), (410, 865))))
 book_source = Image.open(compiler.SOURCE / details['bookTarget']).convert('RGBA')
 compiler.apply_beard_trim(book_source, details['bookTarget'])
 book_original = np.array(book_source)
