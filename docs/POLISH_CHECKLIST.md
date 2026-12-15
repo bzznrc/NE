@@ -6,9 +6,10 @@ the approach and the last step at normal playback speed.
 
 - Soles meet the ground at rest, through a turn and on release. Travel speed
   and stride agree as the figure crosses from the far plane to the foreground.
-- Compare height to a person, doorway or chair on the same plane. Check shoes,
-  hips, grips and ropes against the actual furniture or equipment. Walk past
-  foreground objects in both directions.
+- Compare both leads at entry with the Castle cast. Use their crown, chin and
+  seated hips to compare poses. Compare height to a person, doorway or chair
+  on the same plane. Check shoes, hips, grips and ropes against the actual
+  furniture or equipment. Walk past foreground objects in both directions.
 - Both people settle into position for a conversation. Check speaker, facing,
   exact caption, gesture and the first input after a line or action finishes.
 - Watch both sides of each travel or activity fade. Check the Turin montage,

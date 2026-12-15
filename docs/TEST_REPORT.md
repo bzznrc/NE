@@ -1,15 +1,20 @@
 # Gameplay and visual verification
 
+Fresh arrivals in all 17 settings use the Castle hall scale. On the full-size
+painting the reference adult is 256 pixels tall and Enrico is about 273. Standing,
+seated and equipped poses keep the same physical proportions. The browser depth
+review captured 160 frames, including near and far positions, mirrored facings
+and the two fixed seating scenes. The Wembley, Tenerife and Amsterdam canal
+arrivals leave both pairs of shoes clear of the action row. [All settings](gameplay/all-settings.jpg)
+
+In Osaka all four adults have their own stool and grounded feet. Naru sits
+behind the tray of an angled high chair. The phone handoff, drink, eating and
+three sushi-theft poses were checked against the new tabletop and seats.
+[Before and after](gameplay/osaka-seating.jpg) · [Meal recording](gameplay/osaka-seating.webm)
+
 Nur's court shoes and Enrico's jacket-outfit shoes use Enrico's everyday pair
 as the proportion reference. Edge captures show both walking outfits and the
 Castle shoes in the garden and on the wall. [Footwear comparison](gameplay/shoe-proportions.jpg)
-
-In Osaka, Yugo uses the left end chair. Enrico, Nur and Natsumi occupy the
-three rear chairs, and Naru sits in the high chair. The full seated drawings
-keep knees and shoes visible below the tabletop throughout the drink, sushi
-and translation gestures. Each of the developer, production and offline builds
-passed all 28 Osaka browser checks.
-[Seating comparison](gameplay/osaka-seating.jpg) · [Meal recording](gameplay/osaka-seating.webm)
 
 Toya uses one lake surface for both paddles while the hull bobs. In a recorded
 Enrico stroke the lower blade disappeared on the drive and emerged over the
