@@ -65,7 +65,7 @@ export function windBoomContacts() {
 export const CANOE_POSE = {
  width:500,pivotX:250,pivotY:160,
  grips:[{x:-62,y:-101},{x:96,y:-100}],
- paddle: { width: 28, height: 154, gripInset: 5, waterline: 12 },
+ paddle: { width: 28, height: 154, gripInset: 5, waterline: -4 },
 } as const;
 
 export const appearanceAssets: Record<string, string> = {};

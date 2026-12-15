@@ -50,7 +50,9 @@ Watch the TV head boost, lift and both players reaching the exit. On return, che
 meet on the sofa, both stand, and walking resumes on clear floor. Check the Long Walk call ends in exploration and reading waits for the button.
 Watch Nur climb from the mat toward the top of the Castle wall. Both side walls
 and Enrico should remain in view throughout.
-At Toya, paddle under a line, then read without paddling. Watch both boards
+At Toya, press A and L separately during a line. Each blade disappears beneath
+the lake during the drive and briefly clears the surface on recovery. Let the
+canoe keep moving while reading. Watch both boards
 leave and return to the beach. Check that the ordinary arrows remain available.
 Play the WebM files through the approach, action and return. Use their
 filmstrips to compare adjacent poses. After a fix, recapture the affected scene

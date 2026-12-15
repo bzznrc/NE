@@ -161,14 +161,23 @@ check('A animates Enrico right paddle and L animates Nur left paddle in the comp
  for(const key of ['a','l']){
   const g=new Game(undefined,true);go(g,'toya-lake');g.activate('view');g.keyDown(key);g.keyUp(key);tick(g,.15);
   const paddle={id:'paddle'},boat={id:'canoe',width:1000,height:500},draws=[],stack=[];let pose={x:0,angle:0};
-  const c={save(){stack.push({...pose});},restore(){pose=stack.pop();},translate(x){pose.x+=x;},scale(){},rotate(angle){pose.angle+=angle;},
+  const c={save(){stack.push({...pose});},restore(){pose=stack.pop();},translate(x){pose.x+=x;},
+   scale(x,y){if(pose.clipped)pose.projection=y;},rotate(angle){pose.angle+=angle;},
+   rect(x,y,w,h){pose.surface=y+h;},clip(){pose.clipped=pose.angle===0;},
    beginPath(){},ellipse(){},stroke(){},moveTo(){},lineTo(){},quadraticCurveTo(){},fill(){},fillRect(){},
    createRadialGradient(){return {addColorStop(){}};},
    drawImage(image){if(image===paddle)draws.push({...pose});}};
-  new JapanStage(c,{canoe:boat,paddle},g).render();assert.equal(draws.length,2);
+  const stage=new JapanStage(c,{canoe:boat,paddle},g);
+  stage.render();assert.equal(draws.length,2);
   const left=draws[0],right=draws[1];assert.ok(left.x<right.x);
+  assert.ok(draws.every(p=>p.clipped && p.surface<0),'both paddles are clipped at the lake surface before rotation');
   if(key==='a')assert.ok(right.angle>left.angle+.04,'Enrico is the right-hand occupant');
   else assert.ok(left.angle>right.angle+.04,'Nur is the left-hand occupant');
+  const seat=key==='a'?1:0;
+  assert.equal(draws[seat].projection,1,'the drive reaches into the water');
+  draws.length=0;tick(g,.24);stage.render();
+  assert.ok(draws[seat].projection<.65,'the blade lifts on recovery');
+  assert.equal(draws[1-seat].projection,1,'the other seat keeps its own stroke');
  }
 });
 check('Wasp arrives on the authored shout and the crossing finishes without paddling',()=>{

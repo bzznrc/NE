@@ -55,6 +55,7 @@ export class JapanStage {
   drawWake(c,g.state.elapsed,flow,177);
   c.translate(0,ripple);
   const boat=this.assets.canoe,pose=CANOE_POSE;
+  const paddle=pose.paddle, waterY=paddle.waterline-ripple;
   // Paddles rotate as rigid pieces around the same grips: no stretched arms.
   for(const [index,{x,y}] of pose.grips.entries()){
    // The complete canoe drawing seats Nur at the left grip, Enrico at right.
@@ -71,12 +72,17 @@ export class JapanStage {
    // A small stroke stays within the width of both painted fists; the shaft
    // remains threaded through the upper and lower grip throughout its arc.
    const angle=-.46+impulse*.16;
-   c.save();c.translate(x,y);c.rotate(angle);
-   const paddle=pose.paddle;
+   // The blade tilts out of the picture plane on recovery. Its shaft
+   // stays on the line through both hands while the tip clears the surface.
+   const phase=age/duration;
+   const recovery=phase>.42 && phase<1 ? Math.sin(Math.PI*(phase-.42)/.58)**2 : 0;
+   c.save();
+   c.beginPath();c.rect(-pose.pivotX,-pose.pivotY,pose.width,pose.pivotY+waterY);c.clip();
+   c.translate(x,y);c.rotate(angle);c.scale(1,1-.48*recovery);
    c.drawImage(this.assets.paddle,-paddle.width/2,-paddle.gripInset,paddle.width,paddle.height);c.restore();
    const splashAge=age-.045;
-   const surfaceX=x-Math.tan(angle)*(paddle.waterline-y);
-   drawSplash(c,surfaceX,paddle.waterline,splashAge,18+flow*8,.55+flow*.45);
+   const surfaceX=x-Math.tan(angle)*(waterY-y);
+   drawSplash(c,surfaceX,waterY,splashAge,18+flow*8,.55+flow*.45);
   }
   // The complete illustrated hands wrap the shaft. Draw the rigid paddles
   // behind this drawing so fingers and the near hull provide real occlusion.
