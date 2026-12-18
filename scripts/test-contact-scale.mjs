@@ -11,6 +11,7 @@ const {Navigation}=vm.runInNewContext(bundle('src/systems/Navigation.ts'));
 const {ACTIVITY_POSES,windBoomContacts}=vm.runInNewContext(bundle('src/actors/CharacterAppearance.ts'));
 const {CoastStage}=vm.runInNewContext(bundle('src/render/CoastStage.ts'));
 const {drawCastleAscent} = vm.runInNewContext(bundle('src/render/ClimbStage.ts'));
+const {SceneRenderer} = vm.runInNewContext(bundle('src/render/SceneRenderer.ts'));
 const results=[];
 const test=(name,run)=>{try{run();results.push({name,pass:true});console.log('PASS '+name);}catch(error){results.push({name,pass:false,error:String(error)});console.error('FAIL '+name+' '+error);}};
 
@@ -74,19 +75,45 @@ test('Windsurf boom contacts register both source hands through mirror and scale
 });
 
 
-function climbDrawContext(){
- let matrix=[1,0,0,1,0,0];const stack=[],draws=[];
+function poseDrawContext(){
+ let matrix=[1,0,0,1,0,0];const stack=[],draws=[],shadows=[];
  const multiply=n=>{const[a,b,c,d,e,f]=matrix,[g,h,i,j,k,l]=n;matrix=[a*g+c*h,b*g+d*h,a*i+c*j,b*i+d*j,a*k+c*l+e,b*k+d*l+f];};
- return {draws,globalAlpha:1,get depth(){return stack.length;},
+ return {draws,shadows,globalAlpha:1,get depth(){return stack.length;},
   save(){stack.push([...matrix]);},restore(){matrix=stack.pop();},
   translate(x,y){multiply([1,0,0,1,x,y]);},scale(x,y){multiply([x,0,0,y,0,0]);},
   rotate(angle){const sin=Math.sin(angle),cos=Math.cos(angle);multiply([cos,sin,-sin,cos,0,0]);},
   drawImage(image,...args){draws.push({image,args,matrix:[...matrix],alpha:this.globalAlpha});},
-  createRadialGradient(){ return {addColorStop(){}}; },
+  createRadialGradient(){shadows.push({x:matrix[4],y:matrix[5]});return {addColorStop(){}};},
   beginPath(){},closePath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},bezierCurveTo(){},clip(){},fill(){},stroke(){},fillRect(){},arc(){},ellipse(){},fillText(){},
  };
 }
 function close(a,b,message){assert.ok(Math.abs(a-b)<1e-8,`${message}: ${a} != ${b}`);}
+
+test('Bench and ice-cream shadows follow the soles in the actual whole-pose draw', () => {
+ const assets = { enricoReading: {width:630,height:521}, icecreamHolding: {width:400,height:512} };
+ for (const [effect, id, soles] of [
+   ['book', 'enrico', [[181,507],[244,501]]],
+   ['icecream', 'nur', [[94,499],[157,496]]],
+   ['icecream', 'enrico', [[89,499],[151,497]]],
+ ]) {
+  const sceneId = effect === 'book' ? 'windsor-long-walk' : 'toya-farm';
+  const actor = {id, x:330, y:795, pose:effect === 'book' ? 'sit' : 'idle', calibration:scaleProfiles[sceneId]};
+  for (const phase of effect === 'book' ? ['opening','reading','closing'] : ['right','left']) {
+   actor.direction = phase === 'left' ? 'left' : 'right';
+   const game = {location:{id:sceneId}, scriptPresentation:{effects:{[effect]:'in-use'}, readingPhase:phase}};
+   const context = poseDrawContext(), renderer = new SceneRenderer(context, assets, game);
+   renderer.shadow(actor);
+   renderer.actor(actor);
+   const {matrix:[mx,,,my,tx,ty], args:[,,sw,sh,dx,dy,dw,dh]} = context.draws[0];
+   assert.equal(context.shadows.length, 3, 'one diffuse shadow and one per shoe');
+   soles.forEach(([x,y], i) => {
+    const shoe = context.shadows[i+1];
+    close(shoe.x, tx + mx*(dx+x*dw/sw), id+' sole x');
+    close(shoe.y, ty + my*(dy+y*dh/sh) + contactScale(actor.y, actor.calibration), id+' sole y');
+   });
+  }
+ }
+});
 
 test('The Castle ascent crosses the full wall using three complete alternating sports poses', () => {
  const poses = [];
@@ -101,7 +128,7 @@ test('The Castle ascent crosses the full wall using three complete alternating s
 });
 
 test('Nur and the floor belayer use their ordinary sports atlases and calibrated contacts throughout', () => {
- const context = climbDrawContext(), nur={width:3168,height:512}, enrico={width:2112,height:512};
+ const context = poseDrawContext(), nur={width:3168,height:512}, enrico={width:2112,height:512};
  const wallScale = activityContactScale('castle-top-rope','wall',740);
  // Enrico's standing atlas already includes his own model height.
  const floorScale = activityContactScale('castle-top-rope','floor',797);

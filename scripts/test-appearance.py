@@ -55,15 +55,21 @@ def garment_fraction(image, box, predicate):
     return float(predicate(colors).mean()) if len(colors) else 0
 
 
-def court_shoe_lengths(standing, who, outfit):
-    """Measure each shoe separately, independent of stance or wearer height."""
+def court_shoe_dimensions(standing, who, outfit):
+    """Measure the sole length and crown-to-sole depth of each drawn shoe."""
     _, near, far = compiler.parts(standing, who, outfit)
-    soles = (0, 235 * density, width, 245 * density)
-    lengths = []
+    dimensions = []
     for leg in (near, far):
-        bounds = leg.getchannel('A').crop(soles).point(lambda a: 255 if a > 128 else 0).getbbox()
-        lengths.append((bounds[2] - bounds[0]) / (compiler.HEIGHT[who] * density) if bounds else 0)
-    return lengths
+        pixels = np.asarray(leg)[226 * density:].astype(int)
+        solid = pixels[:, :, 3] > 128
+        sole = solid[(235 - 226) * density:(245 - 226) * density]
+        _, x = np.where(sole)
+        rgb = pixels[:, :, :3]
+        leather = solid & (rgb.mean(axis=2) > 175) & (rgb[:, :, 0] - rgb[:, :, 2] < 50)
+        if not x.size or not leather.any():
+            return np.zeros((2, 2))
+        dimensions.append((x.max() - x.min() + 1, np.where(solid)[0].max() - np.where(leather)[0].min() + 1))
+    return np.array(dimensions)
 
 
 def measured_head_fraction(cell, who):
@@ -163,7 +169,8 @@ turin_head = compiler.turin_master().crop((0,0,width,150*density))
 check('Turin: all five gait cells keep the registered final montage head, height and ground contact',
       turin_walk.size == (width*5,height) and all(
           turin_walk.crop((i*width,0,(i+1)*width,150*density)).tobytes() == turin_head.tobytes()
-          and abs(turin_walk.crop((i*width,0,(i+1)*width,height)).getbbox()[3] / density - 246) <= 2
+          and turin_walk.crop((i*width,0,(i+1)*width,height)).getchannel('A').point(
+              lambda a: 255 if a > 128 else 0).getbbox()[3] == compiler.PIVOT[1] * density
           for i in range(5)))
 
 if compiler.SOURCE_FAMILY == 'likeness':
@@ -182,12 +189,13 @@ if compiler.SOURCE_FAMILY == 'likeness':
           and garment_fraction(idle['enrico', 'everyday'], (62, 185, 102, 210), blue) > .8)
     check('Enrico city: chinos retain their warm brown cloth',
           garment_fraction(idle['enrico', 'city'], (62, 185, 102, 210), brown) > .8)
-    casual_reference = court_shoe_lengths(idle['enrico', 'everyday'], 'enrico', 'everyday')
+    casual_reference = court_shoe_dimensions(idle['enrico', 'everyday'], 'enrico', 'everyday')
     for who in compiler.HEIGHT:
+        target = casual_reference * compiler.HEIGHT[who] / compiler.HEIGHT['enrico']
         for outfit in ('everyday', 'city'):
-            lengths = court_shoe_lengths(idle[who, outfit], who, outfit)
+            dimensions = court_shoe_dimensions(idle[who, outfit], who, outfit)
             check(f'{who}/{outfit}: court shoes follow the casual Enrico proportions',
-                  all(.87 * ref <= length <= 1.08 * ref for length, ref in zip(lengths, casual_reference)))
+                  dimensions.min() > 0 and np.abs(dimensions - target).max() <= density)
             check(f'{who}/{outfit}: court shoes keep light, warm uppers',
                   garment_fraction(idle[who, outfit], (42, 235, 125, 244),
                       lambda rgb: (rgb.mean(axis=1) > 168) & (rgb[:, 0] >= rgb[:, 2])) > .48)
@@ -200,6 +208,13 @@ if compiler.SOURCE_FAMILY == 'likeness':
         shoe = idle[who, 'active']
         check(f'{who}: dark climbing rubber wraps the toe and sole',
               garment_fraction(shoe, castle_toes, lambda rgb: rgb.mean(axis=1) < 95) > .70)
+        # Follow the tongue from the ankle towards the toe. Two laces cross
+        # this diagonal, each with a darker gap on either side.
+        tongue = shoe.crop(tuple(n * density for n in (70, 230, 79, 239)))
+        intensity = np.asarray(tongue)[:, :, :3].mean(axis=2).diagonal()
+        lace = intensity > (145 if who == 'nur' else 115)
+        check(f'{who}: separate lace crossings on the climbing shoe',
+              np.count_nonzero(lace[1:] != lace[:-1]) >= 4)
         climb_highlights[who] = garment_fraction(shoe, castle_toes, lambda rgb: rgb.mean(axis=1) > 165)
     check('Castle: Nur has a lighter upper than Enrico',
           climb_highlights['nur'] > climb_highlights['enrico'] + .04)
@@ -293,6 +308,8 @@ check('Enrico seated sports: complete head retains its own opaque navy cap crown
 # a companion contact test checks their world transformation and actual boom path.
 source = (ROOT / 'src/actors/CharacterAppearance.ts').read_text(encoding='utf-8')
 wind = open_art(ROOT / 'public/assets/final-places/enrico-windsurf.png').convert('RGBA')
+check('Water shoes retain the board and sail registration rectangles',
+      wind.size == (528, 798) and open_art(ROOT / 'public/assets/final-places/nur-surf.png').size == (915, 762))
 pose_match = re.search(r'enricoWind\s*:\s*\{.*?width\s*:\s*([\d.]+)\s*,\s*height\s*:\s*([\d.]+)', source, re.DOTALL)
 logical_width, logical_height = map(float, pose_match.groups()) if pose_match else (wind.width, wind.height)
 pixel_scale = (wind.width / logical_width, wind.height / logical_height)

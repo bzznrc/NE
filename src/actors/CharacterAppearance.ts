@@ -8,14 +8,14 @@ export type Outfit = 'everyday' | 'city' | 'active' | 'water';
 
 /** Identity and physical dimensions are invariant across clothing and poses. */
 export const CHARACTERS = {
-  nur: { adultHeight: PROTAGONIST_HEIGHT.nur, hair: 'loose shoulder-length dark waves with a centre part', glasses: 'thin warm metal rounded-square rims' },
-  enrico: { adultHeight: PROTAGONIST_HEIGHT.enrico, hair: 'short tapered sides with a medium wavy top/front', glasses: 'dark rounded panto/tortoise rims' },
+  nur: { adultHeight: PROTAGONIST_HEIGHT.nur, hair: 'shoulder-length dark waves parted just off centre', glasses: 'wide rounded-square lenses with thin bronze rims' },
+  enrico: { adultHeight: PROTAGONIST_HEIGHT.enrico, hair: 'short tapered sides with a low brown wave on top', glasses: 'dark brown rounded panto rims' },
 } as const;
 
 export const OUTFITS: Record<Outfit, { label: string; description: string }> = {
   everyday: { label: 'Everyday', description: 'Nur wears a black tank and dark cropped trousers. Enrico wears a white T-shirt and straight blue trousers. Both wear white tennis shoes.' },
   city: { label: 'City', description: 'Nur wears a short blue-grey blazer and dark trousers. Enrico wears a navy jacket over a light-blue Oxford and brown chinos. Both wear white tennis shoes.' },
-  active: { label: 'Climbing', description: 'Both wear grey technical tops, climbing trousers and harnesses. Their climbing shoes have dark rubber toes and one strap. Nur’s uppers are light slate and Enrico’s are charcoal. He wears his navy cap.' },
+  active: { label: 'Climbing', description: 'Both wear grey technical tops, climbing trousers and harnesses. Their lace-up climbing shoes have dark rubber toes, with light grey accents for Nur and dark grey for Enrico. He wears his navy cap.' },
   water: { label: 'Water sports', description: 'Coordinated black/charcoal shorty suits with grey panels and dark water shoes; flotation is contextual.' },
 };
 

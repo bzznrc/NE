@@ -9,8 +9,8 @@ import { CoastStage } from './CoastStage';
 import { drawCastleAscent } from './ClimbStage';
 import { ActivityStage } from './ActivityStage';
 import { SupportingStage } from './SupportingStage';
-import { drawReadingCharacter, drawReadingMotes } from '../actors/ReadingAppearance';
-import { drawIcecreamCharacter } from '../actors/IcecreamAppearance';
+import { drawReadingCharacter, drawReadingMotes, readingSoles } from '../actors/ReadingAppearance';
+import { drawIcecreamCharacter, icecreamSoles } from '../actors/IcecreamAppearance';
 import { Interface, type MusicControls } from '../ui/Interface';
 import { uiSurface } from '../ui/chrome';
 import { interfaceTokens as theme, uiText } from '../ui/tokens';
@@ -180,19 +180,20 @@ export class SceneRenderer {
   private shadow(actor: Actor): void {
     const c = this.ctx, scale = actorScale(actor);
     const effects = this.game.scriptPresentation.effects;
-    if (effects.icecream === 'in-use' || (effects.book === 'in-use' && actor.id === 'enrico')) {
-      drawContactShadow(c, actor.x, actor.y + 1, 32 * scale, 9 * scale, .43);
-      return;
+    const facing = actor.direction === 'right' ? 1 : -1;
+    const reading = effects.book === 'in-use' && actor.id === 'enrico' && !!this.assets.enricoReading;
+    const soles = reading ? readingSoles(actor, this.game.scriptPresentation.readingPhase)
+      : effects.icecream === 'in-use' ? icecreamSoles(actor)
+      : soleContacts(actor.id, spriteFrame(actor).col).map(([x, y]) => ({
+        x: actor.x + x * facing * scale, y: actor.y + y * scale,
+      }));
+    const centerX = (soles[0].x + soles[1].x) / 2;
+    const floorY = reading ? (soles[0].y + soles[1].y) / 2 : actor.y;
+    drawContactShadow(c, centerX, floorY, 40 * scale, 8 * scale, .25);
+    for (const sole of soles) {
+      drawContactShadow(c, sole.x, sole.y + scale, 18 * scale, 4 * scale, .52);
     }
     const stairSeat = actor.pose === 'sit' && this.game.location.id === 'tokyo-night';
-    const facing = actor.direction === 'right' ? 1 : -1;
-    const soles = soleContacts(actor.id, spriteFrame(actor).col);
-    const center = (soles[0][0] + soles[1][0]) / 2;
-    drawContactShadow(c, actor.x + center * facing * scale, actor.y, 40 * scale, 8 * scale, .25);
-    for (const [x, y] of soles) {
-      drawContactShadow(c, actor.x + x * facing * scale, actor.y + (y + 1) * scale,
-        18 * scale, 4 * scale, .52);
-    }
     if (stairSeat) {
       const hip = actor.y - (ATLAS_FOOT_PIVOT_Y - ATLAS_SEAT_PIVOT_Y) * scale;
       const behind = actor.direction === 'right' ? -7 : 7;

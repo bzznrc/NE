@@ -1,0 +1,67 @@
+{
+  "tool": "Built-in image generation",
+  "date": "2026-12-18",
+  "references": "The two portrait photos supplied by the author were used only as likeness references. They are excluded from the game and its source plates.",
+  "registration": "The plates show corresponding upper-body drawings at working resolution. Each finished native-size sheet keeps its own poses, contact coordinates, hands and props. The compiler reads those whole poses. The two everyday drawings supply the regular portraits.",
+  "generations": [
+    {
+      "source": "reference/faces-draft.png",
+      "input": "Supplied photos and the everyday, city and active standing drawings of each character",
+      "prompt": "Use the two uploaded photos as likeness references ONLY (woman is Nur, man is Enrico). The transparent game art sheet is the edit target. Return ONLY the updated transparent 3 columns × 2 rows sheet showing the SAME six right-facing upper body sprite poses, identical scale, pose directions, centered positions, clothing, crop at the hip, clear spacing, head heights and camera. This is a face update to an existing warm, quiet, low resolution hand-pixelled adventure game, keeping its style exactly. Rework the six faces and hair, especially Nur. Keep large head to body proportion of these sprites, two or three flat color clusters per material and softly dark brown stepped contours. No lines or extra text. \nTop row same Nur in all three outfits: closely capture the woman in the photo, soft oval cheeks, softly rounded chin, subtle closed lip smile, warm medium olive complexion, natural softly angled dark brows, small calm dark brown eyes with a modest upper lid, little natural nose, shoulder length gently waving near-black deep espresso hair with a near-center part framing both cheeks. Her signature glasses MUST look like the photograph: large wide, thin warm bronze wire frames with softly squared rounded corners, two visible transparent lenses covering much of her cheeks up to her brows, delicate high bridge, NOT tiny thick dark round rims. Let the faces turn a touch towards us to read BOTH eyes even though facing right. Keep tiny white ear studs. \nBottom row same Enrico in all three outfits: match the man in the second photo, fair, longer slightly oval face, calm eyes, dark slim round panto frames, short light brown tidy beard and close moustache, relaxed small closed smile, tapered short sides, light-medium ash chestnut brown hair, still wavy on top but halfway in length between the photo's short cut and the tall game quiff. Keep the navy sports cap ONLY in the bottom right cell.\nKeep the exact costume silhouettes, full visible upper bodies and transparent padding above each crown. Use simple dark pixel eyes with one tiny glint, NO large shiny anime eyes, NO realistic faces, no portrait rendering or detailed gradients. The characters should look like new, more accurate likenesses drawn by the same artist as the game sprite sheet."
+    },
+    {
+      "source": "reference/faces-floor.png",
+      "input": "Supplied photos and reference/faces-draft.png",
+      "output": [
+        "walking-source.webp"
+      ],
+      "prompt": "The last image, the six-sprite sheet with Nur in gold glasses on top and Enrico below in three outfits, is our latest draft. Gently refine that sheet in-place based on the two real portrait photos from the user. Keep exactly the latest draft's restrained pixel-art game style, adult face proportions, heads, tiny white stud earrings, necks, cropped bodies, 3 columns × 2 rows, same rightward three-quarter views, clothing, cap in bottom right, and transparent background. Change ONLY these likeness details. Nur: The woman in the photo has almost-black softly wavy espresso hair, part just off centre and more hair framing her cheeks. Give her that darker hair. Make the lenses slightly wider and a little more squared, thin bronze rounded-square wire frames with a high slim bridge as in her photo. She has relaxed gently curved brows and calm small dark almond eyes with an upper eyelid, NOT surprised or sleepy, NOT square black pupils. Make her face slightly longer with a softly rounded jaw and a subtle closed-lipped affectionate half-smile. Enrico: cool light brown wavy hair, tapered sides, shorter at the sides, slightly less volume across the top (a length between the photo and game quiff), tidier light brown short beard and moustache, slim dark round panto frames, gentle small grey-brown, dark pixel eyes and a hint of a smile. Keep details simple and at the same pixel scale as the drawing. Avoid anime or glossy eyes. All faces should feel like the supplied people. Same pose and lighting on all three illustrations of each. Clean transparent surrounding space and clean continuous contours. No new accessories, background or text."
+    }
+  ],
+  "posePlates": {
+    "references": "First input is the cropped upper-body grid for the named poses, second is reference/faces-floor.png.",
+    "promptPrefix": "Use case: identity-preserve precise edit for a small illustrated pixel-art adventure game. Image ONE is the exact plate to edit in place. Change ONLY its characters' faces, glasses and hair in their existing poses. Image TWO is the finished identity, glasses, head proportions, line weight and pixel style guide, drawn from the actual couple. Use the exact same refreshed faces and hair as in image TWO. Keep the matching warm flat stepped pixel art, simple small calm eyes with a dark iris and a tiny hint of upper lid, soft closed lip smiles and warm dark outlines. Both eyes must be readable through the glass. Avoid glossy anime eyes and realistic textures. Nur has near-black espresso, just-off-center-parted, softly wavy shoulder-length hair, a gently oval face, white studs and large wide thin bronze rounded-square wire glasses. Enrico has lighter brown short tapered sides with a tidy short soft wave on top, a short neat light brown beard and moustache, and dark brown round panto frames. Keep the EXACT poses, expressions, hands, props, spacing, scale, size, camera, costume shapes, orientations, and crop boundaries in image ONE. Output only that revised plate on genuine transparent alpha including clean margins over their heads. No labels or new elements. ",
+    "generations": [
+      {
+        "source": "reference/faces-chair.png",
+        "output": [
+          "seated.webp"
+        ],
+        "promptSuffix": "Keep image ONE's six waist-up seated actors, three columns by two rows, all looking right as before. Same Nur in three outfits across the top row, same Enrico in his three outfits along the bottom row. Navy baseball cap only on Enrico in lower right. Preserve the seated posture with arms forward and exact position of the shoulder/collar. The existing arms continue out of the picture at the lower crop border of each row."
+      },
+      {
+        "source": "reference/faces-action.png",
+        "output": [
+          "couch-gaming.webp",
+          "couch-high-five.webp",
+          "icecream-holding-pixel-v2.webp"
+        ],
+        "promptSuffix": "Keep image ONE's six upper bodies, three columns by two rows. All three top row drawings are Nur wearing the black tank, all three bottom drawings are Enrico in his white T-shirt, NO cap. Left: both look right at the game as they hold controllers. Centre: high-five, Nur looks up and right with a pleased smile, Enrico looks LEFT slightly down towards her with matching pleased smile, keep the EXACT existing raised arms cropped by the grid. Right: both look right as they hold the same ice creams. No change to posture, camera, cone, or hands. Match the precise style, oval faces, glasses, hair length and colouring in image 2."
+      },
+      {
+        "source": "reference/faces-story.png",
+        "output": [
+          "../osaka/seated-gestures.webp",
+          "nur-facepalm.webp",
+          "enrico-reading-pair.webp"
+        ],
+        "promptSuffix": "Six cropped upper bodies, exactly 3 columns × 2 rows. TOP = Nur eating with chopsticks, Nur handing a phone out toward the right, Nur pressing her hand to her forehead with eyes CLOSED in a wry facepalm gesture. Preserve the white studs, black sleeveless top, the fingers and the props. Keep her thin wide bronzed wire glasses on during facepalm. BOTTOM = Enrico in a white T-shirt raising beer, followed by two identical downcast Enrico in the navy office jacket reading a book. He looks DOWNWARD at the book in both of the last two cells. No cap in this plate. Preserve same 3/4 right view and all the cropped hands/objects exactly as image ONE. Same thick, clean stepped outer contours and small quiet expressions as reference TWO. No changes to the sushi, the telephone, the beer or the book."
+      },
+      {
+        "source": "reference/faces-water.png",
+        "output": [
+          "canoe.webp",
+          "water.webp"
+        ],
+        "promptSuffix": "IMPORTANT exactly FOUR cropped upper bodies on a 2 by 2 square as image ONE. Nur in LEFT column. Enrico in RIGHT column. Top pair: canoe, both wear their orange life vests and face RIGHT, arms out in the identical positions. Bottom left: Nur faces right surfing, arms spread in black wetsuit. Bottom right: Enrico faces LEFT in his windsurf pose, arms stretched left in the original wetsuit. No hat. Keep precise action, tilts and views, face direction, wetsuits, outlines, fingers and crop of each figure. Both eyes clearly drawn and open behind the glasses."
+      },
+      {
+        "source": "reference/faces-turin.png",
+        "output": [
+          "enrico-timelapse.webp"
+        ],
+        "promptSuffix": "All SIX cells show ONLY ENRICO in the same white short-sleeve crewneck T-shirt in six stages of hair and beard growth, three columns by two rows. Use ONLY the lower left identity from image 2. Maintain the steady progression seen in plate 1 in reading order. Same Enrico, same skin, same dark brown round glasses, same brown hair colour, same gentle expression, same small eyes and eyebrows, same forward rightward gaze, same shoulders and body height in all six. Frame 1 matches his new model in image TWO, short sides, small soft wave on top and short close-cropped beard. Frame 2 subtly longer at ears. Frame 3 more tousled, little curls over his ears. Frame 4 back curls growing down to his nape and beard getting fuller. Frame 5: almost to his shoulders, shaggy. Frame 6: his longest wavy hair, flowing down to the shoulders at the back like image ONE and thickest beard, still same well-defined face and eyes. Only length and fullness of hair and beard grow with each frame. NO cap, no jackets, no other characters, no change to shoulder locations or layout."
+      }
+    ]
+  }
+}

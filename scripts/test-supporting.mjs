@@ -5,7 +5,7 @@ import { bundle } from './build-portable.mjs';
 
 const { supportingCharacters: cast, createSupportingPresentation: create, updateSupportingPresentation: update,
   cueSupporting: cue, setSupportingSpeaker: speaker, supportingSnapshot: snapshot,
-  supportingFrame: frame, supportingActorScale: scale, supportingPin: pin,
+  supportingFrame: frame, supportingActorScale: scale, supportingMirror: mirror, supportingPin: pin,
   supportingCueStatus: status, TURIN_PAN: pan,
   CASTLE_TOP_CLIPS: topClips } = vm.runInNewContext(bundle('src/actors/SupportingCharacters.ts'));
 const { mealGuestArt } = vm.runInNewContext(bundle('src/actors/mealGuestArt.ts'));
@@ -165,6 +165,34 @@ test('Friso stirs from his fixed position and reacts without seating the couple'
   for (let step = 0; step < 20; step++) update(state, .1);
   assert.equal(cook.pose, 'idle');
   assert.equal(status(state, 'carbonara').status, 'preserved-gap');
+});
+test('Friso keeps both soles on the parquet across all three kitchen poses', () => {
+  const state = create('turin-apartment'), cook = state.actors.find(actor => actor.id === 'friso');
+  // Left toe and right sole measured in the three full-size source drawings.
+  const soles = [
+    { pose: 'idle', facing: 'left', left: 301, right: 420 },
+    { pose: 'cooking', facing: 'left', left: 1025, right: 1144 },
+    { pose: 'gesturing', facing: 'right', left: 1711, right: 1830 },
+  ];
+  const baseline = [];
+  for (const { pose, facing, left, right } of soles) {
+    cook.pose = pose;
+    cook.facing = facing;
+    const drawing = frame(cook);
+    const sourceScale = drawing.width / drawing.source.w;
+    const worldScale = scale(state, cook);
+    for (const [index, [x, y]] of [[left, 711], [right, 716]].entries()) {
+      const localX = (x - drawing.source.x) * sourceScale - drawing.pins.feet.x;
+      const localY = (y - drawing.source.y) * sourceScale - drawing.pins.feet.y;
+      const worldX = cook.position.x + localX * worldScale * mirror(cook);
+      const worldY = cook.position.y + localY * worldScale;
+      // The bookcase toe kick meets the parquet at (250,598) and (330,562).
+      const floorEdgeY = 598 - (worldX - 250) * 36 / 80;
+      assert.ok(worldX >= 250 && worldY > floorEdgeY + 2, pose + ' shoe clears the painted cabinet');
+      const sole = baseline[index] ??= { x: worldX, y: worldY };
+      assert.ok(Math.hypot(worldX - sole.x, worldY - sole.y) < 1, pose + ' keeps the planted shoe in place');
+    }
+  }
 });
 test('Speaking changes expression without moving protected Castle wall contacts', () => {
   const castle = create('castle-top-rope'), original = snapshot(castle).holds;

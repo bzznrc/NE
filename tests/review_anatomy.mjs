@@ -43,16 +43,12 @@ page.on('response', response => { if (response.status() >= 400) missing.push(`${
 await page.addInitScript(paths => {
   window.__spriteHistory = [];
   window.__spriteAssets = {};
-  const clear=CanvasRenderingContext2D.prototype.clearRect;
-  CanvasRenderingContext2D.prototype.clearRect=function(...args){
-    if(this.canvas.width===1672&&this.canvas.height===941)window.__anatomySurface=this.canvas;
-    return clear.apply(this,args);
-  };
   const draw = CanvasRenderingContext2D.prototype.drawImage;
   CanvasRenderingContext2D.prototype.drawImage = function(image, ...args) {
     if (this.canvas.width === 1672 && args.length === 8 && typeof image.src === 'string') {
       const name = Object.keys(paths).find(key => image.src.endsWith('/'+paths[key]) || image.src === window.NE_ASSETS?.[key]);
       if (name) {
+        window.__anatomySurface = this.canvas;
         window.__spriteAssets[name] = image;
         if (window.__spriteHistory.length < 12000) {
           const { a, b, c, d, e, f } = this.getTransform();
@@ -70,16 +66,31 @@ async function capture(name) {
   await page.screenshot({ path: file }); captures.push({ file, state: await state() });
 }
 async function startRecording() {
-  await page.evaluate(() => {
-    const chunks = [], recorder = new MediaRecorder(window.__anatomySurface.captureStream(30), { mimeType: 'video/webm' });
+  await page.evaluate(async () => {
+    // Sample the surface that painted the actors. A held story pose can skip
+    // display uploads, and the encoder can take a moment to start between visits.
+    const source = window.__anatomySurface;
+    const canvas = document.createElement('canvas');
+    canvas.width = source.width; canvas.height = source.height;
+    const context = canvas.getContext('2d');
+    const paint = () => context.drawImage(source, 0, 0);
+    const stream = canvas.captureStream(24);
+    const chunks = [], recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+    const started = new Promise((resolve, reject) => {
+      recorder.onstart = resolve; recorder.onerror = event => reject(event.error);
+    });
+    const timer = setInterval(paint, 1000 / 24);
     window.__anatomyRecording = { recorder, done: new Promise(resolve => {
       recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
       recorder.onstop = () => {
+        clearInterval(timer);
+        stream.getTracks().forEach(track => track.stop());
         const reader = new FileReader(); reader.onload = () => resolve(reader.result.split(',')[1]);
         reader.readAsDataURL(new Blob(chunks, { type: 'video/webm' }));
       };
     }) };
-    recorder.start();
+    recorder.start(); paint();
+    await started;
   });
 }
 async function stopRecording(name) {
@@ -104,7 +115,7 @@ async function stopRecording(name) {
     }
     return {png:canvas.toDataURL('image/png').split(',')[1],duration:video.duration,width:video.videoWidth,height:video.videoHeight};
   }, encoded);
-  check(`${name}: real painted canvas motion recorded`,bytes.length>0&&encodedStrip.width===1672&&encodedStrip.height===941&&Number.isFinite(encodedStrip.duration)&&encodedStrip.duration>0);
+  check(`${name}: real painted canvas motion recorded`,bytes.length>0&&encodedStrip.width===1672&&encodedStrip.height===941&&Number.isFinite(encodedStrip.duration)&&encodedStrip.duration>=1);
   await fs.writeFile(`${output}/${name}-filmstrip.png`, Buffer.from(encodedStrip.png, 'base64'));
   await review.close(); await page.bringToFront();
 }

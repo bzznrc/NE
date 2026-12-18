@@ -1,4 +1,4 @@
-import type { Actor, Assets } from '../core/types';
+import type { Actor, Assets, ScriptPresentation } from '../core/types';
 import type { Game } from '../core/Game';
 import { actorScale } from './Actor';
 import { CHARACTERS } from './CharacterAppearance';
@@ -16,9 +16,25 @@ export const READING_BENCH = {
 /** Two whole illustrations include the book and its actual finger grips. Both
  * share the compiler's single source scale and identical seat registration. */
 export const READING_ART = definePoseSheet('enricoReading', 'right', uprightFromHead(155), [
-  { crop: [0, 0, 315, 521], pins: { pelvis: [93.75, 363.75] } },
-  { crop: [315, 0, 630, 521], pins: { pelvis: [408.75, 363.75] } },
+  { crop: [0, 0, 315, 521], pins: { pelvis: [93.75, 363.75], leftFoot: [181, 507], rightFoot: [244, 501] } },
+  { crop: [315, 0, 630, 521], pins: { pelvis: [408.75, 363.75], leftFoot: [496, 507], rightFoot: [559, 501] } },
 ]);
+
+function readingPose(actor: Actor, phase: ScriptPresentation['readingPhase']) {
+  return {
+    frame: READING_ART.frames[phase === 'reading' ? 1 : 0],
+    scale: actorScale(actor) * CHARACTERS.enrico.adultHeight / REFERENCE_BODY_HEIGHT,
+  };
+}
+
+export function readingSoles(actor: Actor, phase: ScriptPresentation['readingPhase']) {
+  const { frame, scale } = readingPose(actor, phase);
+  const { pelvis, leftFoot, rightFoot } = frame.pins;
+  return [leftFoot!, rightFoot!].map(foot => ({
+    x: READING_BENCH.seat.x + (foot.x - pelvis!.x) * scale,
+    y: READING_BENCH.seat.y + (foot.y - pelvis!.y) * scale,
+  }));
+}
 
 /** One complete illustrated city-clothes reading body, registered to the same
  * logical seat and source density as the other seated illustrations. */
@@ -27,9 +43,7 @@ export function drawReadingCharacter(c: CanvasRenderingContext2D, assets: Assets
   if (game.scriptPresentation.effects.book !== 'in-use' || actor.id !== 'enrico') return false;
   const image = assets.enricoReading;
   if (!image) return false;
-  const scale = actorScale(actor) * CHARACTERS.enrico.adultHeight / REFERENCE_BODY_HEIGHT;
-  const phase = game.scriptPresentation.readingPhase;
-  const frame = READING_ART.frames[phase === 'reading' ? 1 : 0];
+  const { frame, scale } = readingPose(actor, game.scriptPresentation.readingPhase);
   drawRegisteredPose(c, image, frame, READING_BENCH.seat, frame.pins.pelvis!, scale);
   return true;
 }

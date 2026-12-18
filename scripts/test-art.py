@@ -125,9 +125,12 @@ for who in compiler.HEIGHT:
         check(f'{who}/{outfit}: fixed garment and hands end at their own measured boundary',
               upper.getchannel('A').getbbox()[3] <= max(y for x, y in compiler.WALKING_HEMS[who][outfit]) * density + 1)
         gait_connected = []
+        planted = []
         for index in range(9):
             pose = frame(open_art(ROOT / f'public/assets/characters/{name}.png').convert('RGBA'), index)
             solid = np.array(pose.getchannel('A')) > 64
+            planted.append(pose.getchannel('A').point(lambda a: 255 if a > 128 else 0).getbbox()[3]
+                           == compiler.PIVOT[1] * density)
             mask = Image.fromarray((solid * 255).astype('uint8')).copy()
             ys, xs = np.where(solid)
             seed = min(zip(xs, ys), key=lambda point: (point[0] - 88 * density) ** 2 + (point[1] - 120 * density) ** 2)
@@ -136,6 +139,7 @@ for who in compiler.HEIGHT:
             # the other leg leaves a visible streak even at the smallest scale.
             gait_connected.append(int((np.array(mask) == 255).sum()) <= 3)
         check(f'{who}/{outfit}: every walking pose keeps hips and whole legs visibly connected', all(gait_connected))
+        check(f'{who}/{outfit}: a visible sole meets the floor in every gait pose', all(planted))
 
 for who, adult_height in [('nur', 208), ('enrico', 222)]:
     image = open_art(ROOT / f'public/assets/characters/{who}.png').convert('RGBA')

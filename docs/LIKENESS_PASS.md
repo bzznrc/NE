@@ -1,4 +1,4 @@
-# Likeness and palette revision — 26 November 2026
+# Likeness and palette revision — 18 December 2026
 
 This is the latest explicit appearance brief. It supersedes earlier hair,
 glasses, garment-colour and helmet specifications while retaining the restrained
@@ -7,16 +7,16 @@ never enter runtime assets.
 
 ## People
 
-Nur: loose dark hair, centre/slight off-centre part and gentle waves following
-1685022866705.jpg, shortened to shoulder length. No bun or ponytail in any pose.
-Thin warm metal/champagne rounded-square glasses, larger lenses like the photo,
-with modest pixel eyes and no glossy highlights. Apply consistently to walking,
-all seated outfits, meals, reaches, rear climbing, canoe, surfing and portraits.
+The author's December portraits guide both faces. Nur wears wide, thin bronze
+frames with softly squared corners and a narrow bridge. Her eyes remain visible
+through the lenses. Dark waves part just off centre and frame her oval cheeks.
+Keep the small white studs and quiet smile across outfits and activities.
 
-Enrico: photo EB_25 (1).JPG supplies the dark rounded panto/tortoise glasses,
-short tapered sides and medium-length wavy top/front. Keep his short beard and
-recognisable identity. Sports baseball cap remains where already authored; the
-visible side hair beneath it follows the new cut.
+Enrico has dark round frames, a neat short beard and moustache, and shorter
+sides. His brown hair keeps a low wave on top, midway between the December
+photo and the earlier tall quiff. Keep the navy sports cap. The Turin montage
+starts with this cut and ends with the longer hair and beard he wears for
+the rest of that visit.
 
 Yingruo, Flora and Namrata lose climbing helmets and helmet straps in all whole
 poses. Their harnesses, clothes, ropes and physical contacts stay. Yingruo has
@@ -30,7 +30,7 @@ natural warm brown deepening on face, neck and hands without other new markers.
 | --- | --- | --- |
 | Everyday | Black tank, dark cropped trousers, white tennis shoes | White T-shirt, straight blue trousers and white tennis shoes |
 | Office/city | Short blue-grey blazer, light blouse, dark trousers and green-tab tennis shoes | Navy jacket, light-blue Oxford, brown chinos and blue-tab tennis shoes |
-| Castle | Grey technical top, climbing trousers, harness and slate climbing shoes with dark rubber toes | Grey technical top, climbing trousers, harness, charcoal climbing shoes and navy cap |
+| Castle | Grey technical top, climbing trousers, harness and lace-up climbing shoes with light grey accents and dark rubber toes | Grey technical top, climbing trousers, harness, lace-up climbing shoes with dark grey accents and navy cap |
 | Water | Black/charcoal shorty suit with subtle grey panels/seams, dark water shoes | Matching black/charcoal/grey shorty suit, dark water shoes |
 
 Nur's office request is interpreted as a normal short tailored blazer replacing

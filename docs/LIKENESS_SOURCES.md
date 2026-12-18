@@ -3,6 +3,13 @@
 
 # Likeness revision sources
 
+The [December face plates and prompts](../art-source/characters/wardrobe/faces-production.json)
+record the standing models, seated outfits, actions, water sports and Turin
+progression. Each contextual prompt combines the shared prefix and its own
+suffix. The author supplied the two new portrait references privately.
+The compiler takes the regular portraits from the everyday drawings and
+Nur's facepalm from its own complete illustrated gesture.
+
 The [wardrobe source record](../art-source/characters/wardrobe/production.json)
 selects the finished full-size sheets for walking, sitting, climbing, reading,
 the sofa, ice cream and the six Turin frames. Osaka's prop gestures use

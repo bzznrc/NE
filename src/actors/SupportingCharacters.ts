@@ -149,7 +149,10 @@ export interface SupportingPresentation {
   revision: number;
 }
 
-export const TURIN_PAN = { x: 125, y: 466 };
+// The cabinet ends at x246. Both shoes stand on the parquet beside it while
+// the lowered spoon reaches the front-right end of the kitchen worktop.
+export const TURIN_COOK_FEET = { x: 301, y: 595 };
+export const TURIN_PAN = { x: 226, y: 457 };
 
 export function stoveOpacity(state: SupportingPresentation): number {
   return effectOpacity(state.effects, 'pan');
@@ -191,7 +194,7 @@ export function createSupportingPresentation(sceneId: string): SupportingPresent
       }
     }
   } else if (sceneId === 'turin-apartment') {
-    state.actors = [actor('friso', 190, 604, 'idle', 'floor', 'feet', 'left'),
+    state.actors = [actor('friso', TURIN_COOK_FEET.x, TURIN_COOK_FEET.y, 'idle', 'floor', 'feet', 'left'),
       actor('graduate-1', 1438, 476, 'seated', 'floor', 'pelvis', 'left'),
       actor('graduate-2', 1546, 511, 'seated', 'floor', 'pelvis', 'left'),
       actor('graduate-3', 1544, 582, 'seated', 'floor', 'pelvis', 'left')];

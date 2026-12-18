@@ -39,8 +39,8 @@ SCRIPTED_SOURCES = {
     'supporting-namrata.png': 'likeness/supporting-namrata.png',
     'supporting-friso.png': 'supporting/friso-pixel.png',
     'supporting-flora.png': 'likeness/supporting-flora.png',
-    'meal-nur.png': 'osaka/seated-gestures.png',
-    'meal-enrico.png': 'osaka/seated-gestures.png',
+    'meal-nur.png': 'osaka/seated-gestures.webp',
+    'meal-enrico.png': 'osaka/seated-gestures.webp',
     'meal-yugo.png': 'osaka/meal-yugo.webp',
     'meal-family.png': 'osaka/meal-family.webp',
     'meal-family-steal.png': 'osaka/meal-family-steal.webp',
@@ -153,7 +153,7 @@ def apply_beard_trim(image, filename):
 
 
 def retouched_source(path):
-    """Integrate approved tiny art details without replacing faces or poses.
+    """Prefer finished whole drawings. Earlier sources use local retouches.
 
     The generative reference proposes a rounded eye with a tiny highlight.
     Measured lens masks remove painted stripes using local colour samples.
@@ -336,15 +336,21 @@ WALKING_HEMS = {
 # and shoes. It never cuts a hidden foot out of an overlapping source pose.
 LEG_DIVIDERS = {
     'nur': {
-        'everyday': [(86,170),(86.5,190),(83.5,205),(82,225),(86.5,236),(87.5,239),(88,240),(88,256)],
-        'city': [(85,170),(85,195),(83,205),(82,225),(85.5,236),(87,239),(87,256)],
-        'active': [(87,170),(87,200),(85,215),(85,230),(88,237),(90,240),(90,256)],
+        'everyday': [(86,170),(86,190),(85.5,193),(84,200),(82,213),(82,230),
+                     (84,234),(87,238),(87.5,241),(89,244),(89,256)],
+        'city': [(85,170),(84,192),(83.5,194),(82.5,197),(82,213),(82,230),
+                 (83.5,234),(87,238),(87.5,241),(89,244),(89,256)],
+        'active': [(88,170),(88,182),(87,190),(86,197),(85,203),(85,207),
+                   (84,213),(84,228),(85,233),(87,237),(89,240),(90,256)],
         'water': [(86, 170), (86, 190), (85, 195), (83, 200), (82, 225), (83, 230), (86, 235), (87, 240), (87, 256)],
     },
     'enrico': {
-        'everyday': [(85,170),(84,196),(82.5,205),(82,225),(85,233),(89,239),(89,256)],
-        'city': [(85,170),(85,195),(83,205),(82,225),(85,233),(87,237),(88,239),(88.5,243),(88.5,256)],
-        'active': [(86,170),(86,196),(85,205),(84,225),(85,233),(88,238),(90,242),(90,256)],
+        'everyday': [(85,170),(84,196),(82.5,205),(82,225),(84.5,232),
+                     (86.5,235),(86.75,242),(88,244),(88,256)],
+        'city': [(85,170),(84.5,198),(83,203),(82,225),(82,228),
+                 (85.5,234),(87,237),(87.5,241),(89,244),(89,256)],
+        'active': [(87.5,170),(87.5,182),(86,189),(85,195),(84,201),(83.5,204),
+                   (84,206),(83.5,213),(84,226),(85,233),(87.5,237),(90,242),(90,256)],
         'water': [(83, 170), (83, 185), (82, 190), (81.5, 195), (79, 200), (78.5, 205), (80, 225), (81, 230), (84.25, 235), (85.25, 240), (85.25, 256)],
     },
 }
@@ -363,10 +369,12 @@ MAX_WALK_ANGLE_DEGREES = 12
 # The final Turin drawing has a narrower trouser seam and overlapping soles.
 WALKING_HEMS['enrico']['turin'] = [(0, 172), (72, 172), (83, 180), (87, 172), (176, 172)]
 WALKING_HIPS['enrico']['turin'] = [(66, 172), (90, 172)]
-LEG_DIVIDERS['enrico']['turin'] = [(86,170),(85,196),(83,205),(83,225),(85.5,233),(89,239),(89,256)]
+LEG_DIVIDERS['enrico']['turin'] = [(86,170),(85,195),(82.75,202),(83,225),
+                                  (85.5,232.5),(87,235.5),(87,242),(88,244),(88,256)]
 # Native cloth underlap hides rotation resampling at this trouser root. The
 # original fixed upper layer still ends at its real hem; no skin strip is added.
-WALKING_ROOT_UNDERLAP = {('nur', 'everyday'): 9, ('enrico', 'active'): 5, ('enrico','turin'): 5}
+WALKING_ROOT_UNDERLAP = {('nur', 'everyday'): 9, ('nur', 'active'): 2,
+                         ('enrico', 'active'): 5, ('enrico','turin'): 5}
 
 if SOURCE_FAMILY == 'likeness':
     # Measured on the newly registered whole drawings. The short blazer ends
@@ -452,14 +460,18 @@ def compile_atlas(master, who, outfit, standing_only=False):
         frame = Image.new('RGBA', master.size)
         near_hip, far_hip = WALKING_HIPS[who][outfit]
         angle = step / 2.5 * MAX_WALK_ANGLE_DEGREES
+        stride = []
         for leg, hip, swing in [(far, far_hip, -angle), (near, near_hip, angle)]:
             rotated = leg.rotate(swing, Image.Resampling.BICUBIC,
                                  center=tuple(value * D for value in hip))
-            # A rotated complete shoe must not tip beneath the fixed floor.
-            # Translate that whole intact leg upward by its tiny sole overshoot;
-            # its source cloth root remains underneath the fixed pelvis layer.
-            bottom = rotated.getchannel('A').getbbox()[3]
-            floor_offset = min(0, PIVOT[1] * D - bottom)
+            # Anchor the illustrated sole itself. Bicubic rotation can leave an
+            # almost transparent halo several raster rows below its visible ink.
+            bottom = rotated.getchannel('A').point(lambda alpha: 255 if alpha > 128 else 0).getbbox()[3]
+            stride.append((rotated, bottom))
+        lowest = max(bottom for _, bottom in stride)
+        floor = PIVOT[1] * D
+        for rotated, bottom in stride:
+            floor_offset = floor - bottom if bottom == lowest else min(0, floor - bottom)
             frame.alpha_composite(rotated, (0, floor_offset))
         frame.alpha_composite(walking_upper)
         frames.append(frame)
@@ -489,7 +501,7 @@ def turin_master():
     scale = HEIGHT['enrico'] * D / 610
     image = final.resize((round(final.width * scale), round(final.height * scale)), Image.Resampling.LANCZOS)
     master = Image.new('RGBA', (W * D, H * D))
-    master.alpha_composite(image, (round(PIVOT[0] * D - (1984 - 1780) * scale), round(PIVOT[1] * D - 678 * scale)))
+    master.alpha_composite(image, (round(PIVOT[0] * D - (1984 - 1780) * scale), round(PIVOT[1] * D - 679 * scale)))
     return master
 
 
@@ -545,9 +557,10 @@ def supporting_cast():
     ]:
         save_runtime_image(image.crop(tuple(round(n) for n in box)), ROOT / f'public/assets/japan/{who}-portrait.png', optimize=True)
     water = retouched_source(SOURCE / 'water.png')
-    # Source layout is authored, not inferred anew from visible pose bounds.
-    surf = region(water, (60, 20, 1080, water.height))
-    wind = region(water, (1200, 0, 1800, water.height))
+    # Keep the board and boom on their registered native coordinates. A change
+    # to the outermost shoe pixel must not move a rider's hands on the sail.
+    surf = silhouette(water.crop((93, 53, 1008, 815)), crop=False)
+    wind = silhouette(water.crop((1223, 13, 1751, 811)), crop=False)
     save_runtime_image(surf, ROOT / 'public/assets/final-places/nur-surf.png', optimize=True)
     save_runtime_image(wind, ROOT / 'public/assets/final-places/enrico-windsurf.png', optimize=True)
     canoe = silhouette(retouched_source(SOURCE / 'canoe.png'))
@@ -612,7 +625,7 @@ def compile_icecream():
 
 
 def compile_facepalm():
-    portrait = Image.open(SOURCE / 'nur-facepalm.png').convert('RGBA')
+    portrait = retouched_source(SOURCE / 'nur-facepalm.png')
     portrait.thumbnail((172, 172), Image.Resampling.BOX)
     return portrait
 

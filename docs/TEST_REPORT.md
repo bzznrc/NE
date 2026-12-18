@@ -1,5 +1,31 @@
 # Gameplay and visual verification
 
+The [before and after portraits](gameplay/current-likeness.png) show the
+December face update alongside the three floor outfits. The [gameplay
+close-ups](gameplay/current-likeness-scenes.jpg) show the Castle, Goblet,
+Vonder, Toya, Turin and Osaka. Edge recorded walking and seating on both
+localhost and the portable build. The portable story review covered Windsor,
+the Long Walk, Turin's six stages, Osaka and Toya Farm. The activity review
+covered the canoe, both boards, the Castle and Vonder.
+
+The lower legs and shoes match the previous artwork pixel for pixel in the
+six floor atlases and Enrico's grown Turin walk. All 51 registered images
+matched byte for byte between public assets, the web build and the portable
+file. The supplied portrait photos stay outside the game.
+
+Friso stands on the parquet at the end of the Turin kitchen counter. Idle,
+stirring and reacting use the same two floor contacts. His spoon reaches the
+pan before it moves off the heat. [Turin kitchen poses](gameplay/turin-friso.jpg)
+
+Enrico's jeans and T-shirt pair establishes the court-shoe proportions. Nur's
+target uses the 208/222 height ratio. Both have lace-up Castle shoes with dark
+rubber toes, light grey accents for Nur and dark grey for Enrico. Across the
+six floor atlases and grown Enrico's Turin atlas, at least one visible sole
+meets the floor pivot in all 35 distinct standing and walking drawings.
+The book and ice-cream poses use their own sole positions for shadows.
+Edge captures cover the Castle ascent, city and everyday walking, the Osaka
+meal and both board rides. [Footwear comparison](gameplay/shoe-proportions.jpg)
+
 Fresh arrivals in all 17 settings use the Castle hall scale. On the full-size
 painting the reference adult is 256 pixels tall and Enrico is about 273. Standing,
 seated and equipped poses keep the same physical proportions. The browser depth
@@ -11,10 +37,6 @@ In Osaka all four adults have their own stool and grounded feet. Naru sits
 behind the tray of an angled high chair. The phone handoff, drink, eating and
 three sushi-theft poses were checked against the new tabletop and seats.
 [Before and after](gameplay/osaka-seating.jpg) · [Meal recording](gameplay/osaka-seating.webm)
-
-Nur's court shoes and Enrico's jacket-outfit shoes use Enrico's everyday pair
-as the proportion reference. Edge captures show both walking outfits and the
-Castle shoes in the garden and on the wall. [Footwear comparison](gameplay/shoe-proportions.jpg)
 
 Toya uses one lake surface for both paddles while the hull bobs. In a recorded
 Enrico stroke the lower blade disappeared on the drive and emerged over the

@@ -10,7 +10,7 @@ import { effectOpacity } from '../systems/SceneEffects';
 import { createVonderTelevision, VONDER_SCREEN } from './VonderStage';
 import { drawContactShadow } from './SceneContacts';
 import { supportingCharacters, supportingActorScale, supportingFrame, supportingMirror, supportingPin,
-  stoveOpacity, TURIN_PAN, type SupportingActor } from '../actors/SupportingCharacters';
+  stoveOpacity, TURIN_COOK_FEET, TURIN_PAN, type SupportingActor } from '../actors/SupportingCharacters';
 
 interface Layer { depth: number; draw: () => void }
 
@@ -59,7 +59,7 @@ export class SupportingStage {
     }
     if (state.sceneId === 'turin-apartment') {
       if (effectOpacity(effects, 'seasons') > 0) layers.push({ depth: 900, draw: () => this.timelapse() });
-      if (state.stove !== 'idle') layers.push({ depth: 605, draw: () => this.pan() });
+      if (state.stove !== 'idle') layers.push({ depth: TURIN_COOK_FEET.y + 1, draw: () => this.pan() });
     }
     return layers;
   }
@@ -197,7 +197,7 @@ export class SupportingStage {
     c.save(); c.translate(actor.x, actor.y);
     c.scale(actor.direction === 'right' ? size : -size, size);
     c.drawImage(this.assets.enricoTimelapse, edges[frame], 0, width, 724,
-      edges[frame] - feet[frame], -678, width, 724);
+      edges[frame] - feet[frame], -679, width, 724);
     c.restore();
     return true;
   }
@@ -282,7 +282,7 @@ export class SupportingStage {
   private pan(): void {
     const c = this.c, state = this.game.supporting;
     const offHeat = state.stove === 'off-heat';
-    const x = TURIN_PAN.x + (offHeat ? 29 : 0), y = TURIN_PAN.y - (offHeat ? 7 : 0);
+    const x = TURIN_PAN.x - (offHeat ? 44 : 0), y = TURIN_PAN.y - (offHeat ? 5 : 0);
     c.save(); c.globalAlpha *= stoveOpacity(state);
     drawContactShadow(c, x, y + 7, 37, 7, .48);
     c.lineCap = 'round';
@@ -293,7 +293,7 @@ export class SupportingStage {
     const metal = c.createLinearGradient(0, y, 0, y + 12);
     metal.addColorStop(0, '#9b6b48'); metal.addColorStop(.63, '#52352c'); metal.addColorStop(1, '#302321');
     c.fillStyle = metal; c.beginPath(); c.moveTo(x - 31, y);
-    c.bezierCurveTo(x - 30, y + 16, x + 24, y + 17, x + 31, y);
+    c.bezierCurveTo(x - 30, y + 22, x + 24, y + 23, x + 31, y);
     c.closePath(); c.fill();
     c.lineWidth = 2; c.strokeStyle = '#785742'; c.fillStyle = '#3e332b';
     c.beginPath(); c.ellipse(x, y, 31, 8, 0, 0, Math.PI * 2); c.fill(); c.stroke();

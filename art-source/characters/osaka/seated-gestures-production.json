@@ -1,6 +1,9 @@
 {
   "tool": "Built-in image generation",
   "source": "seated-gestures.png",
+  "finishedSource": "seated-gestures.webp",
+  "likeness": "../wardrobe/faces-production.json",
+  "footwear": "The finished native sheet integrates Nur's seated ankle and court-shoe redraw and calibrates Enrico's jeans shoes to his upright pair. The footwear drawing and prompt are indexed in ../wardrobe/production.json.",
   "references": [
     "Original mealNur eating and handset poses and mealEnrico drinking gesture, arranged side by side",
     "Both full everyday seated drawings from the shared floor atlases"

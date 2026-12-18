@@ -52,9 +52,11 @@ export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>
     { crop: [1522, 13, 2011, 719], pins: { harness: [1793, 448], pelvis: [1801, 538], head: [1765, 174], feet: [1772, 688], leftHand: [1565, 243], rightHand: [1921, 111], leftFoot: [1672, 685], rightFoot: [1873, 689] } },
   ]),
   friso: definePoseSheet('supportingFriso', 'left', 705, [
-    { crop: [173, 4, 501, 721], pins: { feet: [397, 710], pelvis: [403, 504], tool: [207, 340], guideHand: [280, 359], head: [389, 161] } },
-    { crop: [898, 0, 1214, 721], pins: { feet: [1083, 710], pelvis: [1083, 504], tool: [925, 357], guideHand: [953, 283], head: [1064, 164] } },
-    { crop: [1593, 4, 1900, 721], facing: 'right', pins: { feet: [1783, 710], pelvis: [1787, 504], tool: [1622, 284], guideHand: [1685, 337], head: [1785, 162] } },
+    // Both soles have the same silhouette in each drawing, translated by 724
+    // and 1410 source pixels. Use the same mid-stance origin at the sole line.
+    { crop: [173, 4, 501, 721], pins: { feet: [385, 717], pelvis: [403, 504], tool: [207, 340], guideHand: [280, 359], head: [389, 161] } },
+    { crop: [898, 0, 1214, 721], pins: { feet: [1109, 717], pelvis: [1083, 504], tool: [925, 357], guideHand: [953, 283], head: [1064, 164] } },
+    { crop: [1593, 4, 1900, 721], facing: 'right', pins: { feet: [1795, 717], pelvis: [1787, 504], tool: [1622, 284], guideHand: [1685, 337], head: [1785, 162] } },
   ]),
 };
 

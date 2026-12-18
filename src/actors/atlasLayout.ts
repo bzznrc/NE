@@ -11,14 +11,14 @@ export const LOGICAL_TO_PACKED = [0, 0, 1, 2, 1, 0, 3, 4, 3, 5] as const;
 // Intact rear views appended only to Nur's sports atlas after the six common cells.
 export const ASCENT_SOURCE_POSES = [0, 1, 2] as const;
 
-// Midpoints of the two soles relative to the foot pivot in each complete
-// right-facing drawing. City and sports shoes use the same registered stance.
+// Sole-shadow centers in logical pixels relative to the foot pivot. Each
+// packed gait pose uses the middle of the measured soles across the outfits.
 const walkingSoles = [
-  [[-17, 0], [20, -2]],
-  [[-12, -1], [16, -2]],
-  [[-10, -1], [12, -2]],
-  [[-21, -1], [24, -4]],
-  [[-26, -1], [26, -6]],
+  [[-17.5, 0], [17, -1.5]],
+  [[-10, -.5], [9.25, -1.5]],
+  [[-5.25, -1.5], [4, -2]],
+  [[-25.75, -1.5], [25, -3.5]],
+  [[-31.5, -2], [30, -5.5]],
 ] as const;
 const seatedSoles = {
   nur: [[35, -3], [57, -7]],
