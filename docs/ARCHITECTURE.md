@@ -8,7 +8,7 @@ The host template's native title buttons are bound by `TitleScreen` in both host
 
 ## Story data
 
-`content/story-script-v2.yaml` is the only script. `scripts/script-source.mjs`
+`content/story-script-v3.yaml` is the only script. `scripts/script-source.mjs`
 parses strict YAML at build time, rejects duplicate keys, validates the 17 runtime
 bindings, source beats, flow sections and interlude references, and embeds an
 object plus source hash. There is no runtime parser or second dialogue source.
@@ -21,7 +21,8 @@ remain nonspoken; unsupported artwork is recorded in the direction ledger.
 
 `journey.ts` derives 18 visits from `story_flow`, using the same 17 scene IDs.
 `Game.flowIndex` distinguishes Vonder gaming from the later Barilla visit.
-`Interlude.ts` plays Uniqlo source beats on black; it creates no location.
+`Interlude.ts` times the COVID, London and Uniqlo beats. `NarrativeStage.ts`
+draws the shared calls, broadcast still, lighting, photos and kitchen props.
 Journey remains freely navigable and its Test toggle is session-only.
 
 ## Gameplay and rendering
@@ -49,14 +50,14 @@ feathered shadows at the measured furniture, cushion, floor and water contacts.
 body proportions never derive from a sail or a crouched bounding box. The single
 `build-cast.py` preserves registered source art, full poses and source provenance.
 Supporting characters have stable roles, reference status and independent props.
-Missing likenesses remain invisible; replacing art does not rewrite story logic.
+Ale and the eleven party guests each have a provisional pose. The unnamed
+belayer remains hidden. Replace the poses in the registry when references arrive.
 
 `SceneEffects` tracks prop use separately from dialogue and animation playback.
 An effect stays fully visible while held or active. A cue that leaves the effect
 behind releases it to the scene and starts a three-second fade on the simulation
 clock. An owner that carries or stows a prop ends its stationary appearance at
-the change of pose. The same lifetime rules drive room effects, the stage pan
-and the incoming call display. Journey and blur pause the clock, and travel or
+the change of pose. The incoming call uses the interlude clock. Journey and blur pause the clock, and travel or
 replay creates fresh effect state for the next arrival.
 
 ## Music

@@ -41,7 +41,8 @@ The fixed edge chevrons follow the authored route, including during scene dialog
 First arrivals with an opening sequence start automatically. The book icon opens
 Journey, which is also available with J/M/Escape. Journey visits any place freely
 and contains a session-only Test toggle. The route has 17 maps,
-a later Vonder revisit after Japan, and a black-screen Uniqlo call after Tenerife.
+18 visits and three illustrated interludes. Vonder’s May–July return sits between
+Hanoi and Osaka. The Uniqlo call leads from Tenerife into Amsterdam.
 Optional activities never gate travel, conversations or existing memories.
 
 - In the **Vonder** game, Nur uses A/D to move and W to jump. Enrico uses
@@ -50,7 +51,7 @@ Optional activities never gate travel, conversations or existing memories.
   Get both players onto the ledge to establish a checkpoint before the final jump.
   After the shared exit, Nur and Enrico high-five and get up from the sofa.
   Start with Enter or a movement key. R restarts the level and X returns to the room.
-- At **The Long Walk**, Enrico takes the call standing on the path. Choose **Read Sapiens** at your leisure.
+- At **The Long Walk**, Enrico reflects on his new life. Choose **Read Sapiens** at your leisure.
 - At **Castle**, choose **Climb** to watch Nur ascend the wall while Enrico belays.
   The camera stays in the hall.
 - On **Lake Toya**, press A for Enrico's paddle stroke or L for Nur's as you read.
@@ -72,11 +73,11 @@ The game remembers that choice independently of progress.
 
 ## Content and architecture
 
-[`src/content/story-script-v2.yaml`](src/content/story-script-v2.yaml) is the
+[`src/content/story-script-v3.yaml`](src/content/story-script-v3.yaml) is the
 **only authoritative script**. Its exact dialogue, delivery notes, directions,
 review statuses, gameplay briefs, `story_flow` and `interludes` drive the game.
-The common-room party follows the authored birthday conversation.
-The Lake Garda photograph and final personal message await the author.
+The birthday introduction leads to an optional conversation with friends.
+The apartment ending closes on dinner. Unavailable photos are skipped.
 
 `scripts/script-source.mjs` strictly parses and validates YAML at build time for
 Vite and portable export. No parser, generated dialogue cache, translation table
@@ -91,7 +92,8 @@ registered holds and the belayer's illustrated hand and rope contacts.
 
 One character compiler, `scripts/build-cast.py`, retains the registered pixel
 family. Complete poses, independent props and SceneScale preserve proportions.
-Missing friends' likenesses stay registered and invisible pending references.
+Ale and the eleven party guests use individual temporary designs. Friso retains
+his provisional art. Yingruo’s unnamed belayer still awaits a reference.
 Personal original photographs are not bundled.
 
 Schema 6 reads valid `ne.v06`, then `no-expiration-date.v06`, then explicit v4
@@ -109,10 +111,11 @@ scale and artwork checks. Python 3.13 with the pinned `requirements-art.txt` lib
 A workspace-local runtime is in `.tools/python-v2` (Pillow 13.0.0, NumPy 2.2.6).
 Add it and the local Node directory to PATH when using this machine's fallback tools.
 
-`npm run test:browser:script` exercises V2's exact source through actual pointer
-and keyboard input. `npm run test:browser:activities` plays the television level, the lake crossing, both beach rides and the Castle reach, and travels the full route. Use `NE_URL` to select the developer
-or production URL; `NE_HOST_KIND=portable` selects the exact exported file.
-See [V2 implementation](docs/V2_IMPLEMENTATION.md), [script contract](docs/SCRIPT_INTEGRATION.md)
+`npm run test:browser:script` plays V3 from New Game through Amsterdam with real pointer
+and keyboard input. `npm run test:browser:activities` plays the television level, the lake crossing, both beach rides and the Castle reach. Use `NE_URL` to select the developer
+or production URL. For offline checks set `NE_HOST_KIND=portable` and use the
+exported file’s URL.
+See the [V3 integration and reference list](docs/SCRIPT_INTEGRATION.md)
 and [verification scope](docs/TEST_REPORT.md). Earlier reports are historical.
 
 Run `npm run test:browser:smoke` with the game served locally for a quick check

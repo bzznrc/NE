@@ -1,3 +1,14 @@
+# Current V3 handoff — 18 December 2026
+
+Use `src/content/story-script-v3.yaml` as the only story. Earlier V2 route,
+dialogue, entry and missing-art notes below are historical. The author’s
+V3 request and this source supersede them. Read docs/SCRIPT_INTEGRATION.md,
+docs/LOCATIONS.md and the current top of docs/TEST_REPORT.md. Keep the 17 maps,
+18 visits, three mapless interludes and the two separate Vonder visits.
+Barilla follows Hanoi before Osaka. Ale and all eleven birthday guests have
+author-requested temporary art. Keep real photos out of the asset registry
+until approved for display. The Amsterdam dinner exchange ends the story.
+
 # Production polish — 14 December 2026
 
 The player-facing title is **Nur & Enrico**. NE is the technical project name.

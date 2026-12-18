@@ -1,5 +1,44 @@
 # Gameplay and visual verification
 
+## V3 narrative — 18 December 2026
+
+[Browser captures and recordings](gameplay/v3/README.md) ·
+[Script and asset notes](SCRIPT_INTEGRATION.md) · [Visit order](LOCATIONS.md)
+
+Compared the parsed original final edition with the integrated source.
+All 145 spoken records (speaker, text and delivery), all 83 direction texts
+and the entire flow match. Only technical staging metadata was added.
+The SHA-256 of the integrated YAML at review was
+`7c396c061ee6f225b2710584ef3e46fb001c275d5d246a647ad0f73d4d08a144`.
+
+| Check | Result and coverage |
+| --- | --- |
+| `npm run check` | Passed. Includes strict source checks, script playback, typecheck, scale, geometry, game controls, save restoration, audio, platformer, registered pose and art tests. |
+| `npm run build`, `npm run build:portable` | Passed. Vite reports a large JavaScript chunk. No new runtime package. The self-contained HTML is 46,427,205 bytes. |
+| `node scripts/verify-delivery.mjs` | All 53 assets match byte-for-byte in the source registry, served production files and portable embeds. The portable SHA-256 is `f71328f8cfddcf17491e9cde3f19809f0e219e733392598cda471d45e0490f83`. |
+| `npm run test:browser:script` | Headless Edge drove New Game to the last apartment exchange and back through the fixed arrows on Vite development, production preview and the standalone file. Checked both Vonder stops and three interludes. The final three reports match the same sequence of 145 speaker, text and delivery records, including the optional Castle return. |
+| `npm run test:browser:activities` | Played the two-person TV level through its shared exit, sofa return and reload. Exercised A/L paddle input, the wasp, both board rides and Castle through its return line. |
+| `npm run test:browser:smoke` | Title, saved position, Continue, both Vonder visits, unfinished call, Journey, restart confirmation, cross-tab progress and browser Back passed. |
+| `npm run test:browser:score` | All six arrangements, mute, focus, dialogue level, transition gain, silent call and Back restoration passed. |
+| `npm run test:visual` and `npm run test:browser:anatomy` | Captured 18 visits, three additional window shapes, standing and seated frames and both walking directions. |
+| `npm run test:browser:events` | Focused Vonder passes on all three hosts checked the final guest positions, appliances, dialogue paint, directions and TV exit. At 960 × 540 the Long Walk, Turin and Osaka passes checked text bounds, book poses, all six time-lapse drawings, Continue and Replay hair changes, the translator and all three sushi-steal poses. |
+
+Reviewed the gameplay screenshots and frames sampled from the recordings.
+The first pass exposed guests standing over furniture, a hidden air fryer
+and awkward sight lines to Paul. Repainted the existing foreground table
+pixels over the farther guests, separated the clusters and checked both
+appliance contacts at larger scale. The full production and portable journeys
+preceded the last small Vonder placement adjustments. Both builds were
+regenerated and the two Vonder stops and birthday were replayed on each.
+
+The automated reader now rechecks the current beat before pressing advance.
+A completed short line could otherwise receive an extra input, activating the
+nearest world choice or missing a line in the test log. The repeat traversals
+passed without either symptom. The source still awaits personal photos and
+approved likenesses as listed in the [integration notes](SCRIPT_INTEGRATION.md).
+
+## Earlier character and visual checks
+
 The [before and after portraits](gameplay/current-likeness.png) show the
 December face update alongside the three floor outfits. The [gameplay
 close-ups](gameplay/current-likeness-scenes.jpg) show the Castle, Goblet,

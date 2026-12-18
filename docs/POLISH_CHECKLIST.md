@@ -1,7 +1,7 @@
 # Visual polish checklist
 
-Use the Goblet greeting as the benchmark. Walk to Enrico, advance the four
-lines, watch both people reach their chairs, then stand and walk away. Inspect
+Use the Goblet greeting as the benchmark. Watch Nur approach Enrico, advance the first
+four lines and watch both people sit. Finish their exchange, then stand and walk away. Inspect
 the approach and the last step at normal playback speed.
 
 - Soles meet the ground at rest, through a turn and on release. Travel speed
@@ -39,9 +39,11 @@ run these in PowerShell from the repository root.
 $env:NE_SCALE_OUTPUT = 'tests/results/production-polish/scale'
 npm run test:browser:scale
 python scripts/compose-scale-review.py
-$env:NE_V2_STORY_OUTPUT = 'tests/results/gameplay-simplification/story'
+$env:NE_V3_STORY_OUTPUT = 'tests/results/gameplay-simplification/story'
+npm run test:browser:events
+$env:NE_V3_OUTPUT = 'tests/results/gameplay-simplification/route'
 npm run test:browser:script
-$env:NE_V2_OUTPUT = 'tests/results/gameplay-simplification/route'
+$env:NE_V3_OUTPUT = 'tests/results/gameplay-simplification/activities'
 npm run test:browser:activities
 npm run test:browser:smoke
 ```
@@ -59,7 +61,7 @@ In Osaka, follow each adult from the cushion to the shoes below the table.
 Watch the translation change hands and Naru reach over his high-chair tray.
 Play the WebM files through the approach, action and return. Use their
 filmstrips to compare adjacent poses. After a fix, recapture the affected scene
-and recheck its neighboring transitions. `NE_V2_STORY_SCENES` accepts a
+and recheck its neighboring transitions. `NE_V3_STORY_SCENES` accepts a
 comma-separated list of scene IDs for a focused story run.
 
 ## Deferred polish backlog
