@@ -1,4 +1,4 @@
-/** V2 acceptance uses only real keys/pointer events and the read-only snapshot.
+/** V3 acceptance uses only real keys/pointer events and the read-only snapshot.
  * Fixture saves seed isolated browser contexts; no runtime debug mutator drives play. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -11,9 +11,9 @@ import { readMasterScriptSource } from '../scripts/script-source.mjs';
 import { finishScript, visitJourney } from './story-driver.mjs';
 
 const url=new URL(process.env.NE_URL??'http://127.0.0.1:5173/');url.searchParams.delete('review');
-const phase=process.env.NE_V2_PHASE??(process.env.NE_HOST_KIND==='portable'?'portable':url.port==='4173'?'production':'developer');
-const output=process.env.NE_V2_OUTPUT??`tests/results/v2/${phase}/gameplay`;
-const scope=process.env.NE_V2_SCOPE?.split(',')??[];
+const phase=process.env.NE_V3_PHASE??(process.env.NE_HOST_KIND==='portable'?'portable':url.port==='4173'?'production':'developer');
+const output=process.env.NE_V3_OUTPUT??`tests/results/v3/${phase}/${process.argv[2]??'gameplay'}`;
+const scope=process.env.NE_V3_SCOPE?.split(',')??process.argv.slice(2);
 const run=kind=>scope.length===0||scope.includes(kind)||(kind!=='story'&&scope.includes('activities'));
 const {journeyStops}=vm.runInNewContext(bundle('src/content/journey.ts'));
 const {sceneList,assets:runtimeAssets}=vm.runInNewContext(bundle('src/content/scenes.ts'));
@@ -29,7 +29,7 @@ const context=await browser.newContext({viewport:{width:1672,height:941},deviceS
 await context.routeWebSocket('**',socket=>{socket.onMessage(()=>{});});
 await context.addInitScript(assetPaths=>{
  const imageIds=new WeakMap();
- window.__v2AssetDraws={};
+ window.__v3AssetDraws={};
  const assetId=image=>{
   if(imageIds.has(image))return imageIds.get(image);
   const src=image.src;
@@ -38,15 +38,15 @@ await context.addInitScript(assetPaths=>{
  };
  const clear=CanvasRenderingContext2D.prototype.clearRect,draw=CanvasRenderingContext2D.prototype.drawImage;
  CanvasRenderingContext2D.prototype.clearRect=function(...args){
-  if(this.canvas.width===1672&&this.canvas.height===941){window.__v2Surface=this.canvas;window.__v2DrawScene=window.__NE__?.snapshot().scene;}
+  if(this.canvas.width===1672&&this.canvas.height===941){window.__v3Surface=this.canvas;window.__v3DrawScene=window.__NE__?.snapshot().scene;}
   return clear.apply(this,args);
  };
  CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
-  if(this.canvas===window.__v2Surface){
+  if(this.canvas===window.__v3Surface){
    const id=assetId(image);
    if(id){
-    const record=window.__v2AssetDraws[id]??={count:0,scenes:[],sourceRects:[]};record.count++;
-    if(window.__v2DrawScene&&!record.scenes.includes(window.__v2DrawScene))record.scenes.push(window.__v2DrawScene);
+    const record=window.__v3AssetDraws[id]??={count:0,scenes:[],sourceRects:[]};record.count++;
+    if(window.__v3DrawScene&&!record.scenes.includes(window.__v3DrawScene))record.scenes.push(window.__v3DrawScene);
     const rect=JSON.stringify(args.length===8?args.slice(0,4):[0,0,image.width,image.height]);
     if(!record.sourceRects.includes(rect))record.sourceRects.push(rect);
    }
@@ -62,10 +62,10 @@ async function pageFor(sceneId,flowIndex=journeyStops.find(s=>s.sceneId===sceneI
  const page=await context.newPage();currentPage=page;
  page.on('pageerror',error=>errors.push(String(error)));
  page.on('response',response=>{if(response.status()>=400)errors.push(`${response.status()} ${response.url()}`);});
- await page.addInitScript(fixture=>{
-  if(!sessionStorage.getItem('ne-v2-seeded')){
+ if(sceneId!=='modena-2019')await page.addInitScript(fixture=>{
+  if(!sessionStorage.getItem('ne-v3-seeded')){
    localStorage.removeItem('ne.v06');localStorage.setItem('no-expiration-date.v06',JSON.stringify(fixture));
-   sessionStorage.setItem('ne-v2-seeded','yes');
+   sessionStorage.setItem('ne-v3-seeded','yes');
   }
  },{version:6,sceneId,storyFlowIndex:flowIndex,visited:[sceneId],memories:['legacy-personal-memory','future-stable-id'],
   scenes:{[sceneId]:{completedConversation:false,observations:['future-observation']}},activityBests:{surf:13}});
@@ -73,24 +73,27 @@ async function pageFor(sceneId,flowIndex=journeyStops.find(s=>s.sceneId===sceneI
  await page.waitForFunction(()=>window.__NE__||document.querySelector('#loading')?.textContent?.startsWith('Unable to start:'),null,{timeout:60000});
  await page.bringToFront();
  assert.equal((await state(page))?.scene,'modena-2019',await page.locator('#loading').textContent());
- await visitJourney(page,sceneId,flowIndex);
+ if(sceneId==='modena-2019') {
+  await page.getByRole('button',{name:'New Game',exact:true}).click();
+  await page.waitForFunction(()=>window.__NE__.snapshot().mode!=='title'&&!window.__NE__.snapshot().transitioning);
+ }else await visitJourney(page,sceneId,flowIndex);
  return page;
 }
 async function capture(page,name){
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const saved=await page.evaluate(()=>{
-  const canvas=window.__v2Surface,snapshot=window.__NE__.snapshot();
+  const canvas=window.__v3Surface,snapshot=window.__NE__.snapshot();
   if(!canvas)throw Error('The actual 2D game surface has not painted.');
   const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data,colors=new Set();
   for(let i=0;i<data.length;i+=1600)colors.add(`${data[i]},${data[i+1]},${data[i+2]}`);
-  if(!snapshot.interlude&&colors.size<8)throw Error(`Canvas capture lacks painted scene detail: ${colors.size} colors.`);
+  if(!snapshot.interlude&&!snapshot.transitioning&&!snapshot.scriptPresentation.passage&&colors.size<8)throw Error(`Canvas capture lacks painted scene detail: ${colors.size} colors.`);
   return {png:canvas.toDataURL('image/png').split(',')[1],snapshot,colors:colors.size};
  });
  await fs.writeFile(`${output}/${name}.png`,Buffer.from(saved.png,'base64'));captures.push({name,snapshot:saved.snapshot});
 }
-async function recordStart(page,key='__v2Capture'){
+async function recordStart(page,key='__v3Capture'){
  await page.evaluate(async key=>{
-  const surface=window.__v2Surface, movie=document.createElement('canvas');
+  const surface=window.__v3Surface, movie=document.createElement('canvas');
   movie.width=surface.width;movie.height=surface.height;
   const context=movie.getContext('2d'),copy=()=>context.drawImage(surface,0,0);
   const chunks=[],recorder=new MediaRecorder(movie.captureStream(30),{mimeType:'video/webm',videoBitsPerSecond:1800000});
@@ -102,7 +105,7 @@ async function recordStart(page,key='__v2Capture'){
   })};recorder.start();await started;copy();
  },key);
 }
-async function recordEnd(page,name,key='__v2Capture'){
+async function recordEnd(page,name,key='__v3Capture'){
  const bytes=Buffer.from(await page.evaluate(key=>{
   const {recorder,timer,ready}=window[key];clearInterval(timer);recorder.stop();return ready;
  },key),'base64');
@@ -226,7 +229,7 @@ try{
  }
  for(const kind of ['surf','windsurf']){
   if(!run(kind))continue;
-  const page=await pageFor('tenerife-coast'), s=await state(page);
+  const page=await pageFor('tenerife-coast'), s=await finishScript(page);
   const button=s.interactions.find(item=>item.id===kind+'-marker');
   await recordStart(page);await page.mouse.click(button.marker.x,button.marker.y);
   await page.waitForFunction(kind=>window.__NE__.snapshot().coast.phase===kind,kind);
@@ -278,7 +281,7 @@ try{
   // Sample the painted side panels outside the ropes, actors and interface.
   // A camera move or a replacement close-up changes these pixels immediately.
   const wallEdges = () => page.evaluate(() => {
-    const ctx = window.__v2Surface.getContext('2d');
+    const ctx = window.__v3Surface.getContext('2d');
     return [115, 1530].map(x => Array.from(ctx.getImageData(x, 355, 4, 4).data));
   });
   const roomEdges = await wallEdges();
@@ -315,7 +318,7 @@ try{
     !(await state(page)).interactions.some(item => item.id === 'climb') && (await state(page)).mode === 'world');
   await page.close();
  }
- // The complete authored route includes Vonder twice and the mapless Uniqlo call.
+ // The complete authored route includes Vonder twice and three mapless interludes.
  if(run('story')){
   const page=await pageFor('modena-2019',0);
   for(let index=0;index<journeyStops.length;index++){
@@ -329,12 +332,12 @@ try{
     const before=await state(page),point=before.interactions.find(p=>p.sequence===sectionId&&p.enabled);
     const entering=section.trigger==='entry';
     if(entering){
-     check(`${stop.sceneId}/${sectionId}: entry advances the scene without a trigger button`,before.script.entering&&before.script.currentSectionId===sectionId&&before.interactions.length===2);
+     check(`${stop.sceneId}/${sectionId}: entry advances the scene without a trigger button`,before.script.entering&&before.script.currentSectionId===sectionId&&before.interactions.every(p=>p.id.startsWith("@")));
     }else if(!point){
      check(`${stop.sceneId}/${sectionId}: pending writing/photo has no fallback interaction`,section.beats.every(b=>b.type==='direction')
       &&(['wip','tbd'].includes(section.review_status)||section.beats.some(b=>b.action==='memory-photo')));continue;
     }
-    const movie=['adulting','book','visit','carbonara-heat','birthday','sushi','yingruo','flora'].includes(sectionId);
+    const movie=phase==='developer'&&['depart','phone','home','visit','dinner','home-routine','birthday','party-friends','night','barilla','unpack'].includes(sectionId);
     if(movie)await recordStart(page);
     if(!entering)await page.mouse.click(point.marker.x,point.marker.y);
     await page.waitForFunction(id=>{const s=window.__NE__.snapshot();return s.script.currentSectionId===id||s.script.completedSectionIds.includes(id);},sectionId,{timeout:30000});
@@ -343,13 +346,16 @@ try{
      const now=await state(page);
      if(now.script.currentSectionId!==sectionId&&now.script.completedSectionIds.includes(sectionId)){
       const expected=section.beats.filter(b=>b.type==='dialogue');
-      check(`${stop.sceneId}/${sectionId}: all exact ordered V2 lines played`,heard.size===expected.length);
+      check(`${stop.sceneId}/${sectionId}: all exact ordered V3 lines played`,heard.size===expected.length);
       check(`${stop.sceneId}/${sectionId}: section completes without gating the route`,now.script.completedSectionIds.includes(sectionId));break;
      }
      const p=now.scriptPresentation;
-     const moment=p.reactionPortrait??(p.timelapse?.active?`timelapse-${p.timelapse.frame}`:p.sushiSteal?`sushi-${Math.min(2,Math.floor(p.sushiSteal.elapsedMs/800))}`:p.reading?'silent-reading':null);
+     const moment=p.reactionPortrait??(now.supporting.lastCue==='cover-ears'?'ears':p.pointing?'pointing':null)??(p.timelapse?.active?`timelapse-${p.timelapse.frame}`:p.sushiSteal?`sushi-${Math.min(2,Math.floor(p.sushiSteal.elapsedMs/800))}`:p.reading?'silent-reading':null);
      if(moment&&!eventFrames.has(moment)){
       eventFrames.add(moment);await capture(page,`${stop.sceneId}-${sectionId}-${moment}`);
+     }
+     if(p.passage?.kind==='montage'&&!eventFrames.has(p.tableau)&&p.passage.elapsedMs%1200>720){
+      eventFrames.add(p.tableau);await capture(page,'modena-'+p.tableau);
      }
      if(stop.sceneId==='toya-lake') await page.keyboard.press(heard.size % 2 ? 'a' : 'l');
      const actual=now.script.currentLine;
@@ -358,40 +364,87 @@ try{
       if (!heard.has(now.script.currentBeatIndex)) {
        heard.set(now.script.currentBeatIndex,actual);
        speech.push({scene:stop.sceneId,section:sectionId,beat:now.script.currentBeatIndex,...actual});
+       if(now.revealed<Array.from(actual.text).length)await page.keyboard.press('e');
+       await page.waitForTimeout(movie?490:225);
+       if(now.rendering.dissolve>0)await page.waitForFunction(()=>window.__NE__.snapshot().rendering.dissolve===0);
+       const key=p.tableau??sectionId;
+       if(!eventFrames.has(key)||actual.speaker==='Giulia'||actual.speaker==='Paul'||sectionId==='unpack'&&heard.size===12){
+        eventFrames.add(key);await capture(page,stop.sceneId+'-'+sectionId+'-'+key+'-'+heard.size);
+       }
       }
-      await page.keyboard.press('e');
+      // A reveal can land just as the last glyph paints. Never pass a
+      // second advance through to a newly enabled nearest world action.
+      const current=await state(page);
+      if(current.script.currentSectionId===sectionId&&current.script.currentBeatIndex===now.script.currentBeatIndex)
+       await page.keyboard.press('e');
      }else await page.waitForTimeout(30);
     }
     check(`${stop.sceneId}/${sectionId}: source cursor settles`,(await state(page)).script.currentSectionId!==sectionId);
-    if(sectionId==='adulting')check('Windsor: Nur reacts silently in the phone portrait slot',
-     eventFrames.has('nurFacepalm')&&await page.evaluate(()=>window.__v2AssetDraws.nurFacepalm?.scenes.includes('windsor-town')));
+    if(sectionId==='home')check('Windsor: Nur reacts silently in the phone portrait slot',
+     eventFrames.has('nurFacepalm')&&await page.evaluate(()=>window.__v3AssetDraws.nurFacepalm?.scenes.includes('windsor-town')));
     if((await state(page)).platformer){
      await page.keyboard.press('x');
      await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return !s.platformer && !s.transitioning;});
     }
     if(movie)await recordEnd(page,`story-${stop.sceneId}-${sectionId}`);
    }
+   if(scene.script.activity_completion?.kind==='climb'){
+    const marker=(await state(page)).interactions.find(action=>action.id==='climb');
+    assert.ok(marker?.enabled);
+    await page.mouse.click(marker.marker.x,marker.marker.y);
+    await page.waitForFunction(()=>!!window.__NE__.snapshot().activityDialogue);
+    const line=(await state(page)).activityDialogue;
+    assert.equal(line.text,scene.script.activity_completion.dialogue.text);
+    assert.equal(line.speaker,scene.script.activity_completion.dialogue.speaker);
+    speech.push({scene:stop.sceneId,activity:'climb',...line});
+    await finishScript(page);
+   }
    if(index===journeyStops.length-1)break;
-   if(stop.sceneId==='tenerife-coast'){
-    await recordStart(page);await page.mouse.click(1608,500);
+   if(flow.sections.includes('depart'))continue;
+   const next=master.story_flow[stop.flowIndex+1];
+   if(next.type==='interlude'){
+    const film=phase==='developer';
+    if(film)await recordStart(page);
+    await page.mouse.click(1608,500);
     await page.waitForFunction(()=>!!window.__NE__.snapshot().interlude);
-    const heard=new Map(),interlude=master.interludes.find(i=>i.id==='uniqlo-call');let calling=false;
-    while((await state(page)).interlude){
+    const heard=new Map(),interlude=master.interludes.find(i=>i.id===next.id),frames=new Set();
+    const timeout=Date.now()+50000;
+    while(Date.now()<timeout){
      const current=await state(page),call=current.interlude;
-     if(call.display&&!calling){calling=true;await capture(page,'uniqlo-calling');check('Uniqlo call: exact caller display on black-screen intermezzo',call.display==='Nur is calling…');}
+     if(!call||call.finished)break;
+     assert.equal(call.id,interlude.id);
+     if((call.broadcast&&call.remainingMs<2450||call.display&&call.phoneOpacity===1)&&!frames.has(call.beatIndex)){
+      frames.add(call.beatIndex);await capture(page,call.id+'-'+call.action+'-'+call.beatIndex);
+     }
      if(call.line){
       const beat=interlude.beats[call.beatIndex];assert.equal(call.line.text,beat.text);assert.equal(call.line.speaker,beat.speaker);
-      heard.set(call.beatIndex,call.line);await page.keyboard.press('e');
-     }else await page.waitForTimeout(30);
+      assert.equal(call.line.delivery,beat.delivery);
+      if(!heard.has(call.beatIndex)){
+       heard.set(call.beatIndex,call.line);speech.push({interlude:call.id,beat:call.beatIndex,...call.line});
+       if(current.revealed<Array.from(beat.text).length)await page.keyboard.press('e');
+       await page.waitForTimeout(film?700:245);
+       await capture(page,call.id+'-line-'+call.beatIndex);
+      }
+      if((await state(page)).interlude?.beatIndex===call.beatIndex)await page.keyboard.press('e');
+     }else await page.waitForTimeout(40);
     }
-    await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return s.scene==='amsterdam-canal'&&!s.transitioning;});
-    check('Uniqlo call: exact source speech and direct transition into Amsterdam',heard.size===4&&(await state(page)).scene==='amsterdam-canal');
-    await recordEnd(page,'story-uniqlo-call');
+    check(next.id+' plays all authored lines',heard.size===interlude.beats.filter(b=>b.type==='dialogue').length);
+    if(film)await recordEnd(page,'story-'+next.id);
    }else await page.mouse.click(1608,500);
   }
-  check('all 17 existing maps and all18 authored scene visits are traversed',new Set(visits.map(v=>v.scene)).size===17&&visits.length===18);
+  const expectedLines=master.story_flow.flatMap(step=>{
+   if(step.type==='interlude')return master.interludes.find(item=>item.id===step.id).beats.filter(beat=>beat.type==='dialogue');
+   const scene=master.acts.flatMap(act=>act.scenes).find(item=>item.runtime_id===step.runtime_id);
+   const lines=step.sections.flatMap(id=>scene.sections.find(section=>section.id===id).beats.filter(beat=>beat.type==='dialogue'));
+   if(scene.activity_completion?.dialogue)lines.push(scene.activity_completion.dialogue);
+   return lines;
+  });
+  const spoken=({speaker,text,delivery})=>[speaker,text,delivery];
+  assert.deepEqual(speech.map(spoken),expectedLines.map(spoken));
+  check('All lines, including the Castle return and three interludes, are accounted for',speech.length===expectedLines.length);
+  check('all 17 existing maps and all 18 authored scene visits are traversed',new Set(visits.map(v=>v.scene)).size===17&&visits.length===18);
   check('Vonder gaming and later Barilla remain two separate visits',visits.filter(v=>v.scene==='vonder-apartment').length===2);
-  check('route never grants or replaces saved personal memories',(await state(page)).memories.join(',')==='legacy-personal-memory,future-stable-id');
+  check('route never grants or replaces saved personal memories',(await state(page)).memories.join(',')==='');
   for(const stop of journeyStops.slice(0,-1).reverse()){
    await page.mouse.click(64,500);
    await page.waitForFunction(index=>{
@@ -413,7 +466,7 @@ try{
 if(fatal||checks.some(c=>!c.pass)||errors.length)process.exitCode=1;
 
 async function collectAssetTrace(page){
- const trace=await page.evaluate(()=>window.__v2AssetDraws??{});
+ const trace=await page.evaluate(()=>window.__v3AssetDraws??{});
  for(const [id,value]of Object.entries(trace)){
   const record=runtimeAssetDraws[id]??={count:0,scenes:[],sourceRects:[]};record.count+=value.count;
   record.scenes=[...new Set([...record.scenes,...value.scenes])];record.sourceRects=[...new Set([...record.sourceRects,...value.sourceRects])];

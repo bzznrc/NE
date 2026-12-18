@@ -158,7 +158,7 @@ try {
   await atlasEvidence();
   if (phase !== 'before') {
     const visit = sceneId => visitJourney(page,sceneId);
-    await visit('windsor-town');
+    await visit('windsor-town');await finishScript(page);
     const cityStart = await state();
     check('Normal city scene selects Enrico without an identity override', cityStart.player.id === 'enrico');
     await startRecording();
@@ -182,14 +182,6 @@ try {
     await visit('modena-2019');
     check('Normal Modena revisit keeps Nur protagonist', (await state()).player.id === 'nur');
     await startRecording();
-    for (const key of ['d','a','d']) {
-      await page.keyboard.down(key); await page.waitForTimeout(900); await page.keyboard.up(key);
-    }
-    const greeting = (await state()).interactions.find(item => item.sequence === 'greet');
-    assert.ok(greeting, 'The master greeting has an available real interaction');
-    const point = greeting.marker;
-    const bounds = await page.locator('canvas').boundingBox();
-    await page.mouse.click(bounds.x + point.x / 1672 * bounds.width, bounds.y + point.y / 941 * bounds.height);
     await page.waitForFunction(() => window.__NE__.snapshot().script.currentSectionId === 'greet', null, { timeout: 15000 });
     await finishScript(page);
     const seated = await state();

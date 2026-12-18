@@ -100,7 +100,7 @@ test('Bench and ice-cream shadows follow the soles in the actual whole-pose draw
   const actor = {id, x:330, y:795, pose:effect === 'book' ? 'sit' : 'idle', calibration:scaleProfiles[sceneId]};
   for (const phase of effect === 'book' ? ['opening','reading','closing'] : ['right','left']) {
    actor.direction = phase === 'left' ? 'left' : 'right';
-   const game = {location:{id:sceneId}, scriptPresentation:{effects:{[effect]:'in-use'}, readingPhase:phase}};
+   const game = {location:{id:sceneId}, supporting:{lastCue:''}, scriptPresentation:{effects:{[effect]:'in-use'}, readingPhase:phase}};
    const context = poseDrawContext(), renderer = new SceneRenderer(context, assets, game);
    renderer.shadow(actor);
    renderer.actor(actor);

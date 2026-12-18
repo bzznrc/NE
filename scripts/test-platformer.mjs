@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { finishSection } from './test-story-helpers.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { bundle } from './build-portable.mjs';
@@ -148,7 +149,7 @@ test('holding into the screen edge settles the feet', () => {
   assert.equal(stopped.vx, 0);
 });
 test('Game Journey pauses immediately and resumes without held platformer movement',()=>{
-  const g=visit('vonder-apartment');g.startPlatformer();g.keyDown('d');gameTick(g,.1);g.openJourney();
+  const g=visit('vonder-apartment');finishSection(g);g.startPlatformer();g.keyDown('d');gameTick(g,.1);g.openJourney();
   const before=JSON.stringify(g.platformer.snapshot());gameTick(g,10);assert.equal(JSON.stringify(g.platformer.snapshot()),before);
   g.closeJourney();gameTick(g,.5);assert.ok(g.platformer.elapsedMs<1000);
 });

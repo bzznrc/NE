@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { launchBrowser } from '../scripts/browser-tool.mjs';
@@ -98,21 +98,23 @@ try {
   const tab = await context.newPage();
   await tab.goto(url.href); await ready(tab);
   await visitJourney(tab, 'modena-2019');
-  await clickAction(tab, 'enrico');
+  assert.equal((await state(tab)).script.currentSectionId, 'greet');
   await tab.waitForFunction(() => window.__NE__.snapshot().script.currentSectionId === 'greet');
   await finishScript(tab);
   await tab.reload(); await ready(tab); await start(tab, 'Continue');
   assert.ok(!(await state(tab)).interactions.some(action => action.id === 'enrico'));
-  await clickTravel(tab, 'next', 'windsor-town');
+  await clickAction(tab, '@next');
+  await finishScript(tab);
+  await tab.waitForFunction(()=>window.__NE__.snapshot().scene==='windsor-town'&&!window.__NE__.snapshot().transitioning);
   await clickTravel(tab, 'previous', 'modena-2019');
-  assert.ok((await state(tab)).interactions.some(action => action.id === 'enrico'));
+  assert.equal((await state(tab)).script.currentSectionId, null);
   await tab.reload(); await ready(tab); await start(tab, 'Continue');
-  assert.ok((await state(tab)).interactions.some(action => action.id === 'enrico'));
-  console.log('PASS Continue keeps this visit’s consumed choices and preserves fresh choices on a return visit');
+  assert.equal((await state(tab)).script.currentSectionId, null);
+  console.log('PASS Continue retains the completed automatic greeting on a return visit');
 
-  await visitJourney(tab, 'vonder-apartment', 14);
+  await visitJourney(tab, 'vonder-apartment', 13);
   await tab.reload(); await ready(tab); await start(tab, 'Continue');
-  assert.equal((await state(tab)).storyFlowIndex, 14);
+  assert.equal((await state(tab)).storyFlowIndex, 13);
   await visitJourney(tab, 'tenerife-coast');
   await clickAction(tab, '@next');
   await tab.waitForFunction(() => !!window.__NE__.snapshot().interlude);
@@ -155,7 +157,7 @@ try {
   assert.equal(await save(fresh), null);
   await start(fresh, 'New Game');
   assert.equal((await state(fresh)).scene, 'modena-2019');
-  assert.ok((await state(fresh)).interactions.some(action => action.id === 'enrico'));
+  assert.equal((await state(fresh)).script.currentSectionId,'greet');
   console.log('PASS A fresh title creates no save until the player starts');
   assert.deepEqual(errors, []);
 } finally {

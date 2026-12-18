@@ -68,7 +68,8 @@ test('Same-plane relative heights are applied exactly once', () => {
 });
 test('Every registered pose preserves source aspect ratio and contact origin', () => {
   for (const character of Object.values(cast).filter(character => character.art)) {
-    assert.ok(character.art.frames.length >= 3);
+    if (character.art.asset === 'storyPoses') assert.equal(character.art.frames.length, 1);
+    else assert.ok(character.art.frames.length >= 3);
     for (const source of character.art.frames) {
       assert.ok(source.source.w > 0 && source.source.h > 0 && source.width > 0 && source.height > 0);
       assert.ok(Math.abs(source.width / source.source.w - source.height / source.source.h) < .001);
@@ -80,7 +81,7 @@ test('Every registered pose preserves source aspect ratio and contact origin', (
       }
     }
   }
-  for (const scene of ['castle-top-rope', 'turin-apartment']) {
+  for (const scene of ['castle-top-rope', 'turin-apartment', 'vonder-common']) {
     const state = create(scene);
     for (const actor of state.actors) assert.deepEqual(plain(pin(state, actor, actor.contact)), plain(actor.position));
   }

@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { launchBrowser } from '../scripts/browser-tool.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
-import { visitJourney } from './story-driver.mjs';
+import { finishScript, visitJourney } from './story-driver.mjs';
 
 const url = new URL(process.env.NE_URL ?? 'http://127.0.0.1:5173/');
 const away = new URL('/__ne_score_review_elsewhere', url.protocol === 'file:' ? 'http://127.0.0.1:5173/' : url);
@@ -149,6 +149,8 @@ try {
   check('Starting from Journey unlocks the live stereo score',
     italy.contexts === 1 && italy.loops.length === 1 && italy.loops[0].channels === 2);
 
+  await finishScript(page);
+  await page.waitForTimeout(600);
   const beforeJourney = (await state(page)).music;
   await page.keyboard.press('j');
   await page.waitForFunction(initialLevel => {
@@ -176,7 +178,7 @@ try {
   await checkTransition(page, 'turin-apartment', 'windsor-town');
   const britain = await audible(page, 'uk');
   check('The former regional loop ends within the musical handoff', britain.loops[0].ends <= britain.loops[1].starts + .16);
-  await visitJourney(page, 'vonder-apartment', 14);
+  await visitJourney(page, 'vonder-apartment', 13);
   check('Windsor and the later Vonder visit share the UK loop without a second start',
     (await state(page)).music.playingRegion === 'uk' && (await audio(page)).loops.length === britain.loops.length);
   await visitJourney(page, 'tokyo-night');

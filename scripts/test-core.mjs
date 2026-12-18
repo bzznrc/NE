@@ -27,11 +27,23 @@ function play(g,sectionId){
 }
 function completeTable(g){play(g,'greet');assert.ok(g.progress.scenes['modena-2019'].scriptSections.includes('greet'));if(g.state.mode!=='journey')g.openJourney();}
 const mem=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};};
-test('Starts in an explorable world as Nur, not a screenshot dialogue',()=>{const g=new Game();assert.equal(g.state.mode,'world');assert.equal(g.state.player.id,'nur');assert.equal(g.state.stage,'arrive');assert.equal(g.progress.memories.length,0);});
-test('Walking changes world-space feet and the distance gait',()=>{const g=new Game();g.keyDown('d');tick(g,.3);assert.ok(g.state.player.x>modena.spawn.x);assert.ok(g.state.player.walkDistance>0);assert.ok(spriteFrame(g.state.player).col>0);assert.equal(g.state.player.direction,'right');assert.equal(g.state.player.pose,'walk');});
+function firstLine(g) {
+ for(let n=0;n<400&&!g.line;n++)g.tick(20);
+ assert.ok(g.line);
+}
+function explore(g=new Game()){
+ finish(g);g.standUp();tick(g,4);
+ g.navigate(modena.spawn);tick(g,7);
+ return g;
+}
+test('Nur approaches Enrico on the playable Modena arrival',()=>{
+ const g=new Game();assert.equal(g.state.mode,'dialogue');assert.equal(g.state.sequence,'greet');
+ assert.equal(g.state.player.id,'nur');assert.equal(g.state.stage,'arrive');assert.equal(g.progress.memories.length,0);
+});
+test('Walking changes world-space feet and the distance gait',()=>{const g=explore();g.keyDown('d');tick(g,.3);assert.ok(g.state.player.x>modena.spawn.x);assert.ok(g.state.player.walkDistance>0);assert.ok(spriteFrame(g.state.player).col>0);assert.equal(g.state.player.direction,'right');assert.equal(g.state.player.pose,'walk');});
 
 test('A walk pushes off, stops on key release and checkpoints the planted foot',()=>{
- const store=mem(),game=new Game(store),player=game.state.player;
+ const store=mem(),game=explore(new Game(store)),player=game.state.player;
  const x=player.x;game.keyDown('d');game.tick(20);const first=player.x-x;
  tick(game,.2);const cruising=player.x;game.tick(20);
  assert.ok(first>0&&first<(player.x-cruising)*.4);
@@ -51,15 +63,15 @@ test('A path carries a stride through a corner and brakes onto its exact endpoin
  assert.ok(passedCorner);assert.equal(actor.x,24);assert.equal(actor.y,38);
  assert.ok(steps.at(-2)<Math.max(...steps)*.75);assert.equal(actor.path.length,0);
 });
-test('Diagonal speed is normalised',()=>{const a=new Game(),b=new Game();a.keyDown('d');b.keyDown('d');b.keyDown('w');tick(a,.1);tick(b,.1);const da=Math.hypot(a.state.player.x-modena.spawn.x,a.state.player.y-modena.spawn.y),db=Math.hypot(b.state.player.x-modena.spawn.x,b.state.player.y-modena.spawn.y);assert.ok(Math.abs(da-db)<.5);});
-test('Feet remain inside the walkable area on a sustained boundary push',()=>{const g=new Game();g.keyDown('a');tick(g,20);assert.ok(g.nav.walkable(g.state.player));assert.ok(g.state.player.x>140);});
-test('Independent table collision blocks the feet',()=>{const g=new Game();Object.assign(g.state.player,{x:980,y:800});g.keyDown('w');tick(g,5);assert.ok(g.state.player.y>=762);assert.ok(g.nav.walkable(g.state.player));});
+test('Diagonal speed is normalised',()=>{const a=explore(),b=explore();a.keyDown('d');b.keyDown('d');b.keyDown('w');tick(a,.1);tick(b,.1);const da=Math.hypot(a.state.player.x-modena.spawn.x,a.state.player.y-modena.spawn.y),db=Math.hypot(b.state.player.x-modena.spawn.x,b.state.player.y-modena.spawn.y);assert.ok(Math.abs(da-db)<.5);});
+test('Feet remain inside the walkable area on a sustained boundary push',()=>{const g=explore();g.keyDown('a');tick(g,20);assert.ok(g.nav.walkable(g.state.player));assert.ok(g.state.player.x>140);});
+test('Independent table collision blocks the feet',()=>{const g=explore();Object.assign(g.state.player,{x:980,y:800});g.keyDown('w');tick(g,5);assert.ok(g.state.player.y>=762);assert.ok(g.nav.walkable(g.state.player));});
 test('Point paths route around the table, every segment walkable',()=>{const n=new Navigation(modena.walkArea,modena.obstacles,1672,941);let a={x:850,y:790};const route=n.path(a,{x:1200,y:805});assert.ok(route.length>0);for(const b of route){assert.ok(n.line(a,b));a=b;}});
-test('Click-to-walk reaches Enrico and opens greeting',()=>{const g=new Game();g.navigate(g.state.companion,'enrico');tick(g,8);assert.equal(g.state.sequence,'greet');assert.equal(g.state.mode,'dialogue');});
-test('Dialogue locks player movement',()=>{const g=new Game();g.activate('enrico');const x=g.state.player.x;g.keyDown('d');tick(g,2);assert.equal(g.state.player.x,x);});
-test('First dialogue advance reveals; the next advances the line',()=>{const g=new Game();g.activate('enrico');g.advance();assert.equal(g.state.lineIndex,0);assert.ok(g.state.revealed>0);g.advance();assert.equal(g.state.lineIndex,1);});
+test('Automatic approach reaches Enrico and opens greeting',()=>{const g=new Game();tick(g,8);assert.equal(g.state.sequence,'greet');assert.equal(g.state.mode,'dialogue');});
+test('Dialogue locks player movement',()=>{const g=new Game();firstLine(g);const x=g.state.player.x;g.keyDown('d');tick(g,2);assert.equal(g.state.player.x,x);});
+test('First dialogue advance reveals; the next advances the line',()=>{const g=new Game();firstLine(g);g.advance();assert.equal(g.state.lineIndex,0);assert.ok(g.state.revealed>0);g.advance();assert.equal(g.state.lineIndex,1);});
 test('Greeting completion waits for source seating and grants no new picture reward',()=>{
- const g=new Game();g.progress.memories=['modena-evenings','legacy-stable-picture'];const legacy=JSON.stringify(g.progress.memories);g.activate(entry(g,'greet').id);
+ const g=new Game();g.progress.memories=['modena-evenings','legacy-stable-picture'];const legacy=JSON.stringify(g.progress.memories);firstLine(g);
  for(let advance=0;g.state.stage!=='seating'&&advance<20;advance++){
   assert.ok(!g.progress.scenes['modena-2019']?.scriptSections?.includes('greet'));g.advance();
  }
@@ -70,7 +82,7 @@ test('Greeting completion waits for source seating and grants no new picture rew
 });
 
 test('The source seating direction moves actors continuously into registered seated poses',()=>{
- const g=new Game();g.activate('enrico');
+ const g=new Game();firstLine(g);
  for(let advance=0;g.state.stage!=='seating'&&advance<20;advance++)g.advance();
  assert.equal(g.state.stage,'seating');
  const x=g.state.player.x;tick(g,.2);assert.notEqual(g.state.player.x,x);
@@ -135,8 +147,8 @@ test('Amsterdam blank-floor clicks preserve Nur and Enrico through follower turn
  }
 });
 test('A companion steps aside continuously when approached at an interaction',()=>{
- const g=new Game(undefined,true);g.travel('amsterdam-apartment');tick(g,1);
- const point=g.activeInteractions.find(action=>action.id==='kitchen')??entry(g);g.navigate({x:1270,y:717},point.id);
+ const g=new Game(undefined,true);g.travel('turin-apartment');tick(g,1);finish(g);
+ const point=entry(g,'dinner');g.navigate(point.position,point.id);
  for(let frame=0;frame<200;frame++){
   const before={x:g.state.companion.x,y:g.state.companion.y};g.tick(20);
   assert.ok(Math.hypot(g.state.companion.x-before.x,g.state.companion.y-before.y)<8,'no repositioning jump');
@@ -147,7 +159,7 @@ test('A companion steps aside continuously when approached at an interaction',()
  assert.ok(g.nav.walkable(g.state.companion));
 });
 test('A companion at the canal boundary yields continuously back into the open promenade',()=>{
- const g=new Game(undefined,true);g.travel('amsterdam-canal');tick(g,1);
+ const g=new Game(undefined,true);g.travel('amsterdam-canal');tick(g,1);finish(g);
  for(const point of [{x:500,y:910},{x:744,y:916},{x:530,y:810},{x:535,y:900}]){
   g.navigate(point);
   for(let frame=0;frame<300;frame++){
@@ -161,7 +173,7 @@ test('A companion at the canal boundary yields continuously back into the open p
  }
 });
 test('A foreground companion leaves the smaller walker visible on Olympic Way',()=>{
- const game=new Game();game.travel('wembley-olympic-way');tick(game,1);
+ const game=new Game();game.travel('wembley-olympic-way');tick(game,1);finish(game);
  game.navigate({x:840,y:740});tick(game,8);
  const {player,companion}=game.state;
  assert.equal(player.x,840);assert.equal(player.y,740);
@@ -171,8 +183,8 @@ test('A foreground companion leaves the smaller walker visible on Olympic Way',(
  assert.equal(companion.x,settled.x);assert.equal(companion.y,settled.y);
 });
 test('Restoring a saved player near the companion establishes free space before rendering',()=>{
- const store=mem(),g=new Game(store,true);g.travel('amsterdam-apartment');tick(g,1);
- const point=g.activeInteractions.find(action=>action.id==='kitchen')??entry(g);g.navigate({x:1270,y:717},point.id);tick(g,3);finish(g);g.persist();
+ const store=mem(),g=new Game(store,true);g.travel('amsterdam-apartment');tick(g,1);finish(g);
+ g.navigate({x:1270,y:717});tick(g,4);g.persist();
  const saved={x:g.state.player.x,y:g.state.player.y};
  const checkSpace=game=>{
   assert.equal(game.state.player.x,saved.x);assert.equal(game.state.player.y,saved.y);
@@ -184,16 +196,20 @@ test('Restoring a saved player near the companion establishes free space before 
  restored.travel('amsterdam-apartment');tick(restored,1);checkSpace(restored);
  g.travel('tenerife-coast');tick(g,1);g.travel('amsterdam-apartment');tick(g,1);checkSpace(g);
 });
-test('Approved Modena meeting finishes while the WIP departure stays unspoken',()=>{
- const g=new Game();completeTable(g);g.closeJourney();g.activate('exit');
- assert.equal(g.state.mode,'world');assert.equal(g.location.id,'modena-2019');assert.equal(g.state.stage,'together');
- const completed=g.progress.scenes['modena-2019'].scriptSections;
- assert.equal([...completed].sort().join(','),'greet');
- assert.ok(!g.activeInteractions.some(interaction=>interaction.sequence==='depart'));
- assert.deepEqual([...g.progress.memories],[]);
+test('The move to Windsor follows the Modena montage and exact departure',()=>{
+ const g=new Game();finish(g);g.activate('exit');assert.equal(g.state.sequence,'depart');finish(g);
+ assert.deepEqual([...g.progress.scenes['modena-2019'].scriptSections].sort(),['depart','greet']);
+ assert.deepEqual([...g.progress.memories],[]);tick(g,1);assert.equal(g.location.id,'windsor-town');
 });
 
-test('An unavailable departure does not falsely complete the meeting or create a reward',()=>{const g=new Game();const depart=g.content.script.sections.find(section=>section.id==='depart');g.activate(depart.interactions[0]);finish(g);assert.equal(g.state.stage,'arrive');assert.ok(!g.progress.scenes['modena-2019']?.scriptSections?.includes('depart'));assert.deepEqual([...g.progress.memories],[]);});
+
+
+
+
+
+
+
+test('An unavailable departure does not falsely complete the meeting or create a reward',()=>{const g=new Game();const depart=g.content.script.sections.find(section=>section.id==='depart');g.activate(depart.interactions[0]);assert.equal(g.state.stage,'arrive');assert.ok(!g.progress.scenes['modena-2019']?.scriptSections?.includes('depart'));assert.deepEqual([...g.progress.memories],[]);});
 
 test('Both Journey entry paths pause world simulation',()=>{const g=new Game();g.navigate({x:700,y:820});g.openJourney(true);const x=g.state.player.x;tick(g,4);assert.equal(g.state.player.x,x);g.closeJourney();g.openJourney();tick(g,4);assert.equal(g.state.player.x,x);g.openJourney();tick(g,.5);assert.ok(g.state.player.x>x);});
 test('A completed source section and pending departure survive a new runtime',()=>{
@@ -213,13 +229,13 @@ test('Removed menu settings and old number shortcuts do not alter progress',()=>
  for(const field of ['reducedMotion','muted','confirmingReset','journalPage','journeyPage','dialogueReturn'])assert.equal(field in g.state,false);
 });
 
-test('Focus loss releases held movement keys',()=>{const g=new Game();g.keyDown('d');g.focusLost();const x=g.state.player.x;tick(g,1);assert.equal(g.state.player.x,x);});
+test('Focus loss releases held movement keys',()=>{const g=explore();g.keyDown('d');g.focusLost();const x=g.state.player.x;tick(g,1);assert.equal(g.state.player.x,x);});
 test('Left and right use precisely the same authored frame',()=>{const a=new Game().state.player;a.moving=true;a.pose='walk';a.walkDistance=22;a.direction='left';const left=spriteFrame(a);a.direction='right';const right=spriteFrame(a);assert.equal(left.col,right.col);assert.equal(left.row,0);assert.equal(right.row,0);});
-test('Vertical travel retains the last side-facing design',()=>{const g=new Game();g.state.player.direction='left';g.keyDown('w');tick(g,.2);assert.equal(g.state.player.direction,'left');g.keyUp('w');g.keyDown('s');tick(g,.2);assert.equal(g.state.player.direction,'left');});
+test('Vertical travel retains the last side-facing design',()=>{const g=explore();g.state.player.direction='left';g.keyDown('w');tick(g,.2);assert.equal(g.state.player.direction,'left');g.keyUp('w');g.keyDown('s');tick(g,.2);assert.equal(g.state.player.direction,'left');});
 test('Nearly vertical path segments cannot make the face twitch',()=>{const a=new Game().state.player;a.direction='right';face(a,{x:a.x-.1,y:a.y-90});assert.equal(a.direction,'right');face(a,{x:a.x-30,y:a.y});assert.equal(a.direction,'left');});
 test('Idle and seated poses use registered static frames',()=>{const a=new Game().state.player;assert.equal(spriteFrame(a).col,0);a.walkDistance=999;assert.equal(spriteFrame(a).col,0);a.pose='sit';assert.equal(spriteFrame(a).col,9);a.walkDistance+=100;assert.equal(spriteFrame(a).col,9);});
 
-test('Gait measures distance actually travelled',()=>{const g=new Game();const a=g.state.player;g.keyDown('d');tick(g,.2);assert.ok(a.walkDistance>0);g.keyUp('d');tick(g,.1);const d=a.walkDistance;tick(g,1);assert.equal(a.walkDistance,d);assert.equal(spriteFrame(a).col,0);});
+test('Gait measures distance actually travelled',()=>{const g=explore();const a=g.state.player;g.keyDown('d');tick(g,.2);assert.ok(a.walkDistance>0);g.keyUp('d');tick(g,.1);const d=a.walkDistance;tick(g,1);assert.equal(a.walkDistance,d);assert.equal(spriteFrame(a).col,0);});
 test('Animation frame indices stay within one ten-cell row',()=>{const a=new Game().state.player;a.moving=true;a.pose='walk';for(let d=0;d<1000;d+=3.2){a.walkDistance=d;const f=spriteFrame(a);assert.ok(f.col>=1&&f.col<=8);assert.equal(f.row,0);}assert.equal(CHARACTER_ART.width,176);assert.equal(CHARACTER_ART.height,256);});
 test('Only two protagonists exist; no mismatched ambient walkers',()=>{const g=new Game();assert.equal(g.snapshot().actorCount,2);assert.equal(g.state.citizens,undefined);assert.ok(!Object.keys(assets).some(x=>x.startsWith('citizen')));});
 test('Animation uses one distance clock with readable held steps',()=>{const actor=new Game().state.player;for(const key of ['atlas','frameTime','heightScale','seatScale','depth'])assert.equal(key in actor,false);actor.pose='walk';actor.moving=true;actor.walkDistance=3;assert.equal(spriteFrame(actor).col,1);actor.walkDistance=7;assert.equal(spriteFrame(actor).col,2);actor.walkDistance=56;assert.equal(spriteFrame(actor).col,1);});
@@ -254,7 +270,7 @@ test('Travel fades and clears held keys rather than moving on arrival',()=>{
  assert.equal(g.location.id,'windsor-town');const x=g.state.player.x;tick(g,1);assert.equal(g.state.player.x,x);
 });
 test('Finishing Modena leaves world play and the ordinary next arrow reaches Windsor',()=>{
- const g=new Game();completeTable(g);g.closeJourney();tick(g,5);assert.equal(g.state.mode,'world');g.activate('@next');tick(g,1);assert.equal(g.location.id,'windsor-town');assert.equal(g.state.mode,'world');
+ const g=new Game();finish(g);g.activate('@next');assert.equal(g.state.sequence,'depart');finish(g);tick(g,1);assert.equal(g.location.id,'windsor-town');assert.equal(g.state.sequence,'phone');
 });
 
 test('Ordinary Journey visits do not create new collectible IDs',()=>{const g=new Game();const before=JSON.stringify(g.progress.memories);g.openJourney();g.selectJourneyScene('turin-apartment');g.visitJourneyScene();tick(g,1);assert.equal(g.location.id,'turin-apartment');assert.equal(JSON.stringify(g.progress.memories),before);});
@@ -288,7 +304,7 @@ test('Journey place selection has no collection pagination and does not change t
 });
 
 test('Escape and J share Journey and restore a paused dialogue',()=>{
- const g=new Game();g.activate('enrico');const sequence=g.state.sequence,line=g.state.lineIndex;
+ const g=new Game();firstLine(g);const sequence=g.state.sequence,line=g.state.lineIndex;
  g.keyDown('escape');assert.equal(g.state.mode,'journey');tick(g,2);assert.equal(g.state.lineIndex,line);
  g.keyDown('j');assert.equal(g.state.mode,'dialogue');assert.equal(g.state.sequence,sequence);
  g.keyDown('m');assert.equal(g.state.mode,'journey');g.keyDown('escape');assert.equal(g.state.mode,'dialogue');
@@ -308,7 +324,7 @@ test('Fresh and previously visited saves both allow linear travel while legacy p
 
 test('Multi-location saves restore identity, entry completion, observations and unchanged legacy picture IDs',()=>{
  const store=mem(),g=new Game(store);g.progress.memories=['windsor-independence','future-stable-picture'];g.travel('windsor-town');tick(g,1);play(g);
- g.travel('turin-apartment');tick(g,1);finish(g);const action=play(g,'carbonara-heat');g.persist();const b=new Game(store);
+ g.travel('turin-apartment');tick(g,1);finish(g);play(g,'dinner');const action=play(g,'carbonara-heat');g.persist();const b=new Game(store);
  assert.equal(b.location.id,'modena-2019');b.openJourney();b.selectJourneyScene('turin-apartment');b.visitJourneyScene();tick(b,1);
  assert.equal(b.location.id,'turin-apartment');assert.equal(b.state.player.id,'nur');assert.equal(b.state.companion.id,'enrico');assert.equal(b.actors.length,2);
  assert.ok(b.progress.scenes['turin-apartment'].scriptSections.includes('news'));assert.ok(b.state.observations.has(action.id));assert.equal(JSON.stringify(b.progress.memories),JSON.stringify(['windsor-independence','future-stable-picture']));
@@ -325,22 +341,22 @@ test('Turin fountains and apartment furniture are out of bounds',()=>{
 });
 
 test('Focus loss pauses click paths and the scene clock until focus returns',()=>{
- const g=new Game();g.navigate({x:700,y:820});tick(g,.2);g.focusLost();const x=g.state.player.x,elapsed=g.state.elapsed;
+ const g=explore();g.navigate({x:700,y:820});tick(g,.2);g.focusLost();const x=g.state.player.x,elapsed=g.state.elapsed;
  tick(g,4);assert.equal(g.state.player.x,x);assert.equal(g.state.elapsed,elapsed);
  g.focusGained();tick(g,.2);assert.ok(g.state.player.x>x);
 });
 test('Nearest interaction uses the closest enabled point without reordering content',()=>{
- const g=new Game();const original=g.location.interactions.map(x=>x.id).join(',');
- Object.assign(g.state.player,{x:945,y:789});g.refreshNearest();assert.equal(g.state.nearest.id,'enrico');
+ const g=explore();const original=g.location.interactions.map(x=>x.id).join(',');
+ Object.assign(g.state.player,modena.exit);g.refreshNearest();assert.equal(g.state.nearest.id,'exit');
  assert.equal(g.location.interactions.map(x=>x.id).join(','),original);
 });
 
-test('Read-only diagnostics cannot change V2 staging, route data or interlude source words',()=>{
+test('Read-only diagnostics cannot change V3 staging, route data or interlude source words',()=>{
  const g=new Game();g.scriptPresentation.timelapse={frame:2,elapsedMs:2200,durationMs:6600,active:true};
  g.scriptPresentation.sushiSteal={elapsedMs:250,durationMs:2400};const snap=g.snapshot(),next=g.routeStop.next;
  snap.scriptPresentation.timelapse.frame=99;snap.scriptPresentation.sushiSteal.elapsedMs=99999;snap.route.next='unknown';
  assert.equal(g.scriptPresentation.timelapse.frame,2);assert.equal(g.scriptPresentation.sushiSteal.elapsedMs,250);assert.equal(g.routeStop.next,next);
- g.travel('tenerife-coast');tick(g,1);g.activate('@next');tick(g,3);
+ g.travel('tenerife-coast');tick(g,1);g.activate('@next');tick(g,3.5);
  const call=g.snapshot();assert.equal(g.line.text,'Enrico...');call.interlude.line.text='changed';
  assert.equal(g.line.text,'Enrico...');
 });
@@ -367,7 +383,7 @@ test('Cached pagehide pauses a live shared session; pageshow restores input and 
  const {assets:paths}=vm.runInNewContext(bundle('src/content/scenes.ts'));
  const images=Object.fromEntries(Object.keys(paths).map(id=>[id,{width:2112,height:512}]));
  const session=createSession(surface,images),game=session.game,diagnostics=win.__NE__;
- assert.equal(game.state.mode,'title');assert.equal(game.newGame(),'started');tick(game,1);
+ assert.equal(game.state.mode,'title');assert.equal(game.newGame(),'started');tick(game,1);explore(game);
  now=20;assert.equal(session.update(20,now),true);
  const listenerCount=win.count('keydown');assert.equal(listenerCount,1);
  for(let cycle=0;cycle<3;cycle++){

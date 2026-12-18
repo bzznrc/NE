@@ -366,13 +366,13 @@ test('Opening the title preserves the slot, Continue resumes the checkpoint and 
     game.openJourney();game.closeJourney();game.persist(true);
     assert.equal(storage.data.get(SAVE_KEY),raw);
     game.continueGame();for(let i=0;i<50;i++)game.tick(20);
-    assert.equal(game.location.id,'amsterdam-apartment');assert.equal(game.flowIndex,18);
+    assert.equal(game.location.id,'amsterdam-apartment');assert.equal(game.flowIndex,20);
     assert.deepEqual(plain(game.progress.activityBests),data.activityBests);
     game.travel('modena-2019');for(let i=0;i<50;i++)game.tick(20);
     game.replayScene();for(let i=0;i<50;i++)game.tick(20);
-    assert.ok(game.activeInteractions.some(action=>action.id==='enrico'),'the replay restores the original greeting');
+    assert.equal(game.state.sequence,'greet','replay restores the automatic greeting');
     assert.equal(game.state.stage,'arrive');
-    assert.deepEqual({x:game.state.player.x,y:game.state.player.y},{x:340,y:850});
+    assert.ok(game.state.player.x>=340&&game.state.player.x<520);assert.equal(game.state.player.y,850);
     assert.deepEqual(plain(game.progress.memories),data.memories);
   }
 });

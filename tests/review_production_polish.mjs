@@ -33,7 +33,7 @@ try {
   await start.click();
   await page.waitForFunction(() => {
     const state = window.__NE__?.snapshot();
-    return state?.mode === 'world' && !state.transitioning;
+    return state?.mode === 'dialogue' && !state.transitioning;
   });
 
   for (const [index, stop] of journeyStops.entries()) {
@@ -47,7 +47,7 @@ try {
     const { title, subtitle } = sceneList.find(scene => scene.location.id === stop.sceneId).location;
     const file = `${String(index + 1).padStart(2, '0')}-${stop.sceneId}.jpg`;
     const bytes = await page.screenshot({ path: path.join(dir, file), quality: 91 });
-    const label = `${title} / ${subtitle}${stop.visit ? ' (June 2026)' : ''}`;
+    const label = `${title} / ${subtitle}${stop.visit ? ' (May–July 2026)' : ''}`;
     tiles.push({ label, src: bytes.toString('base64') });
   }
   for (const [id, width, height] of [

@@ -15,7 +15,7 @@ const { activityActionAt } = vm.runInNewContext(bundle('src/ui/ActivityInterface
 const { sceneList } = vm.runInNewContext(bundle('src/content/scenes.ts'));
 const expectedRoute = ['modena-2019','windsor-town','windsor-long-walk','turin-square','turin-apartment',
   'wembley-olympic-way','vonder-apartment','vonder-common','castle-garden','castle-top-rope',
-  'tokyo-night','osaka-sushi','toya-lake','toya-farm','vonder-apartment','tenerife-coast','amsterdam-canal','amsterdam-apartment'];
+  'tokyo-night','vonder-apartment','osaka-sushi','toya-lake','toya-farm','tenerife-coast','amsterdam-canal','amsterdam-apartment'];
 const results = [];
 function test(name, run) {
   try { run(); results.push({ name, pass: true }); console.log('PASS', name); }
@@ -25,7 +25,7 @@ function settle(game) { for (let frame = 0; frame < 40; frame++) game.tick(40); 
 function visit(game, id, index) { game.travel(id, index); settle(game); assert.equal(game.location.id, id); }
 function settleRoute(game) {
   settle(game);
-  for (let frame = 0; game.interlude && frame < 1000; frame++) { game.tick(20); if (game.line) game.advance(); }
+  for (let frame = 0; game.interlude && frame < 1600; frame++) { game.tick(20); if (game.line) game.advance(); }
   settle(game);
 }
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -45,7 +45,7 @@ function context() {
   };
 }
 
-test('V2 flow keeps 17 settings with the late Vonder revisit and Tenerife after Japan', () => {
+test('V3 flow keeps 17 settings with Vonder after Hanoi and Tenerife after Japan', () => {
   assert.deepEqual(copy(journeyStops.map(stop => stop.sceneId)), expectedRoute);
   assert.deepEqual([...new Set(journeyStops.map(stop => stop.sceneId))].sort(), [...sceneList.map(scene => scene.location.id)].sort());
   for (const [index, stop] of journeyStops.entries()) {
@@ -84,7 +84,7 @@ test('Every setting renders exactly two fixed arrows, with disabled boundaries a
 test('Disabled arrows consume their pointer hit without walking, travelling or wrapping', () => {
   const game = new Game();
   for (const [scene, arrow] of [['modena-2019', '@previous'], ['amsterdam-apartment', '@next']]) {
-    visit(game, scene);
+    visit(game, scene);finishSection(game);
     const action = visibleInteractions(game).find(action => action.id === arrow);
     const before = copy(game.state.player);
     assert.equal(action.enabled, false);
@@ -269,7 +269,7 @@ test('Vonder gaming and Barilla are separate selectable visits to the same map',
   game.openJourney(); game.selectJourneyScene(stops[1].sceneId, stops[1].flowIndex); game.visitJourneyScene(); settle(game);
   assert.equal(game.location.id, 'vonder-apartment'); assert.equal(game.flowIndex, stops[1].flowIndex);
   assert.equal(game.scriptSectionAvailable('games'), false); assert.equal(game.scriptSectionAvailable('barilla'), true);
-  assert.equal(game.routeStop.previous, 'toya-farm'); assert.equal(game.routeStop.next, 'tenerife-coast');
+  assert.equal(game.routeStop.previous, 'tokyo-night'); assert.equal(game.routeStop.next, 'osaka-sushi');
 });
 
 test('Uniqlo plays on black between Tenerife and Amsterdam without sports or new setting IDs', () => {

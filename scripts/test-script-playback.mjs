@@ -73,7 +73,7 @@ test('Every playable V3 source section plays exactly in authored story-flow orde
   assert.equal(visited.size,17);assert.equal(sections,28);assert.equal(pending,1);assert.equal(dialogue,132);
   assert.deepEqual(plain(game.progress.memories),[]);assert.equal(game.progress.visited.length,17);
 });
-test('WIP/TBD and pending author-photo interactions remain unspoken and have no misleading markers',()=>{
+test('Pending author photos have no misleading markers and Tenerife choices follow the opening',()=>{
   const game=new Game(undefined,true);
   assert.equal(game.story.enabled(game,'exit'),false);assert.equal(game.story.enabled(game,'weekend'),false);
   visit(game,'tokyo-night');assert.equal(game.line,undefined);assert.equal(game.location.interactions.length,0);
@@ -181,7 +181,16 @@ test('Turin uses all six timelapse frames with no extra dialogue and freezes the
 });
 test('The stove is a separate carbonara visual gag with Friso exact reaction and Enrico retreat',()=>{
   const game=new Game(undefined,true);visit(game,'turin-apartment');play(game,'news');play(game,'visit');
-  play(game,'dinner',{observe:g=>assert.ok(g.actors.every(actor=>actor.pose!=='sit'))});
+  assert.ok(game.supporting.actors.every(actor=>!actor.visible));
+  assert.equal(game.story.enabled(game,'stove'),false);
+  let reactionMs=0;
+  play(game,'dinner',{observe:g=>{
+    assert.ok(g.actors.every(actor=>actor.pose!=='sit'));
+    assert.ok(g.supporting.actors.every(actor=>actor.visible));
+    if(g.supporting.lastCue==='cover-ears')reactionMs=Math.max(reactionMs,g.supporting.cueElapsedMs);
+  }});
+  assert.ok(reactionMs>=620 && reactionMs<=660);
+  assert.equal(game.story.enabled(game,'stove'),true);
   assert.equal(game.snapshot().supporting.stoveOpacity,1);
   tick(game,1500);
   const fading=game.snapshot().supporting.stoveOpacity;
@@ -253,11 +262,11 @@ test('Osaka animates one complete mother-child sushi-steal sequence before the e
   assertFades(game,'phone');
   assert.equal(game.snapshot().mealPresentation.phone.visible,false);
 });
-test('Murder mystery party named roles keep their event bindings while unsupplied likenesses remain invisible',()=>{
+test('Murder mystery party named roles keep their event bindings with individual provisional guest art',()=>{
   const game=new Game(undefined,true);visit(game,'vonder-common');const lines=play(game,'birthday');
   assert.equal(lines.length,6);assert.equal(lines.at(-1).speaker,'Paul');assert.equal(lines.at(-1).text,'Were you related to her, by any chance?');
-  for(const id of ['ollie','sophie','jonathan','paul','french-group']){
-    const actor=game.snapshot().supporting.actors.find(actor=>actor.id===id);assert.ok(actor);assert.equal(actor.visible,false);assert.equal(actor.referenceStatus,'pending');
+  for(const id of ['ollie','sophie','jonathan','paul','bianca','candice','aeneias','mathilde','vasilis','lisa','alina']){
+    const actor=game.snapshot().supporting.actors.find(actor=>actor.id===id);assert.ok(actor);assert.equal(actor.visible,true);assert.equal(actor.referenceStatus,'pending');
   }
   assert.equal(game.content.script.sections[0].gameplay,undefined);assert.equal(game.platformer,null);
 });
@@ -294,6 +303,23 @@ test('Continue keeps the Castle return line through the fade until it is read',(
   const reopened=resume();assert.equal(reopened.line.speaker,'Enrico');
   lineNext(reopened);assert.equal(reopened.state.mode,'world');
   assert.equal(resume().line,undefined);
+});
+test('V2 bookmarks still find the second Vonder visit and the incoming call',()=>{
+  for(const [sceneId,storyFlowIndex,expected] of [['vonder-apartment',14,13],['tenerife-coast',16,18]]){
+    const game=new Game(storage({version:6,sceneId,storyFlowIndex,scenes:{},visited:[sceneId],memories:['legacy']}),false,'title');
+    game.continueGame();tick(game,1000);
+    assert.equal(game.flowIndex,expected);assert.deepEqual([...game.progress.memories],['legacy']);
+    if(sceneId==='vonder-apartment')assert.equal(game.state.sequence,'barilla');
+    else assert.equal(game.interlude.source.id,'uniqlo-call');
+  }
+});
+test('Photo slots skip gaps, deduplicate a shared trip and keep dinner years ordered',()=>{
+  const {approvedPhotos,photoSequence}=vm.runInNewContext(bundle('src/content/storyPhotos.ts'));
+  assert.deepEqual([...photoSequence('vonder-birthday')],[]);
+  approvedPhotos['early-first-trip']=approvedPhotos['lake-garda-2019']='trip.webp';
+  approvedPhotos['osaka-2026']='later.webp';approvedPhotos['osaka-2024']='first.webp';
+  assert.deepEqual([...photoSequence('modena-evenings')],['early-first-trip']);
+  assert.deepEqual([...photoSequence('osaka-table-memory')],['osaka-2024','osaka-2026']);
 });
 test('Windsor entry, optional call, legacy section alias and replay remain separate',()=>{
   const save=storage({version:6,sceneId:'windsor-town',visited:['windsor-town'],memories:[],

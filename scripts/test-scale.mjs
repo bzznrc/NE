@@ -1,4 +1,4 @@
-﻿import fs from 'node:fs';
+import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {bundle} from './build-portable.mjs';
@@ -79,7 +79,7 @@ test('Vonder adult is about twice the height of the painted counter at middle de
  assert.ok(height>=325&&height<=355);
 });
 test('F4 toggles inspection without changing story or saved progress',()=>{
-  const game=new Game();const before=JSON.stringify(game.progress);
+  const game=new Game();game.travel('turin-square');for(let i=0;i<60;i++)game.tick(20);const before=JSON.stringify(game.progress);
   game.keyDown('f4');assert.equal(game.state.scaleGuide,true);
   game.keyDown('f4');assert.equal(game.state.scaleGuide,false);
   assert.equal(before,JSON.stringify(game.progress));
