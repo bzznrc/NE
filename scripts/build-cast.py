@@ -74,7 +74,9 @@ PORTRAIT_BOTTOM = {'nur': 124, 'enrico': 102} if SOURCE_FAMILY == 'likeness' els
 
 def preflight_sources():
     """Resolve every selected source before the compiler writes any output."""
-    required = [SOURCE / name for name in [
+    required = [NARRATIVE / name for name in ('guests3.png', 'reactions3.png', 'broadcast3.png',
+                                               'calls3.png', 'phone3.png', 'production.json')]
+    required += [SOURCE / name for name in [
         'walking-source.png', 'seated.json', 'water.png',
         'canoe.png', 'enrico-timelapse.png', 'nur-facepalm.png', 'climbing.json', 'nur-climb-rear.png',
     ]]
@@ -630,10 +632,53 @@ def compile_facepalm():
     return portrait
 
 
+NARRATIVE = ROOT / 'art-source/narrative'
+
+
+def compile_narrative():
+    """Pack whole guest poses by sole and cutaways by their lower edge."""
+    def source(name):
+        return Image.open(NARRATIVE / (name + '3.png')).convert('RGBA')
+
+    def place(sheet, im, box, centre, baseline, height, max_width):
+        px = np.array(im.crop(box))
+        px[px[:, :, 3] < 170] = 0
+        pose = Image.fromarray(px)
+        pose = pose.crop(pose.getbbox())
+        ratio = min(height / pose.height, max_width / pose.width)
+        pose = pose.resize((round(pose.width * ratio), round(pose.height * ratio)), Image.Resampling.BOX)
+        pixels = np.array(pose)
+        pixels[pixels[:, :, 3] < 100] = 0
+        sheet.paste(Image.fromarray(pixels), (centre - pose.width // 2, baseline - pose.height))
+
+    poses = Image.new('RGBA', (256 * 5, 432 * 4))
+    for name, first, columns, split in [('guests', 0, 6, 362), ('reactions', 12, 4, 447)]:
+        image = source(name)
+        for i in range(columns * 2):
+            col = i % columns
+            box = (round(image.width * col / columns), 0 if i < columns else split,
+                   round(image.width * (col + 1) / columns), split if i < columns else image.height)
+            cell = first + i
+            place(poses, image, box, 128 + (cell % 5) * 256, 416 + (cell // 5) * 432,
+                  350 if cell >= 18 else 400, 252)
+    save_runtime_image(poses, OUT / 'story-poses.png', optimize=True)
+    stills = Image.new('RGBA', (1024, 512))
+    people = source('calls')
+    for i, (x, y) in enumerate([(0, 0), (627, 0), (0, 635), (627, 635)]):
+        place(stills, people, (x, y, x + 627, y + 590), i * 256 + 128, 248, 235, 248)
+    desk = source('broadcast')
+    place(stills, desk, (0, 0, *desk.size), 192, 504, 240, 380)
+    kitchen = source('phone')
+    for i in range(2):
+        place(stills, kitchen, (627 * i, 850, 627 * (i + 1), 1240), 480 + 192 * i, 504, 190, 186)
+    save_runtime_image(stills, ROOT / 'public/assets/ui/cutaways.png', optimize=True)
+
+
 def main():
     selected_sources = preflight_sources()
     OUT.mkdir(parents=True, exist_ok=True)
     REVIEW.mkdir(parents=True, exist_ok=True)
+    compile_narrative()
     masters = wardrobe()
     for (who, outfit), master in masters.items():
         if outfit not in RUNTIME_OUTFITS:

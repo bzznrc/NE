@@ -2,11 +2,11 @@ import type { Direction, Point } from '../core/types';
 import { activityContactScale } from '../content/scaleProfiles';
 import { REFERENCE_BODY_HEIGHT, type ContactPlane } from '../systems/SceneScale';
 import { effectOpacity, holdEffect, releaseEffect, updateEffects, type SceneEffects } from '../systems/SceneEffects';
-import { supportingArt } from './supportingArt';
+import { supportingArt, storyPose } from './supportingArt';
 
 export type SupportingCharacterId = 'yingruo' | 'flora' | 'namrata' | 'friso'
-  | 'yingruo-belayer' | 'graduate-1' | 'graduate-2' | 'graduate-3'
-  | 'yugo' | 'natsumi' | 'naru' | 'ollie' | 'sophie' | 'jonathan' | 'paul' | 'french-group';
+  | 'yingruo-belayer' | 'ale' | 'bianca' | 'candice' | 'aeneias' | 'mathilde' | 'vasilis' | 'lisa' | 'alina'
+  | 'yugo' | 'natsumi' | 'naru' | 'ollie' | 'sophie' | 'jonathan' | 'paul';
 export type SupportingPose = 'idle' | 'walking' | 'seated' | 'gesturing' | 'hanging' | 'squatting' | 'belaying' | 'cooking';
 export type SupportingExpression = 'neutral' | 'speaking' | 'concentrating' | 'worried' | 'reassuring' | 'looking-down';
 export type ContactPin = 'feet' | 'pelvis' | 'harness' | 'guideHand' | 'brakeHand' | 'gestureHand' | 'tool' | 'head'
@@ -52,6 +52,11 @@ const pending = (id: SupportingCharacterId, name: string): SupportingCharacter =
   artStatus: 'pending', art: supportingArt[id], poses: {},
 });
 
+function guest(id: SupportingCharacterId, name: string, index: number, adultHeight = 208): SupportingCharacter {
+  return { ...pending(id, name), adultHeight, artStatus: 'placeholder', art: storyPose(index),
+    visualSpecification: 'art-source/narrative/production.json', poses: { idle: [0] } };
+}
+
 /** Appearance lives here, never inside event code. Cells contain complete bodies;
  * pose indices and measured source pins are the only art-replacement contract.
  * The reference photographs themselves are deliberately not runtime assets. */
@@ -84,14 +89,18 @@ export const supportingCharacters: Record<SupportingCharacterId, SupportingChara
     art: supportingArt.flora, poses: { idle: [0], squatting: [0], gesturing: [2] },
   },
   'yingruo-belayer': pending('yingruo-belayer', 'Yingruo’s belayer'),
-  'graduate-1': pending('graduate-1', 'Graduate'),
-  'graduate-2': pending('graduate-2', 'Graduate'),
-  'graduate-3': pending('graduate-3', 'Graduate'),
-  ollie: pending('ollie', 'Ollie'),
-  sophie: pending('sophie', 'Sophie'),
-  jonathan: pending('jonathan', 'Jonathan'),
-  paul: pending('paul', 'Paul'),
-  'french-group': pending('french-group', 'French group'),
+  ollie: guest('ollie', 'Ollie', 0, 232),
+  sophie: guest('sophie', 'Sophie', 1, 225),
+  paul: guest('paul', 'Paul', 2, 220),
+  jonathan: guest('jonathan', 'Jonathan', 3, 232),
+  bianca: guest('bianca', 'Bianca', 4),
+  candice: guest('candice', 'Candice', 5, 194),
+  aeneias: guest('aeneias', 'Aeneias', 6, 215),
+  mathilde: guest('mathilde', 'Mathilde', 7),
+  vasilis: guest('vasilis', 'Vasilis', 8, 217),
+  lisa: guest('lisa', 'Lisa', 9),
+  alina: guest('alina', 'Alina', 10),
+  ale: guest('ale', 'Ale', 11, 205),
   yugo: {
     ...pending('yugo', 'Yugo'), adultHeight: 222,
     referenceStatus: 'existing-approved-art', artStatus: 'reference-draft',
@@ -195,15 +204,20 @@ export function createSupportingPresentation(sceneId: string): SupportingPresent
     }
   } else if (sceneId === 'turin-apartment') {
     state.actors = [actor('friso', TURIN_COOK_FEET.x, TURIN_COOK_FEET.y, 'idle', 'floor', 'feet', 'left'),
-      actor('graduate-1', 1438, 476, 'seated', 'floor', 'pelvis', 'left'),
-      actor('graduate-2', 1546, 511, 'seated', 'floor', 'pelvis', 'left'),
-      actor('graduate-3', 1544, 582, 'seated', 'floor', 'pelvis', 'left')];
+      actor('ale', 1070, 727, 'idle', 'floor', 'feet', 'left')];
+    for (const guest of state.actors) guest.visible = false;
   } else if (sceneId === 'vonder-common') {
-    // Positions, cues and stable identities are ready for supplied references.
-    // A pending person is never drawn by borrowing another guest's likeness.
-    state.actors = [actor('ollie', 560, 680, 'idle'), actor('sophie', 740, 670, 'idle'),
-      actor('jonathan', 1050, 665, 'idle'), actor('paul', 569, 644, 'idle', 'floor', 'feet', 'left'),
-      actor('french-group', 1150, 650, 'idle')];
+    const standing = (id: SupportingCharacterId, x: number, y: number, facing: Direction = 'right') =>
+      actor(id, x, y, 'idle', 'floor', 'feet', facing);
+    state.actors = [
+      standing('ollie', 410, 667, 'left'), standing('sophie', 284, 680),
+      standing('paul', 550, 690),
+      standing('jonathan', 1037, 753, 'left'), standing('bianca', 1175, 790, 'left'),
+      standing('candice', 1355, 893), standing('aeneias', 1569, 850, 'left'),
+      standing('mathilde', 128, 686), standing('vasilis', 211, 922),
+      standing('lisa', 1282, 748), standing('alina', 1435, 754, 'left'),
+    ];
+    state.actors.find(person => person.id === 'paul')!.visible = false;
   }
   return state;
 }
@@ -276,8 +290,19 @@ export function cueSupporting(state: SupportingPresentation, cue: string, actorI
       holdEffect(state.effects, 'pan');
       change('friso', 'gesturing', 'speaking', 'right');
       break;
-    case 'dramatic-entrance': change('paul', 'walking', 'speaking', 'left'); break;
-    case 'serious-stare': change('paul', 'idle', 'concentrating', 'left'); break;
+    case 'dramatic-entrance':
+      state.actors.find(person => person.id === 'paul')!.visible = true;
+      change('paul', 'idle', 'speaking', 'right');
+      break;
+    case 'flirt': change('paul', 'idle', 'speaking', 'left'); break;
+    case 'gather':
+      for (const guest of state.actors) {
+        guest.facing = guest.position.x < 836 ? 'right' : 'left';
+        if (guest.id === 'vasilis') guest.position.x = 352;
+        if (guest.id === 'aeneias') guest.position.x = 1530;
+      }
+      break;
+    case 'serious-stare': change('paul', 'idle', 'concentrating', 'right'); break;
     case 'section-end':
       state.speaker = null;
       if (state.effects.pan === 'in-use') {
@@ -307,7 +332,7 @@ export function supportingCueStatus(state: SupportingPresentation, cue: string):
   const affected: Record<string, SupportingCharacterId[]> = {
     'yingruo-hang': ['yingruo'], 'rope-tighten': ['yingruo', 'yingruo-belayer'],
     'flora-squat': ['flora', 'namrata'], 'flora-look-down': ['flora'],
-    carbonara: ['friso', 'graduate-1', 'graduate-2', 'graduate-3'],
+    carbonara: ['friso', 'ale'], 'cover-ears': ['friso', 'ale'], 'gin-tonic': ['ale'],
     stir: ['friso'], 'eggs-off-heat': ['friso'],
     'dramatic-entrance': ['paul'], 'serious-stare': ['paul'],
   };

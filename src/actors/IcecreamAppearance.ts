@@ -3,7 +3,7 @@ import type { Game } from '../core/Game';
 import { actorScale } from './Actor';
 import { CHARACTERS } from './CharacterAppearance';
 
-/** Complete static bodies for V2's ice-cream pause. The naturally wrapped
+/** Complete static bodies for the ice-cream pause. The naturally wrapped
  * fingers and each cone share their original artwork. */
 export const ICECREAM_ART = {
   asset: 'icecreamHolding',

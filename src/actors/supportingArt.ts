@@ -33,6 +33,18 @@ export function drawRegisteredPose(c: CanvasRenderingContext2D, image: CanvasIma
   c.restore();
 }
 
+// 256 × 432 cells. Whole poses share the same standing reference. The long
+// pointing gesture and seated poses have their own measured contact origins.
+export function storyPose(index: number) {
+  const x = index % 5 * 256, y = Math.floor(index / 5) * 432;
+  const mid = x + (index === 16 ? 88 : index === 11 || index === 2 ? 110 : 128);
+  return definePoseSheet('storyPoses', index === 19 ? 'left' : 'right', 400, [{
+    crop: [x, y, x + 256, y + 432],
+    pins: { feet: [mid, y + 416], head: [mid, y + 74],
+      pelvis: [mid + (index === 18 ? -38 : index === 19 ? 37 : 0), y + (index >= 18 ? 328 : 245)] },
+  }]);
+}
+
 export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>> = {
   // The hanging pose has bent knees: its upright equivalent includes the
   // extended leg length, rather than treating the shorter visible box as height.
@@ -61,6 +73,8 @@ export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>
 };
 
 export const supportingArtAssets: Record<string, string> = {
+  storyPoses: 'assets/characters/story-poses.png',
+  cutaways: 'assets/ui/cutaways.png',
   enricoTimelapse: 'assets/characters/enrico-timelapse.png',
   supportingYingruo: 'assets/characters/supporting-yingruo.png',
   supportingNamrata: 'assets/characters/supporting-namrata.png',

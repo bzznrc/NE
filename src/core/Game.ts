@@ -864,6 +864,8 @@ export class Game {
             supporting: supportingSnapshot(this.supporting),
             mealPresentation: this.content.activity === 'seated-meal' ? mealSnapshot(this.scriptPresentation) : undefined,
             scriptPresentation: { ...this.scriptPresentation,
+                ...(this.scriptPresentation.passage ? { passage: { ...this.scriptPresentation.passage } } : {}),
+                ...(this.scriptPresentation.photo ? { photo: { ...this.scriptPresentation.photo } } : {}),
                 ...(this.scriptPresentation.canoe ? { canoe: { ...this.scriptPresentation.canoe, strokes: { ...this.scriptPresentation.canoe.strokes } } } : {}),
                 meal: { ...this.scriptPresentation.meal },
                 effects: { ...this.scriptPresentation.effects },

@@ -32,6 +32,18 @@ type ForegroundCutout = {
 };
 
 const foreground: Readonly<Record<string, ForegroundCutout>> = {
+  'vonder-common': {
+    depth: 707,
+    // At the left table, the far side of the round top cuts across the guests.
+    outlines: [
+      [[24, 663], [40, 647], [98, 650], [147, 662], [160, 687], [160, 742], [24, 753]],
+      [[159, 665], [198, 651], [268, 642], [363, 643], [409, 656], [421, 668],
+        [421, 686], [336, 706], [180, 699], [159, 688]],
+      [[278, 631], [319, 608], [343, 611], [366, 627], [430, 633], [430, 690], [314, 690]],
+      [[273, 620], [279, 609], [291, 609], [302, 626], [311, 607], [313, 637],
+        [305, 644], [303, 663], [284, 663], [283, 642]],
+    ],
+  },
   'windsor-long-walk': {
     depth: 800,
     // The curling near armrest crosses the reader's hip. Its open ironwork

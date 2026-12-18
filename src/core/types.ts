@@ -206,7 +206,7 @@ export interface SaveData {
     scenes: Record<string, SceneProgress>;
     /** Optional additive schema6 field; old saves keep all existing progress. */
     activityBests?: Partial<Record<'platformer' | 'climb' | 'canoe' | 'surf' | 'windsurf', number>>;
-    /** V2 route position distinguishes two visits to the same Vonder setting. */
+    /** Script route position distinguishes two visits to the same Vonder setting. */
     storyFlowIndex?: number;
     /** Choices used on this particular visit, separate from the lifetime history. */
     currentVisit?: { sections: string[]; actions: string[]; pendingReturnLine?: true };

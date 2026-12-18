@@ -75,7 +75,7 @@ function visualState(game: Game, musicMuted: boolean): string {
     menu.selectedSceneId, menu.scrollY, menu.revealSelection,
     platformer?.phase, platformer?.elapsedMs, platformer?.paused, platformer?.failed, game.climbElapsedMs,
     game.coast.phase, game.coast.position.x, game.coast.position.y,
-    animatedWorld ? s.elapsed : 0,
+    animatedWorld || s.sequence === 'home-routine' ? s.elapsed : 0,
   ].join('|');
 }
 

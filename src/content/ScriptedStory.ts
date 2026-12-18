@@ -61,6 +61,10 @@ export class ScriptedStory implements StoryScript {
     synchronizeClock(game: Game): void { this.state(game).lastClockMs = game.currentTimeMs; }
 
     enter(game: Game): void {
+        for (const actor of game.supporting.actors) {
+            if (game.location.id === 'turin-apartment') actor.visible = game.scriptSectionCompleted('dinner');
+            if (actor.id === 'paul') actor.visible = game.scriptSectionCompleted('birthday');
+        }
         const intro = game.activeScriptSections.map(id => this.source.sections.find(section => section.id === id))
             .find(section => section?.trigger === 'entry' && !this.completed(game, section));
         if (intro) this.play(game, intro, true);
@@ -207,6 +211,11 @@ export class ScriptedStory implements StoryScript {
         const lead = floorActors.find(actor => actor.id === speaker.toLowerCase());
         const target = supporting?.position ?? lead;
         if (!target) return;
+        if (game.scriptPresentation.tableau === 'suspects' && lead?.id === 'enrico') {
+            const suspect = game.supporting.actors.find(person => person.id === 'jonathan');
+            if (suspect) for (const actor of floorActors) face(actor, suspect.position);
+            return;
+        }
         for (const actor of floorActors) {
             if (actor === lead) continue;
             face(actor, target);
@@ -252,6 +261,12 @@ export class ScriptedStory implements StoryScript {
                 }
                 if (cue) {
                     view.tableau = cue;
+                    if (cue === 'suspects') {
+                        this.approach(game, 'enrico', { x: 886, y: 757 });
+                        this.approach(game, 'nur', { x: 696, y: 790 });
+                        return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', companionWalk: true } };
+                    }
+                    if (cue === 'gather' || cue === 'flirt') cueSupporting(game.supporting, cue);
                     view.caption = String(beat.action_options?.caption ?? '');
                     if (cue === 'dinner') {
                         for (const guest of game.supporting.actors) guest.visible = true;

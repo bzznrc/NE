@@ -6,6 +6,30 @@
   "character_source_family": "likeness",
   "character_sources": [
     {
+      "file": "art-source/narrative/guests3.png",
+      "sha256": "063cd1169e2d5e6e201768c08d75ec94465826cc6b7040e7ff1ce66a331aedf0"
+    },
+    {
+      "file": "art-source/narrative/reactions3.png",
+      "sha256": "647116631f10a131accc8062ff6f5d6bcd409b4fba1261c28ec8dd6d8382f49b"
+    },
+    {
+      "file": "art-source/narrative/broadcast3.png",
+      "sha256": "9bbbbeceee27623384b6571ecfac1cd9ead2092c312e310f0d830d2f6aab9b0f"
+    },
+    {
+      "file": "art-source/narrative/calls3.png",
+      "sha256": "69bdf424bc0c172d2c5c8c76f1c858e047fb820cfbed6e9bca73516adfc481ee"
+    },
+    {
+      "file": "art-source/narrative/phone3.png",
+      "sha256": "b6dd4df176358435fb292d56a2107e1dea5f2ba6630f9df4e53e2317209ecf74"
+    },
+    {
+      "file": "art-source/narrative/production.json",
+      "sha256": "779fa6ae6989e7d36cd82cc523211538dc026c1421841df57bee027b12168176"
+    },
+    {
       "file": "art-source/characters/likeness/walking-source.png",
       "sha256": "c154622d4b303d34644d9b8d4df325a5ce469608e4b3846ee9a87e83a22e742e"
     },
@@ -279,6 +303,11 @@
       "sha256": "dbd1a21f2c871362261578c798f9f3a5d2b2a84f94323936919abe718fd32ce8"
     },
     {
+      "file": "public/assets/characters/story-poses.webp",
+      "bytes": 1088926,
+      "sha256": "c7197b6974cebae856c801d10e25a35fae69234e5a4d3a846f1e8dc66cb29aca"
+    },
+    {
       "file": "public/assets/characters/supporting-flora.webp",
       "bytes": 653102,
       "sha256": "d1123b1d16f8450f633a6fc2819a18edd0aa89dde030fc845a70e4dfaaa38097"
@@ -437,6 +466,11 @@
       "file": "public/assets/places/windsor-town.webp",
       "bytes": 786130,
       "sha256": "c0a7f4cfefcd4590dbfa8a4227b104ed7ffa9051fdfa459e13d8b7182139bc85"
+    },
+    {
+      "file": "public/assets/ui/cutaways.webp",
+      "bytes": 272892,
+      "sha256": "6fdbd27a11e06dac2d698a1e8d05dabf1ff7c44219450dcf1487a4992d494289"
     },
     {
       "file": "public/assets/ui/enrico-portrait.webp",

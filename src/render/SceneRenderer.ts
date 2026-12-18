@@ -1,4 +1,4 @@
-﻿import type { Game } from '../core/Game';
+import type { Game } from '../core/Game';
 import type { Actor, Assets, GameState, Rect } from '../core/types';
 import { spriteFrame, actorScale } from '../actors/Actor';
 import { drawCharacter, grownInTurin, outfitForScene, type Protagonist } from '../actors/CharacterAppearance';
@@ -13,7 +13,8 @@ import { drawReadingCharacter, drawReadingMotes, readingSoles } from '../actors/
 import { drawIcecreamCharacter, icecreamSoles } from '../actors/IcecreamAppearance';
 import { Interface, type MusicControls } from '../ui/Interface';
 import { uiSurface } from '../ui/chrome';
-import { interfaceTokens as theme, uiText } from '../ui/tokens';
+import { drawAtmosphere, drawCall, drawKitchen, drawPartyCostume, drawPassage, drawStoryActor } from './NarrativeStage';
+import { interfaceTokens as theme } from '../ui/tokens';
 import { scaleReviewActors } from '../platform/scaleReview';
 import { effectOpacity } from '../systems/SceneEffects';
 import { drawModenaPropShadow, drawModenaTable } from './ModenaTable';
@@ -47,14 +48,14 @@ export class SceneRenderer {
    * frame is copied only when entering/leaving an activity or cutting to the call. */
   get dissolveOpacity(): number {
     if (this.dissolveStart === undefined) return 0;
-    const t = Math.max(0, Math.min(1, (this.game.state.elapsed - this.dissolveStart) / .24));
+    const t = Math.max(0, Math.min(1, (this.game.state.elapsed - this.dissolveStart) / (this.game.scriptPresentation.tableau ? .62 : .24)));
     return 1 - t * t * (3 - 2 * t);
   }
 
   private updateDissolve(): void {
     const g = this.game;
     const view = g.interlude ? 'call' : g.platformer ? 'platformer'
-      : g.climbElapsedMs !== null ? 'climb' : g.coast.phase;
+      : g.climbElapsedMs !== null ? 'climb' : g.scriptPresentation.tableau ?? g.coast.phase;
     if (g.state !== this.lastScene || g.isTransitioning || g.state.mode === 'journey' || g.atOpening) {
       this.dissolveStart = undefined;
     } else if (view !== this.lastView) {
@@ -85,25 +86,8 @@ export class SceneRenderer {
       return;
     }
     if (g.interlude) {
-      c.fillStyle = '#08090b'; c.fillRect(0, 0, location.width, location.height);
-      const call = g.interlude;
-      if (call.display) {
-        const opacity = call.phoneOpacity;
-        const shake = opacity === 1 ? Math.sin(call.elapsedMs * .075) * 2.5 : 0;
-        c.save(); c.globalAlpha = opacity; c.translate(836 + shake, 401);
-        c.strokeStyle = theme.muted; c.lineWidth = 3;
-        c.strokeRect(-20, -43, 40, 72);
-        c.fillStyle = theme.muted; c.fillRect(-6, 20, 12, 3);
-        c.globalAlpha *= .35 + .2 * Math.sin(call.elapsedMs * .018);
-        for (const sign of [-1, 1]) {
-          c.beginPath(); c.arc(sign * 28, -6, 12, sign < 0 ? 2 : -1.1, sign < 0 ? 4.2 : 1.1); c.stroke();
-        }
-        c.restore();
-        c.save(); c.globalAlpha = opacity;
-        uiText(c, call.display, 836, 501, 29, theme.ink, 'center'); c.restore();
-      }
+      drawCall(c, this.assets, g);
       this.ui.hud();
-      if (state.mode === 'dialogue') this.ui.dialogue();
       if (state.mode === 'journey') this.ui.journey();
       this.transition();
       return;
@@ -111,6 +95,7 @@ export class SceneRenderer {
     c.save();
     const climb = g.climbElapsedMs;
     c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
+    if (location.id === 'vonder-apartment' || location.id === 'amsterdam-apartment') drawKitchen(c, this.assets, g);
     const staged = g.content.activity === 'seated-meal' || g.content.activity === 'canoe' || this.coast.active;
     if (staged) {
       this.japan.render();
@@ -147,12 +132,15 @@ export class SceneRenderer {
     }
     this.activity.world();
     this.lighting();
+    drawAtmosphere(c, g);
     c.restore();
     this.ui.markers();
     this.ui.hud();
     this.activity.hud();
+    if (g.scriptPresentation.phoneCall) drawCall(c, this.assets, g);
     if (state.mode === 'dialogue') this.ui.dialogue();
     if (state.mode === 'journey') this.ui.journey();
+    if (state.mode !== 'journey') drawPassage(c, this.assets, g);
     if (state.debug && climb === null) this.debug();
     if (state.scaleGuide && state.mode === 'world' && !this.coast.active && climb === null) this.scaleStudy();
     this.supporting.debug();
@@ -202,6 +190,7 @@ export class SceneRenderer {
   }
 
   private actor(actor: Actor): void {
+    if (drawStoryActor(this.ctx, this.assets, this.game, actor)) return;
     if (this.supporting.timelapseActor(actor)) return;
     if (drawReadingCharacter(this.ctx, this.assets, this.game, actor)) return;
     if (drawIcecreamCharacter(this.ctx, this.assets, this.game, actor)) return;
@@ -214,6 +203,7 @@ export class SceneRenderer {
       scale: actorScale(actor),
       direction: actor.direction,
     });
+    if (this.game.location.id === 'vonder-common') drawPartyCostume(this.ctx, actor);
   }
 
   private lighting(): void {

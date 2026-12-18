@@ -1,6 +1,8 @@
 import type { Actor, Assets, Point } from '../core/types';
 import type { Game } from '../core/Game';
-import { outfitForScene } from '../actors/CharacterAppearance';
+import { storyFrames } from './NarrativeStage';
+import { REFERENCE_BODY_HEIGHT } from '../systems/SceneScale';
+import { drawCharacter, outfitForScene } from '../actors/CharacterAppearance';
 import { PROTAGONIST_HEIGHT } from '../actors/castProportions';
 import { actorScale } from '../actors/Actor';
 import { drawCouchCharacter, drawCouchVictory, startsStanding, VONDER_COOP_SEATS } from '../actors/CouchAppearance';
@@ -26,7 +28,12 @@ export class SupportingStage {
     return this.game.location.id === 'vonder-apartment' && (this.game.state.sequence === 'games'
       || this.game.platformer !== null);
   }
+  private get sofaConversation() {
+    return ['interview', 'rejection', 'applications'].includes(this.game.scriptPresentation.tableau ?? '');
+  }
+
   hideActor(actor: Actor): boolean {
+    if (this.sofaConversation) return true;
     const ms = this.game.couchReturnMs;
     return this.couchGaming || (ms !== null && ms < startsStanding(actor.id) + 330);
   }
@@ -37,7 +44,10 @@ export class SupportingStage {
     const layers: Layer[] = [];
     const television = effectOpacity(effects, 'television');
     if (television > 0) layers.push({ depth: 575, draw: () => this.television(television) });
-    if (this.couchGaming || this.game.couchReturnMs !== null) {
+    if (this.sofaConversation) {
+      layers.push({ depth: 780, draw: () => this.conversation() });
+      layers.push({ depth: 900, draw: () => this.couchForeground() });
+    } else if (this.couchGaming || this.game.couchReturnMs !== null) {
       layers.push({ depth: 780, draw: () => this.couchPlayers() });
       layers.push({ depth: 900, draw: () => this.couchForeground() });
     }
@@ -87,6 +97,22 @@ export class SupportingStage {
         x + leftX, y + inset, width, h - 2 * inset);
     }
     c.restore();
+  }
+
+  private conversation() {
+    const tableau = this.game.scriptPresentation.tableau;
+    const scale = activityContactScale('vonder-apartment', 'floor', 790);
+    for (const seat of VONDER_COOP_SEATS) {
+      const nur = seat.who === 'nur';
+      if (tableau === 'interview' || (nur && tableau === 'rejection')) {
+        drawCharacter(this.c, this.assets, { ...seat, frame: 9, contact: 'seat', scale,
+          direction: nur ? 'right' : 'left', outfit: 'everyday' });
+      } else {
+        const pose = storyFrames[nur ? 18 : 19];
+        drawRegisteredPose(this.c, this.assets.storyPoses, pose, seat, pose.pins.pelvis!,
+          scale * PROTAGONIST_HEIGHT[seat.who] / REFERENCE_BODY_HEIGHT);
+      }
+    }
   }
 
   private couchPlayers(): void {
@@ -214,7 +240,18 @@ export class SupportingStage {
     if (actor.plane === 'floor' && actor.contact === 'feet') {
       drawContactShadow(c, actor.position.x, actor.position.y + 1, 34 * scale, 9 * scale, .40);
     }
-    drawRegisteredPose(c, image, frame, actor.position, origin, scale, supportingMirror(actor));
+    if (state.lastCue === 'cover-ears') {
+      const pose = storyFrames[actor.id === 'friso' ? 14 : 15];
+      drawRegisteredPose(c, this.assets.storyPoses, pose, actor.position, pose.pins.feet!, scale,
+        actor.id === 'friso' ? 1 : -1);
+      return;
+    }
+    if (actor.id === 'paul' && state.lastCue === 'dramatic-entrance') {
+      c.save(); c.globalAlpha = Math.min(1, state.cueElapsedMs / 380);
+      c.translate(0, -30 * (1 - Math.min(1, state.cueElapsedMs / 600)));
+      drawRegisteredPose(c, image, frame, actor.position, origin, scale, supportingMirror(actor));
+      c.restore();
+    } else drawRegisteredPose(c, image, frame, actor.position, origin, scale, supportingMirror(actor));
   }
 
   private ropes(attachments: boolean): void {

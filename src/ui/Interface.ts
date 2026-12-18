@@ -132,7 +132,7 @@ export class Interface {
     }
     uiFade(c, titleScrim);
     uiText(c, g.location.title, 836, 73, 48, theme.ink, 'center', true, true);
-    uiText(c, g.location.subtitle, 836, 73 + Math.max(34, uiSize(21) * 1.48), 21, theme.ink, 'center', false, true);
+    uiText(c, g.scriptPresentation.caption || g.location.subtitle, 836, 73 + Math.max(34, uiSize(21) * 1.48), 21, theme.ink, 'center', false, true);
     this.musicButton(LIVE_UI.music);
     uiIconButton(c, LIVE_UI.replay, 'replay');
     uiIconButton(c, LIVE_UI.journey, 'book');
@@ -160,7 +160,7 @@ export class Interface {
     const { rows, leading, textY, speakerY, scrim } = dialogueLayout(c, line?.text ?? '');
     uiFade(c, scrim);
     const portrait = this.assets[reaction ?? line!.speaker.toLowerCase() + 'Portrait'];
-    if (portrait) {
+    if (portrait && !g.scriptPresentation.phoneCall) {
       const crop = { x: 155, y: textY - 42, w: 82, h: 82 };
       c.save(); c.beginPath(); c.roundRect(crop.x, crop.y, crop.w, crop.h, theme.radius); c.clip();
       uiImage(c, portrait, { ...crop, y: crop.y - 5, h: 92 }); c.restore();
