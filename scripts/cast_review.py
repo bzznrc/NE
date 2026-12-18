@@ -1,0 +1,181 @@
+"""Compare silhouettes in units of one 400-pixel adult, independent of atlas density.
+Widths count ink, never the gap between the feet or an arm and the waist.
+The diagnostic sheet uses one projection for visual comparisons across settings.
+"""
+from functools import lru_cache
+import json
+from pathlib import Path
+import subprocess
+
+from PIL import Image, ImageDraw
+import numpy as np
+from runtime_images import runtime_path
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / 'public/assets/characters'
+
+
+@lru_cache(None)
+def sheet(key):
+    return Image.open(runtime_path(ASSETS / (key + '.png'))).convert('RGBA')
+
+
+def poses(compiler):
+    data = json.loads(subprocess.check_output(['node', 'scripts/cast-samples.mjs'], cwd=ROOT))
+    for who, height in compiler.HEIGHT.items():
+        for outfit in compiler.RUNTIME_OUTFITS:
+            key = who if outfit == 'everyday' else who + '-' + outfit
+            yield from atlas(compiler, key, height * compiler.D)
+    for name in ['enrico-turin-walk', 'enrico-timelapse']:
+        assert sheet(name).width == data['stages'] * compiler.W * compiler.D
+        yield from atlas(compiler, name, compiler.HEIGHT['enrico'] * compiler.D)
+    for label, key, box, adult, kind in data['samples']:
+        x, y, w, h = (box[k] for k in ('x', 'y', 'w', 'h'))
+        image = sheet(key).crop((x, y, x + w, y + h))
+        # Naru and the high chair are in the same painting. Only the left
+        # adult participates in the adult rule. Check the child separately.
+        if kind == 'family':
+            yield label+' child', key, image.crop((380, 0, w, h)), adult, 'child'
+            image = image.crop((0, 0, 325, h))
+        yield label, key, image, adult, kind
+    for key, who, box, adult in [
+        ('meal-nur','Eat', (0,0,410,724), 201/compiler.HEAD_TO_HEIGHT),
+        ('meal-nur','Translate', (410,0,865,724), 201/compiler.HEAD_TO_HEIGHT),
+        ('meal-enrico','Drink', (0,0,420,724), 215/compiler.HEAD_TO_HEIGHT),
+        ('couch-high-five','Nur victory', (0,0,494,872), 240/compiler.HEAD_TO_HEIGHT),
+        ('couch-high-five','Enrico victory', (494,0,975,872), 240/compiler.HEAD_TO_HEIGHT*222/208),
+    ]:
+        yield who,key,sheet(key).crop(box),adult,'seat'
+    # Separate the paddlers above the gunwale. Both use the boat's single
+    # scale. Board poses use their head-registered standing equivalents.
+    boat = sheet('../japan/canoe')
+    for who,x1,x2 in [('nur',375,950),('enrico',1040,1550)]:
+        yield who+' canoe','canoe',boat.crop((x1,0,x2,470)),boat.width/500*compiler.HEIGHT[who],'boat'
+    for who,key,h,chin in [('Nur','nur-surf',125,36.5),('Enrico','enrico-windsurf',113,34.5)]:
+        board = sheet('../final-places/'+key)
+        yield who+' board',key,board,board.height/h*chin/compiler.HEAD_TO_HEIGHT,'board'
+
+
+def atlas(compiler, key, height):
+    image = sheet(key)
+    w, h = compiler.W*compiler.D, compiler.H*compiler.D
+    assert image.width % w == 0 and image.height == h
+    for i in range(image.width//w):
+        kind = 'floor'
+        if key != 'enrico-timelapse' and i != 0:
+            kind = 'stride' if i < 5 else 'seat' if i == 5 else 'wall'
+        yield f'{key} {i}', key, image.crop((i*w,0,(i+1)*w,h)), height, kind
+
+
+def metrics(image, adult):
+    visible = np.asarray(image.getchannel('A')) > 150
+    y = np.where(visible)[0]
+    start, stop = y.min(), y.max()+1
+    body = visible[start:stop]
+    # The game's common dark outline must survive the final raster step.
+    # Inspect the outer 0.6% of adult height, independent of resolution.
+    interior = visible.copy()
+    radius = max(1, round(.006 * adult))
+    for axis in (0, 1):
+        for delta in (-radius, radius):
+            interior &= np.roll(visible, delta, axis=axis)
+    rim = np.asarray(image)[visible & ~interior, :3].astype(int)
+    outline = round(100 * (rim.mean(axis=1) < 103).mean())
+
+    def width(a, b):
+        band = body[round(adult*a):round(adult*b)]
+        return round(float(np.median(band.sum(axis=1))) * 400/adult) if len(band) else 0
+    return dict(outline=outline, height=round((stop-start)*400/adult), head=width(.08,.15),
+                shoulders=width(.35,.44), torso=width(.46,.59),
+                thighs=width(.63,.77), shins=width(.77,.89), shoes=width(.90,.98))
+
+
+# Arms, hats, a long dress or a crouch change the silhouette. Use common
+# bounds by pose, never an approved width for a specific actor. Numbers are
+# multipliers of the mean of the two standing protagonists at equal height.
+BOUNDS = {
+    'floor': dict(height=(.96,1.04), head=(.8,1.31), shoulders=(.84,1.9),
+                  torso=(.68,1.34), thighs=(.87,1.18), shins=(.73,1.23), shoes=(.50,1.22)),
+    'costume': dict(height=(.96,1.04), head=(.7,1.35), shoulders=(.84,1.9),
+                    torso=(.83,1.38), thighs=(.87,1.5), shins=(.77,1.7), shoes=(.61,1.25)),
+    'sofa': dict(height=(.94,1.04), head=(.8,1.2), shoulders=(.88,1.5),
+                 torso=(.8,1.35), thighs=(.86,1.22), shins=(.77,1.18), shoes=(.67,1.18)),
+    # Raised knees and the chair perspective foreshorten the shins, the
+    # reaching arm adds its width to the torso in the meal and high-five art.
+    'seat': dict(height=(.87,1.1), head=(.8,1.48), shoulders=(.85,1.75),
+                 torso=(.86,1.9), thighs=(.86,2.1), shins=(.75,1.26)),
+    'wall': dict(height=(.74,1), head=(.76,1.49), shoulders=(.7,1.6),
+                 torso=(.75,1.8), thighs=(.72,1.2)),
+    'boat': dict(height=(.46,.57), head=(.85,1.32), shoulders=(1.35,2.03), torso=(1,1.34)),
+    'board': dict(height=(.9,1.04), head=(.85,1.3), shoulders=(1.48,2.1),
+                  torso=(.74,1.4), thighs=(.86,1.25), shins=(.76,1.2)),
+    'child': dict(height=(.56,.65), head=(.78,.98), shoulders=(.76,1.06), torso=(.4,.55)),
+}
+
+
+def violations(row, ref, kind):
+    failed = [f'{part} {row[part]} outside {round(low*ref[part])}..{round(high*ref[part])}'
+              for part, (low, high) in BOUNDS[kind].items()
+              if not low*ref[part] <= row[part] <= high*ref[part]]
+    if row['outline'] < .89 * ref['outline']:
+        failed.append('missing dark pixel outline')
+    return failed
+
+
+def review(compiler, check):
+    output = ROOT / 'tests/results/cast'
+    output.mkdir(parents=True, exist_ok=True)
+    records = list(poses(compiler))
+    measured = {name:metrics(image,adult) for name,_,image,adult,_ in records}
+    ref = {k:(v+measured['enrico 0'][k])/2 for k,v in measured['nur 0'].items()}
+    assert len(measured) == len(records)
+    expected = {p.stem for p in ASSETS.iterdir() if p.suffix in ('.png','.webp') and not p.stem.startswith('tmp')}
+    check('Cast comparison covers every runtime body sheet', expected == {r[1] for r in records} - {'canoe','nur-surf','enrico-windsurf'})
+    for name,key,image,adult,kind in records:
+        m = measured[name]
+        group = {'family': 'seat', 'stride': 'floor'}.get(kind, kind)
+        failures = violations(m, ref, group)
+        check(f'{name} / {kind} matches Nur and Enrico' + (' — '+', '.join(failures) if failures else ''), not failures)
+        # Crossing strides overlap the shins, but standing feet and calves
+        # stay comparable with either lead's shoes at an ordinary stop.
+        if kind == 'floor':
+            check(name+' standing shins and shoes', m['shins'] >= .82*ref['shins'] and m['shoes'] >= .73*ref['shoes'])
+        if key in ['story-poses','supporting-friso'] or name in ('Alessia','Enrico belay'):
+            bounds = image.getchannel('A').point(lambda a: 255 if a>150 else 0).getbbox()
+            check(name+' stays within the cell and on the sole line',
+                  abs(bounds[3]-416)<=2 and bounds[0]>0 and bounds[2]<image.width)
+    # A thin torso and legs used to pass on head width + height alone.
+    # Require the shared comparison to reject that regression independently.
+    thin = dict(measured['enrico 0'], torso=72, thighs=64, shins=58)
+    check('A normal head on the former narrow dinner build fails all three width checks',
+          len(violations(thin,ref,'floor')) == 3)
+    # A raised arm changes the shoulder band, but the hips and calves should
+    # not suddenly get wider or narrower when the hands go to the ears.
+    for before,after in [('Friso 0','Friso ears'),('Ale','Ale ears'),('nur 0','Nur ears'),
+                         ('enrico-timelapse 4','Enrico ears')]:
+        check(after+' keeps the same build through the reaction',
+              all(abs(measured[before][k]-measured[after][k]) <= 13 for k in ('thighs','shins')) and
+              abs(measured[before]['head']-measured[after]['head']) <= 20)
+    (output/'proportions.json').write_text(json.dumps({'reference':ref, 'poses':measured}, indent=2))
+    # One common pixel density for the side-by-side eye test. Keep the whole
+    # drawing including wide arms, dress hems, tools and the tips of the shoes.
+    for filename, rows in [('all-poses',records), ('cast-lineup',[
+            next(r for r in records if r[0]==name) for name in [
+                'nur 0','enrico 0','Friso 0','Ale','Ollie','Lisa',
+                'Nur ears','Enrico ears','Friso ears','Ale ears','Enrico belay','Alessia',
+                'nur-active 0','enrico-active 0','Flora 0','Namrata 0','Yingruo 0','Nur waiting']])]:
+        cols = 6 if filename == 'cast-lineup' else 9
+        w,h = (225,300) if cols==6 else (154,205)
+        gallery = Image.new('RGB',(cols*w,((len(rows)+cols-1)//cols)*h),'#ccc6b8')
+        draw = ImageDraw.Draw(gallery)
+        for i,(name,_,image,adult,kind) in enumerate(rows):
+            x,y = (i%cols)*w,(i//cols)*h
+            draw.line((x,y+h-30,x+w,y+h-30),fill='#938779')
+            body = image.crop(image.getchannel('A').point(lambda a: 255 if a>100 else 0).getbbox())
+            k = (h-46)/adult
+            body = body.resize((round(body.width*k),round(body.height*k)),Image.Resampling.LANCZOS)
+            gallery.paste(body, (x+(w-body.width)//2,y+h-30-body.height),body)
+            label = name if filename == 'all-poses' else name.removesuffix(' 0').replace('-active',' climbing')
+            draw.text((x+w//2,y+h-15),label[0].upper()+label[1:],fill='#332a24',anchor='mm')
+        gallery.save(output/(filename+'.png'))
+    sheet.cache_clear()

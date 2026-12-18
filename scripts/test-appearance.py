@@ -346,33 +346,20 @@ if canoe_match:
         head = projected.crop(tuple(v * density for v in head_box))
         check(f'Toya: seated {who} shares the Castle head size at the boat contact',
               abs(measured_head_fraction(head, who) - compiler.HEAD_TO_HEIGHT) < .02)
-# Check real painted heads independently of the TypeScript world scale.
-# Measure the upper skull before hands, shoulders and long hair widen the
-# silhouette. Costumes include a plume and wide hats, so each drawing has
-# a reviewed width at 45px below its crown in the 400px adult frame.
-def check_pose_sheet(filename, widths):
-    sheet = open_art(ROOT / 'public/assets/characters' / filename).convert('RGBA')
-    columns = sheet.width // 256
-    assert sheet.size == (columns * 256, (len(widths) // columns) * 432)
-    for i, expected in enumerate(widths):
-        x, y = 256 * (i % columns), 432 * (i // columns)
-        alpha = np.asarray(sheet.crop((x, y, x + 256, y + 432)))[:, :, 3] > 150
-        rows, cols = np.where(alpha)
-        crown, sole = rows.min(), rows.max() + 1
-        skull = np.flatnonzero(alpha[crown + 45])
-        span = int(skull.max() - skull.min() + 1)
-        seated = filename == 'story-poses.png' and 18 <= i <= 23
-        check(f'{filename} {i}: head {span}px, sole {sole}, height {sole - crown}',
-              abs(sole - 416) <= 2 and abs(span - expected) <= 4 and
-              abs((sole - crown) - (394 if seated else 400)) <= 8
-              and cols.min() > 0 and cols.max() < 255)
+# Measure the actual runtime poses against the standing protagonists.
+from cast_review import review
+review(compiler, check)
 
-
-check_pose_sheet('story-poses.png', [
-    95, 74, 119, 104, 118, 129, 95, 133, 102, 123, 115,  # party
-    71, 100, 97, 82, 72, 100, 102,                        # dinner, pointing, phone
-    108, 103, 105, 100, 92, 92, 100])                    # sofa and waiting
-check_pose_sheet('supporting-friso.png', [83, 91, 81])
+# The lower cheek below the glasses fills with sandy beard ink during
+# the time lapse. Neither added scalp hair nor shirt shading enters the box.
+stages = open_art(ROOT / 'public/assets/characters/enrico-timelapse.png').convert('RGBA')
+beard = []
+for i in range(stages.width // width):
+    r,g,b,a = np.asarray(stages.crop((i*width+168,141,i*width+228,209))).astype(int).transpose(2,0,1)
+    beard.append(int(np.count_nonzero((r-g>20)&(g-b>10)&(r>88)&(r<200)&(a>140))))
+check(f'Turin: five distinct beard stages {beard}', len(beard)==5 and min(np.diff(beard))>100)
+check('Turin: the final stage is the same whole drawing as dinner',
+      stages.crop((4*width,0,5*width,height)).tobytes() == turin_walk.crop((0,0,width,height)).tobytes())
 
 # Landmark the visible fold at the top and the bottom of the open binding.
 for y, expected in [(310, 1561), (348, 1548), (386, 1535)]:

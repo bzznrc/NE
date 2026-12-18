@@ -19,15 +19,29 @@ the approach and the last step at normal playback speed.
 
 ## Checking a new character drawing
 
-Run `npm run test:appearance` and `npm run test:contact-scale` after rebuilding.
-The first measures the images themselves. Alongside the standing and seated jaw
-checks, it samples the upper head width and heel line of each story and
-kitchen drawing. Inspect the original and the replacement at equal scale
-before changing the recorded widths. Hats and raised hands need special care.
-The second tests what the renderer draws, including scale and facing across
-each calibrated depth range, the four people covering their ears, and
-hip-to-floor reach across all three sofa conversations. Rewatch the transition
-as well. The tests cannot assess expressions or the naturalness of a pose.
+Run `npm run art:characters`, then `npm run test:appearance` and
+`npm run test:contact-scale`. The latter checks the projected contacts at
+both ends of each scene’s depth range, including the floor and wall scales.
+
+1. Open [the lineup](../tests/results/cast/cast-lineup.png) and
+   [all poses](../tests/results/cast/all-poses.png). Compare the eyes,
+   mouths, outline weight, stance and shoes against the two everyday leads.
+   Check the shirt, waist and leg contours through a change of pose. The
+   montage’s last drawing should carry into dinner and the ear reaction.
+2. Check [the measurements](../tests/results/cast/proportions.json).
+   [The test](../scripts/cast_review.py) measures horizontal runs of opaque
+   pixels in bands through the head, shoulders, torso, thighs, shins and
+   shoes, plus the dark edge around each silhouette. All widths are in
+   units of a 400-pixel standing adult. A gap between legs contributes
+   zero. The reference is the mean of everyday Nur and Enrico.
+3. For a standing adult the thigh band must be 87–118% of that reference.
+   A reach, skirt, crouch or seated pose has different visible bands.
+   Check registrations and the complete source drawing when a measurement
+   fails. Keep thresholds shared by pose. Avoid adding per-person targets
+   or horizontally scaling a body to meet a limit.
+4. Review the real scene as well. Watch each Castle rope from the climber
+   to the clip, then back to the belayer and onto the mat. Check the
+   optional conversations for overlaps, including the repeat rope cue.
 
 ## Rerun
 
