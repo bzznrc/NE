@@ -259,8 +259,8 @@ acts:
             memory_ids: []
             beats:
               - type: direction
-                text: Enrico walks to the bench, sits down, opens Sapiens and reads silently. A subtle, peaceful
-                  bliss effect shows that he enjoys it; he then closes the book. No spoken or on-screen dialogue.
+                text: Enrico walks to the bench, sits down, opens the book and reads silently until asked
+                  to move. He closes the book before standing. No spoken or on-screen dialogue.
                 action: bench-read
                 action_options:
                   effect: subtle-bliss
@@ -1247,28 +1247,10 @@ acts:
             memory_ids: []
             beats:
               - type: direction
-                text: Nur and Enrico are settling into their new Amsterdam home in January or February. A few
-                  boxes or existing belongings suggest unpacking; use the approved apartment illustration. They
+                text: Nur and Enrico are settling into their new Amsterdam home in January or February. They
                   are pleased with the apartment and the neighbourhood. Keep this imagined future ordinary and
                   optimistic, not an elaborate epilogue.
                 action: scenery
-              - type: dialogue
-                speaker: Nur
-                text: Dove mettiamo tutta questa roba?
-              - type: dialogue
-                speaker: Enrico
-                text: Non lo so. È una casa enorme, sembrava ci fosse spazio per tutto.
-              - type: dialogue
-                speaker: Nur
-                text: E invece?
-              - type: dialogue
-                speaker: Enrico
-                text: Abbiamo troppa roba.
-              - type: direction
-                text: They pause and look around the apartment.
-                action: pause
-                action_options:
-                  duration_ms: 650
               - type: dialogue
                 speaker: Nur
                 text: Però mi piace un sacco sta casa.
@@ -1426,19 +1408,18 @@ interludes:
       - type: dialogue
         speaker: Enrico
         delivery: on the phone
-        text: We congiunta, ci ricongiungiamo
+        text: We congiunta, ci ricongiungiamo?
       - type: dialogue
         speaker: Nur
         delivery: on the phone
         text: EH SAREBBE ANCHE ORA!
       - type: direction
-        text: Cut to a simple title, Qualche mese dopo, then fade into the existing Turin square. The visit happens
+        text: Fade directly into the existing Turin square. The visit happens
           only after travel between regions becomes possible; the April speech is not permission to travel to
           Turin. Do not depict Vignola or explain the restrictions in detail.
         action: transition
         action_options:
           runtime_id: turin-square
-          display: Qualche mese dopo
   - id: london-rotation
     title: The next rotation — London
     kind: non_explorable

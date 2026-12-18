@@ -116,7 +116,7 @@ await context.addInitScript(({assets,atlas,icecream})=>{
   if(args.length===8&&name.assetIds.includes('enricoTimelapse'))capture(window.__v3TimelapseFrames,[0,380,735,1084,1431,1780].indexOf(args[0]));
   if(name.assetIds.includes('enricoReading')){
    const snapshot=window.__NE__?.snapshot();
-   if(snapshot?.sequence==='book'&&snapshot.scriptPresentation.reading)capture(window.__v3ReadingFrames,snapshot.scriptPresentation.readingPhase);
+   if(snapshot?.scriptPresentation.reading)capture(window.__v3ReadingFrames,snapshot.scriptPresentation.readingPhase);
   }
   return result;
  };
@@ -187,6 +187,12 @@ async function play(page,scene,section,replay=false){
   const s=await state(page);
   if(s.script.currentSectionId!==section.id&&s.script.completedSectionIds.includes(section.id))break;
   const line=s.script.currentLine;
+  if(s.scriptPresentation.pointing && !seenBeats.has('point')){
+   seenBeats.add('point');await capture(page,'canal-pointing');
+  }
+  if(s.supporting.lastCue==='cover-ears' && !seenBeats.has('ears')){
+   seenBeats.add('ears');await capture(page,'turin-ears');
+  }
   if(line){
    if(!seenBeats.has(s.script.currentBeatIndex)){
     const next=expected[speech.length];assert.deepEqual(line,next,`${scene.runtime_id}/${section.id} exact speech`);speech.push(line);seenBeats.add(s.script.currentBeatIndex);
@@ -217,6 +223,8 @@ async function play(page,scene,section,replay=false){
     if(section.id==='birthday'&&line.speaker==='Paul')await capture(page,`party-paul-${speech.length}`);
     if(scene.runtime_id==='castle-top-rope')await capture(page,`castle-${section.id}-${speech.length}`);
     if(section.id==='dinner')check('Friso cooks while Nur and Enrico are both standing',s.actorCount===2&&s.player.pose!=='sit'&&s.companion.pose!=='sit');
+    if(['dinner','barilla','home-routine','unpack'].includes(section.id) && requested)
+     await capture(page,`${section.id}-${s.scriptPresentation.tableau??'home'}-${speech.length}`);
     if(section.id==='carbonara-heat')await capture(page,'turin-carbonara-reaction');
     if(section.id==='games'&&speech.length===1)await capture(page,'vonder-games-couch');
     const after=await state(page);
@@ -228,9 +236,9 @@ async function play(page,scene,section,replay=false){
  if(section.id==='running'){
   await page.keyboard.press('e');await page.keyboard.press('Space');await page.keyboard.press('Enter');
   const waiting=await state(page);
-  check('Exploration after the reflection waits for the Read Sapiens button',
+  check('Exploration after the reflection waits for the Read button',
    waiting.mode==='world' && !waiting.script.currentSectionId && !waiting.scriptPresentation.effects.book &&
-   waiting.interactions.some(item=>item.id==='book'&&item.label==='Read Sapiens'&&item.enabled));
+   waiting.interactions.some(item=>item.id==='book'&&item.label==='Read'&&item.enabled));
   await capture(page,'long-walk-read-choice');
  }
  if(section.id==='home'){
@@ -288,22 +296,28 @@ async function play(page,scene,section,replay=false){
   for(const item of painted){seenFrames.sushi.add(item.frame);const file=`${output}/osaka-sushi-steal-${item.frame}.png`;await fs.writeFile(file,Buffer.from(item.png,'base64'));if(!screenshots.includes(file))screenshots.push(file);}
   check('Osaka: every sushi pose is an actual complete sheet draw',JSON.stringify(painted.map(item=>item.frame))===JSON.stringify([0,1,2]));
  }
+ if(section.id==='canal')check('Canal uses the registered city pointing gesture',seenBeats.has('point'));
+ if(section.id==='dinner')check('The four dinner guests cover their ears after the shout',seenBeats.has('ears'));
  if(section.id==='visit'||section.id==='book'){
+  if(section.id==='book'){
+   await page.waitForTimeout(5100);
+   const seated=await state(page);
+   check('The book stays open until a walk request',seated.player.pose==='sit'&&seated.scriptPresentation.readingPhase==='reading');
+   await capture(page,'long-walk-book-open-and-held');
+   await click(page,{x:620,y:790});
+   await page.waitForFunction(()=>window.__NE__.snapshot().scriptPresentation.readingPhase==='closing');
+   const closing=await state(page);
+   check('Enrico remains seated while closing',closing.player.pose==='sit'&&closing.player.x===seated.player.x);
+   await page.waitForFunction(()=>window.__NE__.snapshot().player.x>540);
+   check('The original click moves Enrico after he stands',!(await state(page)).scriptPresentation.effects.book);
+  }
   const isBook=section.id==='book',painted=await page.evaluate(isBook=>isBook?window.__v3ReadingFrames:window.__v3TimelapseFrames,isBook);
   for(const item of painted){seenFrames[isBook?'reading':'timelapse'].add(item.frame);const file=`${output}/${isBook?'long-walk-book-':'turin-timelapse-frame-'}${item.frame}.png`;await fs.writeFile(file,Buffer.from(item.png,'base64'));if(!screenshots.includes(file))screenshots.push(file);}
   check(`${isBook?'Long Walk':'Turin'}: all authored poses are actual complete sheet draws`,JSON.stringify(painted.map(item=>item.frame))===JSON.stringify(isBook?['opening','reading','closing']:[0,1,2,3,4,5]));
   if(isBook)check('Reading phases draw the correct whole closed/open illustrations',painted.every(item=>{
    const expected=readingArt.frames[item.frame==='reading'?1:0].source;return JSON.stringify(item.source)===JSON.stringify([expected.x,expected.y,expected.w,expected.h]);
   }));
-  if(isBook){
-   await page.waitForTimeout(3300);
-   const seated=await state(page);
-   check('The closed book remains in hand on the bench',seated.player.pose==='sit'&&seated.scriptPresentation.effects.book==='in-use'&&seated.scriptPresentation.readingPhase==='closing');
-   await capture(page,'long-walk-book-closed-and-held');
-   await page.keyboard.press('d',{delay:150});
-   await page.waitForFunction(()=>window.__NE__.snapshot().scriptPresentation.effects.book===undefined);
-   check('Standing stows the book with its owner',true);
-  }
+
  }
  const ledger=final.script.directionLedger.filter(item=>item.sectionId===section.id),directions=section.beats.filter(beat=>beat.type==='direction');
  check(`${scene.runtime_id}/${section.id}: preserves all ordered stage directions`,JSON.stringify(ledger.map(item=>item.text))===JSON.stringify(directions.map(beat=>beat.text)));

@@ -368,7 +368,7 @@ try{
        await page.waitForTimeout(movie?490:225);
        if(now.rendering.dissolve>0)await page.waitForFunction(()=>window.__NE__.snapshot().rendering.dissolve===0);
        const key=p.tableau??sectionId;
-       if(!eventFrames.has(key)||actual.speaker==='Giulia'||actual.speaker==='Paul'||sectionId==='unpack'&&heard.size===12){
+       if(!eventFrames.has(key)||actual.speaker==='Giulia'||actual.speaker==='Paul'||sectionId==='unpack'&&heard.size===section.beats.filter(b=>b.type==='dialogue').length){
         eventFrames.add(key);await capture(page,stop.sceneId+'-'+sectionId+'-'+key+'-'+heard.size);
        }
       }

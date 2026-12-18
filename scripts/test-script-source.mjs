@@ -97,6 +97,15 @@ test('No fallback dialogue lives in world geometry modules or translations', () 
     assert.equal(typeof beat.text, 'string'); assert.equal(Object.hasOwn(beat, 'it'), false); assert.equal(Object.hasOwn(beat, 'en'), false);
   }
 });
+test('The spring call cuts straight to Turin and Amsterdam opens on the house', () => {
+  const spring = document.interludes.find(item => item.beats.some(beat => beat.action_options?.runtime_id === 'turin-square'));
+  assert.ok(spring.beats.some(beat => beat.text === 'We congiunta, ci ricongiungiamo?'));
+  assert.equal(spring.beats.at(-1).action_options.display, undefined);
+  const home = sections.find(section => section.id === 'unpack').beats.filter(beat => beat.type === 'dialogue');
+  assert.equal(home[0].text, 'Però mi piace un sacco sta casa.');
+  assert.equal(home.at(-1).text, 'Yup.');
+});
+
 test('Silent reading, six timelapse frames and the quiet ending are preserved', () => {
   const reading = sourceScenes.find(scene => scene.runtime_id === 'windsor-long-walk').sections.find(section => section.id === 'book');
   assert.ok(reading.beats.every(beat => beat.type === 'direction')); assert.equal(reading.beats[0].action_options.silent, true);

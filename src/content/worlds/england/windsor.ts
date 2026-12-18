@@ -14,7 +14,7 @@ const walk=baseLocation('windsor-long-walk','england','Windsor','The Long Walk',
 walk.walkArea=[{x:450,y:901},{x:488,y:853},{x:410,y:812},{x:252,y:806},{x:241,y:780},{x:426,y:777},{x:595,y:782},{x:738,y:650},{x:791,y:578},{x:865,y:578},{x:920,y:660},{x:1085,y:791},{x:1260,y:901}];
 walk.obstacles=[{x:190,y:650,w:190,h:122}];walk.spawn={x:864,y:842};
 walk.interactions=[
- {...observe('book','Read Sapiens',330,795),marker:{x:378,y:730},buttonOnly:true}
+ {...observe('book','Read',330,795),marker:{x:378,y:730},buttonOnly:true}
 ];
 export const longWalk:SceneDefinition={location:walk,protagonist:'enrico',companion:false,memories:[{id:'long-walk-pages',title:'A run. A book. A little time.',subtitle:'Windsor / The Long Walk',caption:'A favourite place to run, to read, and to feel at home.',asset:'longWalk',placeholder:true}],
  observations:{book:true,running:true}

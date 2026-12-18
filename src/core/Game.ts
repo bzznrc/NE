@@ -362,6 +362,7 @@ export class Game {
         delete effects.icecream;
         if (effects.book !== 'in-use') return;
         delete effects.book;
+        releaseEffect(effects, 'motes');
         presentation.readingPhase = undefined;
         presentation.readingElapsedMs = undefined;
         const reader = this.actors.find(actor => actor.id === 'enrico');
@@ -826,6 +827,24 @@ export class Game {
         const dx = Number(this.keys.has('d') || this.keys.has('arrowright')) - Number(this.keys.has('a') || this.keys.has('arrowleft'));
         const dy = Number(this.keys.has('s') || this.keys.has('arrowdown')) - Number(this.keys.has('w') || this.keys.has('arrowup'));
         const p = s.player, before = { x: p.x, y: p.y }, wasMoving = p.moving;
+        const reading = this.scriptPresentation;
+        if (reading.readingPhase === 'reading') {
+            // Validate movement while still seated. A tap during the close
+            // keeps one short step. Holding the key resumes normal walking.
+            if (dx || dy) {
+                const step = this.nav.slide(p, dx * 12, dy * 12);
+                if (distance(step, p) > .01) p.path = [{ x: step.x, y: step.y }];
+            }
+            if (!p.path.some(point => distance(p, point) > .01)) return;
+            reading.readingPhase = 'closing';
+            reading.readingElapsedMs = 0;
+            releaseEffect(reading.effects, 'motes');
+        }
+        if (reading.readingPhase === 'closing') {
+            reading.readingElapsedMs = (reading.readingElapsedMs ?? 0) + dt * 1000;
+            if (reading.readingElapsedMs >= 560) this.endStationaryUse();
+            return;
+        }
         if (dx || dy) {
             p.path = [];
             this.pending = null;

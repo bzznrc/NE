@@ -327,8 +327,10 @@ export class ScriptedStory implements StoryScript {
                 const cue = String(beat.action_options?.cue ?? '');
                 const actor = typeof beat.action_options?.actor === 'string' ? beat.action_options.actor : undefined;
                 if (cue === 'eggs-off-heat') {
-                    this.approach(game, 'enrico', { x: 290, y: 680 });
-                    return { ...supportingCueStatus(game.supporting, cue), pending: { kind: 'motion', actor: 'enrico', cueAfter: cue, cueActor: actor } };
+                    // Leave the cook visible and give Enrico room to back away.
+                    this.approach(game, 'nur', { x: 601, y: 698 });
+                    this.approach(game, 'enrico', { x: 397, y: 658 });
+                    return { ...supportingCueStatus(game.supporting, cue), pending: { kind: 'motion', actor: 'enrico', companionWalk: true, cueAfter: cue, cueActor: actor } };
                 }
                 if (cue === 'dramatic-entrance') {
                     const guest = game.supporting.actors.find(person => person.id === actor);
@@ -370,7 +372,7 @@ export class ScriptedStory implements StoryScript {
                 return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', reading: true } };
             case 'gesture':
                 if (game.location.id === 'turin-apartment' && beat.action_options?.actor === 'enrico') {
-                    this.approach(game, 'enrico', { x: 420, y: 700 });
+                    this.approach(game, 'enrico', { x: 436, y: 737 });
                     const friso = game.supporting.actors.find(actor => actor.id === 'friso');
                     return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', watch: friso?.position } };
                 }
@@ -496,12 +498,10 @@ export class ScriptedStory implements StoryScript {
         } else if (state.pending?.kind === 'reading') {
             state.pending.elapsedMs += deltaMs;
             game.scriptPresentation.readingElapsedMs = state.pending.elapsedMs;
-            game.scriptPresentation.readingPhase = state.pending.elapsedMs < 700 ? 'opening' : state.pending.elapsedMs < 3900 ? 'reading' : 'closing';
-            if (game.scriptPresentation.readingPhase === 'reading' && effects.motes === undefined) holdEffect(effects, 'motes');
-            if (state.pending.elapsedMs >= 4700) {
-                // Only the ambient reading effect is over. Enrico keeps his
-                // closed book until exploration resumes.
-                releaseEffect(effects, 'motes');
+            if (state.pending.elapsedMs >= 700) {
+                // Return control with the book open. Only a walk request ends the pose.
+                game.scriptPresentation.readingPhase = 'reading';
+                holdEffect(effects, 'motes');
                 state.pending = null; state.beatIndex++; this.seek(game);
             }
         } else if (state.pending?.kind === 'pause') {

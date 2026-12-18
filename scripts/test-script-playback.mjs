@@ -70,7 +70,7 @@ test('Every playable V3 source section plays exactly in authored story-flow orde
       if(game.platformer){game.activityAction('exit');tick(game,800);}
     }
   }
-  assert.equal(visited.size,17);assert.equal(sections,28);assert.equal(pending,1);assert.equal(dialogue,132);
+  assert.equal(visited.size,17);assert.equal(sections,28);assert.equal(pending,1);assert.equal(dialogue,128);
   assert.deepEqual(plain(game.progress.memories),[]);assert.equal(game.progress.visited.length,17);
 });
 test('Pending author photos have no misleading markers and Tenerife choices follow the opening',()=>{
@@ -213,7 +213,7 @@ test('The stove is a separate carbonara visual gag with Friso exact reaction and
   assert.equal(game.snapshot().supporting.stoveOpacity,0);
   assert.equal(game.supporting.actors.find(actor=>actor.id==='friso').pose,'idle');
 });
-test('The Long Walk opens quietly and waits for Read Sapiens, including after Continue',()=>{
+test('The Long Walk opens quietly and waits for Read, including after Continue',()=>{
   const saved=storage(),arrival=new Game(saved,true);visit(arrival,'windsor-long-walk');const phases=new Set();
   assert.equal(arrival.snapshot().script.currentSectionId,'running');
   play(arrival,'running',{observe:g=>{
@@ -230,21 +230,26 @@ test('The Long Walk opens quietly and waits for Read Sapiens, including after Co
   for (const key of ['e',' ','enter']) { game.keyDown(key);game.keyUp(key);tick(game,200); }
   assert.equal(game.snapshot().script.currentSectionId,null);
   const book=game.activeInteractions.find(action=>action.id==='book');
-  assert.equal(book.label,'Read Sapiens'); assert.equal(game.state.nearest,null);
+  assert.equal(book.label,'Read'); assert.equal(game.state.nearest,null);
   game.navigate(book.position,book.id);
   const lines=play(game,'book',{observe:g=>{if(g.scriptPresentation.readingPhase)phases.add(g.scriptPresentation.readingPhase);assert.equal(g.line,undefined);}});
-  assert.deepEqual(lines,[]);assert.deepEqual([...phases],['opening','reading','closing']);assert.equal(game.scriptPresentation.readingPhase,'closing');
-  assert.ok(game.scriptPresentation.readingElapsedMs>=4700);assert.equal(game.scriptPresentation.effects.book,'in-use');
-  assertFades(game,'motes');
+  assert.deepEqual(lines,[]);assert.ok(phases.has('opening'));tick(game,12000);assert.equal(game.scriptPresentation.readingPhase,'reading');
+  assert.equal(game.scriptPresentation.effects.book,'in-use');
+  assert.equal(game.scriptPresentation.effects.motes,'in-use');
   const reader=game.state.player;
-  assert.equal(reader.pose,'sit','the reader keeps the bench contact and the closed book');
+  assert.equal(reader.pose,'sit','the reader keeps the bench contact and the open book');
   game.navigate({x:reader.x,y:reader.y});tick(game,200);
   assert.equal(game.scriptPresentation.effects.book,'in-use');
   const original=game.nav.slide;game.nav.slide=({x,y})=>({x,y});
   game.keyDown('d');tick(game,100);game.keyUp('d');game.nav.slide=original;
   assert.equal(reader.pose,'sit');assert.equal(game.scriptPresentation.effects.book,'in-use');
+  const x=reader.x;
   game.keyDown('d');tick(game,120);game.keyUp('d');
-  assert.equal(game.scriptPresentation.effects.book,undefined);assert.equal(reader.pose,'walk');
+  assert.equal(game.scriptPresentation.readingPhase,'closing');assert.equal(reader.pose,'sit');assert.equal(reader.x,x);
+  game.focusLost();tick(game,2000);game.focusGained();
+  assert.equal(game.scriptPresentation.readingPhase,'closing');
+  tick(game,520);assert.equal(game.scriptPresentation.effects.book,undefined);
+  tick(game,500);assert.ok(reader.x>x);assert.notEqual(reader.pose,'sit');
   assert.equal(game.story.enabled(game,'running'),false);
 });
 test('Osaka animates one complete mother-child sushi-steal sequence before the exact new dialogue',()=>{
@@ -428,7 +433,7 @@ test('Schema6 memories, unknown stable IDs, observations and old records survive
 });
 test('The ending has no extra message and script diagnostics are immutable copies',()=>{
   const game=new Game(undefined,true);visit(game,'amsterdam-apartment');const lines=play(game,'unpack');
-  assert.equal(lines.length,12);assert.equal(game.snapshot().script.directionLedger.at(-1).status,'enacted');assert.ok(game.progress.scenes['amsterdam-apartment'].completedConversation);
+  assert.equal(lines.length,8);assert.equal(game.snapshot().script.directionLedger.at(-1).status,'enacted');assert.ok(game.progress.scenes['amsterdam-apartment'].completedConversation);
   assert.equal(lines.some(line=>line.text.includes('Final personal message')),false);
   visit(game,'modena-2019');game.beginDialogue('greet');tick(game,3400);const snapshot=game.snapshot().script,original=game.line.text;
   snapshot.currentLine.text='changed';snapshot.directionLedger[0].text='changed';assert.equal(game.line.text,original);
