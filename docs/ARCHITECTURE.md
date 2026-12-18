@@ -34,7 +34,10 @@ draws the TV using the floor-atlas cast. Its controls appear only inside the TV.
 
 `StageDirections` advances the canoe and the two optional beach rides inside
 the ordinary script timeline. `JapanStage` and `CoastStage` place complete
-illustrations on their calibrated water planes. The Castle renderer draws both sports outfits and the rope in the ordinary hall view.
+illustrations on their calibrated water planes. The Castle renderer draws the three live routes
+in the hall. A climber and belayer share one set of rope contacts. The upper
+strands pass behind the climber and the guide hand, device, brake hand and
+slack sit on the belayer’s plane. Only unused routes retain painted ropes.
 Opening Journey or suspending the game freezes these presentations.
 
 `Interface` and `tokens` own dialogue, Journey, replay, the centered action row
@@ -52,8 +55,14 @@ body proportions never derive from a sail or a crouched bounding box. The single
 `build-cast.py` preserves registered source art, full poses and source provenance.
 Supporting characters have stable roles, reference status and independent props.
 Friso and Ale have reference-based dinner and reaction poses. The eleven
-party guests each have a provisional pose. The unnamed
-belayer remains hidden. Replace the poses in the registry when references arrive.
+party guests each have a provisional pose. The original `yingruo-belayer`
+ID now binds Alessia. The two complete belay stances use the empty margins
+of Namrata’s sheet. Turin’s five consecutive drawings use the ordinary
+floor cell and foot pivot. The fifth drawing is also the walking master.
+
+The cast review reads the live sheet rectangles, normalizes each pose to
+its registered adult scale and compares the *painted* width of each band
+to the two standing leads. See [the review procedure](POLISH_CHECKLIST.md).
 
 `SceneEffects` tracks prop use separately from dialogue and animation playback.
 An effect stays fully visible while held or active. A cue that leaves the effect

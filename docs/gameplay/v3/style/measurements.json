@@ -1,0 +1,1194 @@
+{
+  "reference": {
+    "outline": 99.5,
+    "height": 400.0,
+    "head": 107.0,
+    "shoulders": 99.5,
+    "torso": 114.0,
+    "thighs": 89.5,
+    "shins": 84.5,
+    "shoes": 110.0
+  },
+  "poses": {
+    "nur 0": {
+      "outline": 100,
+      "height": 400,
+      "head": 119,
+      "shoulders": 92,
+      "torso": 110,
+      "thighs": 88,
+      "shins": 78,
+      "shoes": 105
+    },
+    "nur 1": {
+      "outline": 100,
+      "height": 400,
+      "head": 119,
+      "shoulders": 92,
+      "torso": 110,
+      "thighs": 84,
+      "shins": 77,
+      "shoes": 88
+    },
+    "nur 2": {
+      "outline": 100,
+      "height": 400,
+      "head": 119,
+      "shoulders": 92,
+      "torso": 110,
+      "thighs": 82,
+      "shins": 65,
+      "shoes": 69
+    },
+    "nur 3": {
+      "outline": 100,
+      "height": 400,
+      "head": 119,
+      "shoulders": 92,
+      "torso": 110,
+      "thighs": 91,
+      "shins": 80,
+      "shoes": 112
+    },
+    "nur 4": {
+      "outline": 100,
+      "height": 400,
+      "head": 119,
+      "shoulders": 92,
+      "torso": 110,
+      "thighs": 93,
+      "shins": 81,
+      "shoes": 110
+    },
+    "nur 5": {
+      "outline": 100,
+      "height": 389,
+      "head": 122,
+      "shoulders": 93,
+      "torso": 116,
+      "thighs": 155,
+      "shins": 67,
+      "shoes": 96
+    },
+    "nur-city 0": {
+      "outline": 100,
+      "height": 400,
+      "head": 119,
+      "shoulders": 99,
+      "torso": 118,
+      "thighs": 89,
+      "shins": 83,
+      "shoes": 104
+    },
+    "nur-city 1": {
+      "outline": 100,
+      "height": 400,
+      "head": 119,
+      "shoulders": 99,
+      "torso": 118,
+      "thighs": 86,
+      "shins": 80,
+      "shoes": 89
+    },
+    "nur-city 2": {
+      "outline": 100,
+      "height": 400,
+      "head": 119,
+      "shoulders": 99,
+      "torso": 118,
+      "thighs": 83,
+      "shins": 69,
+      "shoes": 70
+    },
+    "nur-city 3": {
+      "outline": 100,
+      "height": 400,
+      "head": 119,
+      "shoulders": 99,
+      "torso": 118,
+      "thighs": 93,
+      "shins": 82,
+      "shoes": 111
+    },
+    "nur-city 4": {
+      "outline": 100,
+      "height": 400,
+      "head": 119,
+      "shoulders": 99,
+      "torso": 118,
+      "thighs": 95,
+      "shins": 85,
+      "shoes": 108
+    },
+    "nur-city 5": {
+      "outline": 100,
+      "height": 389,
+      "head": 122,
+      "shoulders": 93,
+      "torso": 120,
+      "thighs": 167,
+      "shins": 77,
+      "shoes": 93
+    },
+    "nur-active 0": {
+      "outline": 98,
+      "height": 400,
+      "head": 119,
+      "shoulders": 96,
+      "torso": 111,
+      "thighs": 91,
+      "shins": 88,
+      "shoes": 92
+    },
+    "nur-active 1": {
+      "outline": 96,
+      "height": 400,
+      "head": 119,
+      "shoulders": 96,
+      "torso": 111,
+      "thighs": 88,
+      "shins": 77,
+      "shoes": 74
+    },
+    "nur-active 2": {
+      "outline": 96,
+      "height": 400,
+      "head": 119,
+      "shoulders": 96,
+      "torso": 111,
+      "thighs": 85,
+      "shins": 65,
+      "shoes": 57
+    },
+    "nur-active 3": {
+      "outline": 97,
+      "height": 400,
+      "head": 119,
+      "shoulders": 96,
+      "torso": 111,
+      "thighs": 92,
+      "shins": 88,
+      "shoes": 93
+    },
+    "nur-active 4": {
+      "outline": 96,
+      "height": 399,
+      "head": 119,
+      "shoulders": 96,
+      "torso": 111,
+      "thighs": 93,
+      "shins": 90,
+      "shoes": 93
+    },
+    "nur-active 5": {
+      "outline": 100,
+      "height": 390,
+      "head": 123,
+      "shoulders": 96,
+      "torso": 111,
+      "thighs": 148,
+      "shins": 78,
+      "shoes": 84
+    },
+    "nur-active 6": {
+      "outline": 100,
+      "height": 365,
+      "head": 85,
+      "shoulders": 73,
+      "torso": 112,
+      "thighs": 98,
+      "shins": 88,
+      "shoes": 86
+    },
+    "nur-active 7": {
+      "outline": 100,
+      "height": 379,
+      "head": 112,
+      "shoulders": 101,
+      "torso": 94,
+      "thighs": 101,
+      "shins": 88,
+      "shoes": 101
+    },
+    "nur-active 8": {
+      "outline": 100,
+      "height": 378,
+      "head": 113,
+      "shoulders": 102,
+      "torso": 133,
+      "thighs": 94,
+      "shins": 48,
+      "shoes": 49
+    },
+    "enrico 0": {
+      "outline": 99,
+      "height": 400,
+      "head": 95,
+      "shoulders": 107,
+      "torso": 118,
+      "thighs": 91,
+      "shins": 91,
+      "shoes": 115
+    },
+    "enrico 1": {
+      "outline": 99,
+      "height": 400,
+      "head": 95,
+      "shoulders": 107,
+      "torso": 118,
+      "thighs": 87,
+      "shins": 79,
+      "shoes": 90
+    },
+    "enrico 2": {
+      "outline": 99,
+      "height": 399,
+      "head": 95,
+      "shoulders": 107,
+      "torso": 118,
+      "thighs": 87,
+      "shins": 69,
+      "shoes": 75
+    },
+    "enrico 3": {
+      "outline": 99,
+      "height": 399,
+      "head": 95,
+      "shoulders": 107,
+      "torso": 118,
+      "thighs": 93,
+      "shins": 92,
+      "shoes": 116
+    },
+    "enrico 4": {
+      "outline": 99,
+      "height": 400,
+      "head": 95,
+      "shoulders": 107,
+      "torso": 118,
+      "thighs": 95,
+      "shins": 95,
+      "shoes": 120
+    },
+    "enrico 5": {
+      "outline": 99,
+      "height": 364,
+      "head": 101,
+      "shoulders": 110,
+      "torso": 149,
+      "thighs": 85,
+      "shins": 87,
+      "shoes": 36
+    },
+    "enrico-city 0": {
+      "outline": 99,
+      "height": 400,
+      "head": 95,
+      "shoulders": 112,
+      "torso": 132,
+      "thighs": 93,
+      "shins": 89,
+      "shoes": 109
+    },
+    "enrico-city 1": {
+      "outline": 98,
+      "height": 400,
+      "head": 95,
+      "shoulders": 112,
+      "torso": 132,
+      "thighs": 90,
+      "shins": 82,
+      "shoes": 92
+    },
+    "enrico-city 2": {
+      "outline": 98,
+      "height": 400,
+      "head": 95,
+      "shoulders": 112,
+      "torso": 132,
+      "thighs": 92,
+      "shins": 73,
+      "shoes": 73
+    },
+    "enrico-city 3": {
+      "outline": 99,
+      "height": 400,
+      "head": 95,
+      "shoulders": 112,
+      "torso": 132,
+      "thighs": 94,
+      "shins": 90,
+      "shoes": 113
+    },
+    "enrico-city 4": {
+      "outline": 98,
+      "height": 400,
+      "head": 95,
+      "shoulders": 112,
+      "torso": 132,
+      "thighs": 95,
+      "shins": 92,
+      "shoes": 110
+    },
+    "enrico-city 5": {
+      "outline": 99,
+      "height": 363,
+      "head": 101,
+      "shoulders": 111,
+      "torso": 156,
+      "thighs": 89,
+      "shins": 79,
+      "shoes": 47
+    },
+    "enrico-active 0": {
+      "outline": 99,
+      "height": 400,
+      "head": 116,
+      "shoulders": 108,
+      "torso": 118,
+      "thighs": 93,
+      "shins": 88,
+      "shoes": 94
+    },
+    "enrico-active 1": {
+      "outline": 98,
+      "height": 400,
+      "head": 116,
+      "shoulders": 108,
+      "torso": 118,
+      "thighs": 94,
+      "shins": 81,
+      "shoes": 82
+    },
+    "enrico-active 2": {
+      "outline": 98,
+      "height": 400,
+      "head": 116,
+      "shoulders": 108,
+      "torso": 118,
+      "thighs": 96,
+      "shins": 74,
+      "shoes": 68
+    },
+    "enrico-active 3": {
+      "outline": 99,
+      "height": 400,
+      "head": 116,
+      "shoulders": 108,
+      "torso": 118,
+      "thighs": 91,
+      "shins": 90,
+      "shoes": 94
+    },
+    "enrico-active 4": {
+      "outline": 99,
+      "height": 400,
+      "head": 116,
+      "shoulders": 108,
+      "torso": 118,
+      "thighs": 92,
+      "shins": 93,
+      "shoes": 95
+    },
+    "enrico-active 5": {
+      "outline": 99,
+      "height": 363,
+      "head": 116,
+      "shoulders": 103,
+      "torso": 137,
+      "thighs": 82,
+      "shins": 79,
+      "shoes": 24
+    },
+    "enrico-turin-walk 0": {
+      "outline": 100,
+      "height": 404,
+      "head": 117,
+      "shoulders": 121,
+      "torso": 127,
+      "thighs": 98,
+      "shins": 97,
+      "shoes": 114
+    },
+    "enrico-turin-walk 1": {
+      "outline": 100,
+      "height": 404,
+      "head": 117,
+      "shoulders": 121,
+      "torso": 127,
+      "thighs": 94,
+      "shins": 86,
+      "shoes": 88
+    },
+    "enrico-turin-walk 2": {
+      "outline": 100,
+      "height": 404,
+      "head": 117,
+      "shoulders": 121,
+      "torso": 127,
+      "thighs": 92,
+      "shins": 75,
+      "shoes": 69
+    },
+    "enrico-turin-walk 3": {
+      "outline": 98,
+      "height": 403,
+      "head": 117,
+      "shoulders": 121,
+      "torso": 127,
+      "thighs": 99,
+      "shins": 99,
+      "shoes": 120
+    },
+    "enrico-turin-walk 4": {
+      "outline": 98,
+      "height": 404,
+      "head": 117,
+      "shoulders": 121,
+      "torso": 127,
+      "thighs": 101,
+      "shins": 101,
+      "shoes": 122
+    },
+    "enrico-timelapse 0": {
+      "outline": 100,
+      "height": 400,
+      "head": 102,
+      "shoulders": 121,
+      "torso": 126,
+      "thighs": 97,
+      "shins": 98,
+      "shoes": 123
+    },
+    "enrico-timelapse 1": {
+      "outline": 100,
+      "height": 400,
+      "head": 104,
+      "shoulders": 121,
+      "torso": 127,
+      "thighs": 98,
+      "shins": 97,
+      "shoes": 122
+    },
+    "enrico-timelapse 2": {
+      "outline": 100,
+      "height": 401,
+      "head": 110,
+      "shoulders": 121,
+      "torso": 127,
+      "thighs": 98,
+      "shins": 98,
+      "shoes": 120
+    },
+    "enrico-timelapse 3": {
+      "outline": 100,
+      "height": 404,
+      "head": 117,
+      "shoulders": 121,
+      "torso": 127,
+      "thighs": 98,
+      "shins": 98,
+      "shoes": 116
+    },
+    "enrico-timelapse 4": {
+      "outline": 100,
+      "height": 404,
+      "head": 117,
+      "shoulders": 121,
+      "torso": 127,
+      "thighs": 98,
+      "shins": 97,
+      "shoes": 114
+    },
+    "Yingruo 0": {
+      "outline": 100,
+      "height": 330,
+      "head": 112,
+      "shoulders": 116,
+      "torso": 91,
+      "thighs": 68,
+      "shins": 62,
+      "shoes": 0
+    },
+    "Yingruo 1": {
+      "outline": 100,
+      "height": 330,
+      "head": 112,
+      "shoulders": 116,
+      "torso": 91,
+      "thighs": 69,
+      "shins": 62,
+      "shoes": 0
+    },
+    "Yingruo 2": {
+      "outline": 100,
+      "height": 327,
+      "head": 113,
+      "shoulders": 116,
+      "torso": 90,
+      "thighs": 70,
+      "shins": 52,
+      "shoes": 0
+    },
+    "Alessia": {
+      "outline": 100,
+      "height": 400,
+      "head": 109,
+      "shoulders": 152,
+      "torso": 106,
+      "thighs": 94,
+      "shins": 82,
+      "shoes": 86
+    },
+    "Namrata 0": {
+      "outline": 100,
+      "height": 395,
+      "head": 135,
+      "shoulders": 121,
+      "torso": 114,
+      "thighs": 93,
+      "shins": 86,
+      "shoes": 101
+    },
+    "Namrata 1": {
+      "outline": 100,
+      "height": 395,
+      "head": 135,
+      "shoulders": 121,
+      "torso": 114,
+      "thighs": 93,
+      "shins": 86,
+      "shoes": 101
+    },
+    "Namrata 2": {
+      "outline": 100,
+      "height": 396,
+      "head": 134,
+      "shoulders": 124,
+      "torso": 120,
+      "thighs": 93,
+      "shins": 86,
+      "shoes": 102
+    },
+    "Flora 0": {
+      "outline": 100,
+      "height": 315,
+      "head": 153,
+      "shoulders": 133,
+      "torso": 196,
+      "thighs": 93,
+      "shins": 29,
+      "shoes": 0
+    },
+    "Flora 1": {
+      "outline": 100,
+      "height": 309,
+      "head": 152,
+      "shoulders": 139,
+      "torso": 194,
+      "thighs": 90,
+      "shins": 18,
+      "shoes": 0
+    },
+    "Flora 2": {
+      "outline": 100,
+      "height": 307,
+      "head": 153,
+      "shoulders": 140,
+      "torso": 193,
+      "thighs": 91,
+      "shins": 0,
+      "shoes": 0
+    },
+    "Friso 0": {
+      "outline": 100,
+      "height": 400,
+      "head": 100,
+      "shoulders": 124,
+      "torso": 143,
+      "thighs": 91,
+      "shins": 87,
+      "shoes": 120
+    },
+    "Friso 1": {
+      "outline": 100,
+      "height": 400,
+      "head": 112,
+      "shoulders": 136,
+      "torso": 132,
+      "thighs": 92,
+      "shins": 88,
+      "shoes": 118
+    },
+    "Friso 2": {
+      "outline": 100,
+      "height": 402,
+      "head": 101,
+      "shoulders": 150,
+      "torso": 97,
+      "thighs": 95,
+      "shins": 90,
+      "shoes": 122
+    },
+    "Enrico belay": {
+      "outline": 100,
+      "height": 400,
+      "head": 119,
+      "shoulders": 147,
+      "torso": 102,
+      "thighs": 90,
+      "shins": 86,
+      "shoes": 98
+    },
+    "Ollie": {
+      "outline": 100,
+      "height": 400,
+      "head": 94,
+      "shoulders": 132,
+      "torso": 142,
+      "thighs": 93,
+      "shins": 88,
+      "shoes": 102
+    },
+    "Sophie": {
+      "outline": 100,
+      "height": 400,
+      "head": 76,
+      "shoulders": 88,
+      "torso": 103,
+      "thighs": 108,
+      "shins": 79,
+      "shoes": 71
+    },
+    "Paul": {
+      "outline": 100,
+      "height": 400,
+      "head": 120,
+      "shoulders": 175,
+      "torso": 138,
+      "thighs": 99,
+      "shins": 93,
+      "shoes": 111
+    },
+    "Jonathan": {
+      "outline": 100,
+      "height": 400,
+      "head": 102,
+      "shoulders": 124,
+      "torso": 142,
+      "thighs": 125,
+      "shins": 92,
+      "shoes": 99
+    },
+    "Bianca": {
+      "outline": 100,
+      "height": 400,
+      "head": 118,
+      "shoulders": 123,
+      "torso": 127,
+      "thighs": 132,
+      "shins": 139,
+      "shoes": 112
+    },
+    "Candice": {
+      "outline": 100,
+      "height": 400,
+      "head": 128,
+      "shoulders": 112,
+      "torso": 124,
+      "thighs": 95,
+      "shins": 90,
+      "shoes": 102
+    },
+    "Aeneias": {
+      "outline": 100,
+      "height": 400,
+      "head": 98,
+      "shoulders": 122,
+      "torso": 131,
+      "thighs": 90,
+      "shins": 90,
+      "shoes": 96
+    },
+    "Mathilde": {
+      "outline": 100,
+      "height": 400,
+      "head": 132,
+      "shoulders": 100,
+      "torso": 131,
+      "thighs": 99,
+      "shins": 67,
+      "shoes": 78
+    },
+    "Vasilis": {
+      "outline": 100,
+      "height": 400,
+      "head": 102,
+      "shoulders": 132,
+      "torso": 134,
+      "thighs": 92,
+      "shins": 94,
+      "shoes": 117
+    },
+    "Lisa": {
+      "outline": 100,
+      "height": 400,
+      "head": 124,
+      "shoulders": 107,
+      "torso": 124,
+      "thighs": 87,
+      "shins": 88,
+      "shoes": 102
+    },
+    "Alina": {
+      "outline": 100,
+      "height": 400,
+      "head": 116,
+      "shoulders": 103,
+      "torso": 121,
+      "thighs": 88,
+      "shins": 89,
+      "shoes": 89
+    },
+    "Ale": {
+      "outline": 100,
+      "height": 399,
+      "head": 98,
+      "shoulders": 158,
+      "torso": 130,
+      "thighs": 92,
+      "shins": 89,
+      "shoes": 119
+    },
+    "Nur ears": {
+      "outline": 100,
+      "height": 400,
+      "head": 117,
+      "shoulders": 119,
+      "torso": 79,
+      "thighs": 93,
+      "shins": 88,
+      "shoes": 123
+    },
+    "Enrico ears": {
+      "outline": 100,
+      "height": 400,
+      "head": 122,
+      "shoulders": 164,
+      "torso": 91,
+      "thighs": 96,
+      "shins": 93,
+      "shoes": 120
+    },
+    "Friso ears": {
+      "outline": 100,
+      "height": 402,
+      "head": 118,
+      "shoulders": 168,
+      "torso": 99,
+      "thighs": 101,
+      "shins": 99,
+      "shoes": 128
+    },
+    "Ale ears": {
+      "outline": 100,
+      "height": 398,
+      "head": 102,
+      "shoulders": 181,
+      "torso": 98,
+      "thighs": 99,
+      "shins": 96,
+      "shoes": 126
+    },
+    "Enrico canal": {
+      "outline": 100,
+      "height": 400,
+      "head": 98,
+      "shoulders": 158,
+      "torso": 122,
+      "thighs": 90,
+      "shins": 88,
+      "shoes": 104
+    },
+    "Nur phone": {
+      "outline": 100,
+      "height": 400,
+      "head": 117,
+      "shoulders": 112,
+      "torso": 92,
+      "thighs": 97,
+      "shins": 92,
+      "shoes": 108
+    },
+    "Nur interview": {
+      "outline": 100,
+      "height": 390,
+      "head": 108,
+      "shoulders": 107,
+      "torso": 107,
+      "thighs": 88,
+      "shins": 76,
+      "shoes": 80
+    },
+    "Nur rejection": {
+      "outline": 100,
+      "height": 389,
+      "head": 103,
+      "shoulders": 105,
+      "torso": 98,
+      "thighs": 90,
+      "shins": 76,
+      "shoes": 81
+    },
+    "Nur search": {
+      "outline": 100,
+      "height": 388,
+      "head": 105,
+      "shoulders": 110,
+      "torso": 140,
+      "thighs": 90,
+      "shins": 79,
+      "shoes": 82
+    },
+    "Enrico interview": {
+      "outline": 99,
+      "height": 398,
+      "head": 100,
+      "shoulders": 134,
+      "torso": 138,
+      "thighs": 89,
+      "shins": 78,
+      "shoes": 82
+    },
+    "Enrico rejection": {
+      "outline": 100,
+      "height": 394,
+      "head": 93,
+      "shoulders": 118,
+      "torso": 104,
+      "thighs": 89,
+      "shins": 74,
+      "shoes": 81
+    },
+    "Enrico search": {
+      "outline": 99,
+      "height": 396,
+      "head": 92,
+      "shoulders": 137,
+      "torso": 139,
+      "thighs": 91,
+      "shins": 80,
+      "shoes": 84
+    },
+    "Nur waiting": {
+      "outline": 100,
+      "height": 400,
+      "head": 117,
+      "shoulders": 112,
+      "torso": 92,
+      "thighs": 98,
+      "shins": 90,
+      "shoes": 104
+    },
+    "Read 0": {
+      "outline": 100,
+      "height": 373,
+      "head": 100,
+      "shoulders": 113,
+      "torso": 166,
+      "thighs": 93,
+      "shins": 82,
+      "shoes": 106
+    },
+    "Read 1": {
+      "outline": 98,
+      "height": 373,
+      "head": 101,
+      "shoulders": 167,
+      "torso": 162,
+      "thighs": 93,
+      "shins": 82,
+      "shoes": 106
+    },
+    "Yugo 0": {
+      "outline": 98,
+      "height": 426,
+      "head": 102,
+      "shoulders": 153,
+      "torso": 184,
+      "thighs": 180,
+      "shins": 102,
+      "shoes": 97
+    },
+    "Yugo 1": {
+      "outline": 98,
+      "height": 426,
+      "head": 102,
+      "shoulders": 158,
+      "torso": 178,
+      "thighs": 178,
+      "shins": 102,
+      "shoes": 97
+    },
+    "Yugo 2": {
+      "outline": 96,
+      "height": 426,
+      "head": 102,
+      "shoulders": 154,
+      "torso": 212,
+      "thighs": 178,
+      "shins": 102,
+      "shoes": 97
+    },
+    "Natsumi 0 child": {
+      "outline": 100,
+      "height": 246,
+      "head": 93,
+      "shoulders": 93,
+      "torso": 55,
+      "thighs": 0,
+      "shins": 0,
+      "shoes": 0
+    },
+    "Natsumi 0": {
+      "outline": 97,
+      "height": 404,
+      "head": 117,
+      "shoulders": 123,
+      "torso": 118,
+      "thighs": 145,
+      "shins": 93,
+      "shoes": 92
+    },
+    "Natsumi 1 child": {
+      "outline": 100,
+      "height": 246,
+      "head": 93,
+      "shoulders": 93,
+      "torso": 55,
+      "thighs": 0,
+      "shins": 0,
+      "shoes": 0
+    },
+    "Natsumi 1": {
+      "outline": 97,
+      "height": 404,
+      "head": 115,
+      "shoulders": 124,
+      "torso": 118,
+      "thighs": 145,
+      "shins": 93,
+      "shoes": 92
+    },
+    "Natsumi 2 child": {
+      "outline": 95,
+      "height": 246,
+      "head": 93,
+      "shoulders": 91,
+      "torso": 55,
+      "thighs": 0,
+      "shins": 0,
+      "shoes": 0
+    },
+    "Natsumi 2": {
+      "outline": 97,
+      "height": 404,
+      "head": 115,
+      "shoulders": 123,
+      "torso": 117,
+      "thighs": 145,
+      "shins": 93,
+      "shoes": 92
+    },
+    "Sushi 0 child": {
+      "outline": 93,
+      "height": 239,
+      "head": 96,
+      "shoulders": 93,
+      "torso": 53,
+      "thighs": 0,
+      "shins": 0,
+      "shoes": 0
+    },
+    "Sushi 0": {
+      "outline": 91,
+      "height": 404,
+      "head": 115,
+      "shoulders": 126,
+      "torso": 125,
+      "thighs": 145,
+      "shins": 93,
+      "shoes": 92
+    },
+    "Sushi 1 child": {
+      "outline": 94,
+      "height": 238,
+      "head": 95,
+      "shoulders": 83,
+      "torso": 52,
+      "thighs": 0,
+      "shins": 0,
+      "shoes": 0
+    },
+    "Sushi 1": {
+      "outline": 91,
+      "height": 404,
+      "head": 115,
+      "shoulders": 126,
+      "torso": 125,
+      "thighs": 145,
+      "shins": 93,
+      "shoes": 92
+    },
+    "Sushi 2 child": {
+      "outline": 94,
+      "height": 236,
+      "head": 95,
+      "shoulders": 89,
+      "torso": 53,
+      "thighs": 0,
+      "shins": 0,
+      "shoes": 0
+    },
+    "Sushi 2": {
+      "outline": 91,
+      "height": 404,
+      "head": 115,
+      "shoulders": 126,
+      "torso": 125,
+      "thighs": 145,
+      "shins": 93,
+      "shoes": 92
+    },
+    "nur cone": {
+      "outline": 100,
+      "height": 400,
+      "head": 115,
+      "shoulders": 99,
+      "torso": 103,
+      "thighs": 90,
+      "shins": 88,
+      "shoes": 105
+    },
+    "enrico cone": {
+      "outline": 100,
+      "height": 400,
+      "head": 106,
+      "shoulders": 111,
+      "torso": 114,
+      "thighs": 96,
+      "shins": 93,
+      "shoes": 110
+    },
+    "nur TV": {
+      "outline": 99,
+      "height": 390,
+      "head": 126,
+      "shoulders": 98,
+      "torso": 149,
+      "thighs": 156,
+      "shins": 71,
+      "shoes": 95
+    },
+    "enrico TV": {
+      "outline": 99,
+      "height": 380,
+      "head": 113,
+      "shoulders": 113,
+      "torso": 163,
+      "thighs": 119,
+      "shins": 89,
+      "shoes": 93
+    },
+    "Eat": {
+      "outline": 100,
+      "height": 404,
+      "head": 124,
+      "shoulders": 106,
+      "torso": 106,
+      "thighs": 159,
+      "shins": 83,
+      "shoes": 85
+    },
+    "Translate": {
+      "outline": 99,
+      "height": 404,
+      "head": 125,
+      "shoulders": 99,
+      "torso": 116,
+      "thighs": 161,
+      "shins": 84,
+      "shoes": 85
+    },
+    "Drink": {
+      "outline": 100,
+      "height": 382,
+      "head": 101,
+      "shoulders": 148,
+      "torso": 122,
+      "thighs": 153,
+      "shins": 92,
+      "shoes": 97
+    },
+    "Nur victory": {
+      "outline": 100,
+      "height": 387,
+      "head": 153,
+      "shoulders": 123,
+      "torso": 104,
+      "thighs": 150,
+      "shins": 69,
+      "shoes": 96
+    },
+    "Enrico victory": {
+      "outline": 99,
+      "height": 387,
+      "head": 117,
+      "shoulders": 157,
+      "torso": 116,
+      "thighs": 150,
+      "shins": 90,
+      "shoes": 105
+    },
+    "nur canoe": {
+      "outline": 96,
+      "height": 214,
+      "head": 122,
+      "shoulders": 161,
+      "torso": 134,
+      "thighs": 0,
+      "shins": 0,
+      "shoes": 0
+    },
+    "enrico canoe": {
+      "outline": 97,
+      "height": 203,
+      "head": 108,
+      "shoulders": 190,
+      "torso": 136,
+      "thighs": 0,
+      "shins": 0,
+      "shoes": 0
+    },
+    "Nur board": {
+      "outline": 98,
+      "height": 397,
+      "head": 129,
+      "shoulders": 197,
+      "torso": 151,
+      "thighs": 108,
+      "shins": 79,
+      "shoes": 472
+    },
+    "Enrico board": {
+      "outline": 99,
+      "height": 379,
+      "head": 124,
+      "shoulders": 166,
+      "torso": 89,
+      "thighs": 99,
+      "shins": 74,
+      "shoes": 126
+    }
+  }
+}

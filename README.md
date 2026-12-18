@@ -92,8 +92,9 @@ registered holds and the belayer's illustrated hand and rope contacts.
 
 One character compiler, `scripts/build-cast.py`, retains the registered pixel
 family. Complete poses, independent props and SceneScale preserve proportions.
-Friso and Ale use the supplied references. The eleven party guests have
-individual temporary designs. Yingruo’s unnamed belayer still awaits a reference.
+Friso, Ale and Alessia use the supplied references. Alessia belays Yingruo,
+Namrata belays Flora and Enrico belays Nur. The eleven birthday guests have
+individual temporary designs.
 Personal original photographs are not bundled.
 
 Schema 6 reads valid `ne.v06`, then `no-expiration-date.v06`, then explicit v4
@@ -102,6 +103,10 @@ memories, visits, observations and unknown stable IDs. Optional route position
 and completed-interlude fields distinguish the Vonder visits without migration.
 
 ## Verify
+
+Run `npm run test:appearance` after rebuilding the cast. It compares the
+painted silhouettes to Nur and Enrico and writes a [common-scale lineup](tests/results/cast/cast-lineup.png),
+[all poses](tests/results/cast/all-poses.png) and [measurements](tests/results/cast/proportions.json).
 
 The [polish checklist](docs/POLISH_CHECKLIST.md) covers the Modena benchmark,
 the all-settings contact sheet, motion recordings and the VS Code visual QA task.

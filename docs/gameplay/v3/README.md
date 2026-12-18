@@ -1,6 +1,24 @@
 # Nur & Enrico — V3 browser review
 
-## Current character and room review
+## Cast and climbing review
+
+[Before and after](style/comparison.jpg) · [Lineup at a common scale](style/cast-lineup.jpg) ·
+[All 118 pose samples](style/all-poses.jpg) · [Measurements](style/measurements.json)
+
+The lineup uses the same scale for an upright adult in each drawing.
+Individual heights and perspective apply in the actual game. The two
+rows in the comparison show the previous and current artwork at the same
+scale. The screenshots and silent clips below are from Edge.
+
+| Sequence | View | Watch |
+| --- | --- | --- |
+| First broadcast | [Conte at his desk](style/broadcast.jpg) | |
+| Turin | [Five stages](style/growth.jpg) | [Arrival and time passing](style/turin.webm) |
+| The Graduates | [Before and during Giulia’s shout](style/dinner.jpg) | [Dinner](style/dinner.webm) |
+| Castle | [All three pairs](style/castle.jpg) | [Climb and return](style/castle.webm) |
+| Homes | [Glass console in Wembley and low cabinet in Amsterdam](style/homes.jpg) | |
+
+## Previous character and room review
 
 [Turin, Wembley, Osaka and Amsterdam](polish/places.jpg) ·
 [Reading, the sofa, the spring call and the canal](polish/gestures.jpg)

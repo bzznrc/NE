@@ -1,6 +1,66 @@
 # Gameplay and visual verification
 
-## V3 character and room review — 18 December 2026
+## Cast consistency and Castle — 18 December 2026
+
+[Current review](gameplay/v3/README.md) · [Routine checks](POLISH_CHECKLIST.md) ·
+[Source artwork and prompt records](SCRIPT_INTEGRATION.md)
+
+The previous test accepted individually recorded head widths. A narrow
+body could still pass with the right height. The new comparison measures
+the pixels in 118 pose samples across all body sheets and compares each to
+the everyday protagonists. The contact suite separately checks how those
+drawings are projected into each setting. The comparison covers playable
+and supporting actors, including the two new belay stances. The adult
+rule excludes portraits, scenery and Naru. The child is measured
+separately across all six meal poses.
+
+Here are combined leg widths in units of a 400-pixel standing adult.
+The gap between legs contributes zero. The reference averages are
+89.5 at the thigh and 84.5 at the shin. The test rejected the narrow
+versions from `773224a`, including both drawings of Nur checking her phone.
+
+| Pose | Previous thigh | Current thigh | Previous shin | Current shin |
+| --- | ---: | ---: | ---: | ---: |
+| Friso standing | 54 | 91 | 52 | 87 |
+| Friso cooking | 64 | 92 | 58 | 88 |
+| Ale pouring | 64 | 92 | 58 | 89 |
+| Nur covering her ears | 70 | 93 | 69 | 88 |
+| Enrico covering his ears | 66 | 96 | 60 | 93 |
+| Friso covering his ears | 55 | 101 | 53 | 99 |
+| Ale covering his ears | 64 | 99 | 61 | 96 |
+| Nur checking her phone | 68 | 97 | 67 | 92 |
+| Nur waiting | 70 | 98 | 64 | 90 |
+
+The test also measures the dark outline at the edges. Review the
+[shared lineup](gameplay/v3/style/cast-lineup.jpg) for drawing style and
+expression. Camera angle, a raised arm, a long dress or a crouch change
+which parts are visible. See the [complete measurements](gameplay/v3/style/measurements.json).
+
+- `npm run check` passed, including typecheck, 298 appearance checks and
+  29 contact checks. Five progressively larger beard regions measured
+  411, 657, 876, 1301 and 1982 pixels. The last drawing matches the
+  standing Turin atlas pixel for pixel.
+- Character compilation and the Castle and kitchen builds passed. The
+  production and offline builds passed. Vite reported the existing large
+  chunk warning. The delivery check passed 111/111 with 53 matching assets.
+  The offline HTML is 46,910,490 bytes with SHA-256
+  `c730f0cee437ea18e1b7c7b7233169643f24ad03215659b39fe67d862d0e0cb9`.
+- Reviewed the five-stage montage, ear reaction, dinner and the Castle
+  climb from recordings. Checked the first illustration without captions,
+  the retained second caption, both kitchens and the Castle dialogue positions.
+- Concurrent browser runs timed out at different points. Repeated the
+  full routes one at a time in Edge. Development passed 161 checks,
+  production and the offline HTML passed 147 each. All three recorded
+  identical visit order and 141 identical spoken lines across 18 visits,
+  17 settings and three interludes, with no page errors or missing assets.
+  Each run reached the apartment ending and navigated back to Modena.
+- The browser activity run passed all 29 checks, including the return
+  from Castle, the two-player platformer, paddling and both water rides.
+  Reviewed the recorded motion frames and the sofa high-five and rise.
+  All six startup and save scenarios passed, including Continue, Journey,
+  browser Back, competing tabs and a fresh launch.
+
+## Earlier V3 character and room review — 18 December 2026
 
 [Browser stills and recordings](gameplay/v3/README.md) ·
 [Current story and source notes](SCRIPT_INTEGRATION.md)
