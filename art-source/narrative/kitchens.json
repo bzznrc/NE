@@ -1,0 +1,116 @@
+{
+  "wembley": {
+    "source": "wembley5.png",
+    "dimensions": [
+      1063,
+      1479
+    ],
+    "plateBounds": [
+      0,
+      310,
+      416,
+      888
+    ],
+    "refs": [
+      "Registered wembley4 room, exact crop at plateBounds."
+    ],
+    "prompt": "Edit only the table and two tabletop appliances in this exact crop of a warm sunset pixel-art adventure game kitchen. Preserve the crop, framing, room architecture, cabinet seams, wall art, floor texture, illumination, original hand-painted pixel density, palette and level of stylization. No people, text, brands, or UI.\n\nThe reference table runs ALONG THE LEFT WALL. Replace the squat old glass table with an elegant, narrow, elongated rectangular glass console table seen DOWN ITS LENGTH, viewed from the near short end. Perspective foreshortening. Clear glass top edged in thin matte BLACK square metal tubing, with four slender straight black square tube legs, simple black horizontal stretchers only across the two short ends close to the floor, no shelf, no drawer, no chair, nothing underneath. It stands hard against the left wall, long edge receding diagonally up to the right into the room toward the kitchen wall corner. Table near end at lower left, far end toward center. Keep the table in the lower left of this exact image. The visible front short edge spans from x=4% to x=30% of the image width. Take care that all four legs make contact with the floor correctly and the glass has subtle translucent warm reflections, glints and shadows integrated with the room.\n\nReposition the two existing illustrated appliances SIDE BY SIDE ALONG THE LONG DIMENSION of the new table, facing the room to the RIGHT, seen from their sides. Keep their size. The smaller rounded white rice cooker sits at the near left end (closer to camera, lower in the image), the taller black air fryer is farther away (higher in the image and a little to the right). They recede in depth, one AFTER the other, NOT in a horizontal line facing viewer. Keep both recognizable and separate. The fryer's small silver handle projects toward the RIGHT edge of the image. Keep cast shadows and warm reflections consistent. No other changes.",
+    "outline": [
+      [
+        0,
+        170
+      ],
+      [
+        126,
+        166
+      ],
+      [
+        135,
+        176
+      ],
+      [
+        214,
+        176
+      ],
+      [
+        214,
+        405
+      ],
+      [
+        188,
+        410
+      ],
+      [
+        179,
+        520
+      ],
+      [
+        114,
+        552
+      ],
+      [
+        0,
+        559
+      ]
+    ]
+  },
+  "amsterdam": {
+    "source": "amsterdam5.png",
+    "dimensions": [
+      1240,
+      1268
+    ],
+    "plateBounds": [
+      774,
+      225,
+      1214,
+      675
+    ],
+    "refs": [
+      "Registered amsterdam4 room, exact crop at plateBounds."
+    ],
+    "prompt": "Edit just the short white double-door storage cabinet under the two small appliances in this exact illustrated game crop. Replace it in precisely its current footprint with a MATTE BLACK wood cabinet styled IDENTICALLY to the neighboring taller black cabinet on the right, but KEEP THE CURRENT SHORTER HEIGHT and width, depth and perspective of the white cabinet. Preserve the step down in height between the two pieces of furniture. Match the black wood framing, two black recessed doors, small paired vertical rectangular brass handles, and short black legs of the black cabinet on the right. Match the warm ambient reflections, floor shadow and highlights of this room. Keep the white rice cooker and black air fryer in the exact same spots and keep their current colours, design and scale. Preserve every other detail and object exactly, including the taller neighboring cabinet, plant, door, lighting, room and floor, with absolutely no camera or composition changes. The same warm restrained detailed pixel-art adventure game painting style as input, no lettering or people.",
+    "outline": [
+      [
+        91,
+        211
+      ],
+      [
+        108,
+        211
+      ],
+      [
+        108,
+        169
+      ],
+      [
+        198,
+        169
+      ],
+      [
+        198,
+        220
+      ],
+      [
+        233,
+        219
+      ],
+      [
+        234,
+        397
+      ],
+      [
+        84,
+        418
+      ],
+      [
+        84,
+        374
+      ],
+      [
+        92,
+        372
+      ]
+    ]
+  }
+}

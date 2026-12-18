@@ -24,14 +24,15 @@ SOURCE_FAMILY = 'likeness'
 SOURCE = CHARACTER_SOURCE / SOURCE_FAMILY
 GUEST_SOURCE = CHARACTER_SOURCE / 'pixel/guests.png'
 READING_METADATA = SOURCE / 'reading-pair.json'
-ICECREAM_METADATA = SOURCE / 'icecream-holding.json'
+NARRATIVE = ROOT / 'art-source/narrative'
+ICECREAM_METADATA = NARRATIVE / 'cones5.json'
 FACE_DETAIL_METADATA = SOURCE / 'face-detail-retouches.json'
 WARDROBE = CHARACTER_SOURCE / 'wardrobe'
 WARDROBE_METADATA = WARDROBE / 'production.json'
 WARDROBE_SOURCES = frozenset(json.loads(WARDROBE_METADATA.read_text(encoding='utf-8'))['sources'])
 BEARD_SOURCE = CHARACTER_SOURCE / 'beard-trim'
 BEARD_RECIPES = tuple(BEARD_SOURCE / f'{group}-patches.json'
-                      for group in ('floor', 'context', 'timelapse'))
+                      for group in ('floor', 'context'))
 SCRIPTED_SOURCES = {
     'couch-gaming.png': 'likeness/couch-gaming.png',
     'couch-high-five.png': 'likeness/couch-high-five.png',
@@ -75,10 +76,13 @@ def preflight_sources():
     """Resolve every selected source before the compiler writes any output."""
     required = [NARRATIVE / name for name in (
         'guests3.png', 'broadcast3.png', 'calls4.png', 'spine4.png', 'registration.json',
-        'turin4.png', 'sofa4.png', 'gesture4.png', 'canal4.png', 'polish.json', 'production.json')]
+        'expressions5.png', 'growth5.png', 'waiting5.png', 'expressions.json',
+        'turin5.png', 'ears5.png', 'reaction5.png', 'stir5.png', 'dinner.json', 'sofa4.png', 'canal4.png', 'polish.json', 'production.json')]
     required += [SOURCE / name for name in [
         'walking-source.png', 'seated.json', 'water.png',
-        'canoe.png', 'enrico-timelapse.png', 'nur-facepalm.png', 'climbing.json', 'nur-climb-rear.png',
+        'supporting-alessia.png', 'enrico-belay-v5.png', 'supporting-alessia-production.json',
+        'enrico-belay-v5-production.json',
+        'canoe.png', 'nur-facepalm.png', 'climbing.json', 'nur-climb-rear.png',
     ]]
     required += [GUEST_SOURCE, READING_METADATA, ICECREAM_METADATA, FACE_DETAIL_METADATA,
                  CHARACTER_SOURCE / 'osaka/guests-production.json',
@@ -94,7 +98,7 @@ def preflight_sources():
     reading = json.loads(READING_METADATA.read_text())
     required += [SOURCE / reading['source']]
     icecream = json.loads(ICECREAM_METADATA.read_text())
-    required += [SOURCE / icecream['source']]
+    required += [ICECREAM_METADATA.parent / icecream['source']]
     detail = json.loads(FACE_DETAIL_METADATA.read_text())
     required += [SOURCE / detail['eyeReference']]
     if SOURCE_FAMILY == 'likeness':
@@ -133,7 +137,8 @@ def beard_patches():
     if SOURCE_FAMILY != 'likeness':
         return {}
     return {name: patches for recipe in BEARD_RECIPES
-            for name, patches in json.loads(recipe.read_text(encoding='utf-8')).items()}
+            for name, patches in json.loads(recipe.read_text(encoding='utf-8')).items()
+            if name != 'icecream-holding-pixel-v2.png'}
 
 
 def apply_beard_trim(image, filename):
@@ -154,6 +159,22 @@ def apply_beard_trim(image, filename):
     image.putalpha(alpha)
 
 
+def paint_feature(image, source, x, y, size, u, v, width, height, reverse=False):
+    # Register only the ink and the small area inside the lips or eyelids.
+    # Feather the edge inside the lens. Preserve the pose's own silhouette.
+    k = size / 160
+    w, h = round(width * k), round(height * k)
+    box = (x + round(u * k - w/2), y + round(v * k - h/2))
+    ink = source.resize((w, h), Image.Resampling.LANCZOS)
+    if reverse:
+        ink = ink.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    yy, xx = np.mgrid[:h, :w]
+    edge = np.minimum.reduce([xx + 1, w - xx, yy + 1, h - yy])
+    alpha = image.getchannel('A').crop((*box, box[0] + w, box[1] + h))
+    mask = Image.fromarray((np.clip(edge/(2*k), 0, 1) * 255).astype('uint8'))
+    image.paste(ink, box, ImageChops.multiply(alpha, mask))
+
+
 def register_details(image, name):
     """Apply the portrait palette and details at each source drawing's own
     landmarks, before the usual transparent-edge and whole-pose registration.
@@ -162,7 +183,10 @@ def register_details(image, name):
     profiles = json.loads((NARRATIVE / 'registration.json').read_text())['sheets']
     if name not in profiles:
         return image
-    for x, y, size, rim, chin, *variant in profiles[name]['enrico']:
+    with Image.open(NARRATIVE / 'expressions5.png') as reference:
+        mouth = reference.crop((1282, 575, 1444, 616))
+        eyes = [reference.crop(box) for box in [(437, 387, 575, 462), (658, 384, 722, 458)]]
+    for i, (x, y, size, rim, chin, *variant) in enumerate(profiles[name]['enrico']):
         patch = np.array(image.crop((x, y, x + size, y + size)))
         yy, xx = np.mgrid[:size, :size] * (160 / size)
         if 'left' in variant:
@@ -179,32 +203,36 @@ def register_details(image, name):
         strength = np.clip((r - 74) / 82, 0, 1)
         tint = strength * hair + strength * beard * .34
         patch[:, :, :3] = np.clip(patch[:, :, :3] + tint[:, :, None] * [53, 47, 21], 0, 255)
+        # Keep the contour and neck. Reduce contrast at the angular lower
+        # cheek with a graduated sandy stubble, leaving the outline intact.
+        jaw = beard & (xx < 120) & (yy > chin - 31)
+        patch[jaw, :3] = patch[jaw, :3] * .64 + np.array([233, 178, 131]) * .36
         image.paste(Image.fromarray(patch), (x, y))
-    with Image.open(NARRATIVE / 'calls4.png') as reference:
-        eye = reference.crop((321, 265, 380, 298))
-        for x, y, size, near, v, end, left, right in profiles[name]['nur']:
-            detail = image.crop((x, y, x + size, y + size))
-            k = size / 160
-            # Trim only the loose ends behind each shoulder. The inner edge
-            # of the cut follows the shoulder rather than the bounding box.
-            pixels = np.array(detail)
-            yy, xx = np.mgrid[:size, :size] / k
-            edge = end - .010 * np.minimum(0, xx - left + 12)**2 - .012 * np.maximum(0, xx - right - 9)**2
-            slope = np.maximum(0, yy - end)
-            hair = (xx < left - np.minimum(.66 * slope, 13 + .21 * slope)) | (xx > right + slope)
-            # Round off the corners of the bob and keep its existing ink.
-            edge -= np.maximum(0, 13 - xx) * .85 + np.maximum(0, xx - 134) * .75
-            ends = hair & (yy >= edge - 3) & (yy > end - 32) & (pixels[:, :, 0] < 102)
-            pixels[ends, :3] = [40, 29, 28]
-            pixels[ends & (yy >= edge)] = 0
-            detail = Image.fromarray(pixels)
-            if near:
-                # Match the upper lid on the visible side, keeping the
-                # foreshortened second eye and all the original wire rims.
-                w, h = round(20 * k), round(10 * k)
-                lens = eye.resize((w, h), Image.Resampling.LANCZOS)
-                detail.paste(lens, (round(near*k-w/2), round(v*k-h/2)))
-            image.paste(detail, (x, y))
+        mx, my = profiles[name]['mouth'][i]
+        if 'left' in variant:
+            mx = 160 - mx
+        paint_feature(image, mouth, x, y, size, mx, my, 28, 8, 'left' in variant)
+    for i, (x, y, size, near, v, end, left, right) in enumerate(profiles[name]['nur']):
+        detail = image.crop((x, y, x + size, y + size))
+        k = size / 160
+        # Trim only the loose ends behind each shoulder. The inner edge
+        # of the cut follows the shoulder rather than the bounding box.
+        pixels = np.array(detail)
+        yy, xx = np.mgrid[:size, :size] / k
+        edge = end - .010 * np.minimum(0, xx - left + 12)**2 - .012 * np.maximum(0, xx - right - 9)**2
+        slope = np.maximum(0, yy - end)
+        hair = (xx < left - np.minimum(.66 * slope, 13 + .21 * slope)) | (xx > right + slope)
+        # Round off the corners of the bob and keep its existing ink.
+        edge -= np.maximum(0, 13 - xx) * .85 + np.maximum(0, xx - 134) * .75
+        ends = hair & (yy >= edge - 3) & (yy > end - 32) & (pixels[:, :, 0] < 102)
+        pixels[ends, :3] = [40, 29, 28]
+        pixels[ends & (yy >= edge)] = 0
+        detail = Image.fromarray(pixels)
+        image.paste(detail, (x, y))
+        if near:
+            paint_feature(image, eyes[0], x, y, size, near, v, 21, 12)
+            u, w = profiles[name]['farEye'][i]
+            paint_feature(image, eyes[1], x, y, size, u, w, 10, 11)
     if name == 'enrico-reading-pair':
         # The crease joins the page block at (1563,304) and the cover at
         # (1532,394). Project the generated cloth inside the existing grip.
@@ -567,15 +595,23 @@ def compile_atlas(master, who, outfit, standing_only=False):
     return atlas
 
 
+def turin_stages():
+    # One source scale for all five evenings. The crown moves as the hair
+    # grows. Register on both shoes with the same pivot as regular walking.
+    sheet = Image.open(NARRATIVE / 'growth5.png').convert('RGBA')
+    k = HEIGHT['enrico'] * D / 677
+    for i, feet in enumerate([256, 652, 1026, 1408, 1793]):
+        x = i * sheet.width // 5
+        body = silhouette(sheet.crop((x, 0, (i+1) * sheet.width // 5, sheet.height)), crop=False)
+        pose = body.resize((round(body.width*k), round(body.height*k)), Image.Resampling.LANCZOS)
+        sole = pose.getchannel('A').point(lambda a: 255 if a > 128 else 0).getbbox()[3]
+        cell = Image.new('RGBA', (W*D, H*D))
+        cell.alpha_composite(pose, (round(PIVOT[0]*D - (feet-x)*k), PIVOT[1]*D - sole))
+        yield cell
+
+
 def turin_master():
-    # Register the final complete drawing at the same sole, scale and floor
-    # contact as its frame in SupportingStage.timelapseActor.
-    final = prepare_sheet(retouched_source(SOURCE / 'enrico-timelapse.png')).crop((1780, 0, 2172, 724))
-    scale = HEIGHT['enrico'] * D / 610
-    image = final.resize((round(final.width * scale), round(final.height * scale)), Image.Resampling.LANCZOS)
-    master = Image.new('RGBA', (W * D, H * D))
-    master.alpha_composite(image, (round(PIVOT[0] * D - (1984 - 1780) * scale), round(PIVOT[1] * D - 679 * scale)))
-    return master
+    return list(turin_stages())[-1]
 
 
 def compile_seated(who, outfit, source_path=None):
@@ -643,6 +679,9 @@ def supporting_cast():
 
 
 def pack_scripted_poses(image, destination):
+    if destination == 'supporting-namrata.png':
+        from cast_castle import with_belayer
+        image = with_belayer(image)
     crops = SCRIPTED_CROPS.get(destination)
     if not crops:
         return image
@@ -668,9 +707,11 @@ def scripted_character_assets():
     """
     for destination in SCRIPTED_SOURCES:
         save_runtime_image(compile_scripted_pose(destination), OUT / destination, optimize=True)
-    # Six complete illustrated bodies share one source scale and baseline.
-    # Never paste a head patch or fit individual poses to different heights.
-    save_runtime_image(prepare_sheet(retouched_source(SOURCE / 'enrico-timelapse.png')), OUT / 'enrico-timelapse.png', optimize=True)
+    stages = list(turin_stages())
+    sheet = Image.new('RGBA', (W*D * len(stages), H*D))
+    for i, cell in enumerate(stages):
+        sheet.paste(cell, (W*D*i, 0))
+    save_runtime_image(sheet, OUT / 'enrico-timelapse.png', optimize=True)
 
 
 def compile_pose_pair(metadata_path):
@@ -680,7 +721,7 @@ def compile_pose_pair(metadata_path):
     per-frame body fit, pasted hands, or separately moving book is generated.
     """
     recipe = json.loads(metadata_path.read_text())
-    source = prepare_sheet(retouched_source(SOURCE / recipe['source']))
+    source = prepare_sheet(retouched_source(metadata_path.parent / recipe['source']))
     cell_width, cell_height = recipe['runtimeCell']
     atlas = Image.new('RGBA', (cell_width * len(recipe['frames']), cell_height))
     for index, frame in enumerate(recipe['frames']):
@@ -703,7 +744,6 @@ def compile_facepalm():
     return portrait
 
 
-NARRATIVE = ROOT / 'art-source/narrative'
 
 
 def compile_narrative():
@@ -743,30 +783,29 @@ def compile_narrative():
             raise ValueError(f'Pose {cell} out of bounds: {(x, w, h)}')
         sheet.paste(prepare_sheet(body), (256 * (cell % 5) + x, 432 * (cell // 5) + 416 - h))
 
-    dinner, gesture, sofa = [Image.open(NARRATIVE / f'{name}4.png').convert('RGBA')
-                             for name in ('turin', 'gesture', 'sofa')]
-    chef = Image.new('RGBA', (768, 432))
-    register_pose(chef, 0, dinner, (0, 100, 203, 900), 101, 692)
-    register_pose(chef, 1, gesture, (0, 0, 425, 730), 301, 663, 183)
-    register_pose(chef, 2, dinner, (422, 100, 664, 900), 549, 692)
+    from cast_dinner import register_dinner
+    chef = register_dinner(NARRATIVE, poses, register_pose)
     save_runtime_image(chef, OUT / 'supporting-friso.png', optimize=True)
-    register_pose(poses, 11, dinner, (637, 100, 887, 900), 780, 692)
-    register_pose(poses, 12, gesture, (430, 0, 732, 730), 575, 642)
-    register_pose(poses, 13, gesture, (732, 0, 1086, 730), 881, 651)
-    register_pose(poses, 14, dinner, (442, 900, 668, 1774), 548, 706)
-    register_pose(poses, 15, dinner, (668, 900, 887, 1774), 780, 706)
+    sofa = Image.open(NARRATIVE / 'sofa4.png').convert('RGBA')
+    waiting = Image.open(NARRATIVE / 'waiting5.png').convert('RGBA')
     canal = Image.open(NARRATIVE / 'canal4.png').convert('RGBA')
     register_pose(poses, 16, canal, (0, 0, *canal.size), 525, 1309)
-    register_pose(poses, 17, gesture, (430, 730, 720, 1448), 556, 660)
+    register_pose(poses, 17, waiting, (0, 0, 768, 1024), 511, 873)
+    register_pose(poses, 24, waiting, (768, 0, 1536, 1024), 1036, 873)
     # The chair is implicit. Register the whole body from the same head
     # measurement across all three beats; never fit a bent pose by its height.
     for i, feet in enumerate([207, 537, 894, 198, 534, 887]):
         x, y = 362 * (i % 3), 724 * (i // 3)
         register_pose(poses, 18 + i, sofa, (x, y, x + 362, y + 724), feet, 660)
-    register_pose(poses, 24, gesture, (720, 730, 1086, 1448), 867, 660)
     save_runtime_image(poses, OUT / 'story-poses.png', optimize=True)
     stills = Image.new('RGBA', (1024, 512))
     people = Image.open(NARRATIVE / 'calls4.png').convert('RGBA')
+    # Calm close-ups use the same open eyes and legible lips. Leave
+    # the intentionally closed eyes and laughing portraits alone.
+    with Image.open(NARRATIVE / 'expressions5.png') as reference:
+        paint_feature(people, reference.crop((437, 387, 575, 462)), 0, 0, 160, 351, 281, 59, 35)
+        paint_feature(people, reference.crop((658, 384, 722, 458)), 0, 0, 160, 447, 271, 32, 32)
+        paint_feature(people, reference.crop((1282, 575, 1444, 616)), 0, 0, 160, 862, 361, 85, 23, True)
     for i, (x, y) in enumerate([(0, 0), (627, 0), (0, 643), (627, 643)]):
         place(stills, people, (x, y, x + 627, 583 if y == 0 else 1193), i * 256 + 128, 248, 235, 248)
     desk = source('broadcast')

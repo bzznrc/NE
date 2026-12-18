@@ -1,0 +1,8 @@
+{
+  "source": "cones5.png",
+  "runtimeCell": [200, 512],
+  "frames": [
+    {"id": "nur", "crop": [216, 15, 656, 1141]},
+    {"id": "enrico", "crop": [700, 11, 1140, 1137]}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "expressions5": {
+    "prompt": "Localized subtle facial corrections for an existing pixel sprite game. Keep both of these original head-and-shoulders pixel sprites side by side, woman on the left and man on the right, both facing right as in the two references, transparent. Retain the exact 3/4 viewing angle, facial feature positions, hair, lighting, skin tone, glasses, thick pixel edges, eyebrows, ears, clothes. Make the woman's eyes more open, intent and awake behind the wire rims. Gentle curved almond shape with a lifted upper lid and a visible round dark pupil, tiny sharp white glint near the top edge of each pupil, just a touch of the white of the eye on both sides. A happy wide-awake look. Retain her soft smile. For the man make the corner of his jaw subtly rounder and his closed smiling mouth a little more defined and visible, a narrow dark brown upcurved smile surrounded by a thin gap of warm skin. Give him light short sandy stubble, less around his mouth so his smile reads clearly. They must be the same two characters, same simple color clusters as the original sprites, don't redesign or add shading. No captions, text, frame or background.",
+    "refs": [
+      "public/assets/ui/nur-portrait.webp at 773224a",
+      "public/assets/ui/enrico-portrait.webp at 773224a"
+    ]
+  },
+  "growth5": {
+    "prompt": "Tightly localized production sprite sheet edit. Preserve these EXACT five full standing pixel sprites of the same man in his same cream T-shirt and sneakers, exact same five stages of head hair in this order, same proportions, identity, pose, palette, 3/4 looking right, lighting, outline and filled pixel clusters. Transparent background, wide horizontal sheet, only five figures, feet on same baseline. Change ONLY facial hair, mouth and soften the corner of the jaw slightly. He grows a gradually thicker and longer honey brown beard from left to right in these five stages. First sprite: light close stubble, clear small closed smile. Second: short golden brown beard, a little thicker. Third: moderately full short beard. Fourth: bushier medium beard, ending just above his collar. Last: distinctly fuller, rounded grown-out beard covering a little collar and upper neck, clearly longer than the previous but not huge. All five have a defined subtly smiling slim dark mouth with a slim skin gap below the mustache, easy to read. Identical glasses and hair progression to the input. Preserve the entire lower body precisely, including stance, hands and existing silhouettes. No text or shadows.",
+    "refs": [
+      "First five frames of public/assets/characters/enrico-timelapse.webp at 773224a (0,0,1780,724)"
+    ]
+  },
+  "waiting5": {
+    "prompt": "Make a transparent game sprite sheet with exactly TWO full body poses, evenly spaced side by side. The FIRST image is the authoritative model. Duplicate its exact pixel style, chubby 3.4 heads high proportions, curvy stocky silhouette and stance, identical head size and broad limbs, identical short legs and generous sneaker size. Keep her collarbone, body, hips, trousers, belt, ankles and shoes the same as the FIRST image pixel for pixel on both copies. Woman with dark low-volume chin-length bob, pearl stud, large thin bronze wire glasses, open alert almond eyes, slightly tan skin. Dark espresso tank, dark brown cropped chinos with brown belt, cream white sneakers. Match the first sprite. Both facing 3/4 to the right, one foot forward as in first. Only update arms, eyes and expression. She is now checking a small smartphone at chest level, held in both hands as in second reference. Left concerned surprise at a message, right worry and frustration while she waits with pressed lips and creased brow, eyes focused and fully open. Second image ONLY defines action and expressions, ignore its thin body shape and outfit differences. Exact same pose, size, legs and footwear in both sprites. Dark chunky pixel outlines, flat muted colour clusters, clean transparency. Show the complete bodies with both feet on identical baselines. No floor shadows, base, graphics, labels or background.",
+    "refs": [
+      "public/assets/characters/nur.webp first cell at 773224a",
+      "art-source/narrative/gesture4.png (423,724,1086,1448)"
+    ]
+  },
+  "cones5": {
+    "prompt": "Tight localized edit of these two specific full height standing pixel sprites in the first two reference images. Put them into one transparent game sheet TWO columns and ONE row side by side, woman left column, man right column, same warm brown outline. No resizing of heads, no new hair or face or clothes or shadows. Retain all of the original broad chunky shapes and thick limbs, wide legs and generous sneakers standing with one leg forward, same cheerful awake eyes and bright smiles. Keep the 3/4 view with BOTH characters looking toward the RIGHT as in the original two sprites. Keep the correct proportions of the first two reference sprites (3.4 heads tall), same feet and stance, bottoms of shoes aligned, man about 6 percent taller than woman. Change ONLY forearm position so that each character holds a vanilla soft-serve ice cream cone in their visible near hand at chest height with fingers wrapped around the wafer, like the third reference. Third reference is ONLY for the grip and vanilla ice cream example. Keep the scale and stout proportions and stance of the FIRST TWO images. Both feet visible, clear gap between the figures, transparent background.",
+    "refs": [
+      "First everyday floor cells with expressions5 registered",
+      "public/assets/characters/icecream-holding.webp from first expressions5 build"
+    ]
+  }
+}

@@ -51,8 +51,9 @@ def extend_clean_edges(image, fringe):
 
 
 def compile_castle():
+    from castle_wall import active_routes
     with Image.open(SOURCE / 'castle-interior-ropes-v1.png') as hall:
-        write(extend_clean_edges(hall, (2, 0, 0, 2)), PLACES / 'castle-interior.png')
+        write(active_routes(extend_clean_edges(hall, (2, 0, 0, 2))), PLACES / 'castle-interior.png')
 
 
 def modena_plate():
@@ -149,18 +150,32 @@ def compile_hanoi():
 def furnish_kitchen(room, name):
     # Register only the repainted furniture on its original plate. Preserve
     # foreground mattes, framing, and every pixel outside this local region.
-    size, origin, outline = {
+    source = ROOT / 'art-source/narrative'
+
+    def register(filename, size, origin, outline, dimensions):
+        with Image.open(source / filename) as painting:
+            if painting.size != tuple(dimensions):
+                raise ValueError(f'{filename} furniture source framing changed')
+            detail = painting.convert('RGB').resize(size, Image.Resampling.BOX)
+        mask = Image.new('L', size)
+        ImageDraw.Draw(mask).polygon(outline, 255)
+        room.paste(detail, origin, mask.filter(ImageFilter.GaussianBlur(3)))
+
+    size, origin, outline, dimensions = {
         'wembley': ((380, 550), (0, 350), [
             (0, 86), (127, 86), (133, 133), (275, 136), (276, 325),
-            (263, 398), (268, 450), (160, 484), (0, 494)]),
+            (263, 398), (268, 450), (160, 484), (0, 494)], (1042, 1509)),
         'amsterdam': ((330, 450), (814, 225), [
-            (44, 178), (142, 165), (180, 175), (180, 243), (44, 245)]),
+            (44, 178), (142, 165), (180, 175), (180, 243), (44, 245)], (1074, 1464)),
     }[name]
-    with Image.open(ROOT / f'art-source/narrative/{name}4.png') as painting:
-        detail = painting.convert('RGB').resize(size, Image.Resampling.BOX)
-    mask = Image.new('L', size)
-    ImageDraw.Draw(mask).polygon(outline, 255)
-    room.paste(detail, origin, mask.filter(ImageFilter.GaussianBlur(3)))
+    register(f'{name}4.png', size, origin, outline, dimensions)
+
+    # The new glass console and matching black cabinet were painted over
+    # those furnished rooms. Keep the prior floor repairs beyond their feet.
+    recipe = json.loads((source / 'kitchens.json').read_text(encoding='utf-8'))[name]
+    x, y, right, bottom = recipe['plateBounds']
+    register(recipe['source'], (right - x, bottom - y), (x, y),
+             recipe['outline'], recipe['dimensions'])
     return room
 
 

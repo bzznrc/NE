@@ -1,5 +1,5 @@
 {
-  "method": "160-unit square per drawing, anchored in the original wardrobe sheets. Local detail registration from calls4. Enrico marks glasses height, chin and orientation. Nur marks near lens centre, hair ends and shoulder clearance. Zeroes retain a closed or obscured eye. Preserve contacts, outlines and tied-back climbing hair.",
+  "method": "160-unit squares per drawing. The crown, rim, chin and orientation locate hair and stubble. The mouth centres and far pupils register expressions5 details inside each original face. Zeroes retain a closed or obscured eye.",
   "sheets": {
     "walking-source": {
       "nur": [
@@ -12,6 +12,17 @@
         [224, 444, 148, 84, 145],
         [599, 444, 148, 84, 145],
         [967, 444, 148, 84, 145, "cap"]
+      ],
+      "mouth": [
+        [98, 119],
+        [98, 119],
+        [110, 125]
+      ],
+      "farEye": [
+        [120, 81],
+        [121, 82],
+        [121, 82],
+        null
       ]
     },
     "seated": {
@@ -25,6 +36,17 @@
         [182, 444, 179, 78, 130],
         [571, 444, 179, 78, 130],
         [960, 444, 179, 78, 130, "cap"]
+      ],
+      "mouth": [
+        [101, 107],
+        [101, 107],
+        [101, 107]
+      ],
+      "farEye": [
+        [111, 72],
+        [111, 72],
+        [111, 72],
+        null
       ]
     },
     "seated-gestures": {
@@ -34,17 +56,13 @@
       ],
       "enrico": [
         [1560, 0, 280, 76, 125]
-      ]
-    },
-    "enrico-timelapse": {
-      "nur": [],
-      "enrico": [
-        [100, 40, 255, 83, 134],
-        [460, 40, 255, 83, 134],
-        [805, 40, 255, 83, 134],
-        [1145, 40, 255, 83, 134],
-        [1490, 40, 255, 83, 134],
-        [1830, 40, 255, 83, 134]
+      ],
+      "mouth": [
+        [98, 101]
+      ],
+      "farEye": [
+        [112, 74],
+        [116, 74]
       ]
     },
     "couch-gaming": {
@@ -53,6 +71,12 @@
       ],
       "enrico": [
         [1032, 0, 355, 84, 137]
+      ],
+      "mouth": [
+        [113, 115]
+      ],
+      "farEye": [
+        [122, 74]
       ]
     },
     "couch-high-five": {
@@ -61,6 +85,12 @@
       ],
       "enrico": [
         [1010, 0, 370, 82, 133, "left"]
+      ],
+      "mouth": [
+        [109, 109]
+      ],
+      "farEye": [
+        [118, 66]
       ]
     },
     "canoe": {
@@ -69,14 +99,12 @@
       ],
       "enrico": [
         [1120, 0, 356, 77, 126]
-      ]
-    },
-    "icecream-holding-pixel-v2": {
-      "nur": [
-        [334, 54, 360, 92, 74, 118, 55, 103]
       ],
-      "enrico": [
-        [816, 24, 332, 88, 144]
+      "mouth": [
+        [109, 102]
+      ],
+      "farEye": [
+        [129, 75]
       ]
     },
     "water": {
@@ -85,6 +113,12 @@
       ],
       "enrico": [
         [1420, 0, 350, 74, 118, "left"]
+      ],
+      "mouth": [
+        [103, 99]
+      ],
+      "farEye": [
+        [132, 64]
       ]
     },
     "enrico-reading-pair": {
@@ -92,13 +126,18 @@
       "enrico": [
         [454, 22, 260, 84, 138],
         [1363, 22, 260, 84, 138]
+      ],
+      "mouth": [
+        [100, 114],
+        [100, 114]
       ]
     },
     "nur-facepalm": {
       "nur": [
         [0, 0, 1254, 0, 0, 114, 48, 166]
       ],
-      "enrico": []
+      "enrico": [],
+      "farEye": [null]
     }
   }
 }
