@@ -1,5 +1,25 @@
 # Nur & Enrico — V3 browser review
 
+## Current character and room review
+
+[Turin, Wembley, Osaka and Amsterdam](polish/places.jpg) ·
+[Reading, the sofa, the spring call and the canal](polish/gestures.jpg)
+
+These stills and silent recordings come from the game running in Edge.
+The browser advances text by key. The reading recording includes the wait
+for a movement command, the book closing and the walk away.
+
+| Sequence | Watch |
+| --- | --- |
+| Long Walk | [Read and leave the bench](polish/read.webm) |
+| Turin | [Dinner and Giulia’s shout](polish/dinner.webm) |
+| Wembley | [Interview, wait, rejection and applications](polish/barilla.webm) |
+
+## Earlier V3 integration
+
+The following captures predate the character, room and dialogue revisions.
+
+
 [All 18 visits](visits.jpg) · [Modena through Hanoi](story.jpg) ·
 [The four Barilla scenes](barilla.jpg) · [Uniqlo and Amsterdam](arrival.jpg)
 

@@ -22,7 +22,8 @@ remain nonspoken; unsupported artwork is recorded in the direction ledger.
 `journey.ts` derives 18 visits from `story_flow`, using the same 17 scene IDs.
 `Game.flowIndex` distinguishes Vonder gaming from the later Barilla visit.
 `Interlude.ts` times the COVID, London and Uniqlo beats. `NarrativeStage.ts`
-draws the shared calls, broadcast still, lighting, photos and kitchen props.
+draws the shared calls, broadcast still, lighting, photos and cooking effects.
+Both kitchens include the appliances in the room painting.
 Journey remains freely navigable and its Test toggle is session-only.
 
 ## Gameplay and rendering
@@ -50,7 +51,8 @@ feathered shadows at the measured furniture, cushion, floor and water contacts.
 body proportions never derive from a sail or a crouched bounding box. The single
 `build-cast.py` preserves registered source art, full poses and source provenance.
 Supporting characters have stable roles, reference status and independent props.
-Ale and the eleven party guests each have a provisional pose. The unnamed
+Friso and Ale have reference-based dinner and reaction poses. The eleven
+party guests each have a provisional pose. The unnamed
 belayer remains hidden. Replace the poses in the registry when references arrive.
 
 `SceneEffects` tracks prop use separately from dialogue and animation playback.

@@ -1,6 +1,33 @@
 # Gameplay and visual verification
 
-## V3 narrative — 18 December 2026
+## V3 character and room review — 18 December 2026
+
+[Browser stills and recordings](gameplay/v3/README.md) ·
+[Current story and source notes](SCRIPT_INTEGRATION.md)
+
+Development, production preview and the offline file produced identical
+visit and dialogue records in Edge. Each playthrough covered 17 settings,
+18 visits, three interludes and 141 lines, including the repeat at Castle.
+The author cut the first four Amsterdam lines and a pause, removed the
+time card and restored the question mark in the spring call.
+
+| Check | Result and coverage |
+| --- | --- |
+| `npm run check` | Passed, including the typecheck, playback, save, contact and artwork checks. The appearance checks measure head width, height and sole position for 25 story poses and three Friso drawings. Three samples follow the open book fold. |
+| `npm run test:browser:script` | Passed on all three hosts from New Game through Amsterdam and back. The canal pointing outfit was corrected after the full runs. |
+| `npm run test:browser:events` | Reviewed the Long Walk, Turin dinner, both apartment visits in Wembley, the birthday, Osaka and Amsterdam. Replayed both Amsterdam scenes on all three final builds and checked the final bench interaction on development. |
+| `npm run test:browser:activities` | Passed the two-player level, high-five and return, Castle, canoe controls, surf and windsurf. Inspected frames from the recordings. |
+| `npm run test:browser:smoke` | Passed startup, Journey, travel, saved progress and browser lifecycle checks. |
+| `npm run build` and `npm run build:portable` | Passed with the existing Vite chunk size warning. The offline file is 46,340,539 bytes. |
+| `node scripts/verify-delivery.mjs` | Passed. All 53 runtime assets match the production and offline copies. Offline SHA-256 is `a30018afc60fa5bd6e9af8c4c4f74e876ef975db6a0a90da549cbf611eb7ef8c`. |
+
+The automated checks catch changed proportions and displaced contacts.
+Likeness and expression still need visual judgment. The near chair in the
+Wembley living area partially hides Nur’s feet from the fixed camera.
+Friso and Ale are reference-based drafts. The eleven new birthday guests
+remain temporary designs.
+
+## Earlier V3 integration — 18 December 2026
 
 [Browser captures and recordings](gameplay/v3/README.md) ·
 [Script and asset notes](SCRIPT_INTEGRATION.md) · [Visit order](LOCATIONS.md)

@@ -17,6 +17,18 @@ the approach and the last step at normal playback speed.
 - Check the title, dialogue and action row at desktop and small window sizes.
   Reload, Continue, cancel a New Game and use Journey and both route arrows.
 
+## Checking a new character drawing
+
+Run `npm run test:appearance` and `npm run test:contact-scale` after rebuilding.
+The first measures the images themselves. Alongside the standing and seated jaw
+checks, it samples the upper head width and heel line of each story and
+kitchen drawing. Inspect the original and the replacement at equal scale
+before changing the recorded widths. Hats and raised hands need special care.
+The second tests what the renderer draws, including scale and facing across
+each calibrated depth range, the four people covering their ears, and
+hip-to-floor reach across all three sofa conversations. Rewatch the transition
+as well. The tests cannot assess expressions or the naturalness of a pose.
+
 ## Rerun
 
 In VS Code, run **Tasks: Run Task → NE: visual QA**. From a terminal, start

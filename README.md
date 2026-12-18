@@ -51,7 +51,7 @@ Optional activities never gate travel, conversations or existing memories.
   Get both players onto the ledge to establish a checkpoint before the final jump.
   After the shared exit, Nur and Enrico high-five and get up from the sofa.
   Start with Enter or a movement key. R restarts the level and X returns to the room.
-- At **The Long Walk**, Enrico reflects on his new life. Choose **Read Sapiens** at your leisure.
+- At **The Long Walk**, Enrico reflects on his new life. Choose **Read** to sit on the bench. Click a destination or use a movement key to close the book, stand and walk.
 - At **Castle**, choose **Climb** to watch Nur ascend the wall while Enrico belays.
   The camera stays in the hall.
 - On **Lake Toya**, press A for Enrico's paddle stroke or L for Nur's as you read.
@@ -92,8 +92,8 @@ registered holds and the belayer's illustrated hand and rope contacts.
 
 One character compiler, `scripts/build-cast.py`, retains the registered pixel
 family. Complete poses, independent props and SceneScale preserve proportions.
-Ale and the eleven party guests use individual temporary designs. Friso retains
-his provisional art. Yingruo’s unnamed belayer still awaits a reference.
+Friso and Ale use the supplied references. The eleven party guests have
+individual temporary designs. Yingruo’s unnamed belayer still awaits a reference.
 Personal original photographs are not bundled.
 
 Schema 6 reads valid `ne.v06`, then `no-expiration-date.v06`, then explicit v4
