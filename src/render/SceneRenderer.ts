@@ -13,7 +13,7 @@ import { drawReadingCharacter, drawReadingMotes, readingSoles } from '../actors/
 import { drawIcecreamCharacter, icecreamSoles } from '../actors/IcecreamAppearance';
 import { Interface, type MusicControls } from '../ui/Interface';
 import { uiSurface } from '../ui/chrome';
-import { drawAtmosphere, drawCall, drawKitchen, drawPartyCostume, drawPassage, drawStoryActor } from './NarrativeStage';
+import { drawAtmosphere, drawCall, drawCooking, drawPassage, drawStoryActor } from './NarrativeStage';
 import { interfaceTokens as theme } from '../ui/tokens';
 import { scaleReviewActors } from '../platform/scaleReview';
 import { effectOpacity } from '../systems/SceneEffects';
@@ -95,7 +95,7 @@ export class SceneRenderer {
     c.save();
     const climb = g.climbElapsedMs;
     c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
-    if (location.id === 'vonder-apartment' || location.id === 'amsterdam-apartment') drawKitchen(c, this.assets, g);
+    if (location.id === 'vonder-apartment') drawCooking(c, g);
     const staged = g.content.activity === 'seated-meal' || g.content.activity === 'canoe' || this.coast.active;
     if (staged) {
       this.japan.render();
@@ -203,7 +203,6 @@ export class SceneRenderer {
       scale: actorScale(actor),
       direction: actor.direction,
     });
-    if (this.game.location.id === 'vonder-common') drawPartyCostume(this.ctx, actor);
   }
 
   private lighting(): void {

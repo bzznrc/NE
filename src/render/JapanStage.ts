@@ -14,6 +14,8 @@ import {drawBackdropCutout, type CutoutOutline} from './SceneForeground';
 // end, in front of the table and behind the high chair's own tray.
 const sushiForeground: readonly CutoutOutline[] = [
  [[691,629],[893,627],[1085,624],[1170,664],[1167,686],[734,695],[690,641]],
+ // Front left leg continues the apron down across Yugo's knees.
+ [[735,692],[751,692],[751,813],[735,813]],
  [[820,656],[821,612],[824,608],[839,608],[842,612],[841,651],[844,654],[839,658],[821,658]],
  [[949,653],[952,650],[949,612],[954,608],[967,608],[971,612],[971,638],[970,648],[976,652],[973,656],[952,656]],
  [[1181,687],[1187,683],[1204,680],[1219,679],[1220,683],[1270,683],[1278,680],

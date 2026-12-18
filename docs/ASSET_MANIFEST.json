@@ -10,20 +10,40 @@
       "sha256": "063cd1169e2d5e6e201768c08d75ec94465826cc6b7040e7ff1ce66a331aedf0"
     },
     {
-      "file": "art-source/narrative/reactions3.png",
-      "sha256": "647116631f10a131accc8062ff6f5d6bcd409b4fba1261c28ec8dd6d8382f49b"
-    },
-    {
       "file": "art-source/narrative/broadcast3.png",
       "sha256": "9bbbbeceee27623384b6571ecfac1cd9ead2092c312e310f0d830d2f6aab9b0f"
     },
     {
-      "file": "art-source/narrative/calls3.png",
-      "sha256": "69bdf424bc0c172d2c5c8c76f1c858e047fb820cfbed6e9bca73516adfc481ee"
+      "file": "art-source/narrative/calls4.png",
+      "sha256": "05581814733580d01a34d3c72a7968526110ae373aed88e7eeaee4406687c8b3"
     },
     {
-      "file": "art-source/narrative/phone3.png",
-      "sha256": "b6dd4df176358435fb292d56a2107e1dea5f2ba6630f9df4e53e2317209ecf74"
+      "file": "art-source/narrative/spine4.png",
+      "sha256": "67bdb318abe35ec4bf72023fba971c3dfedf925540ff0e3edb628d48fbe7ec06"
+    },
+    {
+      "file": "art-source/narrative/registration.json",
+      "sha256": "c2d5918eff26c53958b1c6cd8bed6a34ef014487a9111a9d91d7451739db87cf"
+    },
+    {
+      "file": "art-source/narrative/turin4.png",
+      "sha256": "23b27b1131e1689ee6739f89b9ed1cf4880890ab2308cfc5c1d0a68a3f1f6fdb"
+    },
+    {
+      "file": "art-source/narrative/sofa4.png",
+      "sha256": "a7d31d982744d3b797ffd2654d053713b5836db406ff0d604c5c436340fd93c2"
+    },
+    {
+      "file": "art-source/narrative/gesture4.png",
+      "sha256": "4e228e2f1353d747287969baf16a14b3d13aedcbe5363295aece7b030feccb25"
+    },
+    {
+      "file": "art-source/narrative/canal4.png",
+      "sha256": "ed2c3bbd6c6a855f2a47faf41904bc3a90e4cfb40fc9283a39d586e60e7739af"
+    },
+    {
+      "file": "art-source/narrative/polish.json",
+      "sha256": "d84155b61cec430a4e641168662c2739392e5a12832ee68b6426357d56803abe"
     },
     {
       "file": "art-source/narrative/production.json",
@@ -100,10 +120,6 @@
     {
       "file": "art-source/characters/likeness/supporting-namrata.png",
       "sha256": "392021782effade1e3db7db4d98a671c774b05c6f859f305358f63331dffecdb"
-    },
-    {
-      "file": "art-source/characters/supporting/friso-pixel.png",
-      "sha256": "1198f15ba7d05908597dafd447ab4083fddb173651952f628f7fc37499dec238"
     },
     {
       "file": "art-source/characters/likeness/supporting-flora.png",
@@ -214,53 +230,53 @@
     },
     {
       "file": "public/assets/characters/couch-gaming.webp",
-      "bytes": 172844,
-      "sha256": "9bc83e0ae691d5e382f056cb67c570c94543cd38e079b4c86f5d0f076cc62071"
+      "bytes": 173666,
+      "sha256": "44bb24a12bfabb0dd0d6835dde762626c4edf7aedb2d70789f0e5c0e90d4561c"
     },
     {
       "file": "public/assets/characters/couch-high-five.webp",
-      "bytes": 200914,
-      "sha256": "aac9c6f70f2d55251a6f5cefb3703326d661e93085ff06503862dd47b53febf6"
+      "bytes": 202192,
+      "sha256": "3b35de21ec01e34789eb83e809bf523a642febb3e5c062867caa7e633e2ffd83"
     },
     {
       "file": "public/assets/characters/enrico-active.webp",
-      "bytes": 201184,
-      "sha256": "1664df5668eaa8a519579f998b9cb47439ff661f178b449ec1a4db4b491d04af"
+      "bytes": 201318,
+      "sha256": "947c37bcef6c8b9c0b9416dd032b3d535f9511d10ec43009f76b29dd83d01801"
     },
     {
       "file": "public/assets/characters/enrico-city.webp",
-      "bytes": 238464,
-      "sha256": "49b5f51280937b7f145960934f1f099ebe6269d6158f744c181761b4d4b04a70"
+      "bytes": 239608,
+      "sha256": "493ee21a9f4e2431cb642c99bd85b30c53601aec4b52a6252e0ded14dc59b90e"
     },
     {
       "file": "public/assets/characters/enrico-reading.webp",
-      "bytes": 184866,
-      "sha256": "b3c751e9c5882545f383e050b9c3f25f7fc3a0cc6c31b863e294328be4ae4658"
+      "bytes": 188418,
+      "sha256": "d470bf07eca7b0a52987f45e4353d9af9411aae5cdb6c25d4d3a30a1eb53fa93"
     },
     {
       "file": "public/assets/characters/enrico-timelapse.webp",
-      "bytes": 203476,
-      "sha256": "7b1fa3aa353f5451baa3eeaab7934b8b2d67ed2846440085d820d3d47e62a43d"
+      "bytes": 209138,
+      "sha256": "6cefa7f0beb0891b0f11d64a723b1c7f9b892ed2d0090a6ac50bad7b93b7cb91"
     },
     {
       "file": "public/assets/characters/enrico-turin-walk.webp",
-      "bytes": 153268,
-      "sha256": "4c29e4702b3796640de1773c5966e0d659361d74f99c7638db5b233a2b2b76a9"
+      "bytes": 153502,
+      "sha256": "ca59ce8ba5b83182014d7c4a89cf2c110b26d82306ec82f5b5629e4f50c664bb"
     },
     {
       "file": "public/assets/characters/enrico.webp",
-      "bytes": 200292,
-      "sha256": "7dffcbb8137a17a925ee88a0e699910d4a2e1b3b9d989151536c1a397a060e3d"
+      "bytes": 202062,
+      "sha256": "3337e43d2e02aafb2f7ff17becc3dfbafa32b78c3917661a9801769d0ef4c181"
     },
     {
       "file": "public/assets/characters/icecream-holding.webp",
-      "bytes": 118820,
-      "sha256": "d4c90487667c22b892cbd0be298d6ac0dccc0dacc91b2b50aee4d06fbe58d6df"
+      "bytes": 118806,
+      "sha256": "ad94e54a0dd049ae0a21d832a99cc07588d8fe0ad3ae9d04c620cdb94f88dc8c"
     },
     {
       "file": "public/assets/characters/meal-enrico.webp",
-      "bytes": 143940,
-      "sha256": "f123a3655d7440bd265ad89769904e5026d65faba0e7467b8438d0247696ae02"
+      "bytes": 144880,
+      "sha256": "19bb5b54e66170f3cfcc3d4ae35149eebc05164ccac49a0f9051393b9372c12e"
     },
     {
       "file": "public/assets/characters/meal-family-steal.webp",
@@ -274,8 +290,8 @@
     },
     {
       "file": "public/assets/characters/meal-nur.webp",
-      "bytes": 235370,
-      "sha256": "bf98d37c6d49d71fc07f698474b7f96b211ddb347aff856d3778b6d8be156317"
+      "bytes": 232638,
+      "sha256": "d9e2e825d419c96ea6a71d1e3bd70513cc54269c1532b0861b13b07d32ac8df4"
     },
     {
       "file": "public/assets/characters/meal-yugo.webp",
@@ -284,18 +300,18 @@
     },
     {
       "file": "public/assets/characters/nur-active.webp",
-      "bytes": 387086,
-      "sha256": "37a23896c24b31daf060ffdf19b508800941eb9981dccedb96940af29474f4fa"
+      "bytes": 384432,
+      "sha256": "77385d7cd78f590d49d5d73b36e6d924f2e1f0fc0e99fcf5f3bc65bbf1cb020b"
     },
     {
       "file": "public/assets/characters/nur-city.webp",
-      "bytes": 223518,
-      "sha256": "17844bdf7c8331d324b9545430163f92cc976727ff01399b1ebf3864e7acfef6"
+      "bytes": 216100,
+      "sha256": "c6357fae9c29ea64bfdeaaa1039aa02b006c211c6e27c411d1fbce584f17e608"
     },
     {
       "file": "public/assets/characters/nur.webp",
-      "bytes": 216146,
-      "sha256": "fbd8f4425e3f370b75a6f4bd87e49059f470edafaaa665d85362372081259eb4"
+      "bytes": 214220,
+      "sha256": "60c3636f46757193d8e5e0757a3ae39935b2b3cd657606bb221cab5a9c799782"
     },
     {
       "file": "public/assets/characters/outfits.json",
@@ -304,8 +320,8 @@
     },
     {
       "file": "public/assets/characters/story-poses.webp",
-      "bytes": 1088926,
-      "sha256": "c7197b6974cebae856c801d10e25a35fae69234e5a4d3a846f1e8dc66cb29aca"
+      "bytes": 1249590,
+      "sha256": "a237bbbad4eb23576849926c0d5138d99aa0078d9ff895d3bcc1fb08f9e2ee6f"
     },
     {
       "file": "public/assets/characters/supporting-flora.webp",
@@ -314,8 +330,8 @@
     },
     {
       "file": "public/assets/characters/supporting-friso.webp",
-      "bytes": 356748,
-      "sha256": "f8beaa577c7235bdbe10a0470de0d2006b4e60f3af62511368fab2485ba33d40"
+      "bytes": 128008,
+      "sha256": "16f10a6aae40f4163ccb0a381a22f57c06c8dd53048f43883723e63ac1aaf652"
     },
     {
       "file": "public/assets/characters/supporting-namrata.webp",
@@ -334,18 +350,18 @@
     },
     {
       "file": "public/assets/final-places/amsterdam-home.webp",
-      "bytes": 1574870,
-      "sha256": "94f84be24b493e5f89886124d904a0ce8e98cdb36aa1243f9e9a71953d682e0e"
+      "bytes": 1576158,
+      "sha256": "2fa044e3c619b3ecc4f9018d3ccf07afb6464f3e4e195f44304968fbc0179582"
     },
     {
       "file": "public/assets/final-places/enrico-windsurf.webp",
-      "bytes": 166044,
-      "sha256": "9695bb8d9c4a801644abd1706cbe263ab07ee7056612263d4d77283feaed2aab"
+      "bytes": 167226,
+      "sha256": "88d009a35c8a006dee50abd7b656d1c30cbe581eea9e8030009f943f592042e9"
     },
     {
       "file": "public/assets/final-places/nur-surf.webp",
-      "bytes": 216090,
-      "sha256": "3615d72fe1fb83fffb3bd0577953ed90655d8e0ecc9d0bf5904ad77e01d498e5"
+      "bytes": 214248,
+      "sha256": "390b87f65e37494a166b1568c2ff0b77d228b7365fb8de01abaa913dcae356cc"
     },
     {
       "file": "public/assets/final-places/tenerife-beach.webp",
@@ -354,8 +370,8 @@
     },
     {
       "file": "public/assets/japan/canoe.webp",
-      "bytes": 519660,
-      "sha256": "fc1c87d7f442a9e7678dc82e5629393399f80478035da4441f75f1b6332d7d3b"
+      "bytes": 517994,
+      "sha256": "9097846185f0109a0503aaf1df6fca3c0972cfdf4cd90f4c16fdc4d996ab5396"
     },
     {
       "file": "public/assets/japan/natsumi-portrait.webp",
@@ -454,8 +470,8 @@
     },
     {
       "file": "public/assets/places/vonder-apartment.webp",
-      "bytes": 634796,
-      "sha256": "baa1be74bf3eb81ac055410ca750213458fac7058cb9ec128660f20bb807a791"
+      "bytes": 695032,
+      "sha256": "ac29613bfa8476fcb277dd522ceee9b2b57c0eb8963b7abec1b84f97067c70e2"
     },
     {
       "file": "public/assets/places/vonder-common.webp",
@@ -469,23 +485,23 @@
     },
     {
       "file": "public/assets/ui/cutaways.webp",
-      "bytes": 272892,
-      "sha256": "6fdbd27a11e06dac2d698a1e8d05dabf1ff7c44219450dcf1487a4992d494289"
+      "bytes": 217226,
+      "sha256": "2903a0861f006e9315425b35b14ca4070399d442f8edc0ce03e614c7a05ea81b"
     },
     {
       "file": "public/assets/ui/enrico-portrait.webp",
-      "bytes": 22048,
-      "sha256": "addd42e59a4151852e427324f073ce22c2a186fea31e2c9d376a97389aa7d872"
+      "bytes": 22750,
+      "sha256": "2b969e87ccedd79e983ff951f6b11a664b65569f14baaf4a9373e56b00f7ddea"
     },
     {
       "file": "public/assets/ui/nur-facepalm.webp",
-      "bytes": 24550,
-      "sha256": "b49cba10b6634b87f8b5705af293dad37a7e4d8e4e01b8d04c8213729de591d8"
+      "bytes": 23876,
+      "sha256": "55181c67fc476d726601ee402ff6655394da52cb438bb59a178016a45a40fa7f"
     },
     {
       "file": "public/assets/ui/nur-portrait.webp",
-      "bytes": 24800,
-      "sha256": "8be3718893a903545d95ee07b2e9f66a202312345a0f81d60843e3fd159717ac"
+      "bytes": 23800,
+      "sha256": "ed48946f05244a0805dc2ba7921820fab27b07b6dd655bb9763dde80e49c0a6c"
     }
   ]
 }

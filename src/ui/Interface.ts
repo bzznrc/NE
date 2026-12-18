@@ -1,6 +1,7 @@
 import type { Game } from '../core/Game';
 import type { Assets, Rect, Interactable, Point } from '../core/types';
 import { distance, inRect } from '../core/types';
+import { sofaPoses, storyPose } from '../actors/supportingArt';
 import { scenes } from '../content/scenes';
 import { journeyStops } from '../content/journey';
 import { scaleReviewActors } from '../platform/scaleReview';
@@ -163,7 +164,13 @@ export class Interface {
     if (portrait && !g.scriptPresentation.phoneCall) {
       const crop = { x: 155, y: textY - 42, w: 82, h: 82 };
       c.save(); c.beginPath(); c.roundRect(crop.x, crop.y, crop.w, crop.h, theme.radius); c.clip();
-      uiImage(c, portrait, { ...crop, y: crop.y - 5, h: 92 }); c.restore();
+      const who = line?.speaker.toLowerCase();
+      if (g.scriptPresentation.tableau === 'rejection' && (who === 'nur' || who === 'enrico')) {
+        const { source } = storyPose(sofaPoses.rejection[who]).frames[0];
+        c.imageSmoothingEnabled = false;
+        c.drawImage(this.assets.storyPoses, source.x + 43, source.y + 8, 166, 166, crop.x, crop.y, 82, 82);
+      } else uiImage(c, portrait, { ...crop, y: crop.y - 5, h: 92 });
+      c.restore();
     }
     if (!line) return;
     uiText(c, line.speaker, textX, speakerY, 20, theme.accent);

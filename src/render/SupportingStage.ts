@@ -2,11 +2,11 @@ import type { Actor, Assets, Point } from '../core/types';
 import type { Game } from '../core/Game';
 import { storyFrames } from './NarrativeStage';
 import { REFERENCE_BODY_HEIGHT } from '../systems/SceneScale';
-import { drawCharacter, outfitForScene } from '../actors/CharacterAppearance';
+import { outfitForScene } from '../actors/CharacterAppearance';
 import { PROTAGONIST_HEIGHT } from '../actors/castProportions';
 import { actorScale } from '../actors/Actor';
 import { drawCouchCharacter, drawCouchVictory, startsStanding, VONDER_COOP_SEATS } from '../actors/CouchAppearance';
-import { drawRegisteredPose } from '../actors/supportingArt';
+import { drawRegisteredPose, sofaPoses } from '../actors/supportingArt';
 import { activityContactScale } from '../content/scaleProfiles';
 import { effectOpacity } from '../systems/SceneEffects';
 import { createVonderTelevision, VONDER_SCREEN } from './VonderStage';
@@ -29,7 +29,8 @@ export class SupportingStage {
       || this.game.platformer !== null);
   }
   private get sofaConversation() {
-    return ['interview', 'rejection', 'applications'].includes(this.game.scriptPresentation.tableau ?? '');
+    const beat = this.game.scriptPresentation.tableau;
+    return beat === 'interview' || beat === 'rejection' || beat === 'applications' ? sofaPoses[beat] : null;
   }
 
   hideActor(actor: Actor): boolean {
@@ -100,18 +101,20 @@ export class SupportingStage {
   }
 
   private conversation() {
-    const tableau = this.game.scriptPresentation.tableau;
-    const scale = activityContactScale('vonder-apartment', 'floor', 790);
+    const pair = this.sofaConversation;
+    if (!pair) return;
+    const floor = activityContactScale('vonder-apartment', 'floor', 790);
     for (const seat of VONDER_COOP_SEATS) {
       const nur = seat.who === 'nur';
-      if (tableau === 'interview' || (nur && tableau === 'rejection')) {
-        drawCharacter(this.c, this.assets, { ...seat, frame: 9, contact: 'seat', scale,
-          direction: nur ? 'right' : 'left', outfit: 'everyday' });
-      } else {
-        const pose = storyFrames[nur ? 18 : 19];
-        drawRegisteredPose(this.c, this.assets.storyPoses, pose, seat, pose.pins.pelvis!,
-          scale * PROTAGONIST_HEIGHT[seat.who] / REFERENCE_BODY_HEIGHT);
-      }
+      const pose = storyFrames[pair[seat.who]];
+      const scale = floor * PROTAGONIST_HEIGHT[seat.who] / REFERENCE_BODY_HEIGHT;
+      // Sit a little closer, on the cushion edge. Mirror the whole second
+      // drawing so both sets of knees stay forward while they look inward.
+      const hip = { x: seat.x + (nur ? 41 : -19), y: seat.y + 9 };
+      const y = hip.y + (pose.pins.feet!.y - pose.pins.pelvis!.y) * scale;
+      drawContactShadow(this.c, hip.x, hip.y, 53, 10, .38);
+      for (const side of [-1, 1]) drawContactShadow(this.c, hip.x + side * 26, y, 22, 6, .35);
+      drawRegisteredPose(this.c, this.assets.storyPoses, pose, hip, pose.pins.pelvis!, scale, nur ? 1 : -1);
     }
   }
 
@@ -243,7 +246,7 @@ export class SupportingStage {
     if (state.lastCue === 'cover-ears') {
       const pose = storyFrames[actor.id === 'friso' ? 14 : 15];
       drawRegisteredPose(c, this.assets.storyPoses, pose, actor.position, pose.pins.feet!, scale,
-        actor.id === 'friso' ? 1 : -1);
+        actor.facing === pose.facing ? 1 : -1);
       return;
     }
     if (actor.id === 'paul' && state.lastCue === 'dramatic-entrance') {

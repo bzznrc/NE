@@ -136,7 +136,7 @@ check('Reading book: teal covers and ochre spine preserve the original grip',
       and not np.any(book_difference[315:417] & (np.array(book_mask)[315:417] == 0) & opaque)
       and all(int(book_detail[y, x, 0]) + 30 < book_detail[y, x, 1]
               for x, y in ((1530, 342), (1580, 350), (644, 375)))
-      and int(book_detail[350, 1553, 0]) > int(book_detail[350, 1553, 1]) + 40)
+      and int(book_detail[350, 1548, 0]) > int(book_detail[350, 1548, 1]) + 40)
 
 for filename, patches in compiler.beard_patches().items():
     source = Image.open(compiler.SOURCE / filename).convert('RGBA')
@@ -346,6 +346,41 @@ if canoe_match:
         head = projected.crop(tuple(v * density for v in head_box))
         check(f'Toya: seated {who} shares the Castle head size at the boat contact',
               abs(measured_head_fraction(head, who) - compiler.HEAD_TO_HEIGHT) < .02)
+# Check real painted heads independently of the TypeScript world scale.
+# Measure the upper skull before hands, shoulders and long hair widen the
+# silhouette. Costumes include a plume and wide hats, so each drawing has
+# a reviewed width at 45px below its crown in the 400px adult frame.
+def check_pose_sheet(filename, widths):
+    sheet = open_art(ROOT / 'public/assets/characters' / filename).convert('RGBA')
+    columns = sheet.width // 256
+    assert sheet.size == (columns * 256, (len(widths) // columns) * 432)
+    for i, expected in enumerate(widths):
+        x, y = 256 * (i % columns), 432 * (i // columns)
+        alpha = np.asarray(sheet.crop((x, y, x + 256, y + 432)))[:, :, 3] > 150
+        rows, cols = np.where(alpha)
+        crown, sole = rows.min(), rows.max() + 1
+        skull = np.flatnonzero(alpha[crown + 45])
+        span = int(skull.max() - skull.min() + 1)
+        seated = filename == 'story-poses.png' and 18 <= i <= 23
+        check(f'{filename} {i}: head {span}px, sole {sole}, height {sole - crown}',
+              abs(sole - 416) <= 2 and abs(span - expected) <= 4 and
+              abs((sole - crown) - (394 if seated else 400)) <= 8
+              and cols.min() > 0 and cols.max() < 255)
+
+
+check_pose_sheet('story-poses.png', [
+    95, 74, 119, 104, 118, 129, 95, 133, 102, 123, 115,  # party
+    71, 100, 97, 82, 72, 100, 102,                        # dinner, pointing, phone
+    108, 103, 105, 100, 92, 92, 100])                    # sofa and waiting
+check_pose_sheet('supporting-friso.png', [83, 91, 81])
+
+# Landmark the visible fold at the top and the bottom of the open binding.
+for y, expected in [(310, 1561), (348, 1548), (386, 1535)]:
+    sample = book_detail[y, 1520:1569, :3].astype(int)
+    gold = np.flatnonzero((sample[:, 0] > sample[:, 1]+40) & (sample[:, 0] > 145))
+    check(f'Open book: binding follows the page fold at row {y}',
+          gold.size > 5 and abs(1520 + np.median(gold) - expected) <= 2)
+
 (ROOT / 'tests/results').mkdir(parents=True, exist_ok=True)
 (ROOT / 'tests/results/appearance-report.json').write_text(json.dumps({
     'total': len(checks), 'passed': sum(check['pass'] for check in checks), 'checks': checks,

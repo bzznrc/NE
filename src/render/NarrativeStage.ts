@@ -111,13 +111,14 @@ export function drawPassage(c: Context, assets: Assets, g: Game) {
   c.restore();
 }
 
-export const storyFrames = Array.from({ length: 20 }, (_, i) => storyPose(i).frames[0]);
+export const storyFrames = Array.from({ length: 25 }, (_, i) => storyPose(i).frames[0]);
 export function drawStoryActor(c: Context, assets: Assets, g: Game, actor: Actor) {
   const { tableau, pointing } = g.scriptPresentation, nur = actor.id === 'nur';
   let index: number;
   if (g.supporting.lastCue === 'cover-ears') index = nur ? 12 : 13;
   else if (pointing && !nur) index = 16;
-  else if (nur && (tableau === 'waiting' || tableau === 'check-phone')) index = 17;
+  else if (nur && tableau === 'waiting') index = 24;
+  else if (nur && tableau === 'check-phone') index = 17;
   else return false;
   const frame = storyFrames[index];
   const scale = actorScale(actor) * PROTAGONIST_HEIGHT[nur ? 'nur' : 'enrico'] / REFERENCE_BODY_HEIGHT;
@@ -125,61 +126,27 @@ export function drawStoryActor(c: Context, assets: Assets, g: Game, actor: Actor
   return true;
 }
 
-export function drawPartyCostume(c: Context, actor: Actor) {
-  const s = actorScale(actor);
+// Furniture and both appliances belong to the paintings. Only the heat,
+// steam and power light change during the Wembley cooking montage.
+export function drawCooking(c: Context, game: Game) {
+  if (game.state.sequence !== 'home-routine') return;
   c.save();
-  c.translate(actor.x, actor.y);
-  c.scale(s * (actor.direction === 'right' ? 1 : -1), s);
-  if (actor.id === 'enrico') {
-    c.translate(-3, -216);
-    c.rotate(.1);
-    c.fillStyle = '#713c22'; c.fillRect(-21, -11, 42, 15);
-    c.fillStyle = '#eaa43e'; c.fillRect(-20, -12, 40, 13);
-    c.fillStyle = '#ffe494';
-    for (const x of [-18, 0, 18]) {
-      c.fillRect(x - 3, -21, 6, 12); c.fillRect(x - 5, -24, 10, 5);
-    }
-    c.fillRect(-20, -4, 40, 3);
-    c.fillStyle = '#b23849'; c.fillRect(-3, -12, 6, 6);
-  } else {
-    // Host's ribbon and gold rosette.
-    c.fillStyle = '#963449'; c.fillRect(-10, -118, 10, 20);
-    c.fillStyle = '#f4b859'; c.fillRect(-13, -124, 16, 11); c.fillRect(-10, -127, 10, 17);
-    c.fillStyle = '#fff3ba'; c.fillRect(-8, -122, 6, 7);
-  }
-  c.restore();
-}
-
-export function drawKitchen(c: Context, assets: Assets, game: Game) {
-  const home = game.location.id === 'amsterdam-apartment';
-  const oven = game.scriptPresentation.tableau === 'oven';
-  c.save();
-  c.imageSmoothingEnabled = false;
-  if (home) {
-    for (const [x, y, w, h] of [[548, 631, 116, 87], [628, 650, 102, 75], [556, 546, 92, 83]]) {
-      c.fillStyle = '#724533'; c.fillRect(x - 2, y - 2, w + 4, h + 4);
-      c.fillStyle = '#bf8558'; c.fillRect(x, y, w, h);
-      c.fillStyle = '#99603f'; c.fillRect(x, y, w * .3, h);
-      c.fillStyle = '#e0b680'; c.fillRect(x + w * .55, y, 14, 26); c.fillRect(x, y, w, 5);
-      c.fillStyle = '#f8dbaf'; c.fillRect(x + w - 33, y + 34, 24, 16);
-    }
-  }
-  const cookerX = home ? 1575 : 279, y = home ? 585 : 478;
-  c.drawImage(assets.cutaways, 384, 320, 192, 192, cookerX, y - 71, 72, 72);
-  if (oven) {
+  if (game.scriptPresentation.tableau === 'oven') {
     c.fillStyle = '#da6e285a'; c.fillRect(144, 406, 125, 48);
     c.fillStyle = '#5c3428'; c.fillRect(157, 432, 99, 10);
     for (let i = 0; i < 10; i++) {
       c.fillStyle = ['#fa9e43', '#a8a948', '#c35526'][i % 3];
       c.fillRect(160 + i * 9, 426 - i % 3 * 3, 10, 9);
     }
-  } else c.drawImage(assets.cutaways, 576, 320, 192, 192, home ? 1330 : 437, home ? 420 : 378, 88, 88);
-  if (game.state.sequence === 'home-routine') {
-    for (let i = 0; i < 3; i++) {
-      const t = (game.state.elapsed * .65 + i / 3) % 1;
-      c.globalAlpha = .55 * (1 - t); c.fillStyle = '#fff9e9';
-      c.fillRect(cookerX + 28 + Math.sin(9 * t) * 7, y - 66 - t * 38, 6, 12);
-    }
+  } else if (game.scriptPresentation.tableau === 'air-fryer') {
+    c.fillStyle = '#fdc680';
+    c.fillRect(135, 527, 3, 2);
+    c.fillRect(139, 527, 3, 2);
+  }
+  for (let i = 0; i < 3; i++) {
+    const t = (game.state.elapsed * .65 + i / 3) % 1;
+    c.globalAlpha = .55 * (1 - t); c.fillStyle = '#fff9e9';
+    c.fillRect(74 + Math.sin(9 * t) * 6, 519 - t * 38, 4, 9);
   }
   c.restore();
 }

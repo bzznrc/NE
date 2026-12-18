@@ -8,8 +8,8 @@ export type Outfit = 'everyday' | 'city' | 'active' | 'water';
 
 /** Identity and physical dimensions are invariant across clothing and poses. */
 export const CHARACTERS = {
-  nur: { adultHeight: PROTAGONIST_HEIGHT.nur, hair: 'shoulder-length dark waves parted just off centre', glasses: 'wide rounded-square lenses with thin bronze rims' },
-  enrico: { adultHeight: PROTAGONIST_HEIGHT.enrico, hair: 'short tapered sides with a low brown wave on top', glasses: 'dark brown rounded panto rims' },
+  nur: { adultHeight: PROTAGONIST_HEIGHT.nur, hair: 'dark, softly parted bob just above the shoulders', glasses: 'wide rounded-square lenses with thin bronze rims' },
+  enrico: { adultHeight: PROTAGONIST_HEIGHT.enrico, hair: 'tapered sides with a swept dark blond wave on top', glasses: 'dark brown rounded panto rims' },
 } as const;
 
 export const OUTFITS: Record<Outfit, { label: string; description: string }> = {

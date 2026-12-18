@@ -1,4 +1,4 @@
-﻿"""Compile selected environment paintings; no AI or network calls.
+"""Compile selected environment paintings; no AI or network calls.
 
 Use the per-scene options to recompile an individual selected painting. Runtime
 format selection is the same explicit contract used by both game hosts.
@@ -146,28 +146,44 @@ def compile_hanoi():
         write(image, PLACES / 'hanoi-concon-house.png')
 
 
+def furnish_kitchen(room, name):
+    # Register only the repainted furniture on its original plate. Preserve
+    # foreground mattes, framing, and every pixel outside this local region.
+    size, origin, outline = {
+        'wembley': ((380, 550), (0, 350), [
+            (0, 86), (127, 86), (133, 133), (275, 136), (276, 325),
+            (263, 398), (268, 450), (160, 484), (0, 494)]),
+        'amsterdam': ((330, 450), (814, 225), [
+            (44, 178), (142, 165), (180, 175), (180, 243), (44, 245)]),
+    }[name]
+    with Image.open(ROOT / f'art-source/narrative/{name}4.png') as painting:
+        detail = painting.convert('RGB').resize(size, Image.Resampling.BOX)
+    mask = Image.new('L', size)
+    ImageDraw.Draw(mask).polygon(outline, 255)
+    room.paste(detail, origin, mask.filter(ImageFilter.GaussianBlur(3)))
+    return room
+
+
 def compile_amsterdam_home():
     source = ROOT / 'art-source/final-places'
     recipe = json.loads((source / 'amsterdam-sink-edge-production.json').read_text(encoding='utf-8'))
     room = Image.open(source / recipe['base']).convert('RGB')
     with Image.open(source / recipe['patch']) as repair:
         room.paste(repair, tuple(recipe['at']), repair.getchannel('A'))
-    write(room, ROOT / 'public/assets/final-places/amsterdam-home.png')
+    write(furnish_kitchen(room, 'amsterdam'), ROOT / 'public/assets/final-places/amsterdam-home.png')
 
 
-def compile_sheet_places():
-    source = SOURCE / 'places-master.png'
-    if not source.exists():
-        raise SystemExit(f'Missing environment source: {source}')
-    image = Image.open(source).convert('RGB')
-    w, h = image.size
-    for name, box in {
-        'windsor-town': (0, 0, w // 2, h // 2),
-        'long-walk': (w // 2, 0, w, h // 2),
-        'turin-square': (0, h // 2, w // 2, h),
-    }.items():
-        plate = image.crop(box).resize((1672, 941), Image.Resampling.NEAREST)
-        write(extend_clean_edges(plate, SHEET_FRINGES[name]), PLACES / f'{name}.png')
+def compile_sheet_places(kitchens_only=False):
+    if not kitchens_only:
+        image = Image.open(SOURCE / 'places-master.png').convert('RGB')
+        w, h = image.size
+        for name, box in {
+            'windsor-town': (0, 0, w // 2, h // 2),
+            'long-walk': (w // 2, 0, w, h // 2),
+            'turin-square': (0, h // 2, w // 2, h),
+        }.items():
+            plate = image.crop(box).resize((1672, 941), Image.Resampling.NEAREST)
+            write(extend_clean_edges(plate, SHEET_FRINGES[name]), PLACES / f'{name}.png')
     image = Image.open(SOURCE / 'london-plates-v07.png').convert('RGB')
     w, h = image.size
     for name, box in {
@@ -175,7 +191,11 @@ def compile_sheet_places():
         'vonder-apartment': (w // 2 + 1, 0, w, h // 2),
         'vonder-common': (0, h // 2 + 1, w // 2, h),
     }.items():
+        if kitchens_only and name != 'vonder-apartment':
+            continue
         plate = image.crop(box).resize((1672, 941), Image.Resampling.NEAREST)
+        if name == 'vonder-apartment':
+            furnish_kitchen(plate, 'wembley')
         write(extend_clean_edges(plate, SHEET_FRINGES[name]), PLACES / f'{name}.png')
 
 
@@ -231,8 +251,12 @@ if __name__ == '__main__':
     selection.add_argument('--modena-only', action='store_true')
     selection.add_argument('--hanoi-only', action='store_true')
     selection.add_argument('--amsterdam-home-only', action='store_true')
+    selection.add_argument('--kitchens-only', action='store_true')
     options = parser.parse_args()
-    if options.castle_only:
+    if options.kitchens_only:
+        compile_sheet_places(kitchens_only=True)
+        compile_amsterdam_home()
+    elif options.castle_only:
         compile_castle()
     elif options.modena_only:
         compile_modena()

@@ -24,9 +24,11 @@ test('Supporting identities are stable and never alias either protagonist', () =
     assert.ok(!['nur', 'enrico'].includes(character.art?.asset));
   }
 });
-test('References and the authorised Friso placeholder remain explicit', () => {
+test('Turin references and pending cast remain explicit', () => {
   assert.equal(cast.yingruo.referenceStatus, 'provided'); assert.equal(cast.namrata.referenceStatus, 'provided');
-  assert.equal(cast.friso.referenceStatus, 'description-only'); assert.equal(cast.friso.artStatus, 'placeholder');
+  for (const id of ['friso','ale']) {
+    assert.equal(cast[id].referenceStatus, 'provided'); assert.equal(cast[id].artStatus, 'reference-draft');
+  }
   assert.equal(cast.flora.referenceStatus, 'provided');
   assert.equal(cast['yingruo-belayer'].referenceStatus, 'pending'); assert.equal(cast['yingruo-belayer'].art, undefined);
   for (const id of ['yugo', 'natsumi', 'naru']) {
@@ -165,15 +167,15 @@ test('Friso stirs from his fixed position and reacts without seating the couple'
   assert.deepEqual(plain(pin(state, cook, 'feet')), feet);
   for (let step = 0; step < 20; step++) update(state, .1);
   assert.equal(cook.pose, 'idle');
-  assert.equal(status(state, 'carbonara').status, 'preserved-gap');
+  assert.equal(status(state, 'carbonara').status, 'enacted');
 });
 test('Friso keeps both soles on the parquet across all three kitchen poses', () => {
   const state = create('turin-apartment'), cook = state.actors.find(actor => actor.id === 'friso');
   // Left toe and right sole measured in the three full-size source drawings.
   const soles = [
-    { pose: 'idle', facing: 'left', left: 301, right: 420 },
-    { pose: 'cooking', facing: 'left', left: 1025, right: 1144 },
-    { pose: 'gesturing', facing: 'right', left: 1711, right: 1830 },
+    { pose: 'idle', facing: 'left', left: 100, right: 148 },
+    { pose: 'cooking', facing: 'left', left: 411, right: 459 },
+    { pose: 'gesturing', facing: 'right', left: 612, right: 660 },
   ];
   const baseline = [];
   for (const { pose, facing, left, right } of soles) {
@@ -182,7 +184,7 @@ test('Friso keeps both soles on the parquet across all three kitchen poses', () 
     const drawing = frame(cook);
     const sourceScale = drawing.width / drawing.source.w;
     const worldScale = scale(state, cook);
-    for (const [index, [x, y]] of [[left, 711], [right, 716]].entries()) {
+    for (const [index, [x, y]] of [[left, 411], [right, 414]].entries()) {
       const localX = (x - drawing.source.x) * sourceScale - drawing.pins.feet.x;
       const localY = (y - drawing.source.y) * sourceScale - drawing.pins.feet.y;
       const worldX = cook.position.x + localX * worldScale * mirror(cook);

@@ -22,7 +22,8 @@ const home=baseLocation('amsterdam-apartment','amsterdam','Amsterdam','Our apart
 // Reference kitchen on the right, sofa/footstool left, table in the near left.
 // The clear central/right floor is the walking corridor, not the furniture.
 home.walkArea=[{x:782,y:916},{x:791,y:804},{x:671,y:728},{x:674,y:667},{x:793,y:652},{x:1028,y:611},{x:1128,y:619},{x:1187,y:701},{x:1345,y:775},{x:1473,y:824},{x:1495,y:916}];
-home.obstacles=[];home.spawn={x:884,y:672};home.companionSpawn={x:1070,y:672};
+// Keep the familiar appliances framed between the two silhouettes.
+home.obstacles=[];home.spawn={x:803,y:682};home.companionSpawn={x:1046,y:682};
 home.interactions=[
  {...observe('home','Talk by the green sofa',720,740),marker:{x:645,y:675}}
 ];

@@ -37,7 +37,6 @@ SCRIPTED_SOURCES = {
     'couch-high-five.png': 'likeness/couch-high-five.png',
     'supporting-yingruo.png': 'likeness/supporting-yingruo.png',
     'supporting-namrata.png': 'likeness/supporting-namrata.png',
-    'supporting-friso.png': 'supporting/friso-pixel.png',
     'supporting-flora.png': 'likeness/supporting-flora.png',
     'meal-nur.png': 'osaka/seated-gestures.webp',
     'meal-enrico.png': 'osaka/seated-gestures.webp',
@@ -74,8 +73,9 @@ PORTRAIT_BOTTOM = {'nur': 124, 'enrico': 102} if SOURCE_FAMILY == 'likeness' els
 
 def preflight_sources():
     """Resolve every selected source before the compiler writes any output."""
-    required = [NARRATIVE / name for name in ('guests3.png', 'reactions3.png', 'broadcast3.png',
-                                               'calls3.png', 'phone3.png', 'production.json')]
+    required = [NARRATIVE / name for name in (
+        'guests3.png', 'broadcast3.png', 'calls4.png', 'spine4.png', 'registration.json',
+        'turin4.png', 'sofa4.png', 'gesture4.png', 'canal4.png', 'polish.json', 'production.json')]
     required += [SOURCE / name for name in [
         'walking-source.png', 'seated.json', 'water.png',
         'canoe.png', 'enrico-timelapse.png', 'nur-facepalm.png', 'climbing.json', 'nur-climb-rear.png',
@@ -154,6 +154,74 @@ def apply_beard_trim(image, filename):
     image.putalpha(alpha)
 
 
+def register_details(image, name):
+    """Apply the portrait palette and details at each source drawing's own
+    landmarks, before the usual transparent-edge and whole-pose registration.
+    The glasses, cap, jaw, neck, grips, clothing and stance remain native.
+    """
+    profiles = json.loads((NARRATIVE / 'registration.json').read_text())['sheets']
+    if name not in profiles:
+        return image
+    for x, y, size, rim, chin, *variant in profiles[name]['enrico']:
+        patch = np.array(image.crop((x, y, x + size, y + size)))
+        yy, xx = np.mgrid[:size, :size] * (160 / size)
+        if 'left' in variant:
+            xx = 160 - xx
+        r, g, b = patch[:, :, :3].astype(float).transpose(2, 0, 1)
+        # Match the sandy midtones and highlights of the new phone portrait.
+        # Exclude dark outlines, the navy cap, skin and the eyeglass rims.
+        warm = (r > g + 16) & (g > b + 6) & (patch[:, :, 3] > 170)
+        top = (yy < rim - 9) | ((xx < 48) & (yy < chin - 14))
+        if 'cap' in variant:
+            top &= xx < 60
+        hair = warm & top & (r > 71) & (r < 183)
+        beard = warm & (yy > rim + 18) & (yy < chin) & (xx >= 48) & (r > 104) & (r < 204)
+        strength = np.clip((r - 74) / 82, 0, 1)
+        tint = strength * hair + strength * beard * .34
+        patch[:, :, :3] = np.clip(patch[:, :, :3] + tint[:, :, None] * [53, 47, 21], 0, 255)
+        image.paste(Image.fromarray(patch), (x, y))
+    with Image.open(NARRATIVE / 'calls4.png') as reference:
+        eye = reference.crop((321, 265, 380, 298))
+        for x, y, size, near, v, end, left, right in profiles[name]['nur']:
+            detail = image.crop((x, y, x + size, y + size))
+            k = size / 160
+            # Trim only the loose ends behind each shoulder. The inner edge
+            # of the cut follows the shoulder rather than the bounding box.
+            pixels = np.array(detail)
+            yy, xx = np.mgrid[:size, :size] / k
+            edge = end - .010 * np.minimum(0, xx - left + 12)**2 - .012 * np.maximum(0, xx - right - 9)**2
+            slope = np.maximum(0, yy - end)
+            hair = (xx < left - np.minimum(.66 * slope, 13 + .21 * slope)) | (xx > right + slope)
+            # Round off the corners of the bob and keep its existing ink.
+            edge -= np.maximum(0, 13 - xx) * .85 + np.maximum(0, xx - 134) * .75
+            ends = hair & (yy >= edge - 3) & (yy > end - 32) & (pixels[:, :, 0] < 102)
+            pixels[ends, :3] = [40, 29, 28]
+            pixels[ends & (yy >= edge)] = 0
+            detail = Image.fromarray(pixels)
+            if near:
+                # Match the upper lid on the visible side, keeping the
+                # foreshortened second eye and all the original wire rims.
+                w, h = round(20 * k), round(10 * k)
+                lens = eye.resize((w, h), Image.Resampling.LANCZOS)
+                detail.paste(lens, (round(near*k-w/2), round(v*k-h/2)))
+            image.paste(detail, (x, y))
+    if name == 'enrico-reading-pair':
+        # The crease joins the page block at (1563,304) and the cover at
+        # (1532,394). Project the generated cloth inside the existing grip.
+        with Image.open(NARRATIVE / 'spine4.png') as cloth:
+            art = cloth.transform((110, 97), Image.Transform.AFFINE,
+                                  (5, 1.26, 372, 0, 5.1, 359), Image.Resampling.BICUBIC)
+        mask = Image.new('L', image.size)
+        surfaces = json.loads(FACE_DETAIL_METADATA.read_text())['bookSurfaces']
+        for face in surfaces[3:]:
+            ImageDraw.Draw(mask).polygon([tuple(p) for p in face['polygon']], fill=255)
+        box = (1490, 299, 1600, 396)
+        binding = Image.new('L', art.size)
+        ImageDraw.Draw(binding).polygon([(57, 0), (98, 0), (63, 96), (25, 96)], fill=255)
+        image.paste(art, box, ImageChops.multiply(mask.crop(box), binding))
+    return image
+
+
 def retouched_source(path):
     """Prefer finished whole drawings. Earlier sources use local retouches.
 
@@ -165,8 +233,11 @@ def retouched_source(path):
     """
     path = Path(path).resolve()
     if SOURCE_FAMILY == 'likeness' and path.parent == SOURCE and path.name in WARDROBE_SOURCES:
-        return Image.open(WARDROBE / path.with_suffix('.webp').name).convert('RGBA')
+        body = Image.open(WARDROBE / path.with_suffix('.webp').name).convert('RGBA')
+        return register_details(body, path.stem)
     image = Image.open(path).convert('RGBA')
+    if path.name == 'seated-gestures.webp':
+        return register_details(image, path.stem)
     if path.parent != SOURCE:
         return image
     recipe = json.loads(FACE_DETAIL_METADATA.read_text())
@@ -651,26 +722,55 @@ def compile_narrative():
         pixels[pixels[:, :, 3] < 100] = 0
         sheet.paste(Image.fromarray(pixels), (centre - pose.width // 2, baseline - pose.height))
 
-    poses = Image.new('RGBA', (256 * 5, 432 * 4))
-    for name, first, columns, split in [('guests', 0, 6, 362), ('reactions', 12, 4, 447)]:
-        image = source(name)
-        for i in range(columns * 2):
-            col = i % columns
-            box = (round(image.width * col / columns), 0 if i < columns else split,
-                   round(image.width * (col + 1) / columns), split if i < columns else image.height)
-            cell = first + i
-            place(poses, image, box, 128 + (cell % 5) * 256, 416 + (cell // 5) * 432,
-                  350 if cell >= 18 else 400, 252)
+    # All story actors use 400 pixels per standing adult. Each group of
+    # drawings shares a source scale, even while seated or covering ears.
+    # Position by the stance centre, never by the outstretched arm or spoon.
+    poses = Image.new('RGBA', (256 * 5, 432 * 5))
+    guests = source('guests')
+    for cell in range(11):
+        col, row = cell % 6, cell // 6
+        box = (362 * col, 362 * row, 362 * (col + 1), 362 * (row + 1))
+        place(poses, guests, box, 128 + (cell % 5) * 256, 416 + (cell // 5) * 432, 400, 252)
+
+    def register_pose(sheet, cell, image, box, feet, adult, anchor=128):
+        body = silhouette(image.crop(box), crop=False)
+        left, top, right, bottom = body.getchannel('A').point(lambda a: 255 if a >= 150 else 0).getbbox()
+        k = 400 / adult
+        w, h = round((right - left) * k), round((bottom - top) * k)
+        body = body.crop((left, top, right, bottom)).resize((w, h), Image.Resampling.BOX)
+        x = anchor - round((feet - box[0] - left) * k)
+        if x < 0 or x + w > 256 or h > 416:
+            raise ValueError(f'Pose {cell} out of bounds: {(x, w, h)}')
+        sheet.paste(prepare_sheet(body), (256 * (cell % 5) + x, 432 * (cell // 5) + 416 - h))
+
+    dinner, gesture, sofa = [Image.open(NARRATIVE / f'{name}4.png').convert('RGBA')
+                             for name in ('turin', 'gesture', 'sofa')]
+    chef = Image.new('RGBA', (768, 432))
+    register_pose(chef, 0, dinner, (0, 100, 203, 900), 101, 692)
+    register_pose(chef, 1, gesture, (0, 0, 425, 730), 301, 663, 183)
+    register_pose(chef, 2, dinner, (422, 100, 664, 900), 549, 692)
+    save_runtime_image(chef, OUT / 'supporting-friso.png', optimize=True)
+    register_pose(poses, 11, dinner, (637, 100, 887, 900), 780, 692)
+    register_pose(poses, 12, gesture, (430, 0, 732, 730), 575, 642)
+    register_pose(poses, 13, gesture, (732, 0, 1086, 730), 881, 651)
+    register_pose(poses, 14, dinner, (442, 900, 668, 1774), 548, 706)
+    register_pose(poses, 15, dinner, (668, 900, 887, 1774), 780, 706)
+    canal = Image.open(NARRATIVE / 'canal4.png').convert('RGBA')
+    register_pose(poses, 16, canal, (0, 0, *canal.size), 525, 1309)
+    register_pose(poses, 17, gesture, (430, 730, 720, 1448), 556, 660)
+    # The chair is implicit. Register the whole body from the same head
+    # measurement across all three beats; never fit a bent pose by its height.
+    for i, feet in enumerate([207, 537, 894, 198, 534, 887]):
+        x, y = 362 * (i % 3), 724 * (i // 3)
+        register_pose(poses, 18 + i, sofa, (x, y, x + 362, y + 724), feet, 660)
+    register_pose(poses, 24, gesture, (720, 730, 1086, 1448), 867, 660)
     save_runtime_image(poses, OUT / 'story-poses.png', optimize=True)
     stills = Image.new('RGBA', (1024, 512))
-    people = source('calls')
-    for i, (x, y) in enumerate([(0, 0), (627, 0), (0, 635), (627, 635)]):
-        place(stills, people, (x, y, x + 627, y + 590), i * 256 + 128, 248, 235, 248)
+    people = Image.open(NARRATIVE / 'calls4.png').convert('RGBA')
+    for i, (x, y) in enumerate([(0, 0), (627, 0), (0, 643), (627, 643)]):
+        place(stills, people, (x, y, x + 627, 583 if y == 0 else 1193), i * 256 + 128, 248, 235, 248)
     desk = source('broadcast')
     place(stills, desk, (0, 0, *desk.size), 192, 504, 240, 380)
-    kitchen = source('phone')
-    for i in range(2):
-        place(stills, kitchen, (627 * i, 850, 627 * (i + 1), 1240), 480 + 192 * i, 504, 190, 186)
     save_runtime_image(stills, ROOT / 'public/assets/ui/cutaways.png', optimize=True)
 
 

@@ -33,15 +33,20 @@ export function drawRegisteredPose(c: CanvasRenderingContext2D, image: CanvasIma
   c.restore();
 }
 
-// 256 × 432 cells. Whole poses share the same standing reference. The long
-// pointing gesture and seated poses have their own measured contact origins.
+// All cells have the same upright-equivalent scale, including the three
+// pairs on the sofa. Their soles share y=416, their hips sit on the cushion.
+export const sofaPoses = {
+  interview: { nur: 18, enrico: 21 },
+  rejection: { nur: 19, enrico: 22 },
+  applications: { nur: 20, enrico: 23 },
+} as const;
 export function storyPose(index: number) {
   const x = index % 5 * 256, y = Math.floor(index / 5) * 432;
-  const mid = x + (index === 16 ? 88 : index === 11 || index === 2 ? 110 : 128);
-  return definePoseSheet('storyPoses', index === 19 ? 'left' : 'right', 400, [{
+  const seated = index >= 18 && index <= 23;
+  return definePoseSheet('storyPoses', [11, 14, 15].includes(index) ? 'left' : 'right', 400, [{
     crop: [x, y, x + 256, y + 432],
-    pins: { feet: [mid, y + 416], head: [mid, y + 74],
-      pelvis: [mid + (index === 18 ? -38 : index === 19 ? 37 : 0), y + (index >= 18 ? 328 : 245)] },
+    pins: { feet: [x + 128, y + 416], head: [x + 128, y + 74],
+      pelvis: [x + 128, y + (seated ? 282 : 245)] },
   }]);
 }
 
@@ -63,12 +68,10 @@ export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>
     { crop: [820, 10, 1297, 719], pins: { harness: [1083, 448], pelvis: [1091, 538], head: [1052, 174], feet: [1060, 688], leftHand: [866, 241], rightHand: [1212, 110], leftFoot: [964, 683], rightFoot: [1157, 689] } },
     { crop: [1522, 13, 2011, 719], pins: { harness: [1793, 448], pelvis: [1801, 538], head: [1765, 174], feet: [1772, 688], leftHand: [1565, 243], rightHand: [1921, 111], leftFoot: [1672, 685], rightFoot: [1873, 689] } },
   ]),
-  friso: definePoseSheet('supportingFriso', 'left', 705, [
-    // Both soles have the same silhouette in each drawing, translated by 724
-    // and 1410 source pixels. Use the same mid-stance origin at the sole line.
-    { crop: [173, 4, 501, 721], pins: { feet: [385, 717], pelvis: [403, 504], tool: [207, 340], guideHand: [280, 359], head: [389, 161] } },
-    { crop: [898, 0, 1214, 721], pins: { feet: [1109, 717], pelvis: [1083, 504], tool: [925, 357], guideHand: [953, 283], head: [1064, 164] } },
-    { crop: [1593, 4, 1900, 721], facing: 'right', pins: { feet: [1795, 717], pelvis: [1787, 504], tool: [1622, 284], guideHand: [1685, 337], head: [1785, 162] } },
+  friso: definePoseSheet('supportingFriso', 'left', 400, [
+    { crop: [0, 0, 256, 432], pins: { feet: [128, 416], pelvis: [128, 243], tool: [155, 190], guideHand: [126, 212], head: [128, 73] } },
+    { crop: [256, 0, 512, 432], pins: { feet: [439, 416], pelvis: [439, 243], tool: [286, 220], guideHand: [331, 184], head: [426, 73] } },
+    { crop: [512, 0, 768, 432], facing: 'right', pins: { feet: [640, 416], pelvis: [640, 243], tool: [583, 120], guideHand: [601, 162], head: [635, 73] } },
   ]),
 };
 

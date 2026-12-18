@@ -89,6 +89,65 @@ function poseDrawContext(){
 }
 function close(a,b,message){assert.ok(Math.abs(a-b)<1e-8,`${message}: ${a} != ${b}`);}
 
+const {SupportingStage}=vm.runInNewContext(bundle('src/render/SupportingStage.ts'));
+const {drawStoryActor}=vm.runInNewContext(bundle('src/render/NarrativeStage.ts'));
+const {PROTAGONIST_HEIGHT}=vm.runInNewContext(bundle('src/actors/castProportions.ts'));
+
+function projected(draw, uprightPixels, height, soleY) {
+ const {matrix:[mx,,,my,,ty], args:[,,sw,sh,,dy,dw,dh]}=draw;
+ const ratio=my*dh/sh;
+ close(Math.abs(mx)*dw/sw,ratio,'no stretching');
+ close(ratio*uprightPixels,height,'one identity and one perspective scale');
+ close(ty+my*dy+ratio*416,soleY,'unchanged sole contact');
+}
+
+test('Whole-body story gestures keep the standing scale on every floor plane and facing',()=>{
+ for(const [scene,calibration] of Object.entries(scaleProfiles)){
+  for(const y of [calibration.far.feetY,calibration.near.feetY]){
+   for(const direction of ['left','right']){
+    for(const [id,presentation] of [['nur',{}],['enrico',{}],['enrico',{pointing:true}],
+                                   ['nur',{tableau:'waiting'}],['nur',{tableau:'check-phone'}]]){
+     const c=poseDrawContext(),actor={id,x:500,y,calibration,direction,pose:'idle'};
+     const game={supporting:{lastCue:Object.keys(presentation).length?'':'cover-ears'},scriptPresentation:presentation};
+     assert.ok(drawStoryActor(c,{storyPoses:{}},game,actor));
+     projected(c.draws[0],400,PROTAGONIST_HEIGHT[id]*activityContactScale(scene,'floor',y),y);
+    }
+   }
+  }
+ }
+});
+
+test('Turin cooking, drinks and ear-covering poses keep the same actor and floor scale',()=>{
+ const {supportingCharacters,createSupportingPresentation,cueSupporting}=vm.runInNewContext(bundle('src/actors/SupportingCharacters.ts'));
+ const supporting=createSupportingPresentation('turin-apartment');
+ for(const cue of ['carbonara','cover-ears','stir','eggs-off-heat']){
+  cueSupporting(supporting,cue);
+  for(const person of supporting.actors){
+   const c=poseDrawContext(), assets={storyPoses:{},supportingFriso:{}};
+   new SupportingStage(c,assets,{supporting}).actor(person);
+   assert.equal(c.draws.length,1);
+   const y=person.position.y;
+   const h=supportingCharacters[person.id].adultHeight*activityContactScale('turin-apartment','floor',y);
+   projected(c.draws[0],400,h,y);
+  }
+ }
+});
+
+test('Sofa contacts and scale stay fixed across interview, rejection and applications',()=>{
+ const assets={storyPoses:{}};
+ for(const tableau of ['interview','rejection','applications']){
+  const c=poseDrawContext();
+  new SupportingStage(c,assets,{scriptPresentation:{tableau}}).conversation();
+  assert.equal(c.draws.length,2);
+  for(const [i,id] of ['nur','enrico'].entries()){
+   const h=PROTAGONIST_HEIGHT[id]*activityContactScale('vonder-apartment','floor',790);
+   const sole=(i?644:659)+134*h/400;
+   assert.ok(sole>(i?740:760)&&sole<(i?780:800),'soles land in the floor strip');
+   projected(c.draws[i],400,h,sole);
+  }
+ }
+});
+
 test('Bench and ice-cream shadows follow the soles in the actual whole-pose draw', () => {
  const assets = { enricoReading: {width:630,height:521}, icecreamHolding: {width:400,height:512} };
  for (const [effect, id, soles] of [

@@ -76,10 +76,10 @@ export const supportingCharacters: Record<SupportingCharacterId, SupportingChara
     poses: { idle: [0], belaying: [0, 1], gesturing: [2] },
   },
   friso: {
-    id: 'friso', name: 'Friso', adultHeight: 232, referenceStatus: 'description-only',
-    referenceNote: 'Explicitly authorised placeholder: tall, slim, curly-haired man from Rome. Final likeness awaits a photograph.',
-    visualSpecification: 'art-source/characters/supporting/friso-pixel-production.json',
-    artStatus: 'placeholder', art: supportingArt.friso,
+    id: 'friso', name: 'Friso', adultHeight: 232, referenceStatus: 'provided',
+    referenceNote: 'Author photo, striped cream sweater without the jacket.',
+    visualSpecification: 'art-source/narrative/polish.json',
+    artStatus: 'reference-draft', art: supportingArt.friso,
     poses: { idle: [0], cooking: [1], gesturing: [2] },
   },
   flora: {
@@ -100,7 +100,12 @@ export const supportingCharacters: Record<SupportingCharacterId, SupportingChara
   vasilis: guest('vasilis', 'Vasilis', 8, 217),
   lisa: guest('lisa', 'Lisa', 9),
   alina: guest('alina', 'Alina', 10),
-  ale: guest('ale', 'Ale', 11, 205),
+  ale: {
+    id: 'ale', name: 'Ale', adultHeight: 205, referenceStatus: 'provided',
+    referenceNote: 'Author photo, burgundy shirt, cream trousers and loafers.',
+    visualSpecification: 'art-source/narrative/polish.json',
+    artStatus: 'reference-draft', art: storyPose(11), poses: { idle: [0] },
+  },
   yugo: {
     ...pending('yugo', 'Yugo'), adultHeight: 222,
     referenceStatus: 'existing-approved-art', artStatus: 'reference-draft',
@@ -161,7 +166,7 @@ export interface SupportingPresentation {
 // The cabinet ends at x246. Both shoes stand on the parquet beside it while
 // the lowered spoon reaches the front-right end of the kitchen worktop.
 export const TURIN_COOK_FEET = { x: 301, y: 595 };
-export const TURIN_PAN = { x: 226, y: 457 };
+export const TURIN_PAN = { x: 204, y: 465 };
 
 export function stoveOpacity(state: SupportingPresentation): number {
   return effectOpacity(state.effects, 'pan');
