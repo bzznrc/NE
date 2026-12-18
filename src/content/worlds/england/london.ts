@@ -52,14 +52,14 @@ castleGarden.observations={building:true};
 const hall=baseLocation('castle-top-rope','england','London','The Castle: top rope','Climbing / 2026','castleHall');
 hall.walkArea=[{x:370,y:905},{x:393,y:856},{x:526,y:813},{x:665,y:790},{x:1045,y:790},{x:1330,y:824},{x:1424,y:872},{x:1400,y:910}];
 hall.obstacles=[{x:0,y:741,w:353,h:150},{x:1480,y:520,w:192,h:421},
- // A modest foot-space footprint keeps exploration clear of Namrata's stance.
- {x:1234,y:796,w:68,h:42}];
-hall.spawn={x:792,y:874};hall.companionSpawn={x:1030,y:874};
-// Click the staged climber; approach on the existing safe mat corridor. These
-// contact points leave Namrata's belaying stance clear of the two protagonists.
+ // Keep both belay stances and the coiled lines clear of the main path.
+ {x:1022,y:779,w:106,h:44},{x:1234,y:796,w:106,h:42}];
+hall.spawn={x:704,y:874};hall.companionSpawn={x:904,y:874};
+// The couple watches from the open strip to Alessia's left. Account for
+// Enrico stepping to Nur's right as they approach either conversation.
 hall.interactions=[
- {...observe('ropes','Yingruo',920,850),marker:{x:916,y:266}},
- {...observe('group','Flora and Namrata',1000,875),marker:{x:1162,y:344}},
+ {...observe('ropes','Yingruo',812,850),marker:{x:900,y:266}},
+ {...observe('group','Flora and Namrata',845,875),marker:{x:1162,y:344}},
  {...observe('climb','Climb',800,850),action:'activity',marker:{x:749,y:572},markerKind:'activity'}
 ];
 export const castleHall=study(hall);

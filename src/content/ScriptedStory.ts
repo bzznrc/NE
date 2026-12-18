@@ -361,7 +361,7 @@ export class ScriptedStory implements StoryScript {
                     return wait(view.passage.durationMs);
                 }
                 holdEffect(game.scriptPresentation.effects, 'seasons');
-                game.scriptPresentation.timelapse = { frame: 0, elapsedMs: 0, durationMs: 6600, active: true };
+                game.scriptPresentation.timelapse = { frame: 0, elapsedMs: 0, durationMs: Number(beat.action_options?.frames) * 1100, active: true };
                 return { status: 'enacted', pending: { kind: 'timelapse', elapsedMs: 0 } };
             case 'icecream':
                 holdEffect(game.scriptPresentation.effects, 'icecream');
@@ -490,7 +490,7 @@ export class ScriptedStory implements StoryScript {
             state.pending.elapsedMs += deltaMs;
             const lapse = game.scriptPresentation.timelapse!;
             lapse.elapsedMs = state.pending.elapsedMs;
-            lapse.frame = Math.min(5, Math.floor(lapse.elapsedMs / 1100));
+            lapse.frame = Math.min(lapse.durationMs / 1100 - 1, Math.floor(lapse.elapsedMs / 1100));
             if (lapse.elapsedMs >= lapse.durationMs) {
                 releaseEffect(effects, 'seasons');
                 lapse.active = false; state.pending = null; state.beatIndex++; this.seek(game);

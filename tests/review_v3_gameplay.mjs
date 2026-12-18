@@ -413,7 +413,7 @@ try{
      const current=await state(page),call=current.interlude;
      if(!call||call.finished)break;
      assert.equal(call.id,interlude.id);
-     if((call.broadcast&&call.remainingMs<2450||call.display&&call.phoneOpacity===1)&&!frames.has(call.beatIndex)){
+     if((call.action==='scenery'&&call.remainingMs<(call.broadcast?2450:1300)||call.display&&call.phoneOpacity===1)&&!frames.has(call.beatIndex)){
       frames.add(call.beatIndex);await capture(page,call.id+'-'+call.action+'-'+call.beatIndex);
      }
      if(call.line){

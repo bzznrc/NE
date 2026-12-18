@@ -8,8 +8,8 @@ import { CHARACTERS } from './CharacterAppearance';
 export const ICECREAM_ART = {
   asset: 'icecreamHolding',
   poses: {
-    nur: { x: 0, floorX: 112.5, bodyHeight: 459.5, soles: [[94, 499], [157, 496]] },
-    enrico: { x: 200, floorX: 105.5, bodyHeight: 476.5, soles: [[89, 499], [151, 497]] },
+    nur: { x: 0, floorX: 104, bodyHeight: 452, soles: [[64, 499], [142, 497]] },
+    enrico: { x: 200, floorX: 102, bodyHeight: 480, soles: [[61, 499], [141, 498]] },
   },
   width: 200, height: 512, floorY: 499,
 } as const;

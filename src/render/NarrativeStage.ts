@@ -19,10 +19,11 @@ export function drawCall(c: Context, assets: Assets, g: Game) {
   if (call) {
     c.fillStyle = '#08090b';
     c.fillRect(0, 0, 1672, 941);
-    if (call.broadcast) {
+    if (call.action === 'scenery') {
       c.globalAlpha = unit(Math.min(call.beatMs, call.remainingMs) / 320);
       // The speaker is a still. The stress belongs to the subtitle.
-      c.drawImage(assets.cutaways, 0, 256, 384, 256, centre - 192, 248, 384, 256);
+      c.drawImage(assets.cutaways, 0, 256, 384, 256, centre - 192, call.broadcast ? 248 : 342, 384, 256);
+      if (!call.broadcast) { c.restore(); return; }
       const credit = [call.options?.broadcast_speaker, call.options?.broadcast_date].join('   ·   ');
       uiText(c, credit, centre, 568, 20, theme.accent, 'center');
       const word = 'congiunti';
@@ -140,13 +141,13 @@ export function drawCooking(c: Context, game: Game) {
     }
   } else if (game.scriptPresentation.tableau === 'air-fryer') {
     c.fillStyle = '#fdc680';
-    c.fillRect(135, 527, 3, 2);
-    c.fillRect(139, 527, 3, 2);
+    c.fillRect(113, 509, 2, 2);
+    c.fillRect(116, 508, 2, 2);
   }
   for (let i = 0; i < 3; i++) {
     const t = (game.state.elapsed * .65 + i / 3) % 1;
     c.globalAlpha = .55 * (1 - t); c.fillStyle = '#fff9e9';
-    c.fillRect(74 + Math.sin(9 * t) * 6, 519 - t * 38, 4, 9);
+    c.fillRect(62 + Math.sin(9 * t) * 6, 543 - t * 38, 4, 9);
   }
   c.restore();
 }

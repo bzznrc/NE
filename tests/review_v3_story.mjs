@@ -113,7 +113,7 @@ await context.addInitScript(({assets,atlas,icecream})=>{
   if(name.assetIds.includes('mealEnrico'))capture(window.__v3MealGestures,'drink');
   if(name.assetIds.includes('mealNur')&&args[0]===0)capture(window.__v3MealGestures,'eat');
   if(name.assetIds.includes('mealFamily')&&args[0]===image.width/3)capture(window.__v3MealGestures,'translate');
-  if(args.length===8&&name.assetIds.includes('enricoTimelapse'))capture(window.__v3TimelapseFrames,[0,380,735,1084,1431,1780].indexOf(args[0]));
+  if(args.length===8&&name.assetIds.includes('enricoTimelapse'))capture(window.__v3TimelapseFrames,args[0]/args[2]);
   if(name.assetIds.includes('enricoReading')){
    const snapshot=window.__NE__?.snapshot();
    if(snapshot?.scriptPresentation.reading)capture(window.__v3ReadingFrames,snapshot.scriptPresentation.readingPhase);
@@ -397,7 +397,7 @@ try{
   await page.close();
  }
  check('Every requested setting and source section renders in the actual browser',new Set(drawPages.map(item=>item.sceneId)).size===(requested?.length??17)&&sections.length===sources.filter(scene=>!requested||requested.includes(scene.runtime_id)).reduce((count,scene)=>count+scene.sections.length,0));
- if(!requested||requested.includes('turin-apartment'))check('Turin paints all six authored timelapse frames',JSON.stringify([...seenFrames.timelapse])===JSON.stringify([0,1,2,3,4,5]));
+ if(!requested||requested.includes('turin-apartment'))check('Turin paints all five authored timelapse frames',JSON.stringify([...seenFrames.timelapse])===JSON.stringify([0,1,2,3,4]));
  if(!requested||requested.includes('windsor-long-walk'))check('Silent book paints opening, reading and closing',JSON.stringify([...seenFrames.reading])===JSON.stringify(['opening','reading','closing']));
  if(!requested||requested.includes('osaka-sushi'))check('Osaka paints all three complete coordinated sushi-steal poses',JSON.stringify([...seenFrames.sushi])===JSON.stringify([0,1,2]));
  const allDraws=drawPages.flatMap(page=>page.draws);

@@ -78,7 +78,7 @@ export const supportingCharacters: Record<SupportingCharacterId, SupportingChara
   friso: {
     id: 'friso', name: 'Friso', adultHeight: 232, referenceStatus: 'provided',
     referenceNote: 'Author photo, striped cream sweater without the jacket.',
-    visualSpecification: 'art-source/narrative/polish.json',
+    visualSpecification: 'art-source/narrative/dinner.json',
     artStatus: 'reference-draft', art: supportingArt.friso,
     poses: { idle: [0], cooking: [1], gesturing: [2] },
   },
@@ -88,7 +88,12 @@ export const supportingCharacters: Record<SupportingCharacterId, SupportingChara
     visualSpecification: 'art-source/characters/likeness/supporting-flora-production.json',
     art: supportingArt.flora, poses: { idle: [0], squatting: [0], gesturing: [2] },
   },
-  'yingruo-belayer': pending('yingruo-belayer', 'Yingruo’s belayer'),
+  'yingruo-belayer': {
+    ...pending('yingruo-belayer', 'Alessia'), referenceStatus: 'provided', artStatus: 'reference-draft',
+    referenceNote: 'Author-supplied portrait. Long chestnut ponytail, teal shirt and harness.',
+    visualSpecification: 'art-source/characters/likeness/supporting-alessia-production.json',
+    poses: { idle: [0], belaying: [0] },
+  },
   ollie: guest('ollie', 'Ollie', 0, 232),
   sophie: guest('sophie', 'Sophie', 1, 225),
   paul: guest('paul', 'Paul', 2, 220),
@@ -103,7 +108,7 @@ export const supportingCharacters: Record<SupportingCharacterId, SupportingChara
   ale: {
     id: 'ale', name: 'Ale', adultHeight: 205, referenceStatus: 'provided',
     referenceNote: 'Author photo, burgundy shirt, cream trousers and loafers.',
-    visualSpecification: 'art-source/narrative/polish.json',
+    visualSpecification: 'art-source/narrative/dinner.json',
     artStatus: 'reference-draft', art: storyPose(11), poses: { idle: [0] },
   },
   yugo: {
@@ -184,12 +189,12 @@ export function createSupportingPresentation(sceneId: string): SupportingPresent
   const state: SupportingPresentation = { sceneId, actors: [], ropes: [], holds: [],
     stove: 'idle', effects: {}, elapsedMs: 0, cueElapsedMs: 0, lastCue: '', lastActorId: null, speaker: null, revision: 0 };
   if (sceneId === 'castle-top-rope') {
-    state.actors = [actor('yingruo', 916, 418, 'hanging', 'wall', 'harness'),
+    state.actors = [actor('yingruo', 900, 418, 'hanging', 'wall', 'harness'),
       // Mirror the complete rear pose so her downward shoulder glance points
       // towards Namrata on the right, with all wall contacts mirrored together.
       actor('flora', 1162, 492, 'squatting', 'wall', 'harness', 'left'),
       actor('namrata', 1268, 820, 'belaying', 'floor', 'feet', 'left'),
-      actor('yingruo-belayer', 985, 794, 'belaying', 'floor', 'feet', 'left')];
+      actor('yingruo-belayer', 1056, 802, 'belaying', 'floor', 'feet', 'left')];
     state.ropes = [
       { id: 'yingruo-rope', climber: 'yingruo', belayer: 'yingruo-belayer', anchor: { ...CASTLE_TOP_CLIPS.yingruo }, tension: .45 },
       { id: 'flora-rope', climber: 'flora', belayer: 'namrata', anchor: { ...CASTLE_TOP_CLIPS.flora }, tension: .85 },
@@ -379,6 +384,17 @@ export function supportingPin(state: SupportingPresentation, actor: SupportingAc
   return { x: actor.position.x + (local.x - origin.x) * scale * supportingMirror(actor, frame),
     y: actor.position.y + (local.y - origin.y) * scale };
 }
+/** Share live body contacts between the stage and the diagnostics. During
+ * Namrata's gesture only the upper hand releases the line. */
+export function ropeContacts(state: SupportingPresentation, rope: SupportingRope) {
+  const climber = state.actors.find(actor => actor.id === rope.climber)!;
+  const belayer = state.actors.find(actor => actor.id === rope.belayer)!;
+  const guideHand = supportingFrame(belayer)?.pins.guideHand ? supportingPin(state, belayer, 'guideHand') : null;
+  return { harness: supportingPin(state, climber, 'harness'), guideHand,
+    device: supportingPin(state, belayer, 'harness'), brakeHand: supportingPin(state, belayer, 'brakeHand'),
+    tail: { x: belayer.position.x + 45, y: belayer.position.y + 2 }, grip: supportingFrame(climber)?.pins.guideHand ? supportingPin(state, climber, 'guideHand') : null };
+}
+
 export function supportingSnapshot(state: SupportingPresentation) {
   return { sceneId: state.sceneId, lastCue: state.lastCue, lastActorId: state.lastActorId, elapsedMs: state.elapsedMs, cueElapsedMs: state.cueElapsedMs,
     stove: state.stove, stoveOpacity: stoveOpacity(state), speaker: state.speaker, revision: state.revision,
@@ -400,18 +416,19 @@ export function supportingSnapshot(state: SupportingPresentation) {
     ropes: state.ropes.map(rope => {
       const climber = state.actors.find(actor => actor.id === rope.climber)!;
       const belayer = state.actors.find(actor => actor.id === rope.belayer)!;
-      const hasGuideHand = !!supportingFrame(belayer)?.pins.guideHand;
-      const harness = supportingPin(state, climber, 'harness'), device = supportingPin(state, belayer, 'harness');
-      const guide = hasGuideHand ? supportingPin(state, belayer, 'guideHand') : device;
-      const brakeHand = supportingPin(state, belayer, 'brakeHand');
+      const contact = ropeContacts(state, rope);
+      const { harness, grip, device, guideHand, brakeHand, tail } = contact;
+      const guide = guideHand ?? device;
       const climberVisible = !!supportingCharacters[climber.id].art, belayerVisible = !!supportingCharacters[belayer.id].art;
-      return { ...rope, anchor: { ...rope.anchor }, harness, guideHand: hasGuideHand ? guide : null, device, brakeHand,
+      return { ...rope, anchor: { ...rope.anchor }, ...contact,
         artPending: !climberVisible || !belayerVisible,
         segments: [
-          { role: 'climber', from: { ...rope.anchor }, to: harness, rendered: climberVisible },
+          ...(grip ? [{ role: 'tie', from: harness, to: grip, rendered: climberVisible }] : []),
+          { role: 'climber', from: grip ?? harness, to: { ...rope.anchor }, rendered: climberVisible },
           { role: 'guide', from: { ...rope.anchor }, to: guide, rendered: belayerVisible },
-          { role: 'device', from: guide, to: device, rendered: belayerVisible && hasGuideHand },
+          { role: 'device', from: guide, to: device, rendered: belayerVisible && !!guideHand },
           { role: 'brake', from: device, to: brakeHand, rendered: belayerVisible },
+          { role: 'tail', from: brakeHand, to: tail, rendered: belayerVisible },
         ] };
     }),
     pan: { ...TURIN_PAN },

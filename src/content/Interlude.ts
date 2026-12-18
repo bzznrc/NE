@@ -43,7 +43,7 @@ export class Interlude {
     }
     switch (this.action) {
       case 'black-screen': this.remainingMs = this.display ? 1900 : 700; break;
-      case 'scenery': this.remainingMs = this.broadcast.length > 30 ? 4500 : 3100; break;
+      case 'scenery': this.remainingMs = this.broadcast ? 4500 : 2100; break;
       case 'phone': this.remainingMs = 620; break;
       case 'phone-vibrate': this.remainingMs = 1900; break;
       case 'answer-phone': this.remainingMs = 600; break;

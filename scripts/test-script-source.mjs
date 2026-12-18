@@ -106,11 +106,11 @@ test('The spring call cuts straight to Turin and Amsterdam opens on the house', 
   assert.equal(home.at(-1).text, 'Yup.');
 });
 
-test('Silent reading, six timelapse frames and the quiet ending are preserved', () => {
+test('Silent reading, five timelapse frames and the quiet ending are preserved', () => {
   const reading = sourceScenes.find(scene => scene.runtime_id === 'windsor-long-walk').sections.find(section => section.id === 'book');
   assert.ok(reading.beats.every(beat => beat.type === 'direction')); assert.equal(reading.beats[0].action_options.silent, true);
   const lapse = sourceScenes.find(scene => scene.runtime_id === 'turin-apartment').sections.flatMap(section => section.beats).find(beat => beat.action === 'timelapse');
-  assert.equal(lapse.action_options.frames, 6);
+  assert.equal(lapse.action_options.frames, 5);
   assert.equal(sourceScenes.find(scene => scene.runtime_id === 'amsterdam-apartment').sections[0].beats.at(-1).action, 'pause');
 });
 fs.mkdirSync('tests/results/v3', { recursive: true });

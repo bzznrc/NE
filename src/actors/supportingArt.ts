@@ -50,6 +50,14 @@ export function storyPose(index: number) {
   }]);
 }
 
+// The upright belayers share a sheet. Their grips stay fixed to the
+// drawing even as perspective, mirroring or a lean changes the projection.
+export const enricoBelay = definePoseSheet('supportingNamrata', 'right', 400, [{
+  crop: [0, 0, 256, 432],
+  pins: { feet: [128, 416], harness: [141, 234], guideHand: [217, 154],
+    brakeHand: [80, 262], head: [132, 81], pelvis: [128, 263] },
+}]);
+
 export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>> = {
   // The hanging pose has bent knees: its upright equivalent includes the
   // extended leg length, rather than treating the shorter visible box as height.
@@ -58,6 +66,11 @@ export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>
     { crop: [894, 22, 1249, 724], pins: { harness: [1081, 426], guideHand: [1066, 342], brakeHand: [1136, 440], pelvis: [1094, 490], head: [1108, 182], feet: [983, 712] } },
     { crop: [1640, 18, 1924, 717], pins: { harness: [1741, 424], guideHand: [1718, 334], brakeHand: [1809, 441], pelvis: [1759, 484], head: [1760, 166], feet: [1776, 705] } },
   ]),
+  'yingruo-belayer': definePoseSheet('supportingNamrata', 'left', 400, [{
+    crop: [1924, 0, 2172, 432],
+    pins: { feet: [2048, 416], harness: [2055, 224], guideHand: [1964, 162],
+      brakeHand: [2102, 254], head: [2056, 74], pelvis: [2049, 252] },
+  }]),
   namrata: definePoseSheet('supportingNamrata', 'right', 720, [
     { crop: [294, 4, 611, 724], pins: { feet: [484, 710], harness: [512, 417], guideHand: [563, 356], brakeHand: [455, 462], head: [461, 172], pelvis: [480, 474] } },
     { crop: [929, 4, 1241, 724], pins: { feet: [1119, 711], harness: [1146, 418], guideHand: [1198, 356], brakeHand: [1091, 463], head: [1095, 170], pelvis: [1116, 474] } },
@@ -69,9 +82,9 @@ export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>
     { crop: [1522, 13, 2011, 719], pins: { harness: [1793, 448], pelvis: [1801, 538], head: [1765, 174], feet: [1772, 688], leftHand: [1565, 243], rightHand: [1921, 111], leftFoot: [1672, 685], rightFoot: [1873, 689] } },
   ]),
   friso: definePoseSheet('supportingFriso', 'left', 400, [
-    { crop: [0, 0, 256, 432], pins: { feet: [128, 416], pelvis: [128, 243], tool: [155, 190], guideHand: [126, 212], head: [128, 73] } },
-    { crop: [256, 0, 512, 432], pins: { feet: [439, 416], pelvis: [439, 243], tool: [286, 220], guideHand: [331, 184], head: [426, 73] } },
-    { crop: [512, 0, 768, 432], facing: 'right', pins: { feet: [640, 416], pelvis: [640, 243], tool: [583, 120], guideHand: [601, 162], head: [635, 73] } },
+    { crop: [0, 0, 256, 432], pins: { feet: [128, 416], pelvis: [138, 243], tool: [64, 228], guideHand: [93, 238], head: [139, 73] } },
+    { crop: [256, 0, 512, 432], pins: { feet: [439, 416], pelvis: [432, 243], tool: [311, 226], guideHand: [347, 158], head: [421, 73] } },
+    { crop: [512, 0, 768, 432], facing: 'right', pins: { feet: [640, 416], pelvis: [631, 243], tool: [574, 111], guideHand: [596, 177], head: [634, 73] } },
   ]),
 };
 

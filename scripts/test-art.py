@@ -218,11 +218,18 @@ check('Retired Turin arrival art stays out of runtime while its original source 
 env_spec = importlib.util.spec_from_file_location('environment_compiler', ROOT / 'scripts/build-environments.py')
 environments = importlib.util.module_from_spec(env_spec)
 env_spec.loader.exec_module(environments)
+from castle_wall import active_routes
 with Image.open(environments.SOURCE / 'castle-interior-ropes-v1.png') as hall:
     castle = open_art(ROOT / 'public/assets/places/castle-interior.png').convert('RGB')
-    check('Castle room keeps the complete illustrated walls, holds and floor at their authored coordinates',
+    original = environments.extend_clean_edges(hall.convert('RGB'), (2, 0, 0, 2))
+    check('Castle room retains the wall and clip coordinates but clears all three active rope drops',
           castle.size == hall.size == (1672, 941)
-          and castle.tobytes() == environments.extend_clean_edges(hall.convert('RGB'), (2, 0, 0, 2)).tobytes())
+          and castle.tobytes() == active_routes(original).tobytes())
+    for x in (731, 898, 1162):
+        section = (x - 16, 300, x + 16, 700)
+        check(f'Castle active drop {x} has no duplicate painted strands',
+              np.count_nonzero(np.any(np.abs(np.array(castle.crop(section), dtype=int) -
+                  np.array(original.crop(section), dtype=int)) > 60, axis=2)) > 2300)
 check('Modena environment matches the repaired plate compiled with its new paving',
       open_art(ROOT / 'public/assets/modena/pomposa-backdrop.png').convert('RGBA').tobytes()
       == environments.modena_plate().convert('RGBA').tobytes())

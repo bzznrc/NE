@@ -30,7 +30,9 @@ test('Turin references and pending cast remain explicit', () => {
     assert.equal(cast[id].referenceStatus, 'provided'); assert.equal(cast[id].artStatus, 'reference-draft');
   }
   assert.equal(cast.flora.referenceStatus, 'provided');
-  assert.equal(cast['yingruo-belayer'].referenceStatus, 'pending'); assert.equal(cast['yingruo-belayer'].art, undefined);
+  assert.equal(cast['yingruo-belayer'].name, 'Alessia');
+  assert.equal(cast['yingruo-belayer'].referenceStatus, 'provided');
+  assert.equal(cast['yingruo-belayer'].artStatus, 'reference-draft');
   for (const id of ['yugo', 'natsumi', 'naru']) {
     assert.equal(cast[id].referenceStatus, 'existing-approved-art');
     assert.equal(cast[id].artStatus, 'reference-draft', 'New meal drawings do not inherit approval from their older art references');
@@ -52,12 +54,13 @@ test('Osaka guest gestures share the Castle head proportions and a stable seated
     }
   }
 });
-test('Pending cast has real event positions but no invented visible body', () => {
+test('Alessia belays Yingruo from a registered complete stance', () => {
   const castle = create('castle-top-rope'); cue(castle, 'flora-squat');
-  const pending = snapshot(castle).actors.find(actor => actor.id === 'yingruo-belayer');
-  assert.ok(Number.isFinite(pending.contact.x) && Number.isFinite(pending.contact.y));
-  assert.equal(pending.pose, 'belaying'); assert.equal(pending.visible, false);
-  assert.equal(status(castle, 'rope-tighten').status, 'preserved-gap');
+  const alessia = snapshot(castle).actors.find(actor => actor.id === 'yingruo-belayer');
+  assert.equal(alessia.name, 'Alessia');
+  assert.equal(alessia.provisionalPins, false);
+  assert.equal(alessia.pose, 'belaying'); assert.equal(alessia.visible, true);
+  assert.equal(status(castle, 'rope-tighten').status, 'enacted');
   cue(castle, 'react', 'flora'); assert.equal(castle.actors.find(actor => actor.id === 'flora').pose, 'squatting');
   assert.equal(status(castle, 'react').status, cast.flora.art ? 'enacted' : 'preserved-gap');
   assert.equal(status(castle, 'misspelled-cue').status, 'preserved-gap');
@@ -70,14 +73,14 @@ test('Same-plane relative heights are applied exactly once', () => {
 });
 test('Every registered pose preserves source aspect ratio and contact origin', () => {
   for (const character of Object.values(cast).filter(character => character.art)) {
-    if (character.art.asset === 'storyPoses') assert.equal(character.art.frames.length, 1);
+    if (character.art.asset === 'storyPoses' || character.id === 'yingruo-belayer') assert.equal(character.art.frames.length, 1);
     else assert.ok(character.art.frames.length >= 3);
     for (const source of character.art.frames) {
       assert.ok(source.source.w > 0 && source.source.h > 0 && source.width > 0 && source.height > 0);
       assert.ok(Math.abs(source.width / source.source.w - source.height / source.source.h) < .001);
       assert.ok(source.pins.feet);
       if (character.id === 'yingruo') assert.ok(source.pins.harness);
-      if (character.id === 'namrata') {
+      if (character.id === 'namrata' || character.id === 'yingruo-belayer') {
         assert.ok(source.pins.harness && source.pins.brakeHand && (source.pins.guideHand || source.pins.gestureHand));
         assert.ok(source.pins.brakeHand.y > source.pins.harness.y, 'The brake hand remains below the device in every pose.');
       }
@@ -102,6 +105,16 @@ test('Rope endpoints follow harness and belayer hand pins through poses', () => 
       const belayer = state.actors.find(actor => actor.id === rope.belayer);
       assert.deepEqual(plain(rope.harness), plain(pin(state, climber, 'harness')));
       assert.deepEqual(plain(rope.brakeHand), plain(pin(state, belayer, 'brakeHand')));
+      assert.equal(rope.artPending, false);
+      assert.equal(rope.tail.y, belayer.position.y + 2);
+      assert.ok(rope.brakeHand.y > rope.device.y);
+      assert.ok(rope.guideHand === null || rope.guideHand.y < rope.device.y);
+      const segments = rope.segments.filter(segment => segment.rendered);
+      assert.deepEqual(plain(segments[0].from), plain(rope.harness));
+      for (let i = 0; i < segments.length - 1; i++) {
+        assert.deepEqual(plain(segments[i].to), plain(segments[i + 1].from));
+      }
+      assert.deepEqual(plain(segments.at(-1).to), plain(rope.tail));
     }
   }
   assert.equal(state.holds.length, 4);
@@ -118,14 +131,14 @@ test('Rope endpoints follow harness and belayer hand pins through poses', () => 
   assert.deepEqual(plain(state.holds), fixedHolds);
 });
 
-test('Live ropes use the measured painted top clips without moving the actors', () => {
+test('Live ropes share the registered top clips and leave space around each belayer', () => {
   const state=create('castle-top-rope');
   assert.deepEqual(plain(state.ropes.map(rope=>rope.anchor)),[{x:898,y:206},{x:1162,y:226}]);
   assert.deepEqual(plain(state.ropes[0].anchor),plain(topClips.yingruo));
   assert.deepEqual(plain(state.ropes[1].anchor),plain(topClips.flora));
   const actors=plain(state.actors.map(actor=>({id:actor.id,position:actor.position})));
-  assert.deepEqual(actors,[{id:'yingruo',position:{x:916,y:418}},{id:'flora',position:{x:1162,y:492}},
-    {id:'namrata',position:{x:1268,y:820}},{id:'yingruo-belayer',position:{x:985,y:794}}]);
+  assert.deepEqual(actors,[{id:'yingruo',position:{x:900,y:418}},{id:'flora',position:{x:1162,y:492}},
+    {id:'namrata',position:{x:1268,y:820}},{id:'yingruo-belayer',position:{x:1056,y:802}}]);
 });
 test('Tightening is time-based and a paused update cannot charge the event', () => {
   const state = create('castle-top-rope'); cue(state, 'rope-tighten');
@@ -204,12 +217,12 @@ test('Speaking changes expression without moving protected Castle wall contacts'
 test('Independent game sessions never share mutable event or character state', () => {
   const first = create('castle-top-rope'), second = create('castle-top-rope');
   cue(first, 'rope-tighten'); update(first, .1); first.actors[0].position.x = -100;
-  assert.equal(second.actors[0].position.x, 916); assert.equal(second.ropes[0].tension, .45);
+  assert.equal(second.actors[0].position.x, 900); assert.equal(second.ropes[0].tension, .45);
 });
 test('Diagnostics cannot mutate live contact or rope state', () => {
   const state = create('castle-top-rope'), view = snapshot(state);
   view.actors[0].contact.x = -100; view.ropes[0].anchor.x = -100;
-  assert.equal(state.actors[0].position.x, 916); assert.equal(state.ropes[0].anchor.x, topClips.yingruo.x);
+  assert.equal(state.actors[0].position.x, 900); assert.equal(state.ropes[0].anchor.x, topClips.yingruo.x);
 });
 
 fs.mkdirSync('tests/results/scripted-events', { recursive: true });

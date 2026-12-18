@@ -313,13 +313,13 @@ acts:
                 speaker: Enrico
                 text: Sì, che poi devo tornare a Windsor.
               - type: direction
-                text: Six-frame visual time-lapse. A visit of a few days turns into months together; the light
+                text: Five-frame visual time-lapse. A visit of a few days turns into months together; the light
                   and seasons change outside the windows and Enrico's hair and beard grow progressively longer.
                   No additional dialogue or explicit month captions. The montage begins after Enrico is able to
                   travel to Turin; it must not imply he spent the initial lockdown there.
                 action: timelapse
                 action_options:
-                  frames: 6
+                  frames: 5
                   period: several months, exact dates not shown
                   visuals:
                     - seasons outside windows
@@ -805,8 +805,7 @@ acts:
                 text: Yingruo is halfway up a climbing wall, hanging from the rope. Retain the existing approved
                   depiction; Yingruo is Chinese, tall and slender. Flora is French, about Enrico's size, athletic,
                   with a hippie style. Namrata (Nam) is about Nur's size, a little fuller-built, playful and fearless
-                  when climbing. Keep their existing artwork; these are character reference notes, not a request
-                  for additional sprites.
+                  when climbing. Alessia belays Yingruo from the floor. Keep the two pairs on separate ropes.
                 action: supporting
                 action_options:
                   cue: yingruo-hang
@@ -819,7 +818,7 @@ acts:
                   actor: yingruo
                   duration_ms: 1000
               - type: direction
-                text: The belayer pulls the rope tight.
+                text: Alessia pulls Yingruo’s rope tight.
                 action: supporting
                 action_options:
                   cue: rope-tighten
@@ -1319,7 +1318,7 @@ editorial_notes:
     is fictionalized. The second joke line is assigned to Nur as a response (the working draft interpretation).
     Verify exact historical captions against their recorded sources before shipping; do not require new footage
     or audio. Do not add a Vignola setting.'
-  - 'Turin: initially only the couple is present, followed by a date-neutral six-frame timelapse and a separate
+  - 'Turin: initially only the couple is present, followed by a date-neutral five-frame timelapse and a separate
     Graduates dinner tableau. Friso is tall, stylish and from Rome; Ale is shorter, Neapolitan, well-groomed,
     dark-haired and passionate about gin. Giulia is off-screen; everyone visible covers their ears after her shout.
     London rotation is a deliberate choice by Nur; the interim Windsor/London commute is omitted.'
@@ -1370,13 +1369,11 @@ interludes:
         action: black-screen
         action_options: { display: Spring 2020 }
       - type: direction
-        text: A small television-like rectangle or simple silhouette appears against black, with a brief news
-          broadcast effect. Display the short excerpt from Giuseppe Conte's address of 9 March 2020 as a caption.
-          No actor sprite, new background, actual footage or voice imitation is required. This is a contextual
+        text: Show only the illustration of Giuseppe Conte at his desk against black. No caption, date or credit.
+          This is a contextual
           historical reference, not a claim that Enrico watched this exact broadcast before his flight.
         action: scenery
         action_options:
-          broadcast_caption: Io resto a casa.
           broadcast_speaker: Giuseppe Conte
           broadcast_source: https://www.la7.it/aggiornamenti-sul-coronavirus/video/emergenza-coronavirus-giuseppe-conte-tutta-italia-diventa-zona-protetta-09-03-2020-312227
           broadcast_date: '2020-03-09'

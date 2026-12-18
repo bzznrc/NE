@@ -30,14 +30,14 @@ export function soleContacts(who: 'nur' | 'enrico', logicalFrame: number) {
   return packed === 5 ? seatedSoles[who] : walkingSoles[packed];
 }
 
-export function characterSourceRect(image: { width: number; height: number }, logicalFrame: number) {
+export function characterSourceRect(image: { width: number; height: number }, logicalFrame: number, sequential = false) {
   const density = image.height / ATLAS_CELL_HEIGHT;
   const cellWidth = ATLAS_CELL_WIDTH * density;
   const columns = image.width / cellWidth;
   const extended = columns === ATLAS_COLUMNS + ASCENT_SOURCE_POSES.length;
-  const column = logicalFrame < LOGICAL_TO_PACKED.length ? LOGICAL_TO_PACKED[logicalFrame]
+  const column = sequential ? logicalFrame : logicalFrame < LOGICAL_TO_PACKED.length ? LOGICAL_TO_PACKED[logicalFrame]
     : ATLAS_COLUMNS + logicalFrame - LOGICAL_TO_PACKED.length;
-  if (!Number.isInteger(logicalFrame) || column === undefined || column >= columns ||
+  if (!Number.isInteger(logicalFrame) || column === undefined || column < 0 || column >= columns ||
       density <= 0 || (columns !== ATLAS_COLUMNS && columns !== ATLAS_COLUMNS - 1 && !extended))
     throw new Error(`Invalid registered character atlas/frame: ${image.width}x${image.height}, logical ${logicalFrame}.`);
   return { x: column * ATLAS_CELL_WIDTH * density, y: 0,

@@ -103,7 +103,7 @@ export interface CharacterDraw {
 export function drawCharacter(c: CanvasRenderingContext2D, assets: Assets, p: CharacterDraw): void {
   const key = p.atlas ?? outfitAsset(p.who, p.outfit), image = assets[key];
   if (!image) throw new Error(`Missing registered character atlas: ${key}`);
-  const source = characterSourceRect(image, p.frame);
+  const source = characterSourceRect(image, p.frame, key === 'enricoTimelapse');
   const pivotY = p.contact === 'seat' ? ATLAS_SEAT_PIVOT_Y : ATLAS_FOOT_PIVOT_Y;
   c.save();
   c.translate(Math.round(p.x), Math.round(p.y));

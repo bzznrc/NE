@@ -1,8 +1,9 @@
-import type { Actor, Assets, Point } from '../core/types';
+import type { Actor, Assets } from '../core/types';
 import type { Game } from '../core/Game';
+import { drawBelay, drawTopRope } from './ClimbStage';
 import { storyFrames } from './NarrativeStage';
 import { REFERENCE_BODY_HEIGHT } from '../systems/SceneScale';
-import { outfitForScene } from '../actors/CharacterAppearance';
+import { drawCharacter, outfitForScene } from '../actors/CharacterAppearance';
 import { PROTAGONIST_HEIGHT } from '../actors/castProportions';
 import { actorScale } from '../actors/Actor';
 import { drawCouchCharacter, drawCouchVictory, startsStanding, VONDER_COOP_SEATS } from '../actors/CouchAppearance';
@@ -11,7 +12,7 @@ import { activityContactScale } from '../content/scaleProfiles';
 import { effectOpacity } from '../systems/SceneEffects';
 import { createVonderTelevision, VONDER_SCREEN } from './VonderStage';
 import { drawContactShadow } from './SceneContacts';
-import { supportingCharacters, supportingActorScale, supportingFrame, supportingMirror, supportingPin,
+import { ropeContacts, supportingCharacters, supportingActorScale, supportingFrame, supportingMirror, supportingPin,
   stoveOpacity, TURIN_COOK_FEET, TURIN_PAN, type SupportingActor } from '../actors/SupportingCharacters';
 
 interface Layer { depth: number; draw: () => void }
@@ -59,8 +60,11 @@ export class SupportingStage {
     }
     if (state.sceneId === 'castle-top-rope') {
       layers.push({ depth: 734, draw: () => this.holds() });
-      layers.push({ depth: 735, draw: () => this.ropes(false) });
-      layers.push({ depth: 821, draw: () => this.ropes(true) });
+      for (const rope of state.ropes) {
+        const line = { ...rope, ...ropeContacts(state, rope), colour: rope.climber === 'yingruo' ? '#51a2dc' : '#9db946' };
+        layers.push({ depth: 735, draw: () => drawTopRope(this.c, line) });
+        layers.push({ depth: line.tail.y - 1, draw: () => drawBelay(this.c, line) });
+      }
     }
     for (const actor of state.actors) {
       const definition = supportingCharacters[actor.id];
@@ -188,7 +192,7 @@ export class SupportingStage {
     c.save();
     // Let the last seasonal light and particles settle back into the room.
     const seasonOpacity = effectOpacity(this.game.scriptPresentation.effects, 'seasons');
-    const tints = ['#7aa7bb', '#8ca989', '#aec786', '#e4c175', '#e6ae63', '#b57c62'];
+    const tints = ['#7aa7bb', '#8ca989', '#aec786', '#e4c175', '#b57c62'];
     for (const x of [477, 819, 1170]) {
       c.save(); c.beginPath(); c.rect(x, 132, 89, 271); c.clip();
       const wash = c.createLinearGradient(0, 132, 0, 403);
@@ -202,12 +206,12 @@ export class SupportingStage {
           c.beginPath(); c.moveTo(x + i * 13 % 83, y); c.lineTo(x + i * 13 % 83 - 3, y + 9); c.stroke();
         }
       } else {
-        c.fillStyle = frame === 5 ? '#b9793b' : '#73915a';
+        c.fillStyle = frame === tints.length - 1 ? '#b9793b' : '#73915a';
         for (let i = 0; i < 6; i++) c.fillRect(x + 9 + i * 19 % 76, 329 + i * 13 % 58, 5, 3);
       }
       c.restore();
     }
-    // A brief, restrained shutter between the six discrete illustrations.
+    // A brief, restrained shutter between the discrete illustrations.
     if (lapse.active) {
       const shutter = Math.max(0, 1 - lapse.elapsedMs % 1100 / 135);
       c.globalAlpha = shutter * .22; c.fillStyle = '#f1dcc1'; c.fillRect(0, 0, 1672, 941);
@@ -218,16 +222,10 @@ export class SupportingStage {
   timelapseActor(actor: Actor): boolean {
     const lapse = this.game.scriptPresentation.timelapse;
     if (actor.id !== 'enrico' || !lapse?.active) return false;
-    const edges = [0, 380, 735, 1084, 1431, 1780, 2172];
-    const feet = [235, 587, 934, 1285, 1632, 1984];
-    const frame = lapse.frame, size = actorScale(actor) * PROTAGONIST_HEIGHT.enrico / 610;
-    const width = edges[frame + 1] - edges[frame];
-    const c = this.c;
-    c.save(); c.translate(actor.x, actor.y);
-    c.scale(actor.direction === 'right' ? size : -size, size);
-    c.drawImage(this.assets.enricoTimelapse, edges[frame], 0, width, 724,
-      edges[frame] - feet[frame], -679, width, 724);
-    c.restore();
+    drawCharacter(this.c, this.assets, {
+      who: 'enrico', outfit: 'everyday', atlas: 'enricoTimelapse', frame: lapse.frame,
+      x: actor.x, y: actor.y, direction: actor.direction, scale: actorScale(actor),
+    });
     return true;
   }
 
@@ -255,53 +253,6 @@ export class SupportingStage {
       drawRegisteredPose(c, image, frame, actor.position, origin, scale, supportingMirror(actor));
       c.restore();
     } else drawRegisteredPose(c, image, frame, actor.position, origin, scale, supportingMirror(actor));
-  }
-
-  private ropes(attachments: boolean): void {
-    const state = this.game.supporting;
-    for (const rope of state.ropes) {
-      const climber = state.actors.find(actor => actor.id === rope.climber)!;
-      const belayer = state.actors.find(actor => actor.id === rope.belayer)!;
-      const climberArt = supportingCharacters[climber.id].art;
-      const belayerArt = supportingCharacters[belayer.id].art;
-      const c = this.c;
-      c.save();
-      c.strokeStyle = rope.climber === 'yingruo' ? '#3d617b' : '#687942';
-      c.lineWidth = 2.5; c.lineCap = 'round'; c.lineJoin = 'round';
-      if (climberArt && this.assets[climberArt.asset]) {
-        const harness = supportingPin(state, climber, 'harness');
-        const sag = (1 - rope.tension) * 19;
-        if (attachments) {
-          // The upper strand passes behind the head. Only its last few
-          // centimetres reappear over the illustration at the tie-in pin.
-          const ratio = .06, lead = (rope.anchor.x + harness.x) / 2 + sag;
-          c.beginPath();
-          c.moveTo(harness.x + (lead - harness.x) * ratio * 2,
-            harness.y + (rope.anchor.y - harness.y) * ratio);
-          c.lineTo(harness.x, harness.y); c.stroke();
-        } else this.ropeSegment(rope.anchor, harness, sag);
-      }
-      if (belayerArt && this.assets[belayerArt.asset]) {
-        const device = supportingPin(state, belayer, 'harness');
-        // A guidance gesture releases the upper hand, never the brake hand.
-        // In that whole-body pose the live strand goes directly to the device.
-        const guide = supportingFrame(belayer)?.pins.guideHand
-          ? supportingPin(state, belayer, 'guideHand') : device;
-        const brake = supportingPin(state, belayer, 'brakeHand');
-        if (attachments) {
-          c.beginPath(); c.moveTo(guide.x, guide.y); c.lineTo(device.x, device.y);
-          c.lineTo(brake.x, brake.y); c.lineTo(brake.x + 12, belayer.position.y + 1); c.stroke();
-          c.fillStyle = '#a4a8a2'; c.beginPath(); c.ellipse(device.x, device.y, 3, 5, -.3, 0, Math.PI * 2); c.fill();
-        } else this.ropeSegment(rope.anchor, guide, 5);
-      }
-      c.restore();
-    }
-  }
-
-  private ropeSegment(from: Point, to: Point, sag: number): void {
-    const c = this.c;
-    c.beginPath(); c.moveTo(from.x, from.y);
-    c.quadraticCurveTo((from.x + to.x) / 2 + sag, (from.y + to.y) / 2, to.x, to.y); c.stroke();
   }
 
   private holds(): void {

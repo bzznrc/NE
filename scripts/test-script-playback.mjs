@@ -165,7 +165,7 @@ test('Vonder victory pauses on the sofa, resumes the authored walk and keeps a s
   assert.ok(game.actors.every(actor=>actor.walkDistance>150));
   assert.ok(!game.activeInteractions.some(interaction=>interaction.id==='games'));
 });
-test('Turin uses all six timelapse frames with no extra dialogue and freezes the sequence under Journey/blur',()=>{
+test('Turin uses all five timelapse frames with no extra dialogue and freezes the sequence under Journey/blur',()=>{
   const game=new Game(undefined,true);visit(game,'turin-apartment');
   assert.equal(game.snapshot().script.entering,true);assert.match(play(game,'news')[0].text,/240 metri quadri/);
   const frames=new Set();let froze=false;
@@ -176,7 +176,7 @@ test('Turin uses all six timelapse frames with no extra dialogue and freezes the
       g.focusLost();tick(g,10000);assert.deepEqual(plain(g.scriptPresentation.timelapse),before);g.focusGained();
     }
   }});
-  assert.deepEqual([...frames],[0,1,2,3,4,5]);assert.ok(froze);assert.equal(lines.length,3);assert.equal(game.scriptPresentation.timelapse.active,false);
+  assert.deepEqual([...frames],[0,1,2,3,4]);assert.ok(froze);assert.equal(lines.length,3);assert.equal(game.scriptPresentation.timelapse.active,false);
   assertFades(game,'seasons');
 });
 test('The stove is a separate carbonara visual gag with Friso exact reaction and Enrico retreat',()=>{
@@ -294,7 +294,7 @@ test('Castle plays Yingruo on entry once, then repeats the rope cue without Trov
   assert.ok(reloaded.snapshot().script.directionLedger.some(beat=>beat.action==='supporting'&&beat.text.includes('rope tight')));
   const lines=play(game,'flora');assert.equal(lines.at(-1).text,'Thank you. Very helpful.');
   const snapshot=game.snapshot().supporting;assert.equal(snapshot.holds.length,4);assert.equal(snapshot.ropes.length,2);
-  assert.equal(snapshot.actors.find(actor=>actor.id==='yingruo-belayer').visible,false);
+  assert.equal(snapshot.actors.find(actor=>actor.id==='yingruo-belayer').visible,true);
 });
 test('Continue keeps the Castle return line through the fade until it is read',()=>{
   const store=storage(),game=new Game(store);visit(game,'castle-top-rope');
@@ -389,6 +389,12 @@ test('Tenerife has independent optional surfing and windsurfing source triggers'
 test('All three interludes preserve authored calls, captions, pauses and destinations',()=>{
   for (const script of source.interludes) {
     const cut=new Interlude(script), lines=[], captions=[];
+    if(script.id==='covid-transition'){
+      const news=script.beats.filter(b=>b.action==='scenery');
+      assert.equal(news.length,2);
+      assert.equal(news[0].action_options.broadcast_caption,undefined);
+      assert.match(news[1].action_options.broadcast_caption,/congiunti/);
+    }
     for(let i=0;i<1000&&!cut.finished;i++){
       if(cut.broadcast&&!captions.includes(cut.broadcast))captions.push(cut.broadcast);
       if(cut.line){lines.push(cut.line.text);cut.advance();}else cut.update(50);

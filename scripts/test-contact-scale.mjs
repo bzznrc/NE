@@ -152,8 +152,8 @@ test('Bench and ice-cream shadows follow the soles in the actual whole-pose draw
  const assets = { enricoReading: {width:630,height:521}, icecreamHolding: {width:400,height:512} };
  for (const [effect, id, soles] of [
    ['book', 'enrico', [[181,507],[244,501]]],
-   ['icecream', 'nur', [[94,499],[157,496]]],
-   ['icecream', 'enrico', [[89,499],[151,497]]],
+   ['icecream', 'nur', [[64,499],[142,497]]],
+   ['icecream', 'enrico', [[61,499],[141,498]]],
  ]) {
   const sceneId = effect === 'book' ? 'windsor-long-walk' : 'toya-farm';
   const actor = {id, x:330, y:795, pose:effect === 'book' ? 'sit' : 'idle', calibration:scaleProfiles[sceneId]};
@@ -177,6 +177,7 @@ test('Bench and ice-cream shadows follow the soles in the actual whole-pose draw
 test('The Castle ascent crosses the full wall using three complete alternating sports poses', () => {
  const poses = [];
  for (let ms = 0; ms <= CASTLE_ASCENT_MS; ms += 20) poses.push(castleAscentPose(ms));
+ assert.ok(poses.every(p => p.x >= 628), 'keep hands and feet away from the adjacent unused route');
  assert.ok(poses[0].y - poses.at(-1).y > 320, 'climb from the mat to the top of the route');
  assert.deepEqual([...new Set(poses.map(p=>p.frame))].sort(), [10,11,12]);
  assert.deepEqual([...new Set(poses.map(p=>p.facing))].sort(), ['left','right']);
@@ -186,31 +187,41 @@ test('The Castle ascent crosses the full wall using three complete alternating s
  }
 });
 
-test('Nur and the floor belayer use their ordinary sports atlases and calibrated contacts throughout', () => {
- const context = poseDrawContext(), nur={width:3168,height:512}, enrico={width:2112,height:512};
+test('Three full ascent poses and the belayer keep the live rope on the clip, grips and mat', () => {
+ const context = poseDrawContext(), nur={width:3168,height:512}, sheet={width:2172,height:724};
  const wallScale = activityContactScale('castle-top-rope','wall',740);
- // Enrico's standing atlas already includes his own model height.
- const floorScale = activityContactScale('castle-top-rope','floor',797);
- let path,rope;
+ const floorScale = activityContactScale('castle-top-rope','floor',797) * 222 / 208;
+ let path,ropes;
  context.beginPath=()=>{path=[];}; context.moveTo=context.lineTo=(x,y)=>path.push({x,y});
  context.quadraticCurveTo=(_x,_y,x,y)=>path.push({x,y});
- context.stroke=()=>{if(context.strokeStyle==='#dfc18d')rope=[...path];};
- for (const ms of [0,750,1540,4280,CASTLE_ASCENT_MS]) {
+ context.bezierCurveTo=(_x,_y,_a,_b,x,y)=>path.push({x,y});
+ context.stroke=()=>{if(context.strokeStyle==='#f5bc3d')ropes.push([...path]);};
+ let previousReach = 0;
+ for(const ms of [0,750,1540,4280,CASTLE_ASCENT_MS]){
   const p=castleAscentPose(ms);
-  drawCastleAscent(context,{'nur-active':nur,'enrico-active':enrico},ms);
+  ropes=[];
+  drawCastleAscent(context,{'nur-active':nur,supportingNamrata:sheet},ms);
   const [climber,belayer]=context.draws.slice(-2);
-  assert.equal(climber.image,nur);assert.equal(belayer.image,enrico);
+  assert.equal(climber.image,nur);assert.equal(belayer.image,sheet);
   assert.equal(climber.args[0],(6+p.frame-10)*352);assert.equal(climber.args[2],352);
+  assert.deepEqual(belayer.args.slice(0,4),[0,0,256,432]);
   for(const [drawing,scale] of [[climber,wallScale],[belayer,floorScale]]){
    const [a,b,c,d]=drawing.matrix;
    close(Math.hypot(a,b),scale,'horizontal projection');close(Math.hypot(c,d),scale,'vertical projection');
    close(a*c+b*d,0,'whole pose is not sheared');
   }
+  const [lead,tail]=ropes;
+  assert.deepEqual(lead[1],{x:731,y:210});
+  assert.deepEqual(lead[2],tail[0]);
   const [a,b,c,d,tx,ty]=belayer.matrix;
-  const guideHand={x:22,y:-83},brakeHand={x:-26,y:-82};
-  for(const [pin,endpoint] of [[guideHand,rope[2]],[brakeHand,rope[3]]]){
-   close(tx+a*pin.x+c*pin.y,endpoint.x,'hand on line x');close(ty+b*pin.x+d*pin.y,endpoint.y,'hand on line y');
+  const [,,,,dx,dy,w,h]=belayer.args;
+  for(const [x,y,endpoint] of [[217,154,tail[0]],[141,234,tail[1]],[80,262,tail[2]]]){
+   const px=dx+x*w/256,py=dy+y*h/432;
+   close(tx+a*px+c*py,endpoint.x,'belay x');close(ty+b*px+d*py,endpoint.y,'belay y');
   }
+  assert.equal(tail[3].y,799);
+  assert.ok(tail.at(-1).x>=previousReach,'slack collects on the ground through the ascent');
+  previousReach=tail.at(-1).x;
   assert.equal(context.depth,0);
  }
 });
