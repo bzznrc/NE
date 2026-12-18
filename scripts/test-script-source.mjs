@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -18,11 +18,11 @@ const sections = sourceScenes.flatMap(scene => scene.sections);
 const plain = value => JSON.parse(JSON.stringify(value));
 const { sceneList, memories } = vm.runInNewContext(bundle('src/content/scenes.ts'));
 
-test('Both hosts compile the V2 YAML as the sole live dialogue source', () => {
-  assert.equal(path.basename(MASTER_SCRIPT_PATH), 'story-script-v2.yaml');
-  assert.deepEqual(fs.readdirSync('src/content').filter(name => /\.ya?ml$/i.test(name)), ['story-script-v2.yaml']);
-  assert.match(fs.readFileSync('src/content/masterScript.ts', 'utf8'), /from '.\/story-script-v2.yaml'/);
-  assert.equal(document.title, GAME_NAME); assert.equal(document.schema, SCRIPT_SCHEMA); assert.equal(document.revision, 'v2');
+test('Both hosts compile the V3 YAML as the sole live dialogue source', () => {
+  assert.equal(path.basename(MASTER_SCRIPT_PATH), 'story-script-v3.yaml');
+  assert.deepEqual(fs.readdirSync('src/content').filter(name => /\.ya?ml$/i.test(name)), ['story-script-v3.yaml']);
+  assert.match(fs.readFileSync('src/content/masterScript.ts', 'utf8'), /from '.\/story-script-v3.yaml'/);
+  assert.equal(document.title, GAME_NAME); assert.equal(document.schema, SCRIPT_SCHEMA); assert.equal(document.revision, 'v3');
   assert.equal(loaded.sourceHash, scriptSourceHash(fs.readFileSync(MASTER_SCRIPT_PATH, 'utf8')));
 });
 test('The television and scripted climb have their authored return and climb line', () => {
@@ -30,7 +30,7 @@ test('The television and scripted climb have their authored return and climb lin
     { kind: 'platformer' }, { kind: 'climb', dialogue: { speaker: 'Enrico', text: 'Taaac brava!' } },
   ]);
 });
-test('All 17 runtime settings bind their exact V2 sections and retain all 18 legacy memory IDs', () => {
+test('All 17 runtime settings bind their exact V3 sections and retain all 18 legacy memory IDs', () => {
   assert.equal(sceneList.length, 17); assert.equal(new Set(sourceScenes.map(scene => scene.runtime_id)).size, 17);
   assert.equal(memories.length, 18); assert.equal(new Set(memories.map(memory => memory.id)).size, 18);
   for (const scene of sceneList) {
@@ -62,19 +62,19 @@ test('WIP/TBD remains directional and optional activities never become story req
   for (const section of sections.filter(section => ['wip', 'tbd'].includes(section.review_status)))
     assert.ok(section.beats.every(beat => beat.type === 'direction'));
   const beach = sourceScenes.find(scene => scene.runtime_id === 'tenerife-coast');
-  assert.equal(beach.sections.find(section => section.id === 'water-intro').beats.some(beat => beat.type === 'dialogue'), false);
+  assert.equal(beach.sections.find(section => section.id === 'water-intro').beats.some(beat => beat.type === 'dialogue'), true);
   for (const id of ['surf', 'windsurf']) assert.equal(beach.sections.find(section => section.id === id).optional, true);
   assert.equal(sourceScenes.find(scene => scene.runtime_id === 'vonder-common').sections[0].gameplay, undefined);
 });
-test('Story flow revisits Vonder after Japan then places the call between Tenerife and Amsterdam', () => {
+test('Story flow revisits Vonder before Japan then places the call between Tenerife and Amsterdam', () => {
   const flow = document.story_flow;
   const visits = flow.filter(step => step.runtime_id === 'vonder-apartment');
-  assert.equal(visits.length, 2); assert.deepEqual(visits[0].sections, ['games']); assert.deepEqual(visits[1].sections, ['barilla']);
+  assert.equal(visits.length, 2); assert.deepEqual(visits[0].sections, ['home-routine', 'games']); assert.deepEqual(visits[1].sections, ['barilla']);
   const later = flow.indexOf(visits[1]);
-  assert.equal(flow[later - 1].runtime_id, 'toya-farm'); assert.equal(flow[later + 1].runtime_id, 'tenerife-coast');
-  assert.equal(flow[later + 2].id, 'uniqlo-call'); assert.equal(flow[later + 3].runtime_id, 'amsterdam-canal');
-  assert.equal(document.interludes.length, 1); assert.equal(document.interludes[0].kind, 'non_explorable');
-  assert.deepEqual(document.interludes[0].beats.filter(beat => beat.type === 'dialogue').map(beat => beat.text),
+  assert.equal(flow[later - 1].runtime_id, 'tokyo-night'); assert.equal(flow[later + 1].runtime_id, 'osaka-sushi');
+  assert.equal(flow[later + 5].id, 'uniqlo-call'); assert.equal(flow[later + 6].runtime_id, 'amsterdam-canal');
+  assert.equal(document.interludes.length, 3); assert.equal(document.interludes[0].kind, 'non_explorable');
+  assert.deepEqual(document.interludes[2].beats.filter(beat => beat.type === 'dialogue').map(beat => beat.text),
     ['Enrico...', 'Uniqlo...', 'MI HANNO PRESAAAHHH!', 'DAAAJEEE!']);
 });
 test('The strict build boundary rejects duplicate keys, malformed speech, missing scenes and broken flow', () => {
@@ -85,7 +85,7 @@ test('The strict build boundary rejects duplicate keys, malformed speech, missin
     data => data.acts.at(-1).scenes.pop(),
     data => data.story_flow[0].sections = ['unknown-section'],
     data => data.story_flow[0].runtime_id = 'new-map',
-    data => data.acts[0].scenes[0].sections[0].interactions = [],
+    data => data.acts[0].scenes[0].sections[1].interactions = [],
     data => data.acts[0].scenes[0].sections[0].beats[1].entry_only = true,
     data => data.interludes[0].beats[3].speaker = '',
   ]) { const bad = structuredClone(document); mutate(bad); assert.throws(() => parseMasterScript(stringify(bad))); }
@@ -97,17 +97,17 @@ test('No fallback dialogue lives in world geometry modules or translations', () 
     assert.equal(typeof beat.text, 'string'); assert.equal(Object.hasOwn(beat, 'it'), false); assert.equal(Object.hasOwn(beat, 'en'), false);
   }
 });
-test('Silent reading, six timelapse frames and the source finale gap are preserved', () => {
+test('Silent reading, six timelapse frames and the quiet ending are preserved', () => {
   const reading = sourceScenes.find(scene => scene.runtime_id === 'windsor-long-walk').sections.find(section => section.id === 'book');
   assert.ok(reading.beats.every(beat => beat.type === 'direction')); assert.equal(reading.beats[0].action_options.silent, true);
   const lapse = sourceScenes.find(scene => scene.runtime_id === 'turin-apartment').sections.flatMap(section => section.beats).find(beat => beat.action === 'timelapse');
   assert.equal(lapse.action_options.frames, 6);
-  assert.equal(sourceScenes.find(scene => scene.runtime_id === 'amsterdam-apartment').sections[0].beats.at(-1).action, 'gap');
+  assert.equal(sourceScenes.find(scene => scene.runtime_id === 'amsterdam-apartment').sections[0].beats.at(-1).action, 'pause');
 });
-fs.mkdirSync('tests/results/v2', { recursive: true });
+fs.mkdirSync('tests/results/v3', { recursive: true });
 const report = { total: results.length, passed: results.filter(result => result.pass).length, sourceHash: loaded.sourceHash,
-  authoritativeSource: 'src/content/story-script-v2.yaml', settings: sourceScenes.length, sections: sections.length,
+  authoritativeSource: 'src/content/story-script-v3.yaml', settings: sourceScenes.length, sections: sections.length,
   pendingNarrative: sections.filter(section => ['wip','tbd','provisional'].includes(section.review_status)).map(section => ({id:section.id,status:section.review_status})), results };
-fs.writeFileSync('tests/results/v2/source-preservation.json', JSON.stringify(report, null, 2));
+fs.writeFileSync('tests/results/v3/source-preservation.json', JSON.stringify(report, null, 2));
 fs.writeFileSync('tests/results/script-source-report.json', JSON.stringify(report, null, 2));
 if (results.some(result => !result.pass)) process.exitCode = 1;

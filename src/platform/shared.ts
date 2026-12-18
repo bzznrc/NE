@@ -1,4 +1,4 @@
-﻿import { assets } from '../content/scenes';
+import { assets } from '../content/scenes';
 import type { Assets, StorageLike } from '../core/types';
 import { storyFlow } from '../content/masterScript';
 import { MusicPlayer, MUSIC_MUTE_KEY } from '../audio/MusicPlayer';
@@ -66,6 +66,7 @@ function visualState(game: Game, musicMuted: boolean): string {
       actor.facing, supportingFrame(actor)?.column]),
     ...Object.entries(presentation.effects).flat(),
     presentation.readingPhase, presentation.readingElapsedMs,
+    presentation.passage?.elapsedMs, presentation.tableau, presentation.photo?.elapsedMs,
     presentation.timelapse?.frame, presentation.timelapse?.elapsedMs, presentation.sushiSteal?.elapsedMs,
     presentation.meal.phase, presentation.meal.speaker,
     activeScriptMotion && s.mode !== 'journey' ? support.elapsedMs : 0,

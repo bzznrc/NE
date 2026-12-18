@@ -1,7 +1,7 @@
 import type {SceneDefinition,LocationDefinition} from '../../../core/types';
 import {baseLocation,observe} from '../../sceneHelpers';
 
-// Layout and memory catalog only; story-script-v2.yaml owns all scripted beats.
+// Layout and memory catalog only; story-script-v3.yaml owns all scripted beats.
 // The Castle is London's climbing centre, never Windsor Castle.
 const study=(location:LocationDefinition):SceneDefinition=>({
  location,protagonist:'nur',companion:true,memories:[],observations:{}});
@@ -12,7 +12,6 @@ const way=baseLocation('wembley-olympic-way','england','Wembley','Olympic Way','
 way.walkArea=[{x:175,y:905},{x:190,y:855},{x:515,y:799},{x:707,y:751},{x:766,y:720},{x:903,y:720},{x:969,y:749},{x:1147,y:790},{x:1390,y:843},{x:1390,y:905}];
 way.spawn={x:685,y:837};way.companionSpawn={x:865,y:837};
 way.interactions=[
- {...observe('stadium','Talk about the concert',840,740),marker:{x:840,y:540}}
 ];
 export const olympicWay=study(way);
 olympicWay.memories=[{id:'olympic-way-home',title:'The way home',subtitle:'London / Olympic Way',caption:'Our neighbourhood, not just somewhere we visited.',asset:'olympicWay',placeholder:true}];
@@ -35,10 +34,11 @@ common.walkArea=[{x:500,y:904},{x:500,y:815},{x:570,y:721},{x:618,y:702},{x:658,
 common.obstacles=[{x:18,y:615,w:442,h:295},{x:710,y:565,w:230,h:155},{x:1090,y:510,w:580,h:275}];
 common.spawn={x:675,y:747};common.companionSpawn={x:861,y:747};
 common.interactions=[
- {...observe('birthday','Join the party',835,789),marker:{x:790,y:510}}
+ {...observe('birthday','Join the party',835,789),marker:{x:790,y:510}},
+ {...observe('friends','Talk to friends',895,804),marker:{x:1024,y:565}}
 ];
 export const vonderCommon=study(common);
-vonderCommon.memories=[{id:'vonder-birthday',title:'Our London people',subtitle:'Wembley / January 2025',caption:'A birthday, familiar faces, and the community we built. Party staging and exact room details remain provisional.',asset:'vonderCommon',placeholder:true}];
+vonderCommon.memories=[{id:'vonder-birthday',title:'Our London people',subtitle:'Wembley / January 2025',caption:'A birthday, familiar faces, and the community we built.',asset:'vonderCommon',placeholder:true}];
 vonderCommon.observations={birthday:true,friends:true};
 
 const garden=baseLocation('castle-garden','england','London','The Castle: garden','Climbing / 2026','castleGarden');

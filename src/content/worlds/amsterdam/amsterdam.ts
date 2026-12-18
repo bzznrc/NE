@@ -27,7 +27,7 @@ home.interactions=[
  {...observe('home','Talk by the green sofa',720,740),marker:{x:645,y:675}}
 ];
 export const amsterdamHome:SceneDefinition={location:home,protagonist:'nur',companion:true,
- memories:[{id:'amsterdam-home-memory',title:'Room for what comes next',subtitle:'Amsterdam / Our apartment',caption:'Green leather seating, a matching footstool and familiar things in a new home. The interactive unpacking finale is still to be written.',asset:'amsterdamHome',placeholder:true}],
+ memories:[{id:'amsterdam-home-memory',title:'Room for what comes next',subtitle:'Amsterdam / Our apartment',caption:'Green leather seating, a matching footstool and familiar things in a new home.',asset:'amsterdamHome',placeholder:true}],
  observations:{sofa:true,kitchen:true,home:true}};
 
 export const amsterdamScenes=[amsterdamCanal,amsterdamHome];

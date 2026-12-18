@@ -1,4 +1,5 @@
-﻿import { storyFlow } from './masterScript';
+import type { SaveData } from '../core/types';
+import { storyFlow } from './masterScript';
 
 /** Places and revisits derive from the authored flow, never a second route. */
 export interface JourneyStop {
@@ -28,4 +29,16 @@ export function journeyStop(sceneId: string, flowIndex?: number): JourneyStop | 
 /** Existing saves and the session Test toggle never gate known destinations. */
 export function journeyUnlocked(sceneId: string, _progress?: unknown, _reviewMode?: boolean): boolean {
   return !!journeyStop(sceneId);
+}
+
+/** Pre-V3 bookmarks used positional indices. These two need more than a
+ * setting lookup because one is a revisit and the other is a phone call. */
+export function restoreFlow(progress: SaveData | null): SaveData | null {
+  if (!progress) return null;
+  const {sceneId, storyFlowIndex: index} = progress;
+  if (sceneId === 'vonder-apartment' && index === 14)
+    progress.storyFlowIndex = journeyStops.find(stop => stop.sceneId === sceneId && stop.visit === 'later-revisit')!.flowIndex;
+  else if (sceneId === 'tenerife-coast' && index === 16)
+    progress.storyFlowIndex = storyFlow.findIndex(step => step.type === 'interlude' && step.id === 'uniqlo-call');
+  return progress;
 }

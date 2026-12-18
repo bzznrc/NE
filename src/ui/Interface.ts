@@ -210,7 +210,7 @@ export class Interface {
       if (rect.y + rect.h < viewport.y || rect.y > viewport.y + viewport.h) continue;
       const scene = scenes[stop.sceneId], selected = stop.flowIndex === g.journey.selectedFlowIndex;
       if (selected) uiSurface(c, rect, theme.selection);
-      const label = stop.visit ? scene.location.subtitle + ' · June 2026' : scene.location.subtitle;
+      const label = stop.visit ? scene.location.subtitle + ' · May–July 2026' : scene.location.subtitle;
       uiText(c, uiEllipsis(c, label, 740, 25), rect.x + 28, rect.y + 43, 25, selected ? theme.ink : theme.muted);
     }
     c.restore();

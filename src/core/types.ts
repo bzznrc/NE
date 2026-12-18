@@ -52,6 +52,7 @@ export interface ScriptSection {
     title: string;
     optional: boolean;
     trigger?: 'entry';
+    onward?: boolean;
     interactions: string[];
     memory_ids: string[];
     beats: ScriptBeat[];
@@ -107,6 +108,12 @@ export interface DirectionRecord {
 }
 export interface ScriptPresentation {
     effects: SceneEffects;
+    phoneCall?: boolean;
+    tableau?: string;
+    caption?: string;
+    pointing?: boolean;
+    passage?: { elapsedMs: number; durationMs: number; kind: 'montage' | 'ending' | 'hanoi' };
+    photo?: { id: string; year?: string; elapsedMs: number };
     reactionPortrait?: 'nurFacepalm';
     readingPhase?: 'opening' | 'reading' | 'closing';
     readingElapsedMs?: number;

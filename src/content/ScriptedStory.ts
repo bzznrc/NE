@@ -4,9 +4,11 @@ import { face, followPath } from '../actors/Actor';
 import { cueSupporting, setSupportingSpeaker, supportingCharacters, supportingCueStatus } from '../actors/SupportingCharacters';
 import { READING_BENCH } from '../actors/ReadingAppearance';
 import { advanceCrossing, advanceRide, startCrossing, startWaterRide } from './StageDirections';
+import { photoSequence, type photoGroups } from './storyPhotos';
 import { holdEffect, releaseEffect } from '../systems/SceneEffects';
 
 type PendingDirection =
+    | { kind: 'photos'; queue: string[] }
     | { kind: 'pause'; remainingMs: number }
     | { kind: 'timelapse'; elapsedMs: number }
     | { kind: 'reading'; elapsedMs: number }
@@ -71,7 +73,11 @@ export class ScriptedStory implements StoryScript {
     private available(game: Game, section: ScriptSection): boolean {
         if (!game.scriptSectionAvailable(section.id)) return false;
         if (section.trigger === 'entry') return this.completed(game, section)
-            && section.interactions.length > 0 && !game.repeatActionCompleted(section.id);
+            && section.beats.some(beat => beat.type === 'dialogue' && beat.entry_only)
+            && !game.repeatActionCompleted(section.id);
+        if (section.id === 'carbonara-heat' && !game.scriptSectionCompleted('dinner')) return false;
+        if (section.beats.some(beat => beat.type === 'direction' && beat.action === 'memory-photo')
+            && !photoSequence('modena-evenings').length) return false;
         if (section.interactions.length === 0) return false;
         if (section.beats.some(beat => beat.type === 'direction' && beat.action === 'tv-coop'))
             return !game.activityCompleted('platformer');
@@ -88,8 +94,7 @@ export class ScriptedStory implements StoryScript {
         if (interaction.action === 'travel') return true;
         return this.source.sections.some(section => section.interactions.includes(id) && this.available(game, section)
             && !(['wip', 'tbd'].includes(section.review_status ?? '') && section.beats.every(beat => beat.type === 'direction'))
-            && !section.beats.some(beat => beat.type === 'direction' && beat.action === 'memory-photo'
-                && beat.action_options?.photo_status === 'awaiting_author_photo'));
+           );
     }
 
     interact(game: Game, id: string): void {
@@ -121,6 +126,12 @@ export class ScriptedStory implements StoryScript {
         game.state.lineIndex = 0;
         game.state.revealed = 0;
         game.state.mode = 'dialogue';
+        if (entering && game.state.stage === 'arrive') {
+            this.approach(game, 'nur', {x: game.state.companion.x - 164, y: game.state.companion.y});
+            state.pending = { kind: 'motion', actor: 'nur', resumeSameBeat: true };
+            game.markScriptChanged();
+            return;
+        }
         if (!(game.location.id === 'vonder-apartment' && section.id === 'games') && game.prepareConversationSpace()) {
             state.pending = { kind: 'motion', actor: game.state.companion.id, resumeSameBeat: true };
             game.markScriptChanged();
@@ -159,7 +170,8 @@ export class ScriptedStory implements StoryScript {
                 if (beat.entry_only && !state.entering) { state.beatIndex++; continue; }
                 setSupportingSpeaker(game.supporting, beat.speaker);
                 this.faceSpeaker(game, beat.speaker);
-                if (beat.stage?.cue) cueSupporting(game.supporting, beat.stage.cue, beat.stage.actor, beat.stage.duration_ms);
+                if (beat.stage?.cue === 'air-fryer') game.scriptPresentation.tableau = 'air-fryer';
+                else if (beat.stage?.cue) cueSupporting(game.supporting, beat.stage.cue, beat.stage.actor, beat.stage.duration_ms);
                 if (beat.stage?.meal) this.meal(game, beat.stage.meal, beat.stage.actor ?? beat.speaker.toLowerCase(), beat.stage.duration_ms ?? 1500);
                 game.state.mode = 'dialogue';
                 game.state.lineIndex = section.beats.slice(0, state.beatIndex).filter(item => item.type === 'dialogue').length;
@@ -188,6 +200,7 @@ export class ScriptedStory implements StoryScript {
     }
 
     private faceSpeaker(game: Game, speaker: string): void {
+        if (game.scriptPresentation.tableau === 'kitchen') return;
         const floorActors = game.actors.filter(actor => actor.pose !== 'sit');
         const supporting = game.supporting.actors.find(actor => actor.visible
             && supportingCharacters[actor.id].art && supportingCharacters[actor.id].name === speaker);
@@ -212,21 +225,48 @@ export class ScriptedStory implements StoryScript {
         actor.speed = 154;
     }
 
+    private photos(game: Game, memory: keyof typeof photoGroups) {
+        const queue = [...photoSequence(memory)];
+        if (!queue.length) return { status: 'preserved-gap' as const, detail: 'No approved photo for ' + memory };
+        const id = queue.shift()!;
+        game.scriptPresentation.photo = { id, elapsedMs: 0, year: id.startsWith('osaka-') ? id.slice(-4) : undefined };
+        return { status: 'enacted' as const, pending: { kind: 'photos' as const, queue } };
+    }
+
     private direction(game: Game, beat: ScriptDirectionBeat): { status: DirectionRecord['status']; detail?: string; pending?: PendingDirection } {
         const state = this.state(game);
         const milliseconds = Math.max(100, Math.min(3000, Number(beat.action_options?.duration_ms ?? 600)));
+        const view = game.scriptPresentation;
+        const cue = String(beat.action_options?.cue ?? '');
+        const wait = (ms: number) => ({ status: 'enacted' as const, pending: { kind: 'pause' as const, remainingMs: ms } });
         switch (beat.action) {
             case 'tv-coop':
                 state.startPlatformer = true;
                 return { status: 'enacted' };
             case 'scenery':
+                if (cue === 'group-photo') return this.photos(game, 'vonder-birthday');
+                if (cue === 'osaka-photos') return this.photos(game, 'osaka-table-memory');
+                if (cue === 'hanoi-close') {
+                    view.passage = { kind: 'hanoi', elapsedMs: 0, durationMs: 2350 };
+                    return wait(view.passage.durationMs);
+                }
+                if (cue) {
+                    view.tableau = cue;
+                    view.caption = String(beat.action_options?.caption ?? '');
+                    if (cue === 'dinner') {
+                        for (const guest of game.supporting.actors) guest.visible = true;
+                        cueSupporting(game.supporting, 'carbonara');
+                    }
+                    if (cue === 'kitchen') for (const actor of game.actors) actor.direction = 'right';
+                    return wait(cue === 'rejection' || cue === 'applications' ? 1350 : cue === 'gather' ? 1150 : 650);
+                }
                 if (game.location.id === 'vonder-apartment' && state.section?.id === 'games') {
                     holdEffect(game.scriptPresentation.effects, 'television');
                     return { status: 'enacted', detail: 'Both complete gaming poses occupy registered blue-sofa contacts; hands and naturally held controllers belong to their illustrations. The TV is lit, and world feet remain safely on the floor.' };
                 }
                 return { status: 'enacted', detail: 'The existing approved setting supplies this ambient staging.' };
-            case 'story-pause': return { status: 'preserved-gap', detail: 'WIP departure writing remains unspoken and does not block travel.' };
-            case 'memory-photo': return { status: 'preserved-gap', detail: 'The author photograph is pending. No substitute photograph or memory ID is created.' };
+            case 'story-pause': return { status: 'enacted', pending: { kind: 'pause', remainingMs: 900 } };
+            case 'memory-photo': return this.photos(game, 'modena-evenings');
             case 'face-companion':
                 if (game.content.companion) { face(game.state.player, game.state.companion); face(game.state.companion, game.state.player); }
                 return { status: 'enacted' };
@@ -238,7 +278,12 @@ export class ScriptedStory implements StoryScript {
                     return { status: 'enacted' };
                 }
                 return { status: 'enacted', pending: { kind: 'seating' } };
-            case 'pause': return { status: 'enacted', pending: { kind: 'pause', remainingMs: milliseconds } };
+            case 'pause':
+                if (cue === 'ending') {
+                    view.passage = { kind: 'ending', elapsedMs: 0, durationMs: milliseconds + 2150 };
+                    return wait(view.passage.durationMs);
+                }
+                return wait(milliseconds);
             case 'phone':
                 if (game.location.id === 'osaka-sushi') {
                     holdEffect(game.scriptPresentation.effects, 'phone');
@@ -250,10 +295,8 @@ export class ScriptedStory implements StoryScript {
                     this.meal(game, 'phone-pass', 'nur', milliseconds);
                     return { status: 'enacted', pending: { kind: 'pause', remainingMs: milliseconds } };
                 }
-                if (game.location.id === 'windsor-long-walk') {
-                    return { status: 'enacted' };
-                }
-                return { status: 'preserved-gap', detail: 'The exact phone-vibration direction is retained; this setting has no visible handset or vibration staging.' };
+                game.scriptPresentation.phoneCall = true;
+                return { status: 'enacted' };
             case 'facepalm':
                 game.scriptPresentation.reactionPortrait = 'nurFacepalm';
                 return { status: 'enacted', pending: { kind: 'pause', remainingMs: 950 } };
@@ -296,6 +339,10 @@ export class ScriptedStory implements StoryScript {
                 startWaterRide(game, beat.action);
                 return { status: 'enacted', pending: { kind: 'water-ride' } };
             case 'timelapse':
+                if (state.section?.onward) {
+                    view.passage = { kind: 'montage', elapsedMs: 0, durationMs: 4800 };
+                    return wait(view.passage.durationMs);
+                }
                 holdEffect(game.scriptPresentation.effects, 'seasons');
                 game.scriptPresentation.timelapse = { frame: 0, elapsedMs: 0, durationMs: 6600, active: true };
                 return { status: 'enacted', pending: { kind: 'timelapse', elapsedMs: 0 } };
@@ -312,9 +359,9 @@ export class ScriptedStory implements StoryScript {
                     const friso = game.supporting.actors.find(actor => actor.id === 'friso');
                     return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', watch: friso?.position } };
                 }
-                game.state.player.direction = 'right';
-                if (game.content.companion) game.state.companion.direction = 'right';
-                return { status: 'preserved-gap', detail: 'Actors face the indicated direction; a dedicated pointing pose is not available.' };
+                for (const actor of game.actors) actor.direction = 'right';
+                view.pointing = true;
+                return wait(1050);
             case 'walk-companion': {
                 for (const actor of game.actors) this.approach(game, actor.id, { x: actor.x + 110, y: actor.y });
                 return { status: 'enacted', pending: { kind: 'motion', actor: game.state.player.id, companionWalk: true } };
@@ -326,6 +373,8 @@ export class ScriptedStory implements StoryScript {
     private finish(game: Game, section: ScriptSection): void {
         const state = this.state(game);
         const wasEntry = state.entering;
+        delete game.scriptPresentation.phoneCall;
+        delete game.scriptPresentation.pointing;
         game.state.mode = 'world';
         game.state.sequence = '';
         game.state.lineIndex = 0;
@@ -342,7 +391,12 @@ export class ScriptedStory implements StoryScript {
             game.state.stage = 'together';
         }
         game.persist();
-        if (state.startPlatformer) game.startPlatformer();
+        if (section.id === 'barilla') {
+            delete game.scriptPresentation.tableau;
+            delete game.scriptPresentation.caption;
+        }
+        if (section.onward) game.activate('@next');
+        else if (state.startPlatformer) game.startPlatformer();
         else if (wasEntry) this.enter(game);
         game.markScriptChanged();
         game.refreshNearest();
@@ -381,6 +435,33 @@ export class ScriptedStory implements StoryScript {
         if (game.content.activity === 'seated-meal') {
             for (const actor of game.actors) { actor.pose = 'sit'; actor.moving = false; }
         }
+        const photo = game.scriptPresentation.photo;
+        if (photo && state.pending?.kind === 'photos') {
+            photo.elapsedMs += deltaMs;
+            if (photo.elapsedMs >= 3400) {
+                const id = state.pending.queue.shift();
+                if (id) game.scriptPresentation.photo = { id, elapsedMs: 0, year: id.startsWith('osaka-') ? id.slice(-4) : undefined };
+                else { delete game.scriptPresentation.photo; state.pending = null; state.beatIndex++; this.seek(game); }
+            }
+        }
+        const passage = game.scriptPresentation.passage;
+        if (passage) {
+            passage.elapsedMs += deltaMs;
+            if (passage.kind === 'montage') {
+                const frame = Math.min(3, Math.floor(passage.elapsedMs / 1200));
+                if (game.scriptPresentation.tableau !== 'date-' + frame) {
+                    game.scriptPresentation.tableau = 'date-' + frame;
+                    const seated = frame % 2 === 0;
+                    for (const actor of game.actors) {
+                        const point = seated ? game.location.seats[actor.id] : game.location.stand[actor.id];
+                        actor.x = point.x - (frame === 1 ? 300 : 0); actor.y = point.y + (frame === 1 ? 42 : 0);
+                        actor.pose = seated ? 'sit' : 'idle';
+                        actor.direction = actor.id === 'nur' ? 'right' : 'left';
+                    }
+                    if (seated) holdEffect(effects,'beers'); else delete effects.beers;
+                }
+            }
+        }
         const crossingFinished = advanceCrossing(game, dt, state.pending?.kind === 'canoe-away');
         if (state.pending?.kind === 'canoe-away' && crossingFinished) {
             delete game.scriptPresentation.canoe;
@@ -411,6 +492,8 @@ export class ScriptedStory implements StoryScript {
         } else if (state.pending?.kind === 'pause') {
             state.pending.remainingMs -= deltaMs;
             if (state.pending.remainingMs <= 0) {
+                delete game.scriptPresentation.passage;
+                delete game.scriptPresentation.pointing;
                 state.pending = null;
                 state.beatIndex++;
                 this.seek(game);

@@ -5,8 +5,6 @@ town.walkArea=[{x:130,y:785},{x:470,y:748},{x:665,y:722},{x:755,y:683},{x:855,y:
 town.spawn={x:640,y:844};
 town.interactions=[
  {...observe('my-door','Call about home',475,792),marker:{x:470,y:630}},
- {...observe('work','Call about Windsor',843,723),marker:{x:843,y:654}},
- {...observe('visits','Call about laundry',1000,837),marker:{x:1080,y:745}}
 ];
 export const windsor:SceneDefinition={location:town,protagonist:'enrico',companion:false,
  memories:[{id:'windsor-independence',title:'A place of my own',subtitle:'Windsor / Autumn 2019',caption:'Independence, a small office, and a new routine I loved.',asset:'windsorTown',placeholder:true}],

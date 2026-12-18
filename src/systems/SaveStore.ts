@@ -52,6 +52,12 @@ export function decodeSave(value: unknown): SaveData | null {
       if (value.currentVisit.pendingReturnLine === true) result.currentVisit.pendingReturnLine = true;
     }
   }
+  // Windsor's two old choices now share one section. Retain the old ID too.
+  const aliasHome = (ids?: string[]) => {
+    if (ids?.includes('adulting') && !ids.includes('home')) ids.push('home');
+  };
+  aliasHome(scenes['windsor-town']?.scriptSections);
+  if (result.sceneId === 'windsor-town') aliasHome(result.currentVisit?.sections);
   const completedInterludes = stringList(value.completedInterludes);
   if (completedInterludes) result.completedInterludes = completedInterludes;
   // Additive schema6 data: no migration/wipe is required for absent old records.

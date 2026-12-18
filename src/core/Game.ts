@@ -4,7 +4,7 @@ import { scenes } from '../content/scenes';
 import { Navigation } from '../systems/Navigation';
 import { holdEffect, releaseEffect, updateEffects } from '../systems/SceneEffects';
 import { SaveStore } from '../systems/SaveStore';
-import { journeyStops, journeyStop } from '../content/journey';
+import { journeyStops, journeyStop, restoreFlow } from '../content/journey';
 import { storyFlow, interludes } from '../content/masterScript';
 import { Interlude } from '../content/Interlude';
 import { paddleCanoe } from '../content/StageDirections';
@@ -67,7 +67,7 @@ export class Game {
     hasSavedGame = false;
     constructor(storage?: StorageLike, public reviewMode = false, opening: 'world' | 'title' = 'world') {
         this.save = new SaveStore(storage);
-        const saved = this.save.load();
+        const saved = restoreFlow(this.save.load());
         this.hasSavedGame = !!saved;
         this.progress = opening === 'title' ? this.emptyProgress() : saved ?? this.emptyProgress();
         this.loadScene('modena-2019', false, journeyStop('modena-2019')!.flowIndex, false);
@@ -83,7 +83,7 @@ export class Game {
     }
     refreshTitleSave(): void {
         if (!this.atOpening || this.transfer) return;
-        const saved = this.save.load();
+        const saved = restoreFlow(this.save.load());
         this.hasSavedGame = !!saved;
         this.progress = saved ?? this.emptyProgress();
     }
@@ -254,6 +254,7 @@ export class Game {
         const source = interludes.find(item => item.id === step.id);
         if (!source) return;
         this.clearActivity();
+        this.endStationaryUse();
         this.stop();
         this.flowIndex = flowIndex;
         this.interlude = new Interlude(source);
@@ -272,6 +273,12 @@ export class Game {
         this.travel(interlude.destination, nextIndex);
     }
     private travelRoute(direction: -1 | 1): void {
+        const departure = this.content.script.sections.find(section => section.onward && this.scriptSectionAvailable(section.id));
+        if (direction === 1 && departure && !this.scriptSectionCompleted(departure.id) && this.state.mode === 'world'
+            && this.state.stage === 'together') {
+            this.beginDialogue(departure.id);
+            return;
+        }
         let index = this.flowIndex + direction;
         while (direction < 0 && storyFlow[index]?.type === 'interlude') index--;
         const step = storyFlow[index];

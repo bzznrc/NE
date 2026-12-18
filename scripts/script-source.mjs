@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { parseDocument } from 'yaml';
 import { GAME_SLUG, SCRIPT_SCHEMA } from '../src/core/identity.ts';
 
-export const MASTER_SCRIPT_PATH = fileURLToPath(new URL('../src/content/story-script-v2.yaml', import.meta.url));
+export const MASTER_SCRIPT_PATH = fileURLToPath(new URL('../src/content/story-script-v3.yaml', import.meta.url));
 export const scriptSourceHash = source => createHash('sha256').update(source, 'utf8').digest('hex');
 
 function requireValue(condition, where, message) {
@@ -17,7 +17,7 @@ function requireValue(condition, where, message) {
 const text = value => typeof value === 'string' && value.length > 0;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-export function parseMasterScript(source, filename = 'story-script-v2.yaml') {
+export function parseMasterScript(source, filename = 'story-script-v3.yaml') {
   const document = parseDocument(source, { uniqueKeys: true, strict: true, prettyErrors: true });
   if (document.errors.length) throw new Error(`${filename}: ${document.errors.map(error => error.message).join('\n')}`);
   const data = document.toJS({ maxAliasCount: 0 });
@@ -85,8 +85,8 @@ export function parseMasterScript(source, filename = 'story-script-v2.yaml') {
     }
   }
   requireValue(sceneCount === 17, filename, `expected all 17 existing settings, found ${sceneCount}`);
-  requireValue(data.revision === 'v2', filename, 'expected V2 revision');
-  requireValue(Array.isArray(data.interludes) && data.interludes.length === 1, filename, 'expected the authored non-explorable interlude');
+  requireValue(data.revision === 'v3', filename, 'expected V3 revision');
+  requireValue(Array.isArray(data.interludes) && data.interludes.length === 3, filename, 'expected three non-explorable interludes');
   const interludeIds = new Set();
   for (const interlude of data.interludes) {
     requireValue(object(interlude) && text(interlude.id) && text(interlude.title)
@@ -99,18 +99,36 @@ export function parseMasterScript(source, filename = 'story-script-v2.yaml') {
   }
   requireValue(Array.isArray(data.story_flow) && data.story_flow.length > 0, filename, 'missing story_flow');
   const scenes = data.acts.flatMap(act => act.scenes), covered = new Set();
-  for (const step of data.story_flow) {
+  const assigned = new Set(), visits = new Set();
+  for (const [index, step] of data.story_flow.entries()) {
     requireValue(object(step) && ['scene', 'interlude'].includes(step.type), filename, 'invalid story_flow step');
     if (step.type === 'interlude') {
       requireValue(interludeIds.has(step.id), filename, 'unknown story_flow interlude');
+      interludeIds.delete(step.id);
+      const end = data.interludes.find(item => item.id === step.id).beats.at(-1);
+      const next = data.story_flow[index + 1];
+      requireValue(data.story_flow[index - 1]?.type === 'scene' && next?.type === 'scene'
+        && end.action === 'transition' && end.action_options?.runtime_id === next.runtime_id,
+        filename, 'interlude must connect consecutive visits');
       continue;
     }
     const scene = scenes.find(scene => scene.runtime_id === step.runtime_id);
     requireValue(!!scene && Array.isArray(step.sections) && (step.sections.length > 0 || scene.sections.length === 0), filename, 'unknown story_flow setting or missing sections');
+    const key = step.runtime_id + '/' + (step.visit ?? '');
+    requireValue(!visits.has(key), filename, 'duplicate visit ' + key);
+    visits.add(key);
     covered.add(step.runtime_id);
+    for (const id of step.sections) {
+      const identity = step.runtime_id + '/' + id;
+      requireValue(!assigned.has(identity), filename, 'duplicate flow binding ' + identity);
+      assigned.add(identity);
+    }
     for (const id of step.sections) requireValue(scene.sections.some(section => section.id === id), filename, `unknown story_flow section ${step.runtime_id}/${id}`);
   }
   requireValue(covered.size === 17, filename, 'story_flow must cover all 17 existing settings');
+  requireValue(!interludeIds.size && visits.size === 18
+    && scenes.every(scene => scene.sections.every(section => assigned.has(scene.runtime_id + '/' + section.id))),
+    filename, 'story_flow must bind all visits, interludes and sections exactly once');
   return data;
 }
 
