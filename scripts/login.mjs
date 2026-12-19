@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib';
 import { groupName, wrappingKey } from '../src/access/key.ts';
 
 export const loginFiles = {
+  'group.png': 'src/access/group.png',
   'wallpaper.svg': 'src/access/wallpaper.svg',
   'trip.png': 'art-source/narrative/access/trip.png',
   'matcha.png': 'art-source/narrative/access/matcha.png',

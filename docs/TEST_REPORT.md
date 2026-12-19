@@ -8,17 +8,20 @@
   New Game reached the Modena greeting and Continue resumed a saved game.
 - Inspected the same approved sunset illustration on all three local hosts.
   Vite still runs Phaser. The portable game runs directly from disk.
-- All 116 delivery checks passed, including the 53 registered game images,
+- All 117 delivery checks passed, including the 53 registered game images,
   the decrypted offline image map and the served login files.
 
 ## Protected static build — 19 December 2026
 
 [Desktop login](gameplay/access/login.png) · [Touch layout](gameplay/access/phone.png) ·
+[Group icon prompt](../art-source/narrative/access/group.json) ·
 [Matcha artwork and prompt](../art-source/narrative/access/matcha.json) ·
 [Trip selfie prompt](../art-source/narrative/access/trip.json)
 
-- Checked the public ZIP against the seven files in `publish/` byte for byte.
-  The two illustrations were made with the built-in image generator.
+- Checked the public ZIP against the eight files in `publish/` byte for byte.
+  The three illustrations were made with the built-in image generator.
+  The group icon uses a 192 px thumbnail of Nur waving below the SALES sign.
+  Checked its circular crop on all four launchers and the smallest phone layout.
   The sunset selfie was drawn afresh using only the standalone photograph.
   The compact crop keeps both faces in view and the avatar uses the new artwork.
 - Tested the static build under a subpath in Edge at nine viewport sizes.

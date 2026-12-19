@@ -138,7 +138,15 @@
   object-position: center top;
   box-shadow: 0 0 0 .12em #fff7e8, 0 .16em .1em #512f202b;
 }
-#entry .group { width: 2.85em; height: 2.85em; background: #524248 url('./piazza.webp') 97% 35% / 400% auto; }
+/* Inset the square artwork so the round crop keeps the sign and both hands. */
+#entry .group {
+  --diameter: 2.95em;
+  flex: none;
+  width: var(--diameter);
+  height: var(--diameter);
+  padding: calc(var(--diameter) * .1) calc(var(--diameter) * .05) 0;
+  background: linear-gradient(#b30c18 44%, #254746 44%);
+}
 #entry .conversation {
   position: relative;
   background: url('./wallpaper.svg') repeat left top / 17em auto;
@@ -222,7 +230,7 @@
 @keyframes wobble { 25%,75% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
 @media (max-width: 420px), (max-height: 640px) {
   #entry form { padding-inline: .62em; gap: .45em; }
-  #entry .group { width: 2.42em; height: 2.42em; }
+  #entry .group { --diameter: 2.55em; }
   #entry label { font-size: 1.17em; }
   #entry input { font-size: max(16px, .95em); }
   #entry .messages { padding-inline: 3.78em .84em; }
@@ -238,11 +246,12 @@
   #entry .trip { height: min(13.55em, 8.25em + (100svh - 540px) * .56); object-position: center 5%; }
 }
 @media (max-width: 350px), (max-height: 410px) {
-  #entry .group { display: none; }
+  #entry form { padding-inline: .5em; gap: .32em; }
+  #entry label { gap: .2em; }
 }
 @media (max-height: 410px) {
   #entry h1 { top: 1.6svh; }
-  #entry .thread { width: min(94vw, 82svh); }
+  #entry .thread { width: min(94vw, max(290px, 82svh)); }
 }
 @media (prefers-reduced-motion: reduce) {
   #entry, #entry .miss .answer { transition: none; animation: none; }

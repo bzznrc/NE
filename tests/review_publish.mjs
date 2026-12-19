@@ -8,7 +8,7 @@ const answer = (process.env.NE_GROUP_NAME ?? parseEnv(await fs.readFile('.env.lo
 const output = 'tests/results/publish';
 await fs.mkdir(output, {recursive:true});
 const files = await fs.readdir('publish');
-assert.deepEqual(files.sort(), ['index.html','matcha.png','nur.webp','piazza.webp','story.bin','trip.png','wallpaper.svg']);
+assert.deepEqual(files.sort(), ['group.png','index.html','matcha.png','nur.webp','piazza.webp','story.bin','trip.png','wallpaper.svg']);
 const html = await fs.readFile('publish/index.html','utf8');
 assert.ok(!html.toLowerCase().includes(answer.toLowerCase()));
 assert.ok(!html.includes('window.NE_ASSETS=') && !html.includes('story-script-v3'));
@@ -36,7 +36,7 @@ try {
   assert.ok(await page.locator('.reply p').textContent().then(s=>s.includes('Salve salvino!')));
   assert.equal(await page.locator('.reply .reaction svg').count(),2);
   assert.equal(await page.locator('.photo .reaction svg').count(),1);
-  assert.ok(await page.locator('.messages img').evaluateAll(imgs=>imgs.every(img=>img.naturalWidth>0)));
+  assert.ok(await page.locator('#entry img').evaluateAll(imgs=>imgs.every(img=>img.naturalWidth>0)));
   for (const [width,height] of [[1440,900],[390,844],[375,667],[320,568],[360,650],[844,390],[640,360],[960,540],[1280,720]]) {
     await page.setViewportSize({width,height});
     await page.waitForTimeout(140);
@@ -48,6 +48,8 @@ try {
     console.log(width,height,'overflow',JSON.stringify(fit));
     assert.ok(fit.every(([horizontal])=>horizontal<=1));
     if (height>=540) assert.ok(fit[2][1]<=1);
+    const group = await page.locator('#entry img.group').boundingBox();
+    assert.ok(group && group.width >= 30 && Math.abs(group.width - group.height) < 1);
     const panel=await page.locator('#entry .thread').boundingBox();
     assert.ok(panel.width<panel.height);
     if (fit[2][1]>1) {
