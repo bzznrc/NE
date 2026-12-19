@@ -26,6 +26,38 @@ and packs repeated gait poses once; authoring sources remain outside the builds.
 See [the visual asset audit](docs/VISUAL_ASSET_AUDIT.md) and
 [artwork/prompt index](docs/V2_ART_SOURCES.md).
 
+## Protected static release
+
+Use the private `.env.local` file or set `NE_GROUP_NAME` in the build
+environment. The build requires Node 22.19+ and Python 3 for the ZIP.
+Keep the source repository and the group name private.
+
+```powershell
+npm run build:publish
+npm run test:publish
+npm run preview:publish
+```
+
+Open http://127.0.0.1:4174/ to test. While the dev server is running,
+http://127.0.0.1:5173/publish/ also shows the last protected build.
+Rebuild after changing the game, artwork or group name.
+
+- For an [itch.io HTML game](https://itch.io/docs/creators/html5), upload only
+  `preview/Nur-and-Enrico.zip`.
+- For [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
+  or another HTTPS host, publish only the contents of `publish/`, with
+  `index.html` at the site root. Replace the whole set together on each release.
+- F5, `dist/` and `preview/PLAY.html` give direct access to the game.
+  Keep them out of the public site.
+
+The illustrated chat, participants’ first names and backdrop are public.
+The two screenshot references stay out of the build. The browser uses the
+group name locally to unlock a per-release key and decrypt the compressed
+portable game. The answer is case-insensitive and a reload asks for it again.
+Saved progress stays on the same origin. A short shared name can be guessed
+offline or passed on. Use host-level access controls for individual invitations
+or revocation.
+
 ## Play
 
 The title opens over Piazza della Pomposa. **New Game** starts with the Modena

@@ -1,5 +1,25 @@
 # Gameplay and visual verification
 
+## Protected static build — 19 December 2026
+
+[Desktop login](gameplay/access/login.png) · [Touch layout](gameplay/access/phone.png) ·
+[Matcha artwork and prompt](../art-source/narrative/access/matcha.json) ·
+[Trip artwork and revision prompts](../art-source/narrative/access/trip.json)
+
+- Checked the public ZIP against the seven files in `publish/` byte for byte.
+  The two illustrations were made with the built-in image generator.
+- Tested the static build under a subpath in Edge at nine viewport sizes.
+  The two captions and three reactions fit from 540 px high, including
+  320 × 568. The conversation scrolls under the fixed group field in short
+  landscape players. Checked touch emulation and a 960 × 540 embedded player
+  on separate loopback ports. No external deployment was made.
+- A wrong answer never requested the encrypted game. Confirming the group
+  name opened the title and New Game played the Modena greeting. Reload
+  required the name again. An unavailable game file kept the save intact,
+  and a lowercase retry unlocked Continue.
+- Ran `npm run check`, the Vite, portable and protected builds, 111 delivery
+  checks, offline browser smoke tests and `tests/review_publish.mjs`.
+
 ## Vonder common room — 19 December 2026
 
 [Photo-order lineup](gameplay/v3/party/lineup.png) · [Four chat points](gameplay/v3/party/room.jpg) ·
