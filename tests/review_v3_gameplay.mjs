@@ -318,6 +318,48 @@ try{
     !(await state(page)).interactions.some(item => item.id === 'climb') && (await state(page)).mode === 'world');
   await page.close();
  }
+ // Focused photo-cast review. Use Journey, the real friends button and a return visit.
+ if(scope.includes('party')){
+  const page=await pageFor('vonder-common');
+  const [birthday,friends]=sceneList.find(s=>s.location.id==='vonder-common').script.sections;
+  const ids=birthday.beats[0].action_options.guests;
+  const ensemble=s=>s.supporting.actors.filter(a=>a.visible).map(a=>a.id).sort();
+  const first=await state(page);
+  check('The birthday begins with only Paul behind the door',first.script.entering &&
+   ensemble(first).join()===ids.filter(id=>id!=='paul').sort().join());
+  if(phase==='developer')await recordStart(page);
+  for(const section of [birthday,friends]){
+   if(section===friends){
+    const button=(await state(page)).interactions.find(item=>item.id==='friends'&&item.enabled);
+    await page.mouse.click(button.marker.x,button.marker.y);
+    await page.waitForFunction(()=>window.__NE__.snapshot().script.currentSectionId==='party-friends');
+   }
+   for(const [index,beat] of section.beats.entries()){
+    if(beat.type!=='dialogue')continue;
+    await page.waitForFunction(index=>{
+     const script=window.__NE__.snapshot().script;
+     return script.currentLine && script.currentBeatIndex===index;
+    },index);
+    const s=await state(page);
+    assert.equal(s.script.currentLine.speaker,beat.speaker);assert.equal(s.script.currentLine.text,beat.text);
+    speech.push({section:section.id,speaker:beat.speaker,text:beat.text});
+    if(beat.speaker==='Bianca')check('Bianca is performed by Lily',s.supporting.actors.some(a=>a.id==='lily'&&a.expression==='speaking'));
+    if(s.revealed<Array.from(beat.text).length)await page.keyboard.press('e');
+    await page.waitForTimeout(phase==='developer'?880:160);
+    if(['Ollie','Paul','Bianca','Mathilde'].includes(beat.speaker))await capture(page,section.id+'-'+beat.speaker+'-'+index);
+    if((await state(page)).script.currentBeatIndex===index)await page.keyboard.press('e');
+   }
+   await page.waitForFunction(()=>!window.__NE__.snapshot().script.currentSectionId);
+   const party=await state(page);
+   check(section.id+' has exactly 16 friends beside the two leads',ids.length===16&&ensemble(party).join()===[...ids].sort().join());
+   await capture(page,section.id+'-room');
+  }
+  if(phase==='developer')await recordEnd(page,'party');
+  await visitJourney(page,'castle-garden');await visitJourney(page,'vonder-common');
+  const back=await state(page);
+  check('Return visit keeps Paul and skips the introduction',!back.script.entering&&ensemble(back).join()===[...ids].sort().join());
+  await collectAssetTrace(page);await page.close();
+ }
  // The complete authored route includes Vonder twice and three mapless interludes.
  if(run('story')){
   const page=await pageFor('modena-2019',0);

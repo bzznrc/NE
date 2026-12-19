@@ -20,8 +20,7 @@ def sheet(key):
     return Image.open(runtime_path(ASSETS / (key + '.png'))).convert('RGBA')
 
 
-def poses(compiler):
-    data = json.loads(subprocess.check_output(['node', 'scripts/cast-samples.mjs'], cwd=ROOT))
+def poses(compiler, data):
     for who, height in compiler.HEIGHT.items():
         for outfit in compiler.RUNTIME_OUTFITS:
             key = who if outfit == 'everyday' else who + '-' + outfit
@@ -125,7 +124,8 @@ def violations(row, ref, kind):
 def review(compiler, check):
     output = ROOT / 'tests/results/cast'
     output.mkdir(parents=True, exist_ok=True)
-    records = list(poses(compiler))
+    data = json.loads(subprocess.check_output(['node', 'scripts/cast-samples.mjs'], cwd=ROOT))
+    records = list(poses(compiler, data))
     measured = {name:metrics(image,adult) for name,_,image,adult,_ in records}
     ref = {k:(v+measured['enrico 0'][k])/2 for k,v in measured['nur 0'].items()}
     assert len(measured) == len(records)
@@ -144,6 +144,11 @@ def review(compiler, check):
             bounds = image.getchannel('A').point(lambda a: 255 if a>150 else 0).getbbox()
             check(name+' stays within the cell and on the sole line',
                   abs(bounds[3]-416)<=2 and bounds[0]>0 and bounds[2]<image.width)
+    # A saturated-red matte rule used to punch holes through the red fringe.
+    # This strip runs inside the skirt, away from her gloves and the hem.
+    dress = next(r[2] for r in records if r[0] == 'Sophie')
+    check('Sophie keeps opaque red fabric across the skirt',
+          dress.getchannel('A').crop((114, 245, 153, 314)).getextrema()[0] >= 250)
     # A thin torso and legs used to pass on head width + height alone.
     # Require the shared comparison to reject that regression independently.
     thin = dict(measured['enrico 0'], torso=72, thighs=64, shins=58)
@@ -178,4 +183,27 @@ def review(compiler, check):
             label = name if filename == 'all-poses' else name.removesuffix(' 0').replace('-active',' climbing')
             draw.text((x+w//2,y+h-15),label[0].upper()+label[1:],fill='#332a24',anchor='mm')
         gallery.save(output/(filename+'.png'))
+    # For the group comparison use the same floor depth, retaining the
+    # individual heights. Both rows follow the author's photo key.
+    rows = [
+        ['Aeneias','Candice','Lily','Lisa','Jonathan','Paul','Alina','Mathilde','Vasilis','Shradha'],
+        ['James','Sophie','Ollie','nur 0','Alessia party','enrico 0','Fede','Pat'],
+    ]
+    heights = {**data['partyHeights'], 'nur 0': compiler.HEIGHT['nur'], 'enrico 0': compiler.HEIGHT['enrico']}
+    check('Group comparison contains all 18 party members', set(heights) == set(rows[0] + rows[1]))
+    gallery = Image.new('RGB', (1800, 692), '#f3e8d6')
+    draw = ImageDraw.Draw(gallery)
+    for row, names in enumerate(rows):
+        baseline = 302 + row * 342
+        draw.line((28,baseline,1772,baseline),fill='#b5a28a',width=2)
+        for i, name in enumerate(names):
+            _,_,image,adult,_ = next(r for r in records if r[0]==name)
+            body = image.crop(image.getchannel('A').point(lambda a: 255 if a>100 else 0).getbbox())
+            k = heights[name] * 1.2 / adult
+            body = body.resize((round(body.width*k),round(body.height*k)),Image.Resampling.LANCZOS)
+            x = 900 + (2*i+1-len(names))*89
+            gallery.paste(body, (x-body.width//2,baseline-body.height),body)
+            label = {'nur 0':'Nur','enrico 0':'Enrico','Alessia party':'Alessia','Lily':'Lily (Bianca)'}.get(name,name)
+            draw.text((x,baseline+19),label,fill='#38241e',anchor='mm',font_size=19)
+    gallery.save(output/'party-lineup.png')
     sheet.cache_clear()

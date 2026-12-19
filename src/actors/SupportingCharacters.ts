@@ -5,7 +5,8 @@ import { effectOpacity, holdEffect, releaseEffect, updateEffects, type SceneEffe
 import { supportingArt, storyPose } from './supportingArt';
 
 export type SupportingCharacterId = 'yingruo' | 'flora' | 'namrata' | 'friso'
-  | 'yingruo-belayer' | 'ale' | 'bianca' | 'candice' | 'aeneias' | 'mathilde' | 'vasilis' | 'lisa' | 'alina'
+  | 'yingruo-belayer' | 'ale' | 'lily' | 'candice' | 'aeneias' | 'mathilde' | 'vasilis' | 'lisa' | 'alina'
+  | 'shradha' | 'james' | 'alessia' | 'fede' | 'pat'
   | 'yugo' | 'natsumi' | 'naru' | 'ollie' | 'sophie' | 'jonathan' | 'paul';
 export type SupportingPose = 'idle' | 'walking' | 'seated' | 'gesturing' | 'hanging' | 'squatting' | 'belaying' | 'cooking';
 export type SupportingExpression = 'neutral' | 'speaking' | 'concentrating' | 'worried' | 'reassuring' | 'looking-down';
@@ -52,9 +53,13 @@ const pending = (id: SupportingCharacterId, name: string): SupportingCharacter =
   artStatus: 'pending', art: supportingArt[id], poses: {},
 });
 
-function guest(id: SupportingCharacterId, name: string, index: number, adultHeight = 208): SupportingCharacter {
-  return { ...pending(id, name), adultHeight, artStatus: 'placeholder', art: storyPose(index),
-    visualSpecification: 'art-source/narrative/production.json', poses: { idle: [0] } };
+// Heights are estimates at the same floor depth as Nur (208) and Enrico (222).
+// The photos determine the drawings. SceneScale applies perspective once.
+function guest(id: SupportingCharacterId, name: string, index: number, adultHeight: number): SupportingCharacter {
+  return { id, name, adultHeight, heightProvisional: true, referenceStatus: 'provided',
+    referenceNote: 'Author-identified Vonder group, December 2026. Height estimated from the group and script.',
+    artStatus: 'reference-draft', art: storyPose(index),
+    visualSpecification: 'art-source/narrative/party.json', poses: { idle: [0] } };
 }
 
 /** Appearance lives here, never inside event code. Cells contain complete bodies;
@@ -96,15 +101,20 @@ export const supportingCharacters: Record<SupportingCharacterId, SupportingChara
   },
   ollie: guest('ollie', 'Ollie', 0, 232),
   sophie: guest('sophie', 'Sophie', 1, 225),
-  paul: guest('paul', 'Paul', 2, 220),
-  jonathan: guest('jonathan', 'Jonathan', 3, 232),
-  bianca: guest('bianca', 'Bianca', 4),
+  paul: guest('paul', 'Paul', 2, 218),
+  jonathan: guest('jonathan', 'Jonathan', 3, 234),
+  lily: guest('lily', 'Lily', 4, 220),
   candice: guest('candice', 'Candice', 5, 194),
-  aeneias: guest('aeneias', 'Aeneias', 6, 215),
-  mathilde: guest('mathilde', 'Mathilde', 7),
-  vasilis: guest('vasilis', 'Vasilis', 8, 217),
-  lisa: guest('lisa', 'Lisa', 9),
-  alina: guest('alina', 'Alina', 10),
+  aeneias: guest('aeneias', 'Aeneias', 6, 222),
+  mathilde: guest('mathilde', 'Mathilde', 7, 217),
+  vasilis: guest('vasilis', 'Vasilis', 8, 218),
+  lisa: guest('lisa', 'Lisa', 9, 203),
+  alina: guest('alina', 'Alina', 10, 201),
+  shradha: guest('shradha', 'Shradha', 25, 211),
+  james: guest('james', 'James', 26, 215),
+  alessia: guest('alessia', 'Alessia', 27, 208),
+  fede: guest('fede', 'Fede', 28, 201),
+  pat: guest('pat', 'Pat', 29, 214),
   ale: {
     id: 'ale', name: 'Ale', adultHeight: 205, referenceStatus: 'provided',
     referenceNote: 'Author photo, burgundy shirt, cream trousers and loafers.',
@@ -220,12 +230,16 @@ export function createSupportingPresentation(sceneId: string): SupportingPresent
     const standing = (id: SupportingCharacterId, x: number, y: number, facing: Direction = 'right') =>
       actor(id, x, y, 'idle', 'floor', 'feet', facing);
     state.actors = [
-      standing('ollie', 410, 667, 'left'), standing('sophie', 284, 680),
-      standing('paul', 550, 690),
-      standing('jonathan', 1037, 753, 'left'), standing('bianca', 1175, 790, 'left'),
-      standing('candice', 1355, 893), standing('aeneias', 1569, 850, 'left'),
-      standing('mathilde', 128, 686), standing('vasilis', 211, 922),
-      standing('lisa', 1282, 748), standing('alina', 1435, 754, 'left'),
+      // Around the table and in front of the chairs. Keep the door clear for Paul.
+      standing('vasilis', 149, 682), standing('mathilde', 226, 665, 'left'),
+      standing('sophie', 375, 658), standing('ollie', 452, 671, 'left'),
+      standing('fede', 97, 922), standing('pat', 311, 923, 'left'),
+      standing('paul', 551, 692), standing('james', 796, 681, 'left'),
+      // The suspects face Enrico across the open aisle. Friends gather at the bar.
+      standing('jonathan', 1002, 749, 'left'), standing('lily', 1098, 776, 'left'),
+      standing('shradha', 1176, 742), standing('alessia', 1318, 768, 'left'),
+      standing('lisa', 1403, 758), standing('alina', 1561, 778, 'left'),
+      standing('candice', 1244, 913), standing('aeneias', 1482, 827, 'left'),
     ];
     state.actors.find(person => person.id === 'paul')!.visible = false;
   }
@@ -308,8 +322,6 @@ export function cueSupporting(state: SupportingPresentation, cue: string, actorI
     case 'gather':
       for (const guest of state.actors) {
         guest.facing = guest.position.x < 836 ? 'right' : 'left';
-        if (guest.id === 'vasilis') guest.position.x = 352;
-        if (guest.id === 'aeneias') guest.position.x = 1530;
       }
       break;
     case 'serious-stare': change('paul', 'idle', 'concentrating', 'right'); break;
@@ -323,10 +335,13 @@ export function cueSupporting(state: SupportingPresentation, cue: string, actorI
       break;
   }
 }
-export function setSupportingSpeaker(state: SupportingPresentation, speaker: string): void {
+// The name shown in a caption can be an in-character alias (Lily as Bianca).
+export function setSupportingSpeaker(state: SupportingPresentation, speaker: string, actorId?: string): SupportingActor | undefined {
   state.speaker = speaker;
+  const performer = state.actors.find(actor => actor.visible && supportingCharacters[actor.id].art
+    && (actorId ? actor.id === actorId : supportingCharacters[actor.id].name === speaker));
   for (const actor of state.actors) {
-    const speaking = supportingCharacters[actor.id].name === speaker;
+    const speaking = actor === performer;
     if (speaking && !(actor.id === 'flora' && actor.expression === 'looking-down')) actor.expression = 'speaking';
     else if (actor.expression === 'speaking') actor.expression = 'neutral';
     if (speaking) actor.gestureMs = Math.max(actor.gestureMs, 1600);
@@ -334,6 +349,7 @@ export function setSupportingSpeaker(state: SupportingPresentation, speaker: str
     // never a separately rotated or pasted head.
   }
   state.revision++;
+  return performer;
 }
 
 /** Staging capability is explicit. A functioning placeholder or invisible binding

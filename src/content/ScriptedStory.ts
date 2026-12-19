@@ -1,7 +1,7 @@
 import type { Game } from '../core/Game';
 import type { Actor, DialogueLine, DirectionRecord, MealPhase, Point, RuntimeScript, ScriptDirectionBeat, ScriptSection, StoryScript } from '../core/types';
 import { face, followPath } from '../actors/Actor';
-import { cueSupporting, setSupportingSpeaker, supportingCharacters, supportingCueStatus } from '../actors/SupportingCharacters';
+import { cueSupporting, setSupportingSpeaker, supportingCueStatus } from '../actors/SupportingCharacters';
 import { READING_BENCH } from '../actors/ReadingAppearance';
 import { advanceCrossing, advanceRide, startCrossing, startWaterRide } from './StageDirections';
 import { photoSequence, type photoGroups } from './storyPhotos';
@@ -172,8 +172,8 @@ export class ScriptedStory implements StoryScript {
             const beat = section.beats[state.beatIndex];
             if (beat.type === 'dialogue') {
                 if (beat.entry_only && !state.entering) { state.beatIndex++; continue; }
-                setSupportingSpeaker(game.supporting, beat.speaker);
-                this.faceSpeaker(game, beat.speaker);
+                const speaker = setSupportingSpeaker(game.supporting, beat.speaker, beat.stage?.actor);
+                this.faceSpeaker(game, beat.speaker, speaker?.position);
                 if (beat.stage?.cue === 'air-fryer') game.scriptPresentation.tableau = 'air-fryer';
                 else if (beat.stage?.cue) cueSupporting(game.supporting, beat.stage.cue, beat.stage.actor, beat.stage.duration_ms);
                 if (beat.stage?.meal) this.meal(game, beat.stage.meal, beat.stage.actor ?? beat.speaker.toLowerCase(), beat.stage.duration_ms ?? 1500);
@@ -203,13 +203,11 @@ export class ScriptedStory implements StoryScript {
         game.markScriptChanged();
     }
 
-    private faceSpeaker(game: Game, speaker: string): void {
+    private faceSpeaker(game: Game, speaker: string, guest?: Point): void {
         if (game.scriptPresentation.tableau === 'kitchen') return;
         const floorActors = game.actors.filter(actor => actor.pose !== 'sit');
-        const supporting = game.supporting.actors.find(actor => actor.visible
-            && supportingCharacters[actor.id].art && supportingCharacters[actor.id].name === speaker);
         const lead = floorActors.find(actor => actor.id === speaker.toLowerCase());
-        const target = supporting?.position ?? lead;
+        const target = guest ?? lead;
         if (!target) return;
         if (game.scriptPresentation.tableau === 'suspects' && lead?.id === 'enrico') {
             const suspect = game.supporting.actors.find(person => person.id === 'jonathan');

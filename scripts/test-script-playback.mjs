@@ -267,13 +267,39 @@ test('Osaka animates one complete mother-child sushi-steal sequence before the e
   assertFades(game,'phone');
   assert.equal(game.snapshot().mealPresentation.phone.visible,false);
 });
-test('Murder mystery party named roles keep their event bindings with individual provisional guest art',()=>{
-  const game=new Game(undefined,true);visit(game,'vonder-common');const lines=play(game,'birthday');
-  assert.equal(lines.length,6);assert.equal(lines.at(-1).speaker,'Paul');assert.equal(lines.at(-1).text,'Were you related to her, by any chance?');
-  for(const id of ['ollie','sophie','jonathan','paul','bianca','candice','aeneias','mathilde','vasilis','lisa','alina']){
-    const actor=game.snapshot().supporting.actors.find(actor=>actor.id===id);assert.ok(actor);assert.equal(actor.visible,true);assert.equal(actor.referenceStatus,'pending');
-  }
+test('Vonder has exactly the photographed guests, Paul enters once and Lily plays Bianca',()=>{
+  const game=new Game(storage(),true);visit(game,'vonder-common');
+  const ids=['aeneias','candice','lily','lisa','jonathan','paul','alina','mathilde',
+    'vasilis','shradha','james','sophie','ollie','alessia','fede','pat'];
+  const birthday=game.content.script.sections.find(s=>s.id==='birthday');
+  assert.deepEqual(plain(birthday.beats[0].action_options.guests),ids);
+  const guests=()=>plain(game.snapshot().supporting.actors);
+  const verifyCast=()=>{
+    const people=guests();
+    assert.deepEqual(people.map(a=>a.id).sort(),[...ids].sort());
+    assert.deepEqual(plain(game.actors.map(a=>a.id).sort()),['enrico','nur']);
+    assert.ok(people.every(a=>a.visible && a.referenceStatus==='provided' && a.artStatus==='reference-draft'));
+    assert.equal(new Set(people.map(a=>JSON.stringify(a.sourceFrame.source))).size,ids.length);
+    const height=id=>people.find(a=>a.id===id).canonicalHeight;
+    assert.ok(height('jonathan')>height('aeneias') && height('mathilde')>height('candice'));
+    assert.ok(height('ollie')>height('james') && height('sophie')>height('lisa'));
+    assert.ok(Math.abs(height('lisa')-height('alina'))<=4);
+  };
+  assert.deepEqual(guests().filter(a=>!a.visible).map(a=>a.id),['paul']);
+  const lines=play(game,'birthday');
+  assert.equal(lines.length,6);assert.equal(lines.at(-1).speaker,'Paul');
+  verifyCast();
+  let aside=false;
+  play(game,'party-friends',{observe:()=>{
+    if(game.line?.speaker==='Bianca'){
+      assert.deepEqual(guests().filter(a=>a.expression==='speaking').map(a=>a.id),['lily']);
+      aside=true;
+    }
+  }});
+  assert.ok(aside);verifyCast();
   assert.equal(game.content.script.sections[0].gameplay,undefined);assert.equal(game.platformer,null);
+  visit(game,'castle-garden');visit(game,'vonder-common');
+  assert.equal(game.line,undefined);verifyCast();
 });
 test('Castle plays Yingruo on entry once, then repeats the rope cue without Trovata',()=>{
   const store=storage(),game=new Game(store,true);visit(game,'castle-top-rope');

@@ -6,8 +6,24 @@
   "character_source_family": "likeness",
   "character_sources": [
     {
-      "file": "art-source/narrative/guests3.png",
-      "sha256": "063cd1169e2d5e6e201768c08d75ec94465826cc6b7040e7ff1ce66a331aedf0"
+      "file": "art-source/narrative/party.json",
+      "sha256": "32d7da2c60ffb54f01d31934b6fe8c0b3ab3d3c713ae457cee2a02c2b57b21c6"
+    },
+    {
+      "file": "art-source/narrative/party-back.png",
+      "sha256": "1f470f8e99d09216ce1ebbbfd72263ff60fe562784ff66c78c6b0b6ca53bdf51"
+    },
+    {
+      "file": "art-source/narrative/party-front.png",
+      "sha256": "4f3f528ed249c0adef23db970a456d33c253265fd4ebe9ea808a2b6ddd8b34b3"
+    },
+    {
+      "file": "art-source/narrative/party-roles.png",
+      "sha256": "fef0603e2cb4158c1cfd6b7861bdbaea819fdf9eec58f31edbccc7b0fd5859bd"
+    },
+    {
+      "file": "art-source/narrative/party-tailoring.png",
+      "sha256": "8b62649c2afe4f80ed4ee264b6c52d8b45571975bdec7e5ae6cec400f75c29d1"
     },
     {
       "file": "art-source/narrative/broadcast3.png",
@@ -356,8 +372,8 @@
     },
     {
       "file": "public/assets/characters/story-poses.webp",
-      "bytes": 1327354,
-      "sha256": "c964282c066aaed180f86586f354f69281fbe29d1a9ed2603df5dc8d211673a6"
+      "bytes": 1772644,
+      "sha256": "6c20b0ec0ea74fb6261ae120bf532019dc716e4f3fa767485242aedfeeaf0fef"
     },
     {
       "file": "public/assets/characters/supporting-flora.webp",
@@ -511,8 +527,8 @@
     },
     {
       "file": "public/assets/places/vonder-common.webp",
-      "bytes": 726270,
-      "sha256": "23c92fc20e3a5b94efba4a36d23e9e10fd44c9dfce05612922cfb5c7fdf8d136"
+      "bytes": 743910,
+      "sha256": "1c05102ef04cdc84155e10e5291fe669b0d24e9752adad5b1be0068dd7c5c8e8"
     },
     {
       "file": "public/assets/places/windsor-town.webp",

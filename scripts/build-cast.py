@@ -75,7 +75,8 @@ PORTRAIT_BOTTOM = {'nur': 124, 'enrico': 102} if SOURCE_FAMILY == 'likeness' els
 def preflight_sources():
     """Resolve every selected source before the compiler writes any output."""
     required = [NARRATIVE / name for name in (
-        'guests3.png', 'broadcast3.png', 'calls4.png', 'spine4.png', 'registration.json',
+        'party.json', 'party-back.png', 'party-front.png', 'party-roles.png', 'party-tailoring.png',
+        'broadcast3.png', 'calls4.png', 'spine4.png', 'registration.json',
         'expressions5.png', 'growth5.png', 'waiting5.png', 'expressions.json',
         'turin5.png', 'ears5.png', 'reaction5.png', 'stir5.png', 'dinner.json', 'sofa4.png', 'canal4.png', 'polish.json', 'production.json')]
     required += [SOURCE / name for name in [
@@ -765,15 +766,13 @@ def compile_narrative():
     # All story actors use 400 pixels per standing adult. Each group of
     # drawings shares a source scale, even while seated or covering ears.
     # Position by the stance centre, never by the outstretched arm or spoon.
-    poses = Image.new('RGBA', (256 * 5, 432 * 5))
-    guests = source('guests')
-    for cell in range(11):
-        col, row = cell % 6, cell // 6
-        box = (362 * col, 362 * row, 362 * (col + 1), 362 * (row + 1))
-        place(poses, guests, box, 128 + (cell % 5) * 256, 416 + (cell // 5) * 432, 400, 252)
+    poses = Image.new('RGBA', (256 * 5, 432 * 6))
 
-    def register_pose(sheet, cell, image, box, feet, adult, anchor=128):
-        body = silhouette(image.crop(box), crop=False)
+    def register_pose(sheet, cell, image, box, feet, adult, anchor=128, *, clean_alpha=False):
+        # The party sheets already have transparent gutters. Keep saturated
+        # costume colours, especially the highlights on the red flapper dress.
+        cut = image.crop(box)
+        body = prepare_sheet(cut) if clean_alpha else silhouette(cut, crop=False)
         left, top, right, bottom = body.getchannel('A').point(lambda a: 255 if a >= 150 else 0).getbbox()
         k = 400 / adult
         w, h = round((right - left) * k), round((bottom - top) * k)
@@ -783,6 +782,39 @@ def compile_narrative():
             raise ValueError(f'Pose {cell} out of bounds: {(x, w, h)}')
         sheet.paste(prepare_sheet(body), (256 * (cell % 5) + x, 432 * (cell // 5) + 416 - h))
 
+    # 0–10 retain the old wardrobe slots. Row six holds the five new costumes.
+    # Register complete drawings by the centre of the feet, not the pose bounds.
+    # Each tuple is cell, source rectangle, stance x, standing height in pixels.
+    party = {
+        'back': [
+            (6, (0, 0, 314, 627), 162, 578),          # Aeneias
+            (5, (314, 0, 628, 627), 456, 578),       # Candice
+            (9, (940, 0, 1254, 627), 1082, 572),     # Lisa
+            (3, (0, 627, 314, 1254), 165, 594),      # Jonathan
+            (2, (314, 627, 628, 1254), 445, 586),    # Paul, clear of the glass
+            (10, (628, 627, 940, 1254), 773, 576),   # Alina
+            (7, (940, 627, 1254, 1254), 1087, 599),  # Mathilde
+        ],
+        'front': [
+            (1, (940, 0, 1254, 627), 1087, 613),     # Sophie
+            (28, (628, 627, 940, 1254), 778, 594),   # Fede
+        ],
+        'roles': [
+            (4, (100, 0, 500, 887), 320, 836),       # Lily as Bianca
+            (27, (500, 0, 890, 887), 700, 800),      # Alessia
+            (29, (1280, 0, 1700, 887), 1475, 800),   # Pat
+        ],
+        'tailoring': [
+            (8, (250, 0, 625, 724), 437, 694),       # Vasilis
+            (0, (625, 0, 1070, 724), 850, 694),      # Ollie
+            (26, (1070, 0, 1510, 724), 1280, 694),   # James
+            (25, (1510, 0, 1930, 724), 1732, 693),   # Shradha
+        ],
+    }
+    for sheet_name, cast in party.items():
+        with Image.open(NARRATIVE / f'party-{sheet_name}.png') as sheet:
+            for cell, box, feet, adult in cast:
+                register_pose(poses, cell, sheet, box, feet, adult, clean_alpha=True)
     from cast_dinner import register_dinner
     chef = register_dinner(NARRATIVE, poses, register_pose)
     save_runtime_image(chef, OUT / 'supporting-friso.png', optimize=True)

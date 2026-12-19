@@ -7,7 +7,7 @@ title: NE
 script: Dialogue Script — V3 (final editorial version)
 description: 'Nur & Enrico (NE): 17 existing settings, 18 scene visits, and three non-explorable interludes. Complete
   narrative from Modena to Amsterdam; one cooperative platformer, light canoe interaction and scripted activities.
-  Real photographs and guest likenesses remain pending.'
+  Real photographs for display remain pending.'
 source_note: Based on the uploaded V2 and the cumulative December 2026 collaborative review. This V3 is the selected
   editorial baseline for integration. It incorporates the retained and newly written dialogue, corrected guest
   names, chronological May–July Barilla revisit before August Osaka/Toya, and the newly drafted Amsterdam ending.
@@ -621,18 +621,22 @@ acts:
             trigger: entry
             beats:
               - type: direction
-                text: Nur’s January 2025 birthday is a murder mystery party in the Vonder common room. The room
-                  is already lively when the pair arrive. Friends wear costumes. Ollie and Sophie are both tall,
-                  athletic, sociable New Zealanders. Paul is French, charming and flirtatious. Jonathan is tall,
-                  Asian-looking and playful; he and Bianca share a playful dynamic. The French-group friends include
-                  Candice, short, slim, muscular and sporty; her boyfriend Aeneias, Greek, sharp-looking, wearing
-                  a shirt; Mathilde, tall, slim and very funny; and her boyfriend Vasilis, Greek, more relaxed-looking,
-                  wearing a hoodie. Lisa (German) and Alina (from Kazakhstan) are a couple, speak German and English,
-                  are of similar height, and Alina is slightly slimmer. They are proposed as social/background
-                  guests rather than active murder-mystery participants. Confirm their exact placement and all
-                  likenesses against the author's reference photos. Use mostly static standing or seated poses.
-                  Do not invent further physical details.
+                text: Nur’s January 2025 birthday is a murder mystery party in the Vonder common room.
+                  DREAM glows on the wall. The friends are already in costume when the pair arrive.
+                  Ollie and Sophie are tall, athletic, sociable New Zealanders. Paul is French, charming
+                  and flirtatious. Jonathan is tall and playful. Witty British Lily plays Bianca opposite
+                  him, wearing the teal dress and masquerade mask. James is British, a little clueless
+                  and very lovable. Fede is a lively dancer. Pat, her outgoing Australian boyfriend, makes
+                  videos. Shradha and Alessia join them. Keep Alessia recognisable from the Castle.
+                  The French group includes short, sporty Candice and her sharp-looking Greek boyfriend
+                  Aeneias in a shirt, tall and funny Mathilde and her Greek boyfriend Vasilis in a hoodie.
+                  Lisa (German) and Alina (from Kazakhstan) are a couple of similar height. Both speak
+                  German and English and socialise without joining the investigation. Use these sixteen
+                  guests and the two leads only. Paul comes through the door on his cue.
                 action: scenery
+                action_options:
+                  guests: [aeneias, candice, lily, lisa, jonathan, paul, alina, mathilde, vasilis, shradha,
+                    james, sophie, ollie, alessia, fede, pat]
               - type: dialogue
                 speaker: Ollie
                 text: So, birthday on January first. How does that work?
@@ -694,7 +698,7 @@ acts:
             review_status: approved
             beats:
               - type: direction
-                text: Enrico, as Prince Charming, approaches Jonathan and Bianca and tries to sow suspicion. Nur
+                text: Enrico, as Prince Charming, approaches Jonathan and Lily (as Bianca) and tries to sow suspicion. Nur
                   remains the narrator and does not participate in the investigation. Use existing standing poses
                   or the simplest approved guest poses; no custom investigation UI.
                 action: scenery
@@ -710,6 +714,7 @@ acts:
                 text: Good question.
               - type: dialogue
                 speaker: Bianca
+                stage: { cue: react, actor: lily }
                 text: Have either of you read the instructions?
               - type: dialogue
                 speaker: Enrico
@@ -725,7 +730,7 @@ acts:
               - type: direction
                 text: The friends start gathering for a group photo. Lisa and Alina can join the social tableau
                   without playing the murder mystery. Aeneias and Vasilis may be present without spoken lines.
-                  The exact people in the photo are pending the real reference.
+                  Keep the same eighteen people together. The reference photo is for likenesses only.
                 action: scenery
                 action_options: { cue: gather }
               - type: dialogue
@@ -740,7 +745,7 @@ acts:
                   frame or invent a substitute photo.
                 action: scenery
                 action_options: { cue: group-photo }
-            gameplay_note: One optional conversation button, proposed binding friends, pending runtime integration.
+            gameplay_note: The friends button plays the optional conversation once per visit.
               Photo placeholder is editorial only; reuse a compatible existing memory slot if appropriate, with
               no new memory ID or separate photo UI.
         runtime_id: vonder-common
@@ -1326,10 +1331,8 @@ editorial_notes:
     co-op platformer. The later Barilla visit is separate and must not replay the domestic entry or platformer.
     Nur narrates the birthday murder mystery, Enrico is Prince Charming; the party is fun despite the confusing
     game. Paul addresses Enrico. Do not create a mystery solution or investigation game.'
-  - 'Vonder guests: Candice, Aeneias, Mathilde, Vasilis, Ollie, Sophie, Paul, Jonathan, Bianca, Lisa and Alina.
-    The guest descriptions and roles in the birthday staging guide art preparation. Likenesses, final photo attendees
-    and the possible presence of Lisa/Alina outside the party remain to be confirmed from author references. Most
-    need only a static pose; no invented likenesses.'
+  - 'Vonder guests: follow the birthday roster. Lily plays Bianca. Use the group photograph for
+    appearance and relative heights. The man at the extreme right wearing headphones did not attend.'
   - 'Castle: the pair started climbing together on an introduction course. Use English climbing terminology even
     in Italian (route, shoes, harness, belay, chalk, boulder). Nur is more technical, Enrico sometimes uses strength,
     and Nur avoids bouldering. Retain the existing Yingruo, Flora and Namrata artwork and indoor dialogue.'

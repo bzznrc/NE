@@ -6,7 +6,7 @@ import { readMasterScriptSource } from './script-source.mjs';
 
 const load = name => vm.runInNewContext(bundle('src/actors/' + name + '.ts'));
 const { supportingArt, enricoBelay, storyPose, supportingArtAssets } = load('supportingArt');
-const { supportingCharacters } = load('SupportingCharacters');
+const { supportingCharacters, createSupportingPresentation } = load('SupportingCharacters');
 const { mealGuestArt } = load('mealGuestArt');
 const { READING_ART } = load('ReadingAppearance');
 const { appearanceAssets, CHARACTERS } = load('CharacterAppearance');
@@ -28,13 +28,20 @@ function add(label, sheet, kind = 'floor') {
 for (const [id, sheet] of Object.entries(supportingArt))
   add(supportingCharacters[id].name, sheet, ['flora', 'yingruo'].includes(id) ? 'wall' : 'floor');
 add('Enrico belay', enricoBelay);
-const names = Object.values(supportingCharacters).filter(c => c.art?.asset === 'storyPoses')
-  .sort((a,b) => a.art.frames[0].source.y - b.art.frames[0].source.y ||
-                 a.art.frames[0].source.x - b.art.frames[0].source.x).map(c => c.name);
-names.push('Nur ears','Enrico ears','Friso ears','Ale ears','Enrico canal','Nur phone',
-  'Nur interview','Nur rejection','Nur search','Enrico interview','Enrico rejection','Enrico search','Nur waiting');
-names.forEach((name, i) => add(name, storyPose(i), i >= 18 && i <= 23 ? 'sofa' :
-  [1,3,4,7].includes(i) ? 'costume' : 'floor'));
+// Follow the registered cell directly. New guests can occupy later rows
+// without shifting the dinner, street and sofa samples into the wrong cells.
+const party = new Set(createSupportingPresentation('vonder-common').actors.map(actor => actor.id));
+const partyHeights = {};
+const longCostumes = new Set(['sophie', 'jonathan', 'lily', 'mathilde', 'shradha', 'alessia', 'fede']);
+for (const person of Object.values(supportingCharacters)) {
+  if (person.art?.asset !== 'storyPoses') continue;
+  const name = person.id === 'alessia' ? 'Alessia party' : person.name;
+  if (party.has(person.id)) partyHeights[name] = person.adultHeight;
+  add(name, person.art, longCostumes.has(person.id) ? 'costume' : 'floor');
+}
+const otherPoses = ['Nur ears','Enrico ears','Friso ears','Ale ears','Enrico canal','Nur phone',
+  'Nur interview','Nur rejection','Nur search','Enrico interview','Enrico rejection','Enrico search','Nur waiting'];
+otherPoses.forEach((name, i) => add(name, storyPose(12 + i), i >= 6 && i <= 11 ? 'sofa' : 'floor'));
 add('Read', READING_ART, 'seat');
 add('Yugo', mealGuestArt.yugo, 'seat');
 add('Natsumi', mealGuestArt.family, 'family');
@@ -43,4 +50,4 @@ for (const [name, pose] of Object.entries(ICECREAM_ART.poses))
   samples.push([name+' cone', 'icecream-holding', {x:pose.x, y:0, w:ICECREAM_ART.width, h:ICECREAM_ART.height}, pose.bodyHeight, 'floor']);
 for (const [name, pose] of Object.entries(COUCH_GAMING_ART.poses))
   samples.push([name+' TV', 'couch-gaming', pose.source, CHARACTERS[name].adultHeight/COUCH_GAMING_ART.sourceToLogical, 'seat']);
-process.stdout.write(JSON.stringify({ samples, stages:n }));
+process.stdout.write(JSON.stringify({ samples, stages:n, partyHeights }));

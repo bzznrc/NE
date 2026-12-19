@@ -211,6 +211,24 @@ def compile_sheet_places(kitchens_only=False):
         plate = image.crop(box).resize((1672, 941), Image.Resampling.NEAREST)
         if name == 'vonder-apartment':
             furnish_kitchen(plate, 'wembley')
+        elif name == 'vonder-common':
+            # Keep the original room, door registration and furniture cutouts.
+            # Only the amber tubing and its pool of reflected light change.
+            with Image.open(ROOT / 'art-source/narrative/party-dream.png') as neon:
+                if neon.size != plate.size:
+                    raise ValueError('DREAM sign requires the original Vonder framing')
+                # Leave a gap above the heads at the back table and feather
+                # only the bare plaster, keeping the light and plant intact.
+                sign = neon.crop((649, 398, 961, 523)).convert('RGB')
+                mask = Image.new('L', sign.size)
+                ImageDraw.Draw(mask).polygon([(17, 7), (296, 7), (296, 75),
+                                              (268, 75), (257, 91), (222, 97),
+                                              (211, 115), (18, 110)], fill=255)
+                mask = mask.filter(ImageFilter.GaussianBlur(5))
+                # Clip the source leaves at the edge of the glow.
+                ImageDraw.Draw(mask).polygon([(239, 97), (267, 97), (271, 82), (311, 82),
+                                              (311, 124), (239, 124)], fill=0)
+                plate.paste(sign, (649, 386), mask)
         write(extend_clean_edges(plate, SHEET_FRINGES[name]), PLACES / f'{name}.png')
 
 
