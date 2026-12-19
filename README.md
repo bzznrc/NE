@@ -6,6 +6,8 @@ The shared technical identity remains NE (`ne.v06` saves).
 ## Run
 
 Use Node 22.19+ or 24. `npm ci` installs the locked dependencies.
+Set `NE_GROUP_NAME` in the private `.env.local` file or the environment
+before starting the development server, running browser tests or building.
 
 ```powershell
 npm run dev
@@ -20,6 +22,10 @@ A local Node fallback is available through `scripts\npm-windows.cmd dev`.
 4173. `npm run build:portable` creates the self-contained `preview/PLAY.html`.
 Both hosts use the same simulation, input, rendering and single HTML template.
 
+Every fresh load opens the illustrated login. Complete the group name to
+reach the title. Reloading asks for it again and preserves the save.
+Reattaching the debugger or restoring a cached tab keeps the active session.
+
 Runtime images use verified lossless PNG/WebP files from the static asset map.
 Only registered assets are shipped. The character compiler keeps complete bodies
 and packs repeated gait poses once; authoring sources remain outside the builds.
@@ -28,8 +34,7 @@ See [the visual asset audit](docs/VISUAL_ASSET_AUDIT.md) and
 
 ## Protected static release
 
-Use the private `.env.local` file or set `NE_GROUP_NAME` in the build
-environment. The build requires Node 22.19+ and Python 3 for the ZIP.
+The publishing build also requires Python 3 to create the ZIP.
 Keep the source repository and the group name private.
 
 ```powershell
@@ -47,11 +52,12 @@ Rebuild after changing the game, artwork or group name.
 - For [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
   or another HTTPS host, publish only the contents of `publish/`, with
   `index.html` at the site root. Replace the whole set together on each release.
-- F5, `dist/` and `preview/PLAY.html` give direct access to the game.
-  Keep them out of the public site.
+- Keep the development server private. It loads live modules after login.
+  The Vite build encrypts the program and serves scene artwork separately.
+  The offline HTML embeds the encrypted game, including its artwork.
 
 The illustrated chat, participants’ first names and backdrop are public.
-The two screenshot references stay out of the build. The browser uses the
+The original reference images stay out of the build. The browser uses the
 group name locally to unlock a per-release key and decrypt the compressed
 portable game. The answer is case-insensitive and a reload asks for it again.
 Saved progress stays on the same origin. A short shared name can be guessed

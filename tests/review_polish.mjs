@@ -1,7 +1,7 @@
 /** HISTORICAL pre-declutter collection/branch acceptance, retained as evidence.
  * Current ordinary-play entrypoint: review_declutter.mjs (npm run test:browser).
  * This file's former reward/gallery assumptions are not current requirements. */
-import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { finishScript } from './story-driver.mjs';
 import fs from 'node:fs/promises';
 
@@ -60,7 +60,7 @@ async function endRecording() {
   await fs.writeFile(`${output}/walking-and-seating.webm`, Buffer.from(bytes));
 }
 try {
-  await page.goto(baseURL.href);
+  await openGame(page, baseURL.href);
   await page.waitForFunction(() => window.__NE__);
   record('Actual host starts in Modena', (await state()).scene === scenes[0]);
   record('Only one game canvas exists', await page.locator('canvas').count() === 1);
@@ -97,7 +97,7 @@ try {
   record('Normal story transition selects Enrico', (await state()).player.id === 'enrico');
   await page.keyboard.down('d'); await page.waitForTimeout(350); await page.keyboard.up('d');
   const lastPosition = (await state()).player;
-  await page.reload(); await page.waitForFunction(() => window.__NE__);
+  await openGame(page); await page.waitForFunction(() => window.__NE__);
   record('Hard reload retains the last safe walking position', Math.hypot((await state()).player.x - lastPosition.x, (await state()).player.y - lastPosition.y) < 1);
   for (let index = 0; index < scenes.length; index++) {
     await visit(index);
@@ -106,7 +106,7 @@ try {
   }
   record('All17 review visits retained', (await state()).visited.length === 17);
   record('Review travel does not invent rewards', (await state()).memories.length === 1);
-  await page.reload(); await page.waitForFunction(() => window.__NE__);
+  await openGame(page); await page.waitForFunction(() => window.__NE__);
   const restored = await state();
   record('Save reload retains scene, memories and17 visits', restored.scene === 'tenerife-coast' && restored.memories.includes('modena-evenings') && restored.visited.length === 17);
   record('Water reload remains safely on sand as Nur', restored.coast.phase === 'beach' && restored.player.id === 'nur');
@@ -120,14 +120,14 @@ try {
   }
   record('Amsterdam floor clicks retain distinct Nur and Enrico actors', identitySamples.every(sample => sample.mode === 'world' && sample.player.id === 'nur' && sample.companion.id === 'enrico'));
   await screenshot('amsterdam-distinct-cast-after-clicks');
-  await page.reload(); await page.waitForFunction(() => window.__NE__);
+  await openGame(page); await page.waitForFunction(() => window.__NE__);
   const apartmentReload = await state();
   record('Amsterdam reload retains distinct identities and safe companion space', apartmentReload.player.id === 'nur' && apartmentReload.companion.id === 'enrico'
     && Math.hypot(apartmentReload.player.x-apartmentReload.companion.x,apartmentReload.player.y-apartmentReload.companion.y)>80*apartmentReload.player.scale);
   await visit(16);
   if (label === 'developer') {
     if (process.env.NE_TEST_HMR === '0') {
-      await page.reload(); await page.waitForFunction(() => window.__NE__);
+      await openGame(page); await page.waitForFunction(() => window.__NE__);
       record('Hard reload replaces the host with one canvas (HMR explicitly disabled)', await page.locator('canvas').count() === 1);
     } else {
       await page.evaluate(() => { window.__previousRuntime = window.__NE__; });

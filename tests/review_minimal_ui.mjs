@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
-import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
 import { captureFittedStage } from './fitted-stage.mjs';
 import { finishScript, visitJourney } from './story-driver.mjs';
@@ -58,7 +58,7 @@ try {
       return ellipse.call(this, x, y, rx, ry, ...args);
     };
   });
-  await page.goto(url.href);
+  await openGame(page, url.href);
   await page.waitForFunction(() => !!window.__NE__);
   await visitJourney(page, 'modena-2019');
   const canvas = page.locator('#game-root canvas').last();

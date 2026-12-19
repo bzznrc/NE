@@ -5,8 +5,9 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { finishScript, visitJourney } from './story-driver.mjs';
+import { portableAssets } from '../scripts/portable-assets.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
 
 const portable = process.env.NE_HOST_KIND === 'portable';
@@ -25,10 +26,7 @@ const assetSha256 = await assetFingerprints();
 let portableAssetSha256;
 if (portable) {
   const document = await fs.readFile(fileURLToPath(url), 'utf8');
-  const start = document.indexOf('window.NE_ASSETS=') + 'window.NE_ASSETS='.length;
-  // Image data URLs contain their own semicolon before base64. The builder's flat
-  // string map ends at the closing brace followed by the script separator.
-  const embeddedAssets = JSON.parse(document.slice(start, document.indexOf('};', start) + 1));
+  const embeddedAssets = await portableAssets(document);
   portableAssetSha256 = Object.fromEntries(assetNames.map(name => [name,
     createHash('sha256').update(Buffer.from(embeddedAssets[name].split(',')[1], 'base64')).digest('hex')]));
   assert.deepEqual(portableAssetSha256, assetSha256, 'Exact portable embeds the final public sprites');
@@ -130,7 +128,7 @@ async function atlasEvidence() {
 
 let fatal;
 try {
-  await page.goto(url.href);
+  await openGame(page, url.href);
   await visitJourney(page, 'castle-garden');
   await finishScript(page);
   check('Actual expected host starts', (await page.evaluate(() => window.__NE__.version)).includes(portable ? '0.9.0' : 'phaser'));

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
-import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
 import { captureFittedStage } from './fitted-stage.mjs';
 import { visitJourney } from './story-driver.mjs';
@@ -26,7 +26,7 @@ try {
   page.on('response', response => {
     if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
   });
-  await page.goto(url);
+  await openGame(page, url);
   const start = page.getByRole('button', { name: 'New Game', exact: true });
   await start.waitFor();
   await page.screenshot({ path: path.join(output, 'title.png') });

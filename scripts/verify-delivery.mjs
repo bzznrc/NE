@@ -3,6 +3,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
+import { portableAssets } from './portable-assets.mjs';
+import { loginFiles } from './login.mjs';
 import { bundle } from './build-portable.mjs';
 
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
@@ -12,8 +14,7 @@ const base=process.env.NE_URL??'http://127.0.0.1:4173/';
 const checks=[];
 const check=(name,pass)=>{checks.push({name,pass:!!pass});if(!pass)throw Error(name);};
 const html=await fs.readFile('preview/PLAY.html','utf8');
-const start=html.indexOf('window.NE_ASSETS=')+'window.NE_ASSETS='.length;
-const embedded=JSON.parse(html.slice(start,html.indexOf('};',start)+1));
+const embedded=await portableAssets(html);
 const files=await fs.readdir('dist',{recursive:true});
 const assetFiles=[...new Set(Object.values(assets))];
 const builtFiles=files.map(file=>file.replaceAll('\\','/')).filter(file=>file.startsWith('assets/')&&!file.endsWith('.js')&&!file.endsWith('.css'));
@@ -23,7 +24,7 @@ try {
   const actualFiles=[];
   for(const file of builtFiles)if((await fs.stat('dist/'+file)).isFile())actualFiles.push(file);
   check('Production ships exactly the active asset files',JSON.stringify(actualFiles.sort())===JSON.stringify(assetFiles.sort()));
-  for(const file of ['index.html',...files.filter(file=>/\.(js|css)$/.test(file)).map(file=>file.replaceAll('\\','/')),...assetFiles]){
+  for(const file of ['index.html','story.bin',...Object.keys(loginFiles),...files.filter(file=>/\.(js|css)$/.test(file)).map(file=>file.replaceAll('\\','/')),...assetFiles]){
     const bytes=await fs.readFile('dist/'+file);
     const response=await fetch(new URL(file,base));
     const served=Buffer.from(await response.arrayBuffer());

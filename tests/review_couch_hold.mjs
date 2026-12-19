@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { visitJourney } from './story-driver.mjs';
 import fs from 'node:fs/promises';
-import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { readMasterScriptSource } from '../scripts/script-source.mjs';
 const url=new URL(process.env.NE_URL??'http://127.0.0.1:5173/');url.searchParams.delete('review');
 const output=process.env.NE_COUCH_OUTPUT??'tests/results/couch-hold/developer';await fs.mkdir(output,{recursive:true});
@@ -28,7 +28,7 @@ await context.addInitScript(()=>{
 const checks=[],errors=[],captures=[];let active;
 function check(name,value){checks.push({name,pass:!!value});console.log(`${value?'PASS':'FAIL'} ${name}`);assert.ok(value,name);}
 const state=page=>page.evaluate(()=>window.__NE__?.snapshot());
-async function open(index){const page=await context.newPage();active=page;page.on('pageerror',error=>errors.push(String(error)));await page.addInitScript(index=>localStorage.setItem('ne.v06',JSON.stringify({version:6,sceneId:'vonder-apartment',storyFlowIndex:index,visited:[],memories:['future-memory'],scenes:{}})),index);await page.goto(url.href);await visitJourney(page,'vonder-apartment',index);return page;}
+async function open(index){const page=await context.newPage();active=page;page.on('pageerror',error=>errors.push(String(error)));await page.addInitScript(index=>localStorage.setItem('ne.v06',JSON.stringify({version:6,sceneId:'vonder-apartment',storyFlowIndex:index,visited:[],memories:['future-memory'],scenes:{}})),index);await openGame(page, url.href);await visitJourney(page,'vonder-apartment',index);return page;}
 async function click(page,point){const box=await page.locator('canvas').boundingBox();await page.mouse.click(box.x+point.x*box.width/1672,box.y+point.y*box.height/941);}
 async function capture(page,name){const path=`${output}/${name}.png`;await page.screenshot({path});captures.push(path);}
 try{

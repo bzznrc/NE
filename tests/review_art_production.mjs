@@ -5,14 +5,14 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
 import {bundle} from '../scripts/build-portable.mjs';
-import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { visitJourney } from './story-driver.mjs';
 const output = process.env.NE_PRODUCTION_OUTPUT ?? 'tests/results/art-refinement/production';
 await fs.mkdir(output, { recursive: true });
 const origin = 'http://127.0.0.1:4173';
 const html = await fs.readFile('dist/index.html', 'utf8');
-const modulePath = html.match(/<script[^>]+src="([^"]+)"/)?.[1];
-assert.ok(modulePath, 'Production document has a bundled module');
+assert.ok(html.includes('id="group-name"') && !html.includes('<script type="module"'), 'Login precedes the game');
+const modulePath = 'story.bin';
 const response = await fetch(new URL(modulePath, origin));
 assert.ok(response.ok, 'Production module is served');
 const served = Buffer.from(await response.arrayBuffer());
@@ -25,7 +25,7 @@ const {assets:runtimeAssets}=vm.runInNewContext(bundle('src/content/scenes.ts'))
 page.on('pageerror', error => errors.push(String(error)));
 page.on('response', result => { if (result.status() >= 400) errors.push(result.status() + ' ' + result.url()); });
 try {
-  await page.goto(origin);
+  await openGame(page, origin);
   await visitJourney(page, 'castle-top-rope');
   const state = await page.evaluate(() => window.__NE__.snapshot());
   assert.ok(await page.locator('canvas:visible').count() > 0);

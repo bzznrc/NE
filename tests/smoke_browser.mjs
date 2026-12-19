@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { launchBrowser, enterGroupName } from '../scripts/browser-tool.mjs';
 import { finishScript, visitJourney } from './story-driver.mjs';
 
 const url = new URL(process.env.NE_URL ?? 'http://127.0.0.1:5173/');
@@ -9,7 +9,6 @@ const away = new URL('/__ne_smoke_elsewhere', url.protocol === 'file:' ? 'http:/
 const browser = await launchBrowser({ ignoreDefaultArgs: ['--disable-back-forward-cache'] });
 const state = page => page.evaluate(() => window.__NE__.snapshot());
 const save = page => page.evaluate(() => JSON.parse(localStorage.getItem('ne.v06')));
-const ready = page => page.waitForFunction(() => !!window.__NE__);
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 const errors = [];
 const titleImages = process.env.NE_TITLE_EVIDENCE;
@@ -64,7 +63,15 @@ try {
     }));
   });
   await olderTab.goto(url.href);
-  await ready(olderTab);
+  const field = olderTab.locator('#group-name');
+  assert.equal(await field.inputValue(), '');
+  assert.equal(await olderTab.locator('#entry h1').innerText(), 'Login');
+  const beforeLogin = await save(olderTab);
+  await field.press('Enter');
+  await olderTab.locator('#group-name[aria-invalid=true]').waitFor();
+  assert.deepEqual(await save(olderTab), beforeLogin);
+  await enterGroupName(olderTab);
+  console.log('PASS Login precedes the game and rejected input leaves the save intact');
   assert.equal(await olderTab.title(), 'Nur & Enrico');
   assert.equal((await state(olderTab)).mode, 'title');
   assert.equal(await button(olderTab, 'Continue').isVisible(), true);
@@ -96,29 +103,29 @@ try {
   console.log('PASS Title, cancel, Journey close and Continue restore the original save and feet position');
 
   const tab = await context.newPage();
-  await tab.goto(url.href); await ready(tab);
+  await tab.goto(url.href); await enterGroupName(tab);
   await visitJourney(tab, 'modena-2019');
   assert.equal((await state(tab)).script.currentSectionId, 'greet');
   await tab.waitForFunction(() => window.__NE__.snapshot().script.currentSectionId === 'greet');
   await finishScript(tab);
-  await tab.reload(); await ready(tab); await start(tab, 'Continue');
+  await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');
   assert.ok(!(await state(tab)).interactions.some(action => action.id === 'enrico'));
   await clickAction(tab, '@next');
   await finishScript(tab);
   await tab.waitForFunction(()=>window.__NE__.snapshot().scene==='windsor-town'&&!window.__NE__.snapshot().transitioning);
   await clickTravel(tab, 'previous', 'modena-2019');
   assert.equal((await state(tab)).script.currentSectionId, null);
-  await tab.reload(); await ready(tab); await start(tab, 'Continue');
+  await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');
   assert.equal((await state(tab)).script.currentSectionId, null);
   console.log('PASS Continue retains the completed automatic greeting on a return visit');
 
   await visitJourney(tab, 'vonder-apartment', 13);
-  await tab.reload(); await ready(tab); await start(tab, 'Continue');
+  await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');
   assert.equal((await state(tab)).storyFlowIndex, 13);
   await visitJourney(tab, 'tenerife-coast');
   await clickAction(tab, '@next');
   await tab.waitForFunction(() => !!window.__NE__.snapshot().interlude);
-  await tab.reload(); await ready(tab); await start(tab, 'Continue');
+  await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');
   assert.equal((await state(tab)).interlude.id, 'uniqlo-call');
   console.log('PASS Continue distinguishes the Vonder revisit and restarts the authored Uniqlo call');
 
@@ -130,7 +137,7 @@ try {
   await tab.goto(away.href);
   await tab.evaluate(() => history.back());
   await tab.waitForURL(url.href, { waitUntil: 'commit' });
-  await ready(tab);
+  await enterGroupName(tab, { back: true });
   const cached = await tab.evaluate(() => window.__smokeRestored === true);
   if (!cached) await start(tab, 'Continue');
   assert.equal((await state(tab)).scene, 'turin-square');
@@ -138,8 +145,8 @@ try {
   await tab.keyboard.press('Escape'); assert.equal((await state(tab)).mode, 'world');
   console.log('PASS Older tabs retain newer checkpoints and browser Back restores responsive play');
 
-  await olderTab.goto(url.href); await ready(olderTab); await start(olderTab, 'Continue');
-  await tab.reload(); await ready(tab);
+  await olderTab.goto(url.href); await enterGroupName(olderTab); await start(olderTab, 'Continue');
+  await tab.reload(); await enterGroupName(tab);
   await button(tab, 'New Game').click(); await start(tab, 'Start over');
   assert.equal((await state(tab)).stage, 'arrive');
   assert.deepEqual((await save(tab)).memories, []);
@@ -150,10 +157,10 @@ try {
 
   const clean = await browser.newContext({ viewport: { width: 390, height: 700 } });
   const fresh = await clean.newPage();
-  await fresh.goto(url.href); await ready(fresh);
+  await fresh.goto(url.href); await enterGroupName(fresh);
   assert.equal(await button(fresh, 'Continue').count(), 0);
   await captureTitle(fresh, 'title-mobile');
-  await fresh.reload(); await ready(fresh);
+  await fresh.reload(); await enterGroupName(fresh);
   assert.equal(await save(fresh), null);
   await start(fresh, 'New Game');
   assert.equal((await state(fresh)).scene, 'modena-2019');

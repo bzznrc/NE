@@ -2,7 +2,7 @@
  * select source sections before boot; the running game is never mutated. */
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { readMasterScriptSource } from '../scripts/script-source.mjs';
 
 const output = process.env.NE_EXPLORATION_OUTPUT ?? 'tests/results/art-refinement/exploration/developer';
@@ -43,7 +43,7 @@ async function click(x, y) {
 async function check(name, run) { await run(); checks.push({ name, pass: true }); console.log('PASS', name); }
 async function shot(name) { await page.screenshot({ path: `${output}/${name}.png` }); }
 try {
-  await page.goto(url.href);
+  await openGame(page, url.href);
   await page.waitForFunction(() => window.__NE__?.snapshot().scene === 'amsterdam-canal');
   await page.waitForTimeout(150);
   await check('All visible arrows occupy consistent left/right edge lanes and points have no tooltip text', async () => {

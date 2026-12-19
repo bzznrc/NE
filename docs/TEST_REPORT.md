@@ -1,5 +1,16 @@
 # Gameplay and visual verification
 
+## Login on every launch — 19 December 2026
+
+- Verified the normal F5 URL, Vite production preview, offline `PLAY.html`
+  and the publishing build in Edge. Each fresh load and reload showed the
+  same illustrated chat. Wrong input kept the game closed. After login,
+  New Game reached the Modena greeting and Continue resumed a saved game.
+- Inspected the same approved sunset illustration on all three local hosts.
+  Vite still runs Phaser. The portable game runs directly from disk.
+- All 116 delivery checks passed, including the 53 registered game images,
+  the decrypted offline image map and the served login files.
+
 ## Protected static build — 19 December 2026
 
 [Desktop login](gameplay/access/login.png) · [Touch layout](gameplay/access/phone.png) ·

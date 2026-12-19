@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
-import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
 import { finishScript, visitJourney } from './story-driver.mjs';
 
@@ -129,7 +129,7 @@ try {
   page.on('response', response => {
     if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
   });
-  await page.goto(url.href, { waitUntil: 'commit' });
+  await openGame(page, url.href, { waitUntil: 'commit' });
   assert.deepEqual(Array.from(journeyStops, stop => stop.sceneId), expected.map(([scene]) => scene));
   for (const [index, [scene, ids]] of expected.entries()) {
     const stop = journeyStops[index];

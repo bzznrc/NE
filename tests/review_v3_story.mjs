@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { readMasterScriptSource } from '../scripts/script-source.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
 import { visitJourney } from './story-driver.mjs';
@@ -128,7 +128,7 @@ async function createPage(sceneId,flowIndex){
  page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
  page.on('response',response=>{if(response.status()>=400)missing.push({status:response.status(),url:response.url()});});
  await page.addInitScript(fixture=>{if(!sessionStorage.getItem('v3-story-fixture')){localStorage.setItem('ne.v06',JSON.stringify(fixture));sessionStorage.setItem('v3-story-fixture','1');}},{version:6,sceneId,storyFlowIndex:flowIndex,visited:[],memories:['future-memory'],activityBests:{climb:4321},scenes:sceneId==='toya-farm'?{'toya-farm':{completedConversation:false,observations:['icecream']}}:{}});
- await page.goto(base.href);
+ await openGame(page, base.href);
  await visitJourney(page,sceneId,flowIndex);
  return page;
 }
@@ -333,7 +333,7 @@ async function play(page,scene,section,replay=false){
    const k=activityContactScale('toya-farm','floor',actor.y);await captureRegion(page,`toya-icecream-${actor.id}-grip`,{x:actor.x-80*k,y:actor.y-135*k,w:160*k,h:120*k});
   }
   await collectDraws(page,scene.runtime_id,final.storyFlowIndex);collectedPages.delete(page);
-  await page.reload();await visitJourney(page,'toya-farm');
+  await openGame(page);await visitJourney(page,'toya-farm');
   await page.waitForFunction(()=>window.__v3CurrentImageDraws.length>0);
   check('Reloaded legacy ice-cream observation preserves progress without held cones',(await state(page)).observations.includes('icecream')&&!(await state(page)).scriptPresentation.icecream&&!(await page.evaluate(()=>window.__v3CurrentImageDraws.some(draw=>draw.assetIds.includes('icecreamHolding')))));
   await capture(page,'toya-farm-reloaded-empty-hands');
@@ -372,7 +372,7 @@ try{
    await drawn('enricoTurin');
    await page.keyboard.press('d',{delay:300});
    await capture(page,'turin-grown-after-montage');
-   await page.reload();await page.getByRole('button',{name:'Continue',exact:true}).click();
+   await openGame(page);await page.getByRole('button',{name:'Continue',exact:true}).click();
    await drawn('enricoTurin');
    await page.waitForFunction(()=>!window.__NE__.snapshot().transitioning);
    check('Continue restores Enrico’s grown Turin appearance', (await state(page)).scene==='turin-apartment');

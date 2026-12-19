@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-import {launchBrowser} from '../scripts/browser-tool.mjs';
+import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import {bundle} from '../scripts/build-portable.mjs';
 import {finishScript,visitJourney} from './story-driver.mjs';
 
@@ -40,7 +40,7 @@ try{
     page.on('response',response=>{if(response.status()>=400)errors.push(`${response.status()} ${response.url()}`);});
     const url=new URL(base);
     url.searchParams.set('review','scale');
-    await page.goto(url.href);
+    await openGame(page, url.href);
     await visitJourney(page,location.id);
     await page.waitForFunction(()=>!!window.__NE_SCALE_REVIEW__);
     await finishScript(page);

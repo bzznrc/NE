@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
 import { readMasterScriptSource } from '../scripts/script-source.mjs';
 import { finishScript, visitJourney } from './story-driver.mjs';
@@ -69,7 +69,7 @@ async function pageFor(sceneId,flowIndex=journeyStops.find(s=>s.sceneId===sceneI
   }
  },{version:6,sceneId,storyFlowIndex:flowIndex,visited:[sceneId],memories:['legacy-personal-memory','future-stable-id'],
   scenes:{[sceneId]:{completedConversation:false,observations:['future-observation']}},activityBests:{surf:13}});
- await page.goto(url.href);
+ await openGame(page, url.href);
  await page.waitForFunction(()=>window.__NE__||document.querySelector('#loading')?.textContent?.startsWith('Unable to start:'),null,{timeout:60000});
  await page.bringToFront();
  assert.equal((await state(page))?.scene,'modena-2019',await page.locator('#loading').textContent());
@@ -188,7 +188,7 @@ async function finishPlatformer(page) {
  await recordEnd(page,'platformer');
  check('The completed TV interaction is consumed',!walking.interactions.some(item=>item.id==='games'));
  await collectAssetTrace(page);
- await page.reload();await page.waitForFunction(()=>!!window.__NE__);
+ await openGame(page);await page.waitForFunction(()=>!!window.__NE__);
  check('Reload opens the title',(await state(page)).mode==='title');
  await page.getByRole('button',{name:'Continue',exact:true}).click();
  await page.waitForFunction(()=>window.__NE__.snapshot().mode!=='title'&&!window.__NE__.snapshot().transitioning);
@@ -309,7 +309,7 @@ try{
   await capture(page,'castle-dialogue');
   await recordEnd(page,'castle');
   await collectAssetTrace(page);
-  await page.reload();
+  await openGame(page);
   await page.getByRole('button',{name:'Continue',exact:true}).click();
   await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return s.activityDialogue && !s.transitioning;});
   check('Continue restores the unread Castle return line', (await state(page)).activityDialogue.text===ending.dialogue.text);

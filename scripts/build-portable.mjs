@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { protectPage } from './login.mjs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -45,7 +46,7 @@ export function bundle(entry) {
 }
 
 /** The same HTML shell as Vite, with local assets and the shared standalone host. */
-export function portableParts() {
+function portableParts() {
   const { assets: assetPaths } = vm.runInNewContext(bundle('src/content/scenes.ts'));
   const assets = Object.fromEntries(Object.entries(assetPaths).map(([id, file]) => {
     const mime = file.endsWith('.webp') ? 'image/webp' : file.endsWith('.png') ? 'image/png' : null;
@@ -66,9 +67,12 @@ export function portableParts() {
   return { shell, entryScript, program: `window.NE_ASSETS=${JSON.stringify(assets)};${code};` };
 }
 
-export function buildPortable() {
-  const { shell, entryScript, program } = portableParts();
-  const html = shell.replace(entryScript, () => `<script>${program}</script>`);
+export function protectedGame(format) {
+  return protectPage(portableParts(), format, bundle);
+}
+
+export async function buildPortable() {
+  const { html } = await protectedGame('portable');
   const file = path.join(root, 'preview/PLAY.html');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html);
@@ -76,6 +80,6 @@ export function buildPortable() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { bytes } = buildPortable();
+  const { bytes } = await buildPortable();
   console.log(`Built preview/PLAY.html (${(bytes / 1024 / 1024).toFixed(2)} MiB). Self-contained, offline.`);
 }

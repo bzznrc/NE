@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
-import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { launchBrowser, enterGroupName } from '../scripts/browser-tool.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
 import { finishScript, visitJourney } from './story-driver.mjs';
 
@@ -15,7 +15,6 @@ const browser = await launchBrowser({ ignoreDefaultArgs: ['--disable-back-forwar
 const checks = [], errors = [], arrangements = [], transitions = [];
 const state = page => page.evaluate(() => window.__NE__.snapshot());
 const audio = page => page.evaluate(() => window.__scoreProbe.read());
-const ready = page => page.waitForFunction(() => !!window.__NE__);
 
 function check(name, passed) {
   checks.push({ name, passed: !!passed });
@@ -139,7 +138,7 @@ try {
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(url.href);
-  await ready(page);
+  await enterGroupName(page);
   await page.bringToFront();
   check('The title waits for real input before opening an audio context',
     (await state(page)).music.phase === 'locked' && (await audio(page)).contexts === 0);
@@ -220,7 +219,7 @@ try {
   await page.goto(away.href);
   await page.evaluate(() => history.back());
   await page.waitForURL(url.href, { waitUntil: 'commit' });
-  await ready(page);
+  await enterGroupName(page, { back: true });
   const cached = await page.evaluate(() => window.__scoreBackCache === true);
   if (cached) {
     await page.waitForFunction(() => window.__NE__.snapshot().music.phase === 'playing');
@@ -245,7 +244,7 @@ try {
   await page.waitForFunction(() => window.__NE__.snapshot().music.phase === 'playing' && window.__scoreProbe.read().rms > .0005);
   await page.keyboard.press('v');
   await page.reload();
-  await ready(page);
+  await enterGroupName(page);
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.waitForFunction(() => window.__NE__.snapshot().mode !== 'title' && !window.__NE__.snapshot().transitioning);
   check('Reload observes the separate mute preference while preserving progress',

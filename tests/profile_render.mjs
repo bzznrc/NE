@@ -1,5 +1,5 @@
 import fs from 'node:fs/promises';
-import { launchBrowser } from '../scripts/browser-tool.mjs';
+import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 
 const label = process.env.NE_PROFILE_LABEL ?? 'before';
 const output = `tests/results/minimal/${label}`;
@@ -13,7 +13,7 @@ try {
   await page.addInitScript(() => localStorage.setItem('ne.v06', JSON.stringify({
     version: 6, sceneId: 'amsterdam-apartment', visited: ['amsterdam-apartment'], memories: [], scenes: {},
   })));
-  await page.goto(url);
+  await openGame(page, url);
   await page.waitForFunction(() => window.__NE__?.snapshot().scene === 'amsterdam-apartment');
   await page.screenshot({ path: `${output}/apartment.png` });
   await page.evaluate(() => {
