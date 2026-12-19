@@ -1,7 +1,7 @@
 # Nur & Enrico — V3 integration
 
 The sole story is [story-script-v3.yaml](../src/content/story-script-v3.yaml).
-V3 has 29 sections across 17 settings with 128 scene lines, 12 interlude
+V3 has 32 sections across 17 settings with 129 scene lines, 12 interlude
 lines and one Castle return line. The author’s follow-up removes the first
 four lines and pause in Amsterdam, restores the question mark in the spring
 call and cuts the time card. Original section IDs, including `unpack`,
@@ -40,7 +40,7 @@ See [the route](LOCATIONS.md), [review notes](TEST_REPORT.md) and
 | Spring 2020 | A silent desk illustration, the second broadcast with the congiunti caption, two calls and a direct fade to the Turin square. Vignola stays off-screen. |
 | Turin | Quiet square, two private apartment sections and five hair and beard stages. Dinner brings Friso and Ale into the room. Giulia shouts off-screen and all four cover their ears. Friso stays for the optional stove exchange. |
 | London | The rotation call leads into the concert walk. The first Vonder kitchen moves from the oven to the air fryer. The TV still opens the two-player platformer. |
-| Birthday | Sixteen friends join the two leads. Nur narrates, Enrico plays Prince Charming and Paul enters from the door. Lily plays Bianca in the questioning. The friends action also stages the flirtation and gathering. |
+| Birthday | Sixteen friends join the two leads. Nur narrates, Enrico plays Prince Charming and Paul enters from the door. Four optional chats follow in any order. Ollie and Sophie play siblings, Paul flirts, Jonathan accuses the prince and Lily responds, and Candice calls for the group picture. Jonathan and Lily keep the original `friends` and `party-friends` IDs. |
 | Castle and Hanoi | Alessia belays Yingruo, Namrata belays Flora and Enrico belays Nur during the optional climb. The seated Hanoi exchange at Concon House has a quiet closing fade. Its save ID remains `tokyo-night`. |
 | Vonder return | The May interview, June phone check, July rejection and renewed applications use the same apartment and sofa. The return has no kitchen opening or TV action. |
 | Japan and Tenerife | Osaka plays on entry, preserving one physical translation phone and the theft. Both paddles, the wasp, ice cream and optional water rides remain. The beach conversation introduces the pending decision. |
@@ -101,6 +101,6 @@ stays hidden until a matching image exists. No photos ship in this build.
 
 Keep **likeness references** separate. The birthday lineup follows the
 author’s photo key, including Lisa and Alina. The guest in the teal dress
-is Lily in character as Bianca. Alessia has distinct party and climbing
+is Lily. Alessia has distinct party and climbing
 poses. Friso and Ale also use the supplied references. Giulia is deliberately off-screen. No personal letter or
 additional closing message is part of this script.

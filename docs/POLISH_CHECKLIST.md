@@ -51,8 +51,12 @@ at the same depth. Follow the photo key from left to right in each row.
 With the game running, use `node tests/review_v3_gameplay.mjs party` for
 a recorded Journey visit. Check that the arrows clear the faces, that
 DREAM stays legible, and that the tables and ottoman hide the right parts
-of the distant actors. Check the room after Paul enters and Lily’s line
-as Bianca. Expect sixteen friends and the two leads on return.
+of the distant actors. The near chair crosses Fede’s dress and Pat’s shoes
+rest clear of the table base. Check Shradha’s boots below the blue counter.
+After Paul enters, try the four speech bubbles in different orders. Each
+completed chat removes only its own bubble. Check Lily’s name on the
+punchline and that the siblings still face each other after the photo.
+Expect sixteen friends, two leads and all four bubbles on return.
 
 ## Rerun
 

@@ -3,7 +3,12 @@
 ## Vonder birthday · 19 December 2026
 
 [All 18 people in photo order](party/lineup.png) · [Room after Paul arrives](party/room.jpg) ·
-[Lily as Bianca](party/bianca.jpg) · [Watch the party](party/party.webm)
+[Lily’s verdict](party/lily.jpg) · [Ollie and Sophie](party/siblings.jpg) ·
+[Watch the party](party/party.webm)
+
+After the opening, four speech bubbles let you visit the groups in any
+order. The recording starts with Candice’s photo invitation, then visits
+Jonathan and Lily, Paul, and finally Sophie and Ollie.
 
 The lineup preserves the relative heights in the game. The two rows match
 the order in the reference, with the seated friends shown standing.

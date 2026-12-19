@@ -41,7 +41,10 @@ slack sit on the belayer’s plane. Only unused routes retain painted ropes.
 Opening Journey or suspending the game freezes these presentations.
 
 `Interface` and `tokens` own dialogue, Journey, replay, the centered action row
-and route arrows. Each choice keeps its world approach. Navigation endpoints
+and route arrows. In the Vonder common room each guest chat instead uses
+a speech bubble at its authored marker. Drawing and pointer input share
+the same bounds. The two approach points stay in the open aisle and the
+actors keep their left-to-right order as they walk. Navigation endpoints
 contain only x/y. Both hosts center the complete painting at its native aspect
 ratio. A flat matte fills any space outside the playfield.
 
@@ -56,9 +59,9 @@ body proportions never derive from a sail or a crouched bounding box. The single
 Supporting characters have stable roles, reference status and independent props.
 Friso and Ale have reference-based dinner and reaction poses. Sixteen friends
 use full standing poses at the party. The birthday roster is checked against
-the actors on entry, during the optional conversation and on return. A
-dialogue beat can bind its in-character name to the performer through
-`stage.actor`, so both leads turn to Lily for Bianca’s line. The original `yingruo-belayer`
+the actors on entry, during all four chats and on return. Captions, speech
+announcements and the turn toward a guest use the same speaker name.
+The original `yingruo-belayer`
 ID now binds Alessia. The two complete belay stances use the empty margins
 of Namrata’s sheet. Turin’s five consecutive drawings use the ordinary
 floor cell and foot pivot. The fifth drawing is also the walking master.

@@ -2,32 +2,33 @@
 
 ## Vonder common room — 19 December 2026
 
-[Photo-order lineup](gameplay/v3/party/lineup.png) · [Room](gameplay/v3/party/room.jpg) ·
-[Lily speaking as Bianca](gameplay/v3/party/bianca.jpg) · [Recording](gameplay/v3/party/party.webm)
+[Photo-order lineup](gameplay/v3/party/lineup.png) · [Four chat points](gameplay/v3/party/room.jpg) ·
+[Lily speaking](gameplay/v3/party/lily.jpg) · [The siblings](gameplay/v3/party/siblings.jpg) ·
+[31-second recording](gameplay/v3/party/party.webm)
 
-The birthday has sixteen friends plus the two leads. The street clothes in
-the reference guide the identification. The existing game costumes stay
-with their roles. Relative heights are estimates, especially for the people
-sitting in the photo. The photo itself stays outside the game.
+The birthday has sixteen friends plus the two leads. The group reference
+guides likeness and relative height. The game keeps the costumes and uses
+the guests’ names in subtitles. The photograph remains private.
 
-- Rebuilt both runtime sheets. Reviewed faces at the same depth and under
-  room perspective. Moved guests clear of the arrows, kept the lettering
-  above the group and restored the back table and left ottoman in front of
-  the distant actors. The earlier red matte filter removed highlights in
-  Sophie’s skirt. The party now uses native alpha with a fabric check.
-- `npm run check` passed, including 312 appearance checks covering 123
-  pose samples. The production and portable builds passed with the existing
-  Vite chunk-size warning. The delivery check passed 111/111 for 53 game
-  assets. The offline HTML is 47,529,643 bytes, SHA-256
-  `23263dc4754249383c7a884ef581c6cff3f45d6807c447b19feeeb988b6d1eb3`.
-- The first packaged test pressed advance after 160 ms, inside the 180 ms
-  guard. The focused browser test now waits for the full text before
-  pressing the key. The game’s timing is unchanged.
-- The focused Edge review passed in development, production and offline.
-  All three played the same 14 party lines from the same script. Direct
-  pixel comparisons matched after the entrance, during Bianca’s line and
-  after the gathering. Journey returned to the party with Paul present
-  and no repeat of the opening. The recording covers both sections.
+- Inspected the room, the four chats and frames from the recording. The
+  near chair now crosses Fede’s dress and legs. Pat stands clear of the
+  table base. Shradha stands in front of the blue counter. Everyone turns
+  back from the photo pose, so the siblings can face each other afterward.
+- The contact check caught one of Paul’s two approach points too close to
+  the edge of the walkable area. Moved it six pixels into the aisle. Both
+  positions for all four chats now pass without navigation adjustments.
+- `npm run check` passed, including type checking and 312 appearance
+  checks covering 123 poses. Production and offline builds passed with
+  the existing Vite chunk-size warning. All 111 delivery checks passed
+  for 53 game assets. The offline HTML is 47,533,421 bytes, SHA-256
+  `a7a8ba352907431375406033bba693deb3fd36a43165fdb4a4bc1001c87cc0d2`.
+- The full Edge route played 142 lines across 18 visits and three
+  interludes, then traveled back to Modena. The focused run took the four
+  chats in reverse order. Development, production and offline played
+  the same 15 party lines. The room after the opening and one frame per
+  chat matched pixel for pixel across all three. Journey restored all
+  four choices without replaying the entrance. At 860 × 540 the siblings
+  could be selected first and the next arrow worked during their chat.
   All six startup, save and browser navigation smoke checks passed.
 
 ## Earlier cast consistency and Castle — 18 December 2026

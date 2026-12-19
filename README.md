@@ -76,7 +76,8 @@ The game remembers that choice independently of progress.
 [`src/content/story-script-v3.yaml`](src/content/story-script-v3.yaml) is the
 **only authoritative script**. Its exact dialogue, delivery notes, directions,
 review statuses, gameplay briefs, `story_flow` and `interludes` drive the game.
-The birthday introduction leads to an optional conversation with friends.
+After Paul arrives at the birthday, select any of the four speech bubbles
+above the guests. Hover to see who is there. Each chat is optional.
 The apartment ending closes on dinner. Unavailable photos are skipped.
 
 `scripts/script-source.mjs` strictly parses and validates YAML at build time for
@@ -95,7 +96,7 @@ family. Complete poses, independent props and SceneScale preserve proportions.
 Friso, Ale and Alessia use the supplied references. Alessia belays Yingruo,
 Namrata belays Flora and Enrico belays Nur. The birthday cast comprises the two leads
 and [sixteen guests](docs/gameplay/v3/party/lineup.png) drawn from the group
-reference. Lily plays Bianca. Personal photographs are not bundled.
+reference. The subtitles use the guests’ own names. Personal photographs are not bundled.
 
 Schema 6 reads valid `ne.v06`, then `no-expiration-date.v06`, then explicit v4
 migration. Writes use only the canonical key and preserve legacy backups,
