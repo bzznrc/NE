@@ -32,10 +32,24 @@ and packs repeated gait poses once; authoring sources remain outside the builds.
 See [the visual asset audit](docs/VISUAL_ASSET_AUDIT.md) and
 [artwork/prompt index](docs/V2_ART_SOURCES.md).
 
-## Protected static release
+## GitHub Pages
 
-The publishing build also requires Python 3 to create the ZIP.
-Keep the source repository and the group name private.
+Pushes to `main` publish [Nur & Enrico](https://bzznrc.github.io/NE/).
+For a manual release, open **Actions → Deploy NE to GitHub Pages → Run workflow**
+and select `main`. Keep **Settings → Pages → Source** set to **GitHub Actions**.
+The [workflow](.github/workflows/pages.yml) reads the `NE_GROUP_NAME` Actions
+secret during the build. After changing the secret, rerun the workflow.
+Keep the local value in the ignored `.env.local` file.
+
+Run `npm run build:pages` then `npm run preview:pages` to test at
+http://127.0.0.1:4173/NE/. Vite's `pages` mode supplies the base path and
+output folder. Only `dist-pages/` goes to Pages. It contains the login page,
+its illustrations and the encrypted game. The repository is public, so
+anyone can read the story and download the artwork from the source tree.
+
+## Other static releases
+
+The ZIP build also requires Python 3.
 
 ```powershell
 npm run build:publish
@@ -49,8 +63,7 @@ Rebuild after changing the game, artwork or group name.
 
 - For an [itch.io HTML game](https://itch.io/docs/creators/html5), upload only
   `preview/Nur-and-Enrico.zip`.
-- For [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
-  or another HTTPS host, publish only the contents of `publish/`, with
+- For other HTTPS hosts, publish only the contents of `publish/`, with
   `index.html` at the site root. Replace the whole set together on each release.
 - Keep the development server private. It loads live modules after login.
   The Vite build encrypts the program and serves scene artwork separately.

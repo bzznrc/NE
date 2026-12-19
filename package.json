@@ -9,6 +9,8 @@
     "dev:ready": "node scripts/debug-edge.mjs --server-only",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
+    "build:pages": "tsc --noEmit && node scripts/build-publish.mjs --pages",
+    "preview:pages": "vite preview --mode pages",
     "build:publish": "tsc --noEmit && node scripts/build-publish.mjs",
     "preview:publish": "vite preview --host 127.0.0.1 --port 4174 --outDir publish",
     "test:publish": "node tests/review_publish.mjs",

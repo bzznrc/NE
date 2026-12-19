@@ -1,6 +1,7 @@
 # Dependencies and generated builds
 node_modules/
 /dist/
+/dist-pages/
 /publish/
 /preview/Nur-and-Enrico.zip
 /preview/PLAY.html

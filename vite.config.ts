@@ -7,7 +7,7 @@ import path from 'node:path';
 import { loginFiles, protectPage } from './scripts/login.mjs';
 import { bundle } from './scripts/build-portable.mjs';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
     masterScriptPlugin(),
     {
@@ -51,8 +51,11 @@ export default defineConfig({
         this.emitFile({ type: 'asset', fileName: file, source: fs.readFileSync('public/' + file) });
     } },
   ],
-  base: './',
+  base: mode === 'pages' ? '/NE/' : './',
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
-  build: { target: 'es2022', chunkSizeWarningLimit: 1800, copyPublicDir: false },
-});
+  build: {
+    outDir: mode === 'pages' ? 'dist-pages' : 'dist',
+    target: 'es2022', chunkSizeWarningLimit: 1800, copyPublicDir: false,
+  },
+}));
