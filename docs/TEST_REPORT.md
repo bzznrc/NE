@@ -6,6 +6,10 @@
 [Lily speaking](gameplay/v3/party/lily.jpg) · [The siblings](gameplay/v3/party/siblings.jpg) ·
 [31-second recording](gameplay/v3/party/party.webm)
 
+The Journey list and location headers now use the revised chapter names.
+The second Wembley apartment visit retains its date. The group photo
+exchange ends on Candice’s invitation. Mathilde remains in the room.
+
 The birthday has sixteen friends plus the two leads. The group reference
 guides likeness and relative height. The game keeps the costumes and uses
 the guests’ names in subtitles. The photograph remains private.
@@ -20,16 +24,19 @@ the guests’ names in subtitles. The photograph remains private.
 - `npm run check` passed, including type checking and 312 appearance
   checks covering 123 poses. Production and offline builds passed with
   the existing Vite chunk-size warning. All 111 delivery checks passed
-  for 53 game assets. The offline HTML is 47,533,421 bytes, SHA-256
-  `a7a8ba352907431375406033bba693deb3fd36a43165fdb4a4bc1001c87cc0d2`.
-- The full Edge route played 142 lines across 18 visits and three
-  interludes, then traveled back to Modena. The focused run took the four
-  chats in reverse order. Development, production and offline played
-  the same 15 party lines. The room after the opening and one frame per
-  chat matched pixel for pixel across all three. Journey restored all
-  four choices without replaying the entrance. At 860 × 540 the siblings
-  could be selected first and the next arrow worked during their chat.
-  All six startup, save and browser navigation smoke checks passed.
+  for 53 game assets. The offline HTML is 47,533,245 bytes, SHA-256
+  `19c1eed0e920d5b1f6b739c888e44cccdd09ac0a9266bd2b631b26a3f276dff2`.
+- Reviewed the revised chapters in the offline Journey menu from Windsor
+  through Amsterdam. The playback check covers all 128 scene lines. The
+  earlier full Edge playthrough and six startup checks predate the one-line
+  cut. The current browser review focuses on the party and Journey.
+- Development, production and offline played the same 14 party lines.
+  An initial production capture returned a blank frame after Paul’s chat.
+  The subsequent frame and a repeat of the complete party check were
+  successful. The room after the opening and one frame per chat matched
+  pixel for pixel across all three builds. Journey restored all four
+  choices without replaying the entrance. At 860 × 540 the siblings could
+  be selected first and the next arrow worked during their chat.
 
 ## Earlier cast consistency and Castle — 18 December 2026
 
