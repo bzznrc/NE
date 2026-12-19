@@ -4,10 +4,12 @@
 
 [Desktop login](gameplay/access/login.png) · [Touch layout](gameplay/access/phone.png) ·
 [Matcha artwork and prompt](../art-source/narrative/access/matcha.json) ·
-[Trip artwork and revision prompts](../art-source/narrative/access/trip.json)
+[Trip selfie prompt](../art-source/narrative/access/trip.json)
 
 - Checked the public ZIP against the seven files in `publish/` byte for byte.
   The two illustrations were made with the built-in image generator.
+  The sunset selfie was drawn afresh using only the standalone photograph.
+  The compact crop keeps both faces in view and the avatar uses the new artwork.
 - Tested the static build under a subpath in Edge at nine viewport sizes.
   The two captions and three reactions fit from 540 px high, including
   320 × 568. The conversation scrolls under the fixed group field in short
