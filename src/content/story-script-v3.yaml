@@ -146,7 +146,7 @@ acts:
           No minigame.
       - number: 2
         id: windsor-town-centre
-        title: Windsor — Town Centre, Autumn 2019
+        title: Windsor — City center, Autumn 2019
         sections:
           - title: Arrival in Windsor — phone call
             optional: false
@@ -271,7 +271,7 @@ acts:
           transition leads into the COVID interlude before Turin.
       - number: 4
         id: turin-square
-        title: Turin — The Square, 2020
+        title: Turin — Piazza Castello, 2020
         sections: []
         runtime_id: turin-square
         gameplay_note: After the COVID interlude and a brief off-screen passage of time, Enrico can finally travel
@@ -279,7 +279,7 @@ acts:
           separate Vignola scene or detailed account of travel restrictions.
       - number: 5
         id: turin-giulia-apartment
-        title: Turin — Giulia's Apartment, 2020–2021
+        title: Turin — Via XX Settembre, 2020–2021
         sections:
           - title: The Lavazza apartment
             optional: false
@@ -448,7 +448,7 @@ acts:
         gameplay_note: Short atmospheric walk with concert banners; no minigame.
       - number: 7
         id: london-vonder-apartment
-        title: London — Vonder Apartment
+        title: London — Our apartment
         sections:
           - id: home-routine
             title: Everyday life — rice and vegetables
@@ -614,7 +614,7 @@ acts:
           kind: platformer
       - number: 8
         id: london-vonder-common-room
-        title: London — Vonder Common Room
+        title: London — Vonder
         sections:
           - title: Murder mystery birthday — January 2025
             optional: false
@@ -756,9 +756,6 @@ acts:
               - type: dialogue
                 speaker: Candice
                 text: Group photo before everyone gets too drunk?
-              - type: dialogue
-                speaker: Mathilde
-                text: Have you seen Paul?
               - type: direction
                 text: End on the group gathering and a brief camera-flash transition to the real photo if supplied
                   and approved for this moment. Until then, simply return to the party; do not display an empty
@@ -979,7 +976,7 @@ acts:
         gameplay_note: Automatic, quiet narrative vignette. No new activity, location or artwork required.
       - number: 12
         id: osaka-sushi-restaurant
-        title: Osaka — Sushi Restaurant, 2026
+        title: Osaka — Harukoma, 2026
         sections:
           - title: Dinner with Yugo, Natsumi and Naru
             optional: false
@@ -1066,7 +1063,7 @@ acts:
         gameplay_note: Relaxed interactive dinner with gestures and a translator. No minigame.
       - number: 13
         id: toya-lake
-        title: Toya — The Lake, August 2026
+        title: Toya — Lake Toya, August 2026
         sections:
           - title: Lake Toya — the wasp
             optional: false
@@ -1150,7 +1147,7 @@ acts:
         gameplay_note: Explore the park and get ice creams; no minigame.
       - number: 15
         id: tenerife-beach-and-sea
-        title: Tenerife — Beach and Sea
+        title: Tenerife — El Medano
         sections:
           - title: Beach arrival — a break from the job search
             optional: false
@@ -1221,7 +1218,7 @@ acts:
     scenes:
       - number: 16
         id: amsterdam-canal-street
-        title: Amsterdam — Canal Street, January 2027
+        title: Amsterdam — City center, January 2027
         sections:
           - title: A new neighbourhood
             optional: false
@@ -1261,7 +1258,7 @@ acts:
         runtime_id: amsterdam-canal
       - number: 17
         id: amsterdam-apartment
-        title: Amsterdam — The Apartment, January–February 2027
+        title: Amsterdam — Our apartment, January–February 2027
         sections:
           - id: unpack
             title: Another beginning — at home together

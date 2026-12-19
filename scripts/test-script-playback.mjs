@@ -70,7 +70,7 @@ test('Every playable V3 source section plays exactly in authored story-flow orde
       if(game.platformer){game.activityAction('exit');tick(game,800);}
     }
   }
-  assert.equal(visited.size,17);assert.equal(sections,31);assert.equal(pending,1);assert.equal(dialogue,129);
+  assert.equal(visited.size,17);assert.equal(sections,31);assert.equal(pending,1);assert.equal(dialogue,128);
   assert.deepEqual(plain(game.progress.memories),[]);assert.equal(game.progress.visited.length,17);
 });
 test('Pending author photos have no misleading markers and Tenerife choices follow the opening',()=>{
@@ -302,6 +302,7 @@ test('Vonder has exactly the photographed guests, one entrance and four independ
         assert.deepEqual(guests().filter(a=>a.expression==='speaking').map(a=>a.id),[name]);
       }
     }});
+    if(id==='party-photo')assert.deepEqual(lines.map(l=>l.speaker),['Candice']);
     if(id==='party-friends')assert.deepEqual(lines.map(l=>l.speaker),['Jonathan','Enrico','Lily']);
     if(id==='party-siblings')assert.deepEqual(lines.map(l=>l.speaker),['Sophie','Ollie','Sophie']);
     assert.deepEqual(available(),before.filter(item=>item!==section.interactions[0]));

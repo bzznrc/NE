@@ -1,6 +1,6 @@
 import type {SceneDefinition} from '../../../core/types';
 import {baseLocation,observe} from '../../sceneHelpers';
-const town=baseLocation('windsor-town','england','Windsor','A place of my own','Autumn 2019','windsorTown');
+const town=baseLocation('windsor-town','england','Windsor','City center','Autumn 2019','windsorTown');
 town.walkArea=[{x:130,y:785},{x:470,y:748},{x:665,y:722},{x:755,y:683},{x:855,y:683},{x:991,y:738},{x:1285,y:790},{x:1390,y:846},{x:1360,y:900},{x:170,y:900}];
 town.spawn={x:640,y:844};
 town.interactions=[

@@ -1,7 +1,7 @@
 import type {SceneDefinition} from '../../../core/types';
 import {baseLocation,observe} from '../../sceneHelpers';
 
-const beach=baseLocation('tenerife-coast','islands','Tenerife','Beach & sea','Our island escapes','tenerifeBeach');
+const beach=baseLocation('tenerife-coast','islands','Tenerife','El Medano','Our island escapes','tenerifeBeach');
 // The sand and the two illustrated water rides share one setting.
 beach.walkArea=[{x:490,y:909},{x:470,y:821},{x:511,y:735},{x:614,y:729},{x:754,y:766},{x:911,y:795},{x:1236,y:838},{x:1320,y:897},{x:1250,y:921},{x:1170,y:905},{x:1145,y:864},{x:908,y:840},{x:855,y:914}];
 // Both board approaches lead right. Leave Enrico one stride behind Nur on the open sand.

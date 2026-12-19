@@ -1,7 +1,7 @@
 # Nur & Enrico — V3 integration
 
 The sole story is [story-script-v3.yaml](../src/content/story-script-v3.yaml).
-V3 has 32 sections across 17 settings with 129 scene lines, 12 interlude
+V3 has 32 sections across 17 settings with 128 scene lines, 12 interlude
 lines and one Castle return line. The author’s follow-up removes the first
 four lines and pause in Amsterdam, restores the question mark in the spring
 call and cuts the time card. Original section IDs, including `unpack`,

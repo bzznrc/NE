@@ -1,7 +1,7 @@
 import type {SceneDefinition} from '../../../core/types';
 import {baseLocation,observe} from '../../sceneHelpers';
 
-const street=baseLocation('amsterdam-canal','amsterdam','Amsterdam','A street by the water','Our next beginning','amsterdamCanal');
+const street=baseLocation('amsterdam-canal','amsterdam','Amsterdam','City center','Our next beginning','amsterdamCanal');
 // The clear foreground paving is a promenade, not a single-file corridor.
 // At its right/rear edge the actors remain in front of the painted visitors'
 // lower legs, never their faces. Bollards, flowers and bicycles stay protected.

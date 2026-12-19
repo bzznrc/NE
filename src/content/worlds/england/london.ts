@@ -17,7 +17,7 @@ export const olympicWay=study(way);
 olympicWay.memories=[{id:'olympic-way-home',title:'The way home',subtitle:'London / Olympic Way',caption:'Our neighbourhood, not just somewhere we visited.',asset:'olympicWay',placeholder:true}];
 olympicWay.observations={stadium:true,tickets:true};
 
-const home=baseLocation('vonder-apartment','england','Wembley','Our Vonder apartment','Our London years','vonderHome');
+const home=baseLocation('vonder-apartment','england','Wembley','Our apartment','Our London years','vonderHome');
 home.walkArea=[{x:240,y:905},{x:244,y:805},{x:274,y:749},{x:341,y:669},{x:550,y:640},{x:623,y:684},{x:654,y:784},{x:707,y:901}];
 home.obstacles=[{x:688,y:490,w:620,h:260},{x:846,y:722,w:320,h:220}];
 home.spawn={x:395,y:675};home.companionSpawn={x:563,y:675};
@@ -29,7 +29,7 @@ export const vonderHome=study(home);
 vonderHome.memories=[{id:'vonder-game-nights',title:'One more game?',subtitle:'London / Home at Vonder',caption:'Our blue sofa, the 55-inch television, and worlds we discovered together.',asset:'vonderHome',placeholder:true}];
 vonderHome.observations={kitchen:true,games:true,neighbors:true};
 
-const common=baseLocation('vonder-common','england','Wembley','Vonder common room','January 2025','vonderCommon');
+const common=baseLocation('vonder-common','england','Wembley','Vonder','January 2025','vonderCommon');
 common.walkArea=[{x:500,y:904},{x:500,y:815},{x:570,y:721},{x:618,y:702},{x:658,y:732},{x:895,y:738},{x:997,y:789},{x:1115,y:905}];
 common.obstacles=[{x:18,y:615,w:442,h:295},{x:710,y:565,w:230,h:155},{x:1090,y:510,w:580,h:275}];
 common.spawn={x:861,y:747};common.companionSpawn={x:675,y:747};

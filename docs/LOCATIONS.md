@@ -14,26 +14,26 @@ that earlier saves used for Tokyo.
 | Visit | Existing setting | Stable scene ID |
 | --- | --- | --- |
 | 1 | Modena / Goblet | modena-2019 |
-| 2 | Windsor town | windsor-town |
+| 2 | Windsor / City center | windsor-town |
 | 3 | The Long Walk | windsor-long-walk |
 | — | COVID broadcasts and calls | covid-transition |
-| 4 | Turin square | turin-square |
-| 5 | Turin apartment | turin-apartment |
+| 4 | Turin / Piazza Castello | turin-square |
+| 5 | Turin / Via XX Settembre | turin-apartment |
 | — | London rotation call | london-rotation |
 | 6 | Wembley / Olympic Way | wembley-olympic-way |
-| 7 | Vonder apartment / gaming | vonder-apartment |
-| 8 | Vonder common room / birthday | vonder-common |
+| 7 | Wembley / Our apartment | vonder-apartment |
+| 8 | Wembley / Vonder | vonder-common |
 | 9 | Castle garden | castle-garden |
 | 10 | Castle top-rope hall | castle-top-rope |
 | 11 | Hanoi / Concon House | tokyo-night |
-| 12 | Vonder apartment / Barilla return | vonder-apartment |
-| 13 | Osaka sushi restaurant | osaka-sushi |
-| 14 | Lake Toya / canoe | toya-lake |
-| 15 | Lake Hill Farm | toya-farm |
-| 16 | Tenerife beach and sea | tenerife-coast |
+| 12 | Wembley / Our apartment · May–July 2026 | vonder-apartment |
+| 13 | Osaka / Harukoma | osaka-sushi |
+| 14 | Toya / Lake Toya | toya-lake |
+| 15 | Toya / Lake Hill Farm | toya-farm |
+| 16 | Tenerife / El Medano | tenerife-coast |
 | — | Uniqlo call | uniqlo-call |
-| 17 | Amsterdam canal | amsterdam-canal |
-| 18 | Amsterdam apartment | amsterdam-apartment |
+| 17 | Amsterdam / City center | amsterdam-canal |
+| 18 | Amsterdam / Our apartment | amsterdam-apartment |
 
 The first Vonder visit opens with cooking and offers the TV game. The second
 follows Hanoi and covers the Barilla interview, wait, rejection and new
