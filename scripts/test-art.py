@@ -32,6 +32,21 @@ def frame(image, index):
     return image.crop((physical * width, 0, (physical + 1) * width, height))
 
 
+# A metadata check complements visual review. It cannot recognize an untagged photo.
+def camera_metadata():
+    for directory in ('art-source', 'docs', 'public', 'src'):
+        for path in (ROOT / directory).rglob('*'):
+            if path.suffix.lower() not in {'.png', '.jpg', '.jpeg', '.webp'}:
+                continue
+            with Image.open(path) as image:
+                if image.getexif() or image.info.get('xmp') or image.info.get('XML:com.adobe.xmp'):
+                    yield path.relative_to(ROOT).as_posix()
+
+
+tagged = sorted(camera_metadata())
+check('Artwork and review images contain no EXIF or XMP metadata' +
+      (': ' + ', '.join(tagged) if tagged else ''), not tagged)
+
 check('Cast stores real 2x pixels with unchanged logical cell size',
       density == 2 and [width, height] == [352, 512]
       and metadata.get('logicalFrame') == [176, 256])

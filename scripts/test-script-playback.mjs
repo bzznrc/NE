@@ -5,7 +5,7 @@ import { bundle } from './build-portable.mjs';
 import { readMasterScript } from './script-source.mjs';
 
 const { Game } = vm.runInNewContext(bundle('src/core/Game.ts'));
-const { sceneList } = vm.runInNewContext(bundle('src/content/scenes.ts'));
+const { sceneList, assets } = vm.runInNewContext(bundle('src/content/scenes.ts'));
 const { SupportingStage } = vm.runInNewContext(bundle('src/render/SupportingStage.ts'));
 const { drawIcecreamCharacter, ICECREAM_ART } = vm.runInNewContext(bundle('src/actors/IcecreamAppearance.ts'));
 const { effectOpacity, holdEffect, releaseEffect, updateEffects } = vm.runInNewContext(bundle('src/systems/SceneEffects.ts'));
@@ -355,8 +355,16 @@ test('V2 bookmarks still find the second Vonder visit and the incoming call',()=
     else assert.equal(game.interlude.source.id,'uniqlo-call');
   }
 });
+test('The public directory contains only registered game art and its atlas metadata',()=>{
+  const files = fs.readdirSync('public', { recursive: true })
+    .filter(file => fs.statSync('public/' + file).isFile() && !/(^|[\\/])(Thumbs\.db|\.DS_Store|desktop\.ini)$/i.test(file))
+    .map(file => file.replaceAll('\\','/')).sort();
+  const expected = new Set([...Object.values(assets), 'assets/characters/atlas.json', 'assets/characters/outfits.json']);
+  assert.deepEqual(files, [...expected].sort());
+});
 test('Photo slots skip gaps, deduplicate a shared trip and keep dinner years ordered',()=>{
   const {approvedPhotos,photoSequence}=vm.runInNewContext(bundle('src/content/storyPhotos.ts'));
+  assert.deepEqual(Object.keys(approvedPhotos), [], 'Only newly approved memory images may be registered');
   assert.deepEqual([...photoSequence('vonder-birthday')],[]);
   approvedPhotos['early-first-trip']=approvedPhotos['lake-garda-2019']='trip.webp';
   approvedPhotos['osaka-2026']='later.webp';approvedPhotos['osaka-2024']='first.webp';

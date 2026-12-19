@@ -1,5 +1,16 @@
 # Gameplay and visual verification
 
+## Reference photo audit — 19 December 2026
+
+- Reviewed thumbnails of all 643 distinct still images found in the local
+  Git object database before cleanup, including earlier revisions. Sampled
+  frames from 37 recordings. No original reference photos were found.
+- All six memory slots are empty. The login images are illustrations.
+  All 55 public files and 67 character sources match the asset manifest.
+- `npm run check` now flags unexpected public files, changes to the approved
+  photo list and EXIF or XMP metadata in game art and review images.
+  [Visual review](PHOTO_WORKFLOW.md) remains necessary for untagged images.
+
 ## Login on every launch — 19 December 2026
 
 - Verified the normal F5 URL, Vite production preview, offline `PLAY.html`

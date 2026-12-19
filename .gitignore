@@ -15,6 +15,24 @@ node_modules/
 !.env.example
 !.env.*.example
 
+# Keep raw reference folders and common camera exports out of commits.
+# Game captures in docs/ and commissioned illustrations have descriptive names.
+/reference/
+/photos/
+/private-photos/
+**/camera-roll/
+IMG_[0-9]*
+IMG-[0-9]*
+PXL_[0-9]*
+DSC_[0-9]*
+WhatsApp Image *
+*.heic
+*.HEIC
+*.heif
+*.HEIF
+*.dng
+*.DNG
+
 # Python caches and logs
 __pycache__/
 *.py[cod]

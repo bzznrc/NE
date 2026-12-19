@@ -456,11 +456,6 @@
       "sha256": "cb0fa28d7404db8895bf5cac0cd8c57c5809f535f673921e1409d65258ba5d15"
     },
     {
-      "file": "public/assets/memories/modena-placeholder.png",
-      "bytes": 879761,
-      "sha256": "d0a872845836396d0e6f2eb22972229243bb1eea73f98d7b521e8cb9de4b03dc"
-    },
-    {
       "file": "public/assets/modena/bollard-front.webp",
       "bytes": 15414,
       "sha256": "d95911cb074354b2228c243e051818a66b9d9e18a99b1d7d53d07302471c8973"

@@ -134,7 +134,9 @@ family. Complete poses, independent props and SceneScale preserve proportions.
 Friso, Ale and Alessia use the supplied references. Alessia belays Yingruo,
 Namrata belays Flora and Enrico belays Nur. The birthday cast comprises the two leads
 and [sixteen guests](docs/gameplay/v3/party/lineup.png) drawn from the group
-reference. The subtitles use the guests’ own names. Personal photographs are not bundled.
+reference. The subtitles use the guests’ own names. Keep original photographs
+outside the repository. See [photos and privacy](docs/PHOTO_WORKFLOW.md) for
+the future memory slots and release checks.
 
 Schema 6 reads valid `ne.v06`, then `no-expiration-date.v06`, then explicit v4
 migration. Writes use only the canonical key and preserve legacy backups,
