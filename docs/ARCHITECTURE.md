@@ -54,8 +54,11 @@ feathered shadows at the measured furniture, cushion, floor and water contacts.
 body proportions never derive from a sail or a crouched bounding box. The single
 `build-cast.py` preserves registered source art, full poses and source provenance.
 Supporting characters have stable roles, reference status and independent props.
-Friso and Ale have reference-based dinner and reaction poses. The eleven
-party guests each have a provisional pose. The original `yingruo-belayer`
+Friso and Ale have reference-based dinner and reaction poses. Sixteen friends
+use full standing poses at the party. The birthday roster is checked against
+the actors on entry, during the optional conversation and on return. A
+dialogue beat can bind its in-character name to the performer through
+`stage.actor`, so both leads turn to Lily for Bianca’s line. The original `yingruo-belayer`
 ID now binds Alessia. The two complete belay stances use the empty margins
 of Namrata’s sheet. Turin’s five consecutive drawings use the ordinary
 floor cell and foot pivot. The fifth drawing is also the walking master.

@@ -40,7 +40,7 @@ See [the route](LOCATIONS.md), [review notes](TEST_REPORT.md) and
 | Spring 2020 | A silent desk illustration, the second broadcast with the congiunti caption, two calls and a direct fade to the Turin square. Vignola stays off-screen. |
 | Turin | Quiet square, two private apartment sections and five hair and beard stages. Dinner brings Friso and Ale into the room. Giulia shouts off-screen and all four cover their ears. Friso stays for the optional stove exchange. |
 | London | The rotation call leads into the concert walk. The first Vonder kitchen moves from the oven to the air fryer. The TV still opens the two-player platformer. |
-| Birthday | Nur narrates, Enrico plays Prince Charming and Paul enters from the door. The friends action stages the questioning, flirtation and gathering. |
+| Birthday | Sixteen friends join the two leads. Nur narrates, Enrico plays Prince Charming and Paul enters from the door. Lily plays Bianca in the questioning. The friends action also stages the flirtation and gathering. |
 | Castle and Hanoi | Alessia belays Yingruo, Namrata belays Flora and Enrico belays Nur during the optional climb. The seated Hanoi exchange at Concon House has a quiet closing fade. Its save ID remains `tokyo-night`. |
 | Vonder return | The May interview, June phone check, July rejection and renewed applications use the same apartment and sofa. The return has no kitchen opening or TV action. |
 | Japan and Tenerife | Osaka plays on entry, preserving one physical translation phone and the theft. Both paddles, the wasp, ice cream and optional water rides remain. The beach conversation introduces the pending decision. |
@@ -57,6 +57,14 @@ The latest built-in imagegen sources and exact prompts are grouped by
 [Alessia](../art-source/characters/likeness/supporting-alessia-production.json),
 [Enrico belaying](../art-source/characters/likeness/enrico-belay-v5-production.json)
 and [the climbing wall](../art-source/environments/castle-active-routes.json).
+
+The [party sources and exact prompts](../art-source/narrative/party.json)
+cover the two guest sheets, two costume refinements and the DREAM sign.
+Only the wall around the lettering is used from the new room source.
+The [lineup](gameplay/v3/party/lineup.png) shows relative heights at equal
+depth. The standing row and the existing story notes inform the estimates.
+Heights for guests seated in the reference are less certain.
+
 The [character compiler](../scripts/build-cast.py) uses the new portraits
 as references for small registered changes to the existing drawings, including
 the brow, eyes, hair and beard. It registers the revised cover on the original
@@ -65,7 +73,7 @@ two-handed grip. Clothing, hand contacts and gait come from the same sources.
 | Runtime sheet | Contents |
 | --- | --- |
 | `assets/ui/cutaways.webp` | Both callers in calm and joyful expressions, and the broadcast desk still. |
-| `assets/characters/story-poses.webp` | Eleven party guests, Ale, all four dinner reactions, the street gesture, two phone checks and three pairs of seated conversation poses. |
+| `assets/characters/story-poses.webp` | Sixteen party guests, Ale, all four dinner reactions, the street gesture, two phone checks and three pairs of seated conversation poses. |
 | `assets/characters/supporting-friso.webp` | Friso at rest, cooking and reacting. |
 | `assets/characters/supporting-namrata.webp` | Namrata and two separately registered poses for Alessia and Enrico. |
 | Wembley and Amsterdam | The environment compiler registers two small repainted regions, including the permanent appliances on the shelf-free glass table and on the low black cabinet. Only the cooking effects animate. |
@@ -88,11 +96,11 @@ stays hidden until a matching image exists. No photos ship in this build.
 | Existing memory | Awaiting approval |
 | --- | --- |
 | `modena-evenings` | First trip and Lake Garda, 27–28 September 2019. Confirm whether these are the same occasion. A shared file appears once. |
-| `vonder-birthday` | Vonder group picture, occasion and attendee list. Confirm Lisa and Alina’s placement. |
+| `vonder-birthday` | A player-facing group picture. The supplied likeness reference includes a non-attendee and stays out of the game. |
 | `osaka-table-memory` | The 2024, 2025 and 2026 encounters, in that order. |
 
-Keep **likeness references** separate. Ollie, Sophie,
-Paul, Jonathan, Bianca, Candice, Aeneias, Mathilde, Vasilis, Lisa and Alina
-each have an individual temporary design. Friso, Ale and Alessia use the
-supplied reference photos. Giulia is deliberately off-screen. No personal letter or
+Keep **likeness references** separate. The birthday lineup follows the
+author’s photo key, including Lisa and Alina. The guest in the teal dress
+is Lily in character as Bianca. Alessia has distinct party and climbing
+poses. Friso and Ale also use the supplied references. Giulia is deliberately off-screen. No personal letter or
 additional closing message is part of this script.

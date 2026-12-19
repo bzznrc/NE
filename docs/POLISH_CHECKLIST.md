@@ -43,6 +43,17 @@ both ends of each scene’s depth range, including the floor and wall scales.
    to the clip, then back to the belayer and onto the mat. Check the
    optional conversations for overlaps, including the repeat rope cue.
 
+## Vonder birthday
+
+Open [the party lineup](../tests/results/cast/party-lineup.png) after the
+appearance check. This view preserves relative heights with every actor
+at the same depth. Follow the photo key from left to right in each row.
+With the game running, use `node tests/review_v3_gameplay.mjs party` for
+a recorded Journey visit. Check that the arrows clear the faces, that
+DREAM stays legible, and that the tables and ottoman hide the right parts
+of the distant actors. Check the room after Paul enters and Lily’s line
+as Bianca. Expect sixteen friends and the two leads on return.
+
 ## Rerun
 
 In VS Code, run **Tasks: Run Task → NE: visual QA**. From a terminal, start

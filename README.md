@@ -93,9 +93,9 @@ registered holds and the belayer's illustrated hand and rope contacts.
 One character compiler, `scripts/build-cast.py`, retains the registered pixel
 family. Complete poses, independent props and SceneScale preserve proportions.
 Friso, Ale and Alessia use the supplied references. Alessia belays Yingruo,
-Namrata belays Flora and Enrico belays Nur. The eleven birthday guests have
-individual temporary designs.
-Personal original photographs are not bundled.
+Namrata belays Flora and Enrico belays Nur. The birthday cast comprises the two leads
+and [sixteen guests](docs/gameplay/v3/party/lineup.png) drawn from the group
+reference. Lily plays Bianca. Personal photographs are not bundled.
 
 Schema 6 reads valid `ne.v06`, then `no-expiration-date.v06`, then explicit v4
 migration. Writes use only the canonical key and preserve legacy backups,

@@ -1,6 +1,16 @@
 # Nur & Enrico — V3 browser review
 
-## Cast and climbing review
+## Vonder birthday · 19 December 2026
+
+[All 18 people in photo order](party/lineup.png) · [Room after Paul arrives](party/room.jpg) ·
+[Lily as Bianca](party/bianca.jpg) · [Watch the party](party/party.webm)
+
+The lineup preserves the relative heights in the game. The two rows match
+the order in the reference, with the seated friends shown standing.
+The room uses the usual perspective. The camera, mask, detective coat,
+wine glass and other costumes stay with their characters.
+
+## Earlier cast and climbing review
 
 [Before and after](style/comparison.jpg) · [Lineup at a common scale](style/cast-lineup.jpg) ·
 [All 118 pose samples](style/all-poses.jpg) · [Measurements](style/measurements.json)

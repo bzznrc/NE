@@ -344,10 +344,12 @@ try{
     assert.equal(s.script.currentLine.speaker,beat.speaker);assert.equal(s.script.currentLine.text,beat.text);
     speech.push({section:section.id,speaker:beat.speaker,text:beat.text});
     if(beat.speaker==='Bianca')check('Bianca is performed by Lily',s.supporting.actors.some(a=>a.id==='lily'&&a.expression==='speaking'));
-    if(s.revealed<Array.from(beat.text).length)await page.keyboard.press('e');
-    await page.waitForTimeout(phase==='developer'?880:160);
+    // Let the line type out. A second press within the game's 180 ms
+    // input guard can be ignored, especially in the faster packaged hosts.
+    await page.waitForFunction(length=>window.__NE__.snapshot().revealed>=length,Array.from(beat.text).length);
+    await page.waitForTimeout(phase==='developer'?780:260);
     if(['Ollie','Paul','Bianca','Mathilde'].includes(beat.speaker))await capture(page,section.id+'-'+beat.speaker+'-'+index);
-    if((await state(page)).script.currentBeatIndex===index)await page.keyboard.press('e');
+    await page.keyboard.press('e');
    }
    await page.waitForFunction(()=>!window.__NE__.snapshot().script.currentSectionId);
    const party=await state(page);

@@ -1,6 +1,36 @@
 # Gameplay and visual verification
 
-## Cast consistency and Castle — 18 December 2026
+## Vonder common room — 19 December 2026
+
+[Photo-order lineup](gameplay/v3/party/lineup.png) · [Room](gameplay/v3/party/room.jpg) ·
+[Lily speaking as Bianca](gameplay/v3/party/bianca.jpg) · [Recording](gameplay/v3/party/party.webm)
+
+The birthday has sixteen friends plus the two leads. The street clothes in
+the reference guide the identification. The existing game costumes stay
+with their roles. Relative heights are estimates, especially for the people
+sitting in the photo. The photo itself stays outside the game.
+
+- Rebuilt both runtime sheets. Reviewed faces at the same depth and under
+  room perspective. Moved guests clear of the arrows, kept the lettering
+  above the group and restored the back table and left ottoman in front of
+  the distant actors. The earlier red matte filter removed highlights in
+  Sophie’s skirt. The party now uses native alpha with a fabric check.
+- `npm run check` passed, including 312 appearance checks covering 123
+  pose samples. The production and portable builds passed with the existing
+  Vite chunk-size warning. The delivery check passed 111/111 for 53 game
+  assets. The offline HTML is 47,529,643 bytes, SHA-256
+  `23263dc4754249383c7a884ef581c6cff3f45d6807c447b19feeeb988b6d1eb3`.
+- The first packaged test pressed advance after 160 ms, inside the 180 ms
+  guard. The focused browser test now waits for the full text before
+  pressing the key. The game’s timing is unchanged.
+- The focused Edge review passed in development, production and offline.
+  All three played the same 14 party lines from the same script. Direct
+  pixel comparisons matched after the entrance, during Bianca’s line and
+  after the gathering. Journey returned to the party with Paul present
+  and no repeat of the opening. The recording covers both sections.
+  All six startup, save and browser navigation smoke checks passed.
+
+## Earlier cast consistency and Castle — 18 December 2026
 
 [Current review](gameplay/v3/README.md) · [Routine checks](POLISH_CHECKLIST.md) ·
 [Source artwork and prompt records](SCRIPT_INTEGRATION.md)
