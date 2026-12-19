@@ -34,7 +34,7 @@ function context() {
   return { arcs: [], labels: [], strokes: [], surfaces: [], images: [], fills: 0, globalAlpha: 1, font: '', fillStyle: '',
     save() { stack.push({ alpha: this.globalAlpha, fill: this.fillStyle, font: this.font }); },
     restore() { const state = stack.pop(); this.globalAlpha = state.alpha; this.fillStyle = state.fill; this.font = state.font; },
-    beginPath() {}, rect() {}, clip() {}, fillRect() {}, translate() {}, scale() {}, moveTo() {}, lineTo() {},
+    beginPath() {}, quadraticCurveTo() {}, rect() {}, clip() {}, fillRect() {}, translate() {}, scale() {}, moveTo() {}, lineTo() {},
     stroke() { this.strokes.push({ color: this.strokeStyle, width: this.lineWidth }); },
     roundRect(x, y, w, h, radius) { this.surfaces.push({ x, y, w, h, radius }); },
     createLinearGradient() { return { addColorStop() {} }; },
@@ -125,7 +125,7 @@ test('Edge arrows interrupt entry dialogue without completing it, and returning 
   finishSection(game);assert.ok(sectionState().includes('running'));
 });
 
-test('Fresh and completed scenes show one bottom-centered choice per available source outcome', () => {
+test('Each outcome has one live target in the centered row or at a party guest', () => {
   const audit = [];
   for (const scene of sceneList) {
     for (let prefix = 0; prefix <= scene.script.sections.length; prefix++) {
@@ -137,14 +137,24 @@ test('Fresh and completed scenes show one bottom-centered choice per available s
       const expected = new Set((game.state.mode==='world'?game.activeInteractions:[]).filter(action => action.action !== 'travel').map(action => action.sequence ?? action.id));
       assert.deepEqual([...new Set(ordinary.map(action => action.sequence ?? action.id))].sort(), [...expected].sort(),
         scene.location.id + ': every distinct enabled outcome has a visible choice');
-      if (ordinary.length) {
-        const first = ordinary[0].hit, last = ordinary.at(-1).hit;
+      const chats = ordinary.filter(action => action.markerKind === 'chat');
+      const row = ordinary.filter(action => action.markerKind !== 'chat');
+      if (row.length) {
+        const first = row[0].hit, last = row.at(-1).hit;
         assert.equal((first.x + last.x + last.w) / 2, ACTION_ROW.centerX, 'the group stays horizontally centered');
       }
       for (const action of ordinary) {
         const original = game.activeInteractions.find(candidate => candidate.id === action.id);
         assert.ok(original && original.action !== 'travel');
         assert.deepEqual(copy(action.position), copy(original.position), 'choosing still uses the authored world approach');
+        if (action.markerKind === 'chat') {
+          assert.equal(scene.location.id, 'vonder-common');
+          assert.deepEqual(copy(action.marker), copy(original.marker));
+          assert.equal(interactionAt(game, action.marker)?.id, action.id);
+          assert.equal(interactionAt(game, { x: ACTION_ROW.centerX, y: ACTION_ROW.y + 20 }), undefined);
+          assert.ok(action.label && action.hit.w >= 60 && action.hit.h >= 60);
+          continue;
+        }
         assert.equal(action.hit.y, ACTION_ROW.y);
         assert.equal(action.hit.h, ACTION_ROW.height);
         assert.ok(action.label.length > 0);
@@ -156,8 +166,8 @@ test('Fresh and completed scenes show one bottom-centered choice per available s
         }
       }
       const c=context();new Interface(c,{},game).markers();
-      assert.deepEqual(c.labels.map(label=>label.text),copy(ordinary.map(action=>action.label)),'one visible label per authored outcome');
-      assert.equal(c.strokes.length,2,'only the arrow glyphs use a stroke');
+      assert.deepEqual(c.labels.map(label=>label.text),copy(row.map(action=>action.label)),'one visible label per row button');
+      assert.equal(c.strokes.length,2+chats.length,'the two arrows and each speech bubble have an icon');
       assert.ok(c.surfaces.every(surface=>surface.radius===interfaceTokens.radius),'all button backgrounds share a corner radius');
       for (let a = 0; a < ordinary.length; a++) for (let b = a + 1; b < ordinary.length; b++) {
         const one = ordinary[a], two = ordinary[b];

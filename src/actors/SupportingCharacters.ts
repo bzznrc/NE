@@ -152,6 +152,7 @@ export interface SupportingActor {
   pose: SupportingPose;
   expression: SupportingExpression;
   facing: Direction;
+  facingBeforePhoto?: Direction;
   elapsedMs: number;
   gestureMs: number;
   visible: boolean;
@@ -230,14 +231,14 @@ export function createSupportingPresentation(sceneId: string): SupportingPresent
     const standing = (id: SupportingCharacterId, x: number, y: number, facing: Direction = 'right') =>
       actor(id, x, y, 'idle', 'floor', 'feet', facing);
     state.actors = [
-      // Around the table and in front of the chairs. Keep the door clear for Paul.
-      standing('vasilis', 149, 682), standing('mathilde', 226, 665, 'left'),
-      standing('sophie', 375, 658), standing('ollie', 452, 671, 'left'),
-      standing('fede', 97, 922), standing('pat', 311, 923, 'left'),
+      // Keep the door clear for Paul. Fede stands behind the near chair. Pat is in the open aisle.
+      standing('vasilis', 162, 682), standing('mathilde', 235, 665, 'left'),
+      standing('sophie', 360, 643), standing('ollie', 464, 652, 'left'),
+      standing('fede', 112, 869), standing('pat', 431, 925, 'left'),
       standing('paul', 551, 692), standing('james', 796, 681, 'left'),
       // The suspects face Enrico across the open aisle. Friends gather at the bar.
       standing('jonathan', 1002, 749, 'left'), standing('lily', 1098, 776, 'left'),
-      standing('shradha', 1176, 742), standing('alessia', 1318, 768, 'left'),
+      standing('shradha', 1178, 765), standing('alessia', 1318, 768, 'left'),
       standing('lisa', 1403, 758), standing('alina', 1561, 778, 'left'),
       standing('candice', 1244, 913), standing('aeneias', 1482, 827, 'left'),
     ];
@@ -321,12 +322,20 @@ export function cueSupporting(state: SupportingPresentation, cue: string, actorI
     case 'flirt': change('paul', 'idle', 'speaking', 'left'); break;
     case 'gather':
       for (const guest of state.actors) {
+        guest.facingBeforePhoto = guest.facing;
         guest.facing = guest.position.x < 836 ? 'right' : 'left';
       }
       break;
     case 'serious-stare': change('paul', 'idle', 'concentrating', 'right'); break;
     case 'section-end':
       state.speaker = null;
+      if (state.sceneId === 'vonder-common') for (const guest of state.actors) {
+        if (guest.facingBeforePhoto) {
+          guest.facing = guest.facingBeforePhoto;
+          delete guest.facingBeforePhoto;
+        }
+        if (guest.expression === 'speaking') guest.expression = 'neutral';
+      }
       if (state.effects.pan === 'in-use') {
         // Friso's cue ends in his baseline pose. The pan is now unattended.
         change('friso', 'idle', 'neutral', 'left');
@@ -335,11 +344,10 @@ export function cueSupporting(state: SupportingPresentation, cue: string, actorI
       break;
   }
 }
-// The name shown in a caption can be an in-character alias (Lily as Bianca).
-export function setSupportingSpeaker(state: SupportingPresentation, speaker: string, actorId?: string): SupportingActor | undefined {
+export function setSupportingSpeaker(state: SupportingPresentation, speaker: string): SupportingActor | undefined {
   state.speaker = speaker;
   const performer = state.actors.find(actor => actor.visible && supportingCharacters[actor.id].art
-    && (actorId ? actor.id === actorId : supportingCharacters[actor.id].name === speaker));
+    && supportingCharacters[actor.id].name === speaker);
   for (const actor of state.actors) {
     const speaking = actor === performer;
     if (speaking && !(actor.id === 'flora' && actor.expression === 'looking-down')) actor.expression = 'speaking';

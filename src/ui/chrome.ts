@@ -5,7 +5,7 @@ export const chromeEdge = 32;
 export const chromeGap = 12;
 
 type ButtonVariant = 'quiet' | 'primary' | 'activity' | 'selected' | 'disabled';
-type Icon = 'book' | 'replay' | 'previous' | 'next' | 'music' | 'music-muted';
+type Icon = 'chat' | 'book' | 'replay' | 'previous' | 'next' | 'music' | 'music-muted';
 
 const fills: Record<ButtonVariant, string> = {
   quiet: theme.surface,
@@ -44,7 +44,8 @@ export function uiButton(c: CanvasRenderingContext2D, rect: Rect, label: string,
 }
 
 export function uiIconButton(c: CanvasRenderingContext2D, rect: Rect, icon: Icon, enabled = true): void {
-  buttonSurface(c, rect, enabled ? 'quiet' : 'disabled');
+  if (icon === 'chat') uiSurface(c, rect, theme.overlay);
+  else buttonSurface(c, rect, enabled ? 'quiet' : 'disabled');
   const x = rect.x + rect.w / 2, y = rect.y + rect.h / 2;
   const scale = uiSize(25) / 25;
   c.save(); c.translate(x, y); c.scale(scale, scale);
@@ -54,6 +55,15 @@ export function uiIconButton(c: CanvasRenderingContext2D, rect: Rect, icon: Icon
   if (icon === 'previous' || icon === 'next') {
     const side = icon === 'next' ? 1 : -1;
     c.moveTo(-side * 4, -8); c.lineTo(side * 4, 0); c.lineTo(-side * 4, 8);
+  } else if (icon === 'chat') {
+    c.moveTo(-7, 7); c.lineTo(-7, 12); c.lineTo(0, 7); c.lineTo(7, 7);
+    c.quadraticCurveTo(14, 7, 14, 0); c.lineTo(14, -3);
+    c.quadraticCurveTo(14, -10, 7, -10); c.lineTo(-7, -10);
+    c.quadraticCurveTo(-14, -10, -14, -3); c.lineTo(-14, 0);
+    c.quadraticCurveTo(-14, 7, -7, 7);
+    for (const dx of [-6, 0, 6]) {
+      c.moveTo(dx, -1.5); c.lineTo(dx, -1);
+    }
   } else if (icon === 'book') {
     c.moveTo(0, -8);
     c.quadraticCurveTo(-6, -12, -13, -10); c.lineTo(-13, 9);

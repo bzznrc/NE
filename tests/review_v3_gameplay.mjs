@@ -318,21 +318,27 @@ try{
     !(await state(page)).interactions.some(item => item.id === 'climb') && (await state(page)).mode === 'world');
   await page.close();
  }
- // Focused photo-cast review. Use Journey, the real friends button and a return visit.
+ // Focused photo-cast review. Use Journey, all four guest markers and a return visit.
  if(scope.includes('party')){
   const page=await pageFor('vonder-common');
-  const [birthday,friends]=sceneList.find(s=>s.location.id==='vonder-common').script.sections;
+  const [birthday,...chats]=sceneList.find(s=>s.location.id==='vonder-common').script.sections;
   const ids=birthday.beats[0].action_options.guests;
   const ensemble=s=>s.supporting.actors.filter(a=>a.visible).map(a=>a.id).sort();
   const first=await state(page);
   check('The birthday begins with only Paul behind the door',first.script.entering &&
    ensemble(first).join()===ids.filter(id=>id!=='paul').sort().join());
   if(phase==='developer')await recordStart(page);
-  for(const section of [birthday,friends]){
-   if(section===friends){
-    const button=(await state(page)).interactions.find(item=>item.id==='friends'&&item.enabled);
+  const markers=s=>s.interactions.filter(item=>item.kind==='chat'&&item.enabled);
+  const remaining=new Set(chats.map(section=>section.id));
+  check('Four independent chats, hidden for the opening',remaining.size===4&&!markers(first).length);
+  // Take the photo before playing the other exchanges, out of script order.
+  for(const section of [birthday,...chats.slice().reverse()]){
+   if(section!==birthday){
+    const button=markers(await state(page)).find(item=>item.sequence===section.id);
+    assert.ok(button&&button.marker.y<520);
     await page.mouse.click(button.marker.x,button.marker.y);
-    await page.waitForFunction(()=>window.__NE__.snapshot().script.currentSectionId==='party-friends');
+    await page.waitForFunction(id=>window.__NE__.snapshot().script.currentSectionId===id,section.id);
+    remaining.delete(section.id);
    }
    for(const [index,beat] of section.beats.entries()){
     if(beat.type!=='dialogue')continue;
@@ -343,23 +349,38 @@ try{
     const s=await state(page);
     assert.equal(s.script.currentLine.speaker,beat.speaker);assert.equal(s.script.currentLine.text,beat.text);
     speech.push({section:section.id,speaker:beat.speaker,text:beat.text});
-    if(beat.speaker==='Bianca')check('Bianca is performed by Lily',s.supporting.actors.some(a=>a.id==='lily'&&a.expression==='speaking'));
+    assert.ok(!markers(s).length);
+    if(beat.speaker==='Lily')check('Lily delivers her own aside',s.supporting.actors.some(a=>a.id==='lily'&&a.expression==='speaking'));
     // Let the line type out. A second press within the game's 180 ms
     // input guard can be ignored, especially in the faster packaged hosts.
     await page.waitForFunction(length=>window.__NE__.snapshot().revealed>=length,Array.from(beat.text).length);
     await page.waitForTimeout(phase==='developer'?780:260);
-    if(['Ollie','Paul','Bianca','Mathilde'].includes(beat.speaker))await capture(page,section.id+'-'+beat.speaker+'-'+index);
+    if(section!==birthday||['Paul','Ollie'].includes(beat.speaker))await capture(page,section.id+'-'+beat.speaker+'-'+index);
     await page.keyboard.press('e');
    }
    await page.waitForFunction(()=>!window.__NE__.snapshot().script.currentSectionId);
    const party=await state(page);
    check(section.id+' has exactly 16 friends beside the two leads',ids.length===16&&ensemble(party).join()===[...ids].sort().join());
+   check(section.id+' leaves the other chat points available',
+    markers(party).map(p=>p.sequence).sort().join()===[...remaining].sort().join());
    await capture(page,section.id+'-room');
   }
   if(phase==='developer')await recordEnd(page,'party');
   await visitJourney(page,'castle-garden');await visitJourney(page,'vonder-common');
   const back=await state(page);
   check('Return visit keeps Paul and skips the introduction',!back.script.entering&&ensemble(back).join()===[...ids].sort().join());
+  check('Returning restores all four choices',markers(back).length===4);
+  await page.setViewportSize({width:860,height:540});
+  await page.waitForFunction(()=>document.querySelector('canvas').getBoundingClientRect().width<=860);
+  const canvas=page.locator('canvas'),box=await canvas.boundingBox();
+  const clickMarker=p=>page.mouse.click(box.x+p.x*box.width/1672,box.y+p.y*box.height/941);
+  await canvas.screenshot({path:output+'/chat-points-small.png'});
+  await clickMarker(markers(back).find(p=>p.id==='siblings').marker);
+  await page.waitForFunction(()=>window.__NE__.snapshot().script.currentLine?.speaker==='Sophie');
+  check('The siblings can be approached first in a smaller window',(await state(page)).sequence==='party-siblings');
+  await clickMarker(back.interactions.find(p=>p.id==='@next').marker);
+  await page.waitForFunction(()=>window.__NE__.snapshot().scene==='castle-garden');
+  check('The next arrow still works mid-chat',(await state(page)).scene==='castle-garden');
   await collectAssetTrace(page);await page.close();
  }
  // The complete authored route includes Vonder twice and three mapless interludes.

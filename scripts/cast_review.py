@@ -203,7 +203,7 @@ def review(compiler, check):
             body = body.resize((round(body.width*k),round(body.height*k)),Image.Resampling.LANCZOS)
             x = 900 + (2*i+1-len(names))*89
             gallery.paste(body, (x-body.width//2,baseline-body.height),body)
-            label = {'nur 0':'Nur','enrico 0':'Enrico','Alessia party':'Alessia','Lily':'Lily (Bianca)'}.get(name,name)
+            label = {'nur 0':'Nur','enrico 0':'Enrico','Alessia party':'Alessia'}.get(name,name)
             draw.text((x,baseline+19),label,fill='#38241e',anchor='mm',font_size=19)
     gallery.save(output/'party-lineup.png')
     sheet.cache_clear()

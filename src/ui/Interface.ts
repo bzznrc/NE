@@ -75,7 +75,14 @@ export function visibleInteractions(game: Game): VisibleInteraction[] {
   if (game.interlude || game.atOpening || game.state.mode === 'journey' || scaleReviewActors(game)) return [];
   const route = routeInteractions(game);
   if (game.state.mode !== 'world' || game.platformer || game.climbElapsedMs !== null || ['seating', 'leaving'].includes(game.state.stage)) return route;
-  const actions = game.activeInteractions;
+  const actions = [];
+  for (const action of game.activeInteractions) {
+    if (action.markerKind === 'chat' && action.marker) {
+      const { x, y } = action.marker;
+      route.push({ ...action, enabled: true,
+        hit: { x: x - controlSize / 2, y: y - controlSize / 2, w: controlSize, h: controlSize } });
+    } else actions.push(action);
+  }
   if (!actions.length) return route;
   const { centerX, y, buttonWidth, height, gap, maxWidth } = ACTION_ROW;
   const spacing = (actions.length - 1) * gap;
@@ -91,8 +98,7 @@ export function visibleInteractions(game: Game): VisibleInteraction[] {
 export function interactionMarkerKind(_game: Game, action: Interactable): MarkerKind {
   if (action.id === '@previous') return '<';
   if (action.id === '@next') return '>';
-  if (action.markerKind === 'activity') return 'activity';
-  return 'choice';
+  return action.markerKind ?? 'choice';
 }
 export function interactionAt(game: Game, point: Point): VisibleInteraction | undefined {
   let closest: VisibleInteraction | undefined, closestDistance = Infinity;
@@ -147,6 +153,8 @@ export class Interface {
         const side = controlSize / 2;
         uiIconButton(c, { x: marker.x - side, y: marker.y - side, w: controlSize, h: controlSize },
           kind === '<' ? 'previous' : 'next', action.enabled);
+      } else if (kind === 'chat') {
+        uiIconButton(c, action.hit, 'chat');
       } else {
         uiButton(c, action.hit, action.label, kind === 'activity' ? 'activity' : 'quiet', 21);
       }

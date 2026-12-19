@@ -31,6 +31,22 @@ type ForegroundCutout = {
   clearances?: readonly CutoutOutline[];
 };
 
+// Fede stands between the left chairs. The back, seat and thin legs of
+// the near chair cover her silhouette, with the floor visible between them.
+const partyChair: ForegroundCutout = {
+  depth: 920,
+  outlines: [
+    [[23, 663], [27, 655], [36, 650], [79, 651], [121, 656], [139, 664], [146, 678],
+      [154, 708], [152, 730], [144, 744], [131, 750], [95, 749], [51, 741], [36, 731]],
+    [[49, 784], [58, 778], [153, 754], [168, 754], [239, 764], [254, 773], [254, 780],
+      [152, 810], [130, 810], [57, 797], [49, 792]],
+    [[45, 737], [53, 739], [31, 926], [20, 926]],
+    [[113, 741], [122, 742], [134, 792], [120, 941], [109, 941], [124, 795]],
+    [[146, 804], [155, 804], [159, 896], [149, 896]],
+    [[243, 776], [253, 776], [270, 928], [259, 928]],
+  ],
+};
+
 const foreground: Readonly<Record<string, ForegroundCutout>> = {
   'vonder-common': {
     depth: 707,
@@ -99,5 +115,7 @@ export function foregroundLayers(c: CanvasRenderingContext2D, image: CanvasImage
   sceneId: string): { depth: number; draw: () => void }[] {
   const cutout = foreground[sceneId];
   if (!image || !cutout) return [];
-  return [{ depth: cutout.depth, draw: () => drawBackdropCutout(c, image, cutout.outlines, cutout.clearances) }];
+  const layers = sceneId === 'vonder-common' ? [cutout, partyChair] : [cutout];
+  return layers.map(layer => ({ depth: layer.depth,
+    draw: () => drawBackdropCutout(c, image, layer.outlines, layer.clearances) }));
 }

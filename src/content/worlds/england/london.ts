@@ -33,13 +33,20 @@ const common=baseLocation('vonder-common','england','Wembley','Vonder common roo
 common.walkArea=[{x:500,y:904},{x:500,y:815},{x:570,y:721},{x:618,y:702},{x:658,y:732},{x:895,y:738},{x:997,y:789},{x:1115,y:905}];
 common.obstacles=[{x:18,y:615,w:442,h:295},{x:710,y:565,w:230,h:155},{x:1090,y:510,w:580,h:275}];
 common.spawn={x:861,y:747};common.companionSpawn={x:675,y:747};
+// A chat points at the guest, but the couple approach from the open aisle.
+const chat=(id:string,label:string,x:number,y:number,otherX:number,mx:number,my:number)=>({
+ ...observe(id,label,x,y),radius:64,partnerPosition:{x:otherX,y},markerKind:'chat' as const,marker:{x:mx,y:my}
+});
 common.interactions=[
  {...observe('birthday','Join the party',835,789),marker:{x:790,y:510}},
- {...observe('friends','Talk to friends',895,804),marker:{x:1024,y:565}}
+ chat('siblings','Ollie & Sophie',652,831,871,415,408),
+ chat('paul','Paul',666,749,865,554,421),
+ chat('friends','Jonathan & Lily',887,757,684,1045,405),
+ chat('photo','Candice',894,852,674,1244,481)
 ];
 export const vonderCommon=study(common);
 vonderCommon.memories=[{id:'vonder-birthday',title:'Our London people',subtitle:'Wembley / January 2025',caption:'A birthday, familiar faces, and the community we built.',asset:'vonderCommon',placeholder:true}];
-vonderCommon.observations={birthday:true,friends:true};
+vonderCommon.observations={birthday:true,siblings:true,paul:true,friends:true,photo:true};
 
 const garden=baseLocation('castle-garden','england','London','The Castle: garden','Climbing / 2026','castleGarden');
 garden.walkArea=[{x:450,y:901},{x:479,y:814},{x:550,y:735},{x:763,y:705},{x:1006,y:689},{x:1104,y:662},{x:1240,y:662},{x:1303,y:705},{x:1382,y:773},{x:1340,y:905}];

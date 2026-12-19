@@ -40,6 +40,23 @@ test('Seated adult relative height is preserved at equal chair contacts',()=>{
 });
 
 test('Missing elevated plane fails explicitly',()=>assert.throws(()=>activityContactScale('tokyo-night','board',600)));
+test('Vonder party keeps feet on the floor and both sides of each chat in the open aisle',()=>{
+ const {createSupportingPresentation}=vm.runInNewContext(bundle('src/actors/SupportingCharacters.ts'));
+ const {foregroundLayers}=vm.runInNewContext(bundle('src/render/SceneForeground.ts'));
+ const location=scenes['vonder-common'].location;
+ const nav=new Navigation(location.walkArea,location.obstacles,location.width,location.height);
+ const guests=createSupportingPresentation(location.id).actors;
+ const feet=id=>guests.find(person=>person.id===id).position;
+ const chair=foregroundLayers({}, {}, location.id).find(layer=>layer.depth>900);
+ assert.ok(chair && feet('fede').y<chair.depth && feet('pat').y>chair.depth);
+ assert.ok(feet('fede').x<140 && feet('fede').y>810,'behind the chair, below the skirting board');
+ assert.ok(feet('pat').x>370+55 && feet('pat').y<941,'clear of the round table base');
+ assert.ok(feet('shradha').y>752,'clear of the blue counter');
+ for(const chat of location.interactions.filter(h=>h.markerKind==='chat')){
+  assert.ok(nav.walkable(chat.position) && nav.walkable(chat.partnerPosition),chat.label);
+  assert.ok(Math.abs(chat.position.x-chat.partnerPosition.x)>180,chat.label);
+ }
+});
 test('Canal promenade opens foreground exploration while protecting the near crowd and furniture',()=>{
  const location=scenes['amsterdam-canal'].location;
  const nav=new Navigation(location.walkArea,location.obstacles,location.width,location.height);

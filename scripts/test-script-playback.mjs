@@ -70,7 +70,7 @@ test('Every playable V3 source section plays exactly in authored story-flow orde
       if(game.platformer){game.activityAction('exit');tick(game,800);}
     }
   }
-  assert.equal(visited.size,17);assert.equal(sections,28);assert.equal(pending,1);assert.equal(dialogue,128);
+  assert.equal(visited.size,17);assert.equal(sections,31);assert.equal(pending,1);assert.equal(dialogue,129);
   assert.deepEqual(plain(game.progress.memories),[]);assert.equal(game.progress.visited.length,17);
 });
 test('Pending author photos have no misleading markers and Tenerife choices follow the opening',()=>{
@@ -267,7 +267,7 @@ test('Osaka animates one complete mother-child sushi-steal sequence before the e
   assertFades(game,'phone');
   assert.equal(game.snapshot().mealPresentation.phone.visible,false);
 });
-test('Vonder has exactly the photographed guests, Paul enters once and Lily plays Bianca',()=>{
+test('Vonder has exactly the photographed guests, one entrance and four independent chats in the guests’ own names',()=>{
   const game=new Game(storage(),true);visit(game,'vonder-common');
   const ids=['aeneias','candice','lily','lisa','jonathan','paul','alina','mathilde',
     'vasilis','shradha','james','sophie','ollie','alessia','fede','pat'];
@@ -289,17 +289,27 @@ test('Vonder has exactly the photographed guests, Paul enters once and Lily play
   const lines=play(game,'birthday');
   assert.equal(lines.length,6);assert.equal(lines.at(-1).speaker,'Paul');
   verifyCast();
-  let aside=false;
-  play(game,'party-friends',{observe:()=>{
-    if(game.line?.speaker==='Bianca'){
-      assert.deepEqual(guests().filter(a=>a.expression==='speaking').map(a=>a.id),['lily']);
-      aside=true;
-    }
-  }});
-  assert.ok(aside);verifyCast();
+  const available=()=>plain(game.activeInteractions.map(h=>h.id));
+  const all=['siblings','paul','friends','photo'];
+  assert.deepEqual(available(),all);
+  for(const id of ['party-photo','party-siblings','party-friends','party-paul']){
+    const before=available(),section=game.content.script.sections.find(s=>s.id===id);
+    assert.ok(section.optional&&before.includes(section.interactions[0]));
+    const lines=play(game,id,{observe:()=>{
+      const name=game.line?.speaker.toLowerCase();
+      if(name&&name!=='enrico'){
+        assert.ok(ids.includes(name),name);
+        assert.deepEqual(guests().filter(a=>a.expression==='speaking').map(a=>a.id),[name]);
+      }
+    }});
+    if(id==='party-friends')assert.deepEqual(lines.map(l=>l.speaker),['Jonathan','Enrico','Lily']);
+    if(id==='party-siblings')assert.deepEqual(lines.map(l=>l.speaker),['Sophie','Ollie','Sophie']);
+    assert.deepEqual(available(),before.filter(item=>item!==section.interactions[0]));
+    verifyCast();
+  }
   assert.equal(game.content.script.sections[0].gameplay,undefined);assert.equal(game.platformer,null);
   visit(game,'castle-garden');visit(game,'vonder-common');
-  assert.equal(game.line,undefined);verifyCast();
+  assert.equal(game.line,undefined);verifyCast();assert.deepEqual(available(),all);
 });
 test('Castle plays Yingruo on entry once, then repeats the rope cue without Trovata',()=>{
   const store=storage(),game=new Game(store,true);visit(game,'castle-top-rope');

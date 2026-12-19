@@ -31,7 +31,7 @@ export function uiFont(size: number, display = false): string {
   return `${uiSize(size)}px ${display ? 'Georgia, Times New Roman, serif' : interfaceTokens.font}`;
 }
 
-export type MarkerKind = 'choice' | 'activity' | '<' | '>';
+export type MarkerKind = 'choice' | 'activity' | 'chat' | '<' | '>';
 
 export function uiText(c: CanvasRenderingContext2D, label: string, x: number, y: number, size = 24,
   color: string = interfaceTokens.ink, align: CanvasTextAlign = 'left', display = false, shadow = false): void {

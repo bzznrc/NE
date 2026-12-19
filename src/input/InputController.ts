@@ -58,9 +58,10 @@ export class InputController {
           || inRect(point, JOURNEY_UI.roster) && journeyRows(game.journey.scrollY).some(row => inRect(point, row.rect))
         : book || replay
           || (game.state.mode === 'dialogue' && inRect(point, LIVE_UI.dialogue)) || !!activityActionAt(game, point));
-      canvas.title = musicHit ? (music?.muted ? 'Unmute music (V)' : 'Mute music (V)')
-        : replay ? 'Replay this scene' : book ? 'Journey' : '';
       const hotspot = interactionAt(game, point);
+      canvas.title = musicHit ? (music?.muted ? 'Unmute music (V)' : 'Mute music (V)')
+        : replay ? 'Replay this scene' : book ? 'Journey'
+        : hotspot?.markerKind === 'chat' ? 'Talk to ' + hotspot.label : '';
       canvas.style.cursor = musicHit ? 'pointer' : game.isTransitioning ? 'default'
         : (hotspot ? hotspot.enabled : interfaceHit) ? 'pointer' : 'default';
     });

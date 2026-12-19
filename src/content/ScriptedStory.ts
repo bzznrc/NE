@@ -136,6 +136,18 @@ export class ScriptedStory implements StoryScript {
             game.markScriptChanged();
             return;
         }
+        // Both people walk straight to the open aisle. Keep their left/right
+        // order so choosing another guest never makes them swap through each other.
+        const chat = game.location.interactions.find(item => item.markerKind === 'chat' && item.sequence === section.id);
+        if (chat?.partnerPosition) {
+            const [left, right] = [chat.position, chat.partnerPosition].sort((a, b) => a.x - b.x);
+            const [first, second] = [...game.actors].sort((a, b) => a.x - b.x);
+            this.approach(game, first.id, left);
+            this.approach(game, second.id, right);
+            state.pending = { kind: 'motion', actor: first.id, companionWalk: true, resumeSameBeat: true };
+            game.markScriptChanged();
+            return;
+        }
         if (!(game.location.id === 'vonder-apartment' && section.id === 'games') && game.prepareConversationSpace()) {
             state.pending = { kind: 'motion', actor: game.state.companion.id, resumeSameBeat: true };
             game.markScriptChanged();
@@ -172,7 +184,7 @@ export class ScriptedStory implements StoryScript {
             const beat = section.beats[state.beatIndex];
             if (beat.type === 'dialogue') {
                 if (beat.entry_only && !state.entering) { state.beatIndex++; continue; }
-                const speaker = setSupportingSpeaker(game.supporting, beat.speaker, beat.stage?.actor);
+                const speaker = setSupportingSpeaker(game.supporting, beat.speaker);
                 this.faceSpeaker(game, beat.speaker, speaker?.position);
                 if (beat.stage?.cue === 'air-fryer') game.scriptPresentation.tableau = 'air-fryer';
                 else if (beat.stage?.cue) cueSupporting(game.supporting, beat.stage.cue, beat.stage.actor, beat.stage.duration_ms);
@@ -259,11 +271,6 @@ export class ScriptedStory implements StoryScript {
                 }
                 if (cue) {
                     view.tableau = cue;
-                    if (cue === 'suspects') {
-                        this.approach(game, 'enrico', { x: 886, y: 757 });
-                        this.approach(game, 'nur', { x: 696, y: 790 });
-                        return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', companionWalk: true } };
-                    }
                     if (cue === 'gather' || cue === 'flirt') cueSupporting(game.supporting, cue);
                     view.caption = String(beat.action_options?.caption ?? '');
                     if (cue === 'dinner') {
@@ -406,7 +413,7 @@ export class ScriptedStory implements StoryScript {
             game.state.stage = 'together';
         }
         game.persist();
-        if (section.id === 'barilla') {
+        if (section.id === 'barilla' || game.location.id === 'vonder-common') {
             delete game.scriptPresentation.tableau;
             delete game.scriptPresentation.caption;
         }
@@ -431,7 +438,8 @@ export class ScriptedStory implements StoryScript {
     }
 
     navigate(game: Game, _point: Point, id?: string): boolean {
-        if (game.content.fixedSeating || game.content.activity === 'canoe' || game.content.activity === 'coast' && game.coast.phase !== 'beach') {
+        const chat = id && game.location.interactions.some(item => item.id === id && item.markerKind === 'chat');
+        if (chat || game.content.fixedSeating || game.content.activity === 'canoe' || game.content.activity === 'coast' && game.coast.phase !== 'beach') {
             if (id) this.interact(game, id);
             return true;
         }

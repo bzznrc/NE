@@ -140,7 +140,8 @@ export interface Interactable {
     sequence?: string;
     memoryId?: string;
     marker?: Point;
-    markerKind?: 'activity';
+    markerKind?: 'activity' | 'chat';
+    partnerPosition?: Point;
     buttonOnly?: boolean;
 }
 export interface Prop {

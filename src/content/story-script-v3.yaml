@@ -623,9 +623,9 @@ acts:
               - type: direction
                 text: Nur’s January 2025 birthday is a murder mystery party in the Vonder common room.
                   DREAM glows on the wall. The friends are already in costume when the pair arrive.
-                  Ollie and Sophie are tall, athletic, sociable New Zealanders. Paul is French, charming
-                  and flirtatious. Jonathan is tall and playful. Witty British Lily plays Bianca opposite
-                  him, wearing the teal dress and masquerade mask. James is British, a little clueless
+                  Ollie and Sophie are tall, athletic, sociable New Zealanders playing estranged siblings.
+                  Paul is French, charming and flirtatious. Jonathan is tall and playful. Witty British
+                  Lily wears the teal dress and masquerade mask. James is British, a little clueless
                   and very lovable. Fede is a lively dancer. Pat, her outgoing Australian boyfriend, makes
                   videos. Shradha and Alessia join them. Keep Alessia recognisable from the Castle.
                   The French group includes short, sporty Candice and her sharp-looking Greek boyfriend
@@ -687,38 +687,30 @@ acts:
             review_status: approved
             gameplay_note: Existing approved spoken lines remain locked. Play the birthday conversation and Paul's
               solemn entrance automatically once per story visit. Preserve the birthday binding for compatibility
-              without replaying the opening by accident. Return control for the optional friends vignette; no
-              investigation, score, or other game mechanic.
-          - id: party-friends
-            title: Optional — Friends at the party
+              without replaying the opening by accident. Return control for four independent guest chats.
+          - id: party-siblings
+            title: Optional — The estranged siblings
             optional: true
-            interactions:
-              - friends
+            interactions: [siblings]
             memory_ids: []
             review_status: approved
             beats:
-              - type: direction
-                text: Enrico, as Prince Charming, approaches Jonathan and Lily (as Bianca) and tries to sow suspicion. Nur
-                  remains the narrator and does not participate in the investigation. Use existing standing poses
-                  or the simplest approved guest poses; no custom investigation UI.
-                action: scenery
-                action_options: { cue: suspects }
               - type: dialogue
-                speaker: Enrico
-                text: Jonathan, where were you at the time of the murder?
+                speaker: Sophie
+                text: My brother and I haven't spoken in fifteen years.
               - type: dialogue
-                speaker: Jonathan
-                text: What time was the murder?
+                speaker: Ollie
+                text: Sixteen.
               - type: dialogue
-                speaker: Enrico
-                text: Good question.
-              - type: dialogue
-                speaker: Bianca
-                stage: { cue: react, actor: lily }
-                text: Have either of you read the instructions?
-              - type: dialogue
-                speaker: Enrico
-                text: Let's not get distracted by the details.
+                speaker: Sophie
+                text: Mum said you'd do that.
+          - id: party-paul
+            title: Optional — Paul's investigation
+            optional: true
+            interactions: [paul]
+            memory_ids: []
+            review_status: approved
+            beats:
               - type: direction
                 text: Paul turns his attention to another adult guest, still pretending to investigate. Keep the
                   flirtation comic and brief; no specific guest is assigned pending review.
@@ -727,6 +719,34 @@ acts:
               - type: dialogue
                 speaker: Paul
                 text: And you, mademoiselle, are you single? Sorry, a suspect?
+          - id: party-friends
+            title: Optional — The evidence
+            optional: true
+            interactions: [friends]
+            memory_ids: []
+            review_status: approved
+            beats:
+              - type: direction
+                text: Jonathan accuses Prince Charming. Enrico answers him while Nur listens.
+                  Lily delivers the verdict with a straight face.
+                action: scenery
+                action_options: { cue: suspects }
+              - type: dialogue
+                speaker: Jonathan
+                text: Your Highness, I saw you slip something into the Archduchess's drink.
+              - type: dialogue
+                speaker: Enrico
+                text: Ice.
+              - type: dialogue
+                speaker: Lily
+                text: And now the evidence has melted.
+          - id: party-photo
+            title: Optional — Group photo
+            optional: true
+            interactions: [photo]
+            memory_ids: []
+            review_status: approved
+            beats:
               - type: direction
                 text: The friends start gathering for a group photo. Lisa and Alina can join the social tableau
                   without playing the murder mystery. Aeneias and Vasilis may be present without spoken lines.
@@ -745,7 +765,7 @@ acts:
                   frame or invent a substitute photo.
                 action: scenery
                 action_options: { cue: group-photo }
-            gameplay_note: The friends button plays the optional conversation once per visit.
+            gameplay_note: Candice invites everyone for a photo.
               Photo placeholder is editorial only; reuse a compatible existing memory slot if appropriate, with
               no new memory ID or separate photo UI.
         runtime_id: vonder-common
@@ -1331,8 +1351,8 @@ editorial_notes:
     co-op platformer. The later Barilla visit is separate and must not replay the domestic entry or platformer.
     Nur narrates the birthday murder mystery, Enrico is Prince Charming; the party is fun despite the confusing
     game. Paul addresses Enrico. Do not create a mystery solution or investigation game.'
-  - 'Vonder guests: follow the birthday roster. Lily plays Bianca. Use the group photograph for
-    appearance and relative heights. The man at the extreme right wearing headphones did not attend.'
+  - 'Vonder guests: follow the birthday roster. Use real first names for all subtitles, including Lily’s.
+    Use the group photograph for appearance and relative heights. The man at the extreme right wearing headphones did not attend.'
   - 'Castle: the pair started climbing together on an introduction course. Use English climbing terminology even
     in Italian (route, shoes, harness, belay, chalk, boulder). Nur is more technical, Enrico sometimes uses strength,
     and Nur avoids bouldering. Retain the existing Yingruo, Flora and Namrata artwork and indoor dialogue.'
@@ -1529,7 +1549,10 @@ story_flow:
     runtime_id: vonder-common
     sections:
       - birthday
+      - party-siblings
+      - party-paul
       - party-friends
+      - party-photo
   - type: scene
     runtime_id: castle-garden
     sections:
