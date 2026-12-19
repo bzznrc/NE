@@ -45,7 +45,7 @@ export function bundle(entry) {
 }
 
 /** The same HTML shell as Vite, with local assets and the shared standalone host. */
-export function buildPortable() {
+export function portableParts() {
   const { assets: assetPaths } = vm.runInNewContext(bundle('src/content/scenes.ts'));
   const assets = Object.fromEntries(Object.entries(assetPaths).map(([id, file]) => {
     const mime = file.endsWith('.webp') ? 'image/webp' : file.endsWith('.png') ? 'image/png' : null;
@@ -53,17 +53,22 @@ export function buildPortable() {
     return [id, `data:${mime};base64,` + fs.readFileSync(path.join(root, 'public', file)).toString('base64')];
   }));
   const code = bundle('src/platform/standalone.ts').replaceAll('</script', '<\\/script');
-  const stylesheet = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
+  const stylesheet = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8').trimStart();
   const template = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const rootElement = '<div id="game-root"></div>';
   const entryScript = '<script type="module" src="/src/main.ts"></script>';
   if (!template.includes(rootElement) || !template.includes(entryScript)) {
     throw new Error('The shared HTML shell must contain its game root and developer entry.');
   }
-  const html = applyIdentity(template)
+  const shell = applyIdentity(template)
     .replace('</head>', () => `<style>${stylesheet}</style></head>`)
-    .replace(rootElement, '<div id="game-root"><canvas id="game" width="1672" height="941"></canvas></div>')
-    .replace(entryScript, () => `<script>window.NE_ASSETS=${JSON.stringify(assets)};${code};</script>`);
+    .replace(rootElement, '<div id="game-root"><canvas id="game" width="1672" height="941"></canvas></div>');
+  return { shell, entryScript, program: `window.NE_ASSETS=${JSON.stringify(assets)};${code};` };
+}
+
+export function buildPortable() {
+  const { shell, entryScript, program } = portableParts();
+  const html = shell.replace(entryScript, () => `<script>${program}</script>`);
   const file = path.join(root, 'preview/PLAY.html');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html);

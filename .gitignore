@@ -1,6 +1,8 @@
 # Dependencies and generated builds
 node_modules/
 /dist/
+/publish/
+/preview/Nur-and-Enrico.zip
 /preview/PLAY.html
 *.tsbuildinfo
 

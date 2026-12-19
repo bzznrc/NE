@@ -1,0 +1,79 @@
+<main id="entry" lang="it">
+  <svg class="drawings" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="sun-face" shape-rendering="crispEdges">
+        <path fill="#ad5427" d="M5 0h8v1h2v1h1v1h1v2h1v8h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z"/>
+        <path fill="#f3a322" d="M5 1h8v1h2v1h1v2h1v8h-1v2h-2v1h-2v1H6v-1H4v-1H2v-2H1V5h1V3h1V2h2z"/>
+        <path fill="#ffda50" d="M5 1h8v1h2v2h1v6h-1v2h-2v2H5v-1H3v-2H2V5h1V3h2z"/>
+        <path fill="#fff4af" d="M4 3h2V2h4v1H6v1H4z"/>
+      </g>
+      <g id="love" shape-rendering="crispEdges">
+        <path fill="#a02a32" d="M2 2h5v1h1v1h2V3h1V2h5v1h1v1h1v6h-1v1h-1v1h-1v1h-1v1h-2v1h-1v1h-1v1H8v-1H7v-1H6v-1H4v-1H3v-1H2v-1H1v-1H0V4h1V3h1z"/>
+        <path fill="#ef4546" d="M2 4h1V3h4v1h1v1h2V4h1V3h4v1h1v5h-1v1h-1v1h-2v1h-1v1h-1v1H8v-1H6v-1H5v-1H4v-1H3V9H2V8H1V5h1z"/>
+        <path fill="#ffae92" d="M2 5h1V4h3v1H4v1H3v1H2z"/>
+      </g>
+    </defs>
+  </svg>
+  <h1 lang="en">Login</h1>
+  <div class="thread">
+    <form autocomplete="off">
+      <span class="avatar group" aria-hidden="true"></span>
+      <div class="heading">
+        <label for="group-name">Gruppo
+          <span class="answer">
+            <input id="group-name" type="text" spellcheck="false" autocorrect="off" autocomplete="off"
+              autocapitalize="off" enterkeyhint="go" aria-label="Completa il nome del gruppo" aria-describedby="hint">
+          </span>
+          <svg class="mask" viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true">
+            <use href="#sun-face"/>
+            <path fill="#754124" d="M3 7h1V6h3v1h1v1H7V7H4v1H3zm7 0h1V6h3v1h1v1h-1V7h-3v1h-1z"/>
+            <path fill="#daebee" d="M0 8h2v1h2v1h10V9h2V8h2v2h-2v1h-1v5h-2v1H5v-1H3v-5H2v-1H0z"/>
+            <path fill="#fff" d="M4 10h10v5H4z"/><path fill="#afc7d4" d="M5 11h8v1H5zm0 2h8v1H5z"/>
+          </svg>
+        </label>
+        <div class="members">Nur, Enrico, Rossella, Gabriele</div>
+      </div>
+      <button type="submit" aria-label="Conferma il nome del gruppo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="submit" d="M4 12h16m-7-7 7 7-7 7"/>
+          <path class="tick" d="m4 12 5 5L20 6"/>
+        </svg>
+      </button>
+    </form>
+    <div class="conversation">
+      <div class="when"><span lang="en">Fri 13 Nov</span><span id="hint" role="status"></span></div>
+      <div class="messages">
+        <article class="bubble photo">
+          <img class="avatar nur" src="./nur.webp" alt="">
+          <h2>Nur</h2>
+          <img class="matcha" src="./matcha.png" alt="Matcha con ghiaccio su un tavolo di legno">
+          <p>Che bella la globalizzazione ,<br>matcha koreano ad Antalya</p>
+          <time>13:25</time>
+          <span class="reaction" aria-label="😍" role="img">
+            <svg viewBox="0 0 18 18" shape-rendering="crispEdges"><use href="#sun-face"/>
+              <path fill="#6c2d29" d="M4 11h10v2h-1v1h-2v1H7v-1H5v-1H4z"/>
+              <path fill="#eb674b" d="M7 13h4v2H7z"/>
+              <path fill="#cc2138" d="M1 5h1V4h2v1h1V4h2v1h1v2H7v1H6v1H5v1H4V9H3V8H2V7H1zm9 0h1V4h2v1h1V4h2v1h1v2h-1v1h-1v1h-1v1h-1V9h-1V8h-1V7h-1z"/>
+            </svg>
+          </span>
+        </article>
+        <article class="bubble reply">
+          <span class="avatar rossella" aria-hidden="true"></span>
+          <h2>Rossella</h2>
+          <img class="trip" src="./trip.png" alt="Selfie di Rossella al mare al tramonto">
+          <p>Salve salvino! <time>22:34</time></p>
+          <span class="reaction" aria-label="❤️ 🥰" role="img">
+            <svg viewBox="0 0 18 18"><use href="#love"/></svg>
+            <svg viewBox="0 0 18 18" shape-rendering="crispEdges">
+              <use href="#sun-face"/>
+              <path fill="#763922" d="M3 8h1V7h3v1h1v1H7V8H4v1H3zm7 0h1V7h3v1h1v1h-1V8h-3v1h-1zm-4 3h1v1h4v-1h1v2h-1v1H7v-1H6z"/>
+              <use href="#love" transform="translate(-1 10) scale(.38)"/>
+              <use href="#love" transform="translate(12 -1) scale(.37)"/>
+              <use href="#love" transform="translate(13 11) scale(.32)"/>
+            </svg>
+          </span>
+        </article>
+      </div>
+    </div>
+  </div>
+</main>

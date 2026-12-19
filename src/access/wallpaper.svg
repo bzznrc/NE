@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="320" viewBox="0 0 360 320">
+  <g fill="none" stroke="#a58257" stroke-opacity=".21" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(22 29) rotate(-17)">
+      <path d="M1 6h12l4-6h13l4 6h9v26H1zM6 11h4m25 0h3"/>
+      <circle cx="23" cy="19" r="9"/><path d="M17 19q0-5 5-5"/>
+    </g>
+    <path d="M90 52q-30-13-17-24q8-5 13 5q2-12 11-11q14 5-7 30Z"/>
+    <g transform="translate(131 21) rotate(17)">
+      <path d="m0 9 44-9-18 33-9-14zm17 10L40 3m-23 16-1 11 6-4"/>
+    </g>
+    <path d="M220 49q-8-4-7-10q0-8 9-9q7-15 17-4q12-4 12 7q12 6 3 12zM224 54l-2 6m14-8-1 4m13-5-3 6"/>
+    <g transform="translate(300 33) rotate(-12)">
+      <path d="M1 8h32v3q0 17-16 17T1 11ZM33 11q12-4 9 5q-1 6-12 5M-4 32h42M13 1c5-6-4-7 1-13M22 2c5-6-4-8 1-13"/>
+    </g>
+    <path d="m21 117 18-21 7 11 15-24 23 34zm16-13 3 3 3-3m11-9 5 4 6-4 5 4"/>
+    <circle cx="38" cy="82" r="6"/>
+    <g transform="translate(118 92) rotate(-15)">
+      <path d="m2 17 10 29 11-29zm1 0q-10-6 0-11c1-16 20-16 20 0q9 5 0 11zm4 0 10 11M5 25l9 10m2-18-9 9m12-2-9 10"/>
+    </g>
+    <path d="M203 127q-15-1-18-10l42-4-8 12zm3-17-3-31 20 29zm-17 1 11-19 2 17zm-6 21q4 5 11 0q5 5 11 0q5 5 11 0q6 5 12 0"/>
+    <g transform="translate(271 97) rotate(17)">
+      <path d="M0 13c32-21 51-6 36 10q-12 11-22-3M8 16q27 12 38 6q12-8-10-21M3 9q-7 15 10 19m2-20 1 6m7-8 1 7"/>
+    </g>
+    <path d="M44 190c-27-4-31-28-16-38q-1 24 24 24q0 6-8 14zM106 171q-10-18-20-10c-12 9 4 20 19 29q20-13 17-25q-8-12-16 6Z"/>
+    <g transform="translate(153 163) rotate(11)">
+      <path d="M0 0h25v34H0zM6 5h14v10H6zm-1 17h15m-15 5h9"/>
+    </g>
+    <path d="M213 184q7 4 13-1q6 5 13-1q7 4 13-1m-39 9q7 4 13-1q6 5 13-1q7 4 13-1m-32-14a11 11 0 0 1 22-1m-12-16v-6m-15 12-4-4m32 4 4-4"/>
+    <g transform="translate(296 150) rotate(12)">
+      <path d="M3 13q0-17 10-7Q20-4 25 7q9-2 7 8v27H3zM4 13h27m1 5q14-4 12 5q3 13-12 11M11 20v16m7-15v13m7-14v14"/>
+    </g>
+    <g transform="translate(26 249) rotate(-19)">
+      <path d="M2 14h41v25H2zM13 14v-4h5V6h9v4h5v4M9 15v23m27-23v23M19 24h7v6h-7zM10 40v3m24-3v3"/>
+    </g>
+    <path d="M111 272q-3-17 4-22q-5-12-14-10q1 14 14 10q14 0 16-14q-10-2-16 14m-5 8-12-1q2 11 12 9m1-8 14-5q0 9-14 12"/>
+    <g transform="translate(172 241) rotate(15)">
+      <path d="M1 4h35v25H21L9 39V29H1zm8 10h1m8 0h1m8 0h1"/>
+    </g>
+    <path d="M262 286v-33l14-11 13 11v33zm5-26h4v5h-4zm12 0h4v5h-4zm-7 26v-10h7v10M273 231l4-8 4 8"/>
+    <path d="m182 62 3 7 7 3-7 3-3 7-3-7-7-3 7-3zm-99 70 3 6 6 3-6 2-3 8-3-8-6-2 6-3zm236 96 4 8 7 3-7 3-4 9-3-9-8-3 8-3zm-179 62 3 7 6 3-6 2-3 7-2-7-7-2 7-3z"/>
+    <path d="M71 74h9m-4-5v10m181-3h10m-5-5v10m-131 63h10m-5-5v10m118 68h10m-5-5v10M59 215h8m-4-4v8m260 75h10m-5-5v10"/>
+    <path stroke-width="3" d="M116 36h.5M18 61h.5m151 42h.5M345 87h.5m-88 42h.5M67 176h.5M118 216h.5M205 211h.5M238 274h.5M83 300h.5M326 280h.5M3 223h.5M200 301h.5M292 76h.5M282 204h.5"/>
+  </g>
+</svg>
