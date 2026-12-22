@@ -28,7 +28,7 @@ export function drawRegisteredPose(c: CanvasRenderingContext2D, image: CanvasIma
   c.save();
   c.translate(contact.x, contact.y);
   c.scale(scale * mirror, scale);
-  c.imageSmoothingEnabled = false;
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   c.drawImage(image, x, y, w, h, -origin.x, -origin.y, frame.width, frame.height);
   c.restore();
 }
@@ -52,39 +52,36 @@ export function storyPose(index: number) {
 
 // The upright belayers share a sheet. Their grips stay fixed to the
 // drawing even as perspective, mirroring or a lean changes the projection.
-export const enricoBelay = definePoseSheet('supportingNamrata', 'right', 400, [{
-  crop: [0, 0, 256, 432],
-  pins: { feet: [128, 416], harness: [141, 234], guideHand: [217, 154],
-    brakeHand: [80, 262], head: [132, 81], pelvis: [128, 263] },
+export const enricoBelay = definePoseSheet('supportingNamrata', 'right', 516, [{
+  crop: [0, 0, 362, 543],
+  pins: { feet: [170, 533], harness: [192, 303], guideHand: [287, 202],
+    brakeHand: [109, 345], head: [173, 121], pelvis: [175, 340] },
 }]);
 
 export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>> = {
-  // The hanging pose has bent knees: its upright equivalent includes the
-  // extended leg length, rather than treating the shorter visible box as height.
-  yingruo: definePoseSheet('supportingYingruo', 'left', 800, [
-    { crop: [217, 26, 574, 724], pins: { harness: [403, 427], guideHand: [388, 341], brakeHand: [458, 440], pelvis: [415, 480], head: [426, 183], feet: [301, 710] } },
-    { crop: [894, 22, 1249, 724], pins: { harness: [1081, 426], guideHand: [1066, 342], brakeHand: [1136, 440], pelvis: [1094, 490], head: [1108, 182], feet: [983, 712] } },
-    { crop: [1640, 18, 1924, 717], pins: { harness: [1741, 424], guideHand: [1718, 334], brakeHand: [1809, 441], pelvis: [1759, 484], head: [1760, 166], feet: [1776, 705] } },
+  yingruo: definePoseSheet('supportingYingruo', 'left', 570, [
+    { crop: [0,0,362,543], pins: { harness:[171,285], guideHand:[151,222], brakeHand:[218,298], pelvis:[188,321], head:[201,121], feet:[89,505] } },
+    { crop: [362,0,724,543], pins: { harness:[530,285], guideHand:[514,222], brakeHand:[582,298], pelvis:[549,321], head:[559,121], feet:[450,505] } },
+    { crop: [724,0,1086,543], pins: { harness:[882,285], guideHand:[869,222], brakeHand:[933,298], pelvis:[900,321], head:[918,121], feet:[898,505] } },
   ]),
-  'yingruo-belayer': definePoseSheet('supportingNamrata', 'left', 400, [{
-    crop: [1924, 0, 2172, 432],
-    pins: { feet: [2048, 416], harness: [2055, 224], guideHand: [1964, 162],
-      brakeHand: [2102, 254], head: [2056, 74], pelvis: [2049, 252] },
+  'yingruo-belayer': definePoseSheet('supportingNamrata', 'left', 516, [{
+    crop: [362,0,724,543], pins: { feet:[550,533], harness:[564,289], guideHand:[440,205],
+      brakeHand:[627,330], head:[543,117], pelvis:[550,335] },
   }]),
-  namrata: definePoseSheet('supportingNamrata', 'right', 720, [
-    { crop: [294, 4, 611, 724], pins: { feet: [484, 710], harness: [512, 417], guideHand: [563, 356], brakeHand: [455, 462], head: [461, 172], pelvis: [480, 474] } },
-    { crop: [929, 4, 1241, 724], pins: { feet: [1119, 711], harness: [1146, 418], guideHand: [1198, 356], brakeHand: [1091, 463], head: [1095, 170], pelvis: [1116, 474] } },
-    { crop: [1557, 4, 1924, 724], pins: { feet: [1753, 710], harness: [1779, 419], gestureHand: [1877, 327], brakeHand: [1726, 462], head: [1730, 172], pelvis: [1749, 476] } },
+  namrata: definePoseSheet('supportingNamrata', 'right', 515, [
+    { crop: [724,0,1086,543], pins: { feet:[911,532], harness:[936,315], guideHand:[970,272], brakeHand:[886,343], head:[899,110], pelvis:[914,350] } },
+    { crop: [1086,0,1448,543], pins: { feet:[1264,532], harness:[1284,315], guideHand:[1317,272], brakeHand:[1237,343], head:[1245,110], pelvis:[1263,350] } },
+    { crop: [1448,0,1810,543], pins: { feet:[1644,516], harness:[1668,297], gestureHand:[1737,229], brakeHand:[1626,325], head:[1621,96], pelvis:[1646,340] } },
   ]),
-  flora: definePoseSheet('supportingFlora', 'right', 850, [
-    { crop: [168, 9, 617, 720], pins: { harness: [400, 450], pelvis: [409, 540], head: [389, 154], feet: [383, 691], leftHand: [212, 242], rightHand: [557, 110], leftFoot: [280, 684], rightFoot: [484, 691] } },
-    { crop: [820, 10, 1297, 719], pins: { harness: [1083, 448], pelvis: [1091, 538], head: [1052, 174], feet: [1060, 688], leftHand: [866, 241], rightHand: [1212, 110], leftFoot: [964, 683], rightFoot: [1157, 689] } },
-    { crop: [1522, 13, 2011, 719], pins: { harness: [1793, 448], pelvis: [1801, 538], head: [1765, 174], feet: [1772, 688], leftHand: [1565, 243], rightHand: [1921, 111], leftFoot: [1672, 685], rightFoot: [1873, 689] } },
+  flora: definePoseSheet('supportingFlora', 'right', 575, [
+    { crop: [0,0,525,512], pins: { harness:[320,309], pelvis:[316,352], head:[303,97], feet:[310,471], leftHand:[191,154], rightHand:[420,73], leftFoot:[252,461], rightFoot:[368,462] } },
+    { crop: [525,0,987,512], pins: { harness:[766,310], pelvis:[765,352], head:[733,120], feet:[751,471], leftHand:[630,161], rightHand:[858,85], leftFoot:[699,461], rightFoot:[817,462] } },
+    { crop: [987,0,1536,512], pins: { harness:[1208,312], pelvis:[1207,352], head:[1177,135], feet:[1196,471], leftHand:[1063,169], rightHand:[1294,95], leftFoot:[1145,461], rightFoot:[1257,462] } },
   ]),
   friso: definePoseSheet('supportingFriso', 'left', 400, [
-    { crop: [0, 0, 256, 432], pins: { feet: [128, 416], pelvis: [138, 243], tool: [64, 228], guideHand: [93, 238], head: [139, 73] } },
-    { crop: [256, 0, 512, 432], pins: { feet: [439, 416], pelvis: [432, 243], tool: [311, 226], guideHand: [347, 158], head: [421, 73] } },
-    { crop: [512, 0, 768, 432], facing: 'right', pins: { feet: [640, 416], pelvis: [631, 243], tool: [574, 111], guideHand: [596, 177], head: [634, 73] } },
+    { crop:[0,0,256,432], pins:{ feet:[128,416], pelvis:[128,254], tool:[56,241], guideHand:[89,248], head:[125,91] } },
+    { crop:[256,0,512,432], pins:{ feet:[413,416], pelvis:[413,254], tool:[285,226], guideHand:[317,174], head:[412,91] } },
+    { crop:[512,0,768,432], facing:'right', pins:{ feet:[640,416], pelvis:[640,254], tool:[572,116], guideHand:[596,179], head:[628,91] } },
   ]),
 };
 

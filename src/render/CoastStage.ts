@@ -55,7 +55,7 @@ export class CoastStage {
     c.save();
     c.translate(rider.x, rider.y);
     c.scale(k, k);
-    c.imageSmoothingEnabled = false;
+    c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
     c.save();
     if (!surfing) c.scale(-1, 1);
     drawWake(c, time, speed, surfing ? 66 : 78);

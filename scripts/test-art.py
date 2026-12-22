@@ -52,9 +52,9 @@ check('Cast stores real 2x pixels with unchanged logical cell size',
       and metadata.get('logicalFrame') == [176, 256])
 check('Metadata registers the ground pivot in raster pixels',
       metadata['footPivot'] == [88 * density, 246 * density])
-source = open_art(compiler.SOURCE / 'walking-source.png')
-check('Eight-pose selected source has full raster coverage for 2x bodies',
-      source.width >= 1408 and source.height >= 832)
+for key,(name,region,*_) in compiler.FLOOR.items():
+    l,t,r,b = compiler.bounds(compiler.source(name).crop(region))
+    check(f'{key}: native body has at least 2x coverage', b-t >= compiler.HEIGHT[key[0]]*density)
 check('The complete explicitly selected cast source family is present before compilation',
       all(path.is_file() for path in compiler.preflight_sources()))
 selected_source = compiler.SOURCE
@@ -74,26 +74,6 @@ check('An incomplete chosen family fails preflight instead of mixing in previous
 # original legs. Verify native pixels and the recombined idle: a new mask cannot
 # hide a seam with a copied thigh, a shifted shin or a static strip of bare skin.
 masters = compiler.wardrobe()
-for outfit in (['everyday', 'city'] if compiler.SOURCE_FAMILY == 'likeness' else ['everyday']):
-    trouser_source = masters['nur', outfit].getchannel('A')
-    interior = np.array(trouser_source.filter(ImageFilter.MinFilter(5))) > 245
-    root_band = np.zeros_like(interior)
-    root_band[174 * density:179 * density, 55 * density:118 * density] = True
-    root_pixels = interior & root_band
-    asset = 'nur.png' if outfit == 'everyday' else 'nur-city.png'
-    nur_gait = open_art(ROOT / 'public/assets/characters' / asset).convert('RGBA')
-    check(f'Nur/{outfit}: native hip underlap prevents light alpha seams at both stride extremes',
-          np.count_nonzero(root_pixels) > 40 and all(
-              np.array(frame(nur_gait, index).getchannel('A'))[root_pixels].min() > 192
-              for index in [3, 7]))
-check('Waterwear source remains available for coherent whole canoe/board poses', all((compiler.SOURCE / file).is_file() for file in ['walking-source.png', 'water.png', 'canoe.png']))
-
-for who in compiler.HEIGHT:
-    head = masters[who, 'everyday'].crop((0, 0, width, compiler.PORTRAIT_BOTTOM[who] * density))
-    expected = head.crop(head.getbbox())
-    portrait = open_art(ROOT / f'public/assets/ui/{who}-portrait.png').convert('RGBA')
-    check(f'{who}: portrait is the complete selected source head and neck, never a pasted face',
-          portrait.size == expected.size and portrait.tobytes() == expected.tobytes())
 
 
 def occupied_runs(alpha, y):
@@ -156,10 +136,10 @@ for who in compiler.HEIGHT:
         check(f'{who}/{outfit}: every walking pose keeps hips and whole legs visibly connected', all(gait_connected))
         check(f'{who}/{outfit}: a visible sole meets the floor in every gait pose', all(planted))
 
-for who, adult_height in [('nur', 208), ('enrico', 222)]:
+for who, adult_height in compiler.HEIGHT.items():
     image = open_art(ROOT / f'public/assets/characters/{who}.png').convert('RGBA')
     frames = [frame(image, index) for index in range(10)]
-    bounds = [pose.getchannel('A').getbbox() for pose in frames]
+    bounds = [compiler.bounds(pose) for pose in frames]
     check(f'{who}: ten logical poses share six exact registered drawings', image.size == (width * metadata['columns'], height) and len(metadata['logicalToPacked']) == 10)
     check(f'{who}: every pose is visible with transparent margins', all(
         box and box[0] > 0 and box[1] > 0 and box[2] < width and box[3] < height
@@ -198,36 +178,51 @@ for name, path in [
     image = open_art(ROOT / 'public/assets' / path).convert('RGBA')
     histogram = image.getchannel('A').histogram()
     check(f'{name}: replacement contains high-detail native raster pixels',
-          image.width >= 500 and image.height >= 650)
+          image.width >= 380 and image.height >= 512)
     check(f'{name}: subject is isolated against transparent pixels',
-          sum(histogram[:32]) > image.width * image.height * .12 and histogram[255] > 0)
+          sum(histogram[:32]) > image.width * image.height * .12 and sum(histogram[245:]) > 0)
 
-for runtime, source in compiler.SCRIPTED_SOURCES.items():
-    image_path = ROOT / 'public/assets/characters' / runtime
-    source_path = compiler.CHARACTER_SOURCE / source
-    image = open_art(image_path).convert('RGBA')
-    histogram = image.getchannel('A').histogram()
-    check(f'{runtime}: complete pose sheet has genuine transparency, not a white background',
-          sum(histogram[:32]) > image.width * image.height * .12 and histogram[255] > 0)
-    # test-appearance checks each approved eye, cheek and book detail against
-    # the original pose before the compiler prepares the transparent edges.
-    approved_source = compiler.retouched_source(source_path)
-    original = np.array(compiler.pack_scripted_poses(approved_source, runtime))
-    prepared = compiler.pack_scripted_poses(compiler.prepare_sheet(approved_source), runtime)
-    pixels = np.array(image)
-    same_size = pixels.shape == original.shape
-    retained = pixels[:, :, 3] > 0
-    opaque_source = original[:, :, 3] >= 192
-    check(f'{runtime}: opaque approved source colours are never erased',
-          same_size and np.array_equal(pixels[opaque_source], original[opaque_source]))
-    check(f'{runtime}: whole approved source composition and all retained drawing pixels stay exact',
-          same_size and np.array_equal(pixels[retained], original[retained]))
-    check(f'{runtime}: only documented detail retouches and transparent-edge preparation change the source',
-          image.tobytes() == prepared.tobytes())
+# Recompile in memory against the shipped files. This checks every packed
+# cell, including semi-transparent edges and the native guest colours.
+def compare(image, name, directory=compiler.OUT):
+    runtime = open_art(directory / (name+'.png')).convert('RGBA')
+    check(name+' exact RGBA from selected sources', runtime.size == image.size
+          and image.tobytes() == runtime.tobytes())
+    hist = runtime.getchannel('A').histogram()
+    check(name+' has clean transparency and opaque ink', sum(hist[:10])>runtime.width*runtime.height*.08
+          and sum(hist[245:])>500)
+
+compiler.publish = compare
+compiler.compile_portraits()
+compiler.compile_story()
+compiler.compile_meals()
+compiler.compile_gaming()
+compiler.compile_activities()
+compare(compiler.compile_reading(), 'enrico-reading')
+compare(compiler.compile_icecream(), 'icecream-holding')
+compare(compiler.strip(*compiler.turin_stages()), 'enrico-timelapse')
+for who,outfit in compiler.FLOOR:
+    grown = outfit == 'turin'
+    name = 'enrico-turin-walk' if grown else who if outfit=='everyday' else f'{who}-{outfit}'
+    atlas = open_art(compiler.OUT/(name+'.png')).convert('RGBA')
+    master = compiler.floor_pose(who, outfit)
+    compare(compiler.compile_atlas(master, who, outfit, standing_only=grown), name)
+    # Verify the full head, glasses, shoulders and clothing against the actual
+    # rest column. A newly redrawn gait or a second outfit would fail here.
+    limit = round((compiler.WALKING_HEMS[who][outfit][0][1]-14)*density)
+    box = (0,0,width,limit)
+    rest = frame(atlas,0).crop(box).tobytes()
+    check(name+' same upper body on all eight steps',
+          all(frame(atlas,i).crop(box).tobytes()==rest for i in range(1,9)))
+    hinge = round(compiler.WALKING_HEMS[who][outfit][0][1] * density)
+    check(name+' inside leg stays closed at both stride extremes',all(
+        np.asarray(frame(atlas,i))[hinge-2:hinge+3,140:210,3].min()>192 for i in [3,7]))
+    check(name+' shows five different leg positions',
+          len({frame(atlas,i).tobytes() for i in range(9)})==5)
 
 check('Rejected ambient walker assets remain absent', not list((ROOT / 'public/assets/characters').glob('citizen*')))
 check('Retired Turin arrival art stays out of runtime while its original source is preserved',
-      (compiler.SOURCE / 'enrico-arrival.png').is_file()
+      (compiler.CHARACTER_SOURCE / 'likeness/enrico-arrival.png').is_file()
       and not list((ROOT / 'public/assets/characters').glob('enrico-arrival.*'))
       and not any(path.name == 'enrico-arrival.png' for path in compiler.preflight_sources()))
 env_spec = importlib.util.spec_from_file_location('environment_compiler', ROOT / 'scripts/build-environments.py')

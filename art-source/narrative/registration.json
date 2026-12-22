@@ -1,7 +1,9 @@
 {
-  "method": "160-unit squares per drawing. The crown, rim, chin and orientation locate hair and stubble. The mouth centres and far pupils register expressions5 details inside each original face. Zeroes retain a closed or obscured eye.",
+  "method": "160-unit squares per drawing. The crown, rim, chin and orientation locate hair and stubble. Mouth centres for Enrico, smile centres for Nur and eye landmarks register the expressions5 and expressions6 artwork. Zeroes retain a closed or obscured eye.",
   "sheets": {
     "walking-source": {
+      "smile": [[105, 109], [105, 110], [104, 110], [108, 103]],
+      "iris": [[[84, 87, 18], [118, 87, 11]], [[82, 87, 18], [115, 87, 11]], [[93, 93, 18], [128, 93, 11]]],
       "nur": [
         [200, 0, 180, 88, 82, 132, 50, 98],
         [577, 0, 180, 88, 83, 129, 55, 96],
@@ -26,6 +28,8 @@
       ]
     },
     "seated": {
+      "smile": [[99, 95], [98, 95], [98, 95], [108, 96]],
+      "iris": [[[89, 79, 16], [119, 79, 10]], [[88, 79, 16], [118, 79, 10]], [[86, 80, 16], [116, 80, 10]]],
       "nur": [
         [174, 0, 205, 83, 73, 118, 46, 95],
         [563, 0, 205, 83, 73, 116, 47, 90],
@@ -50,6 +54,8 @@
       ]
     },
     "seated-gestures": {
+      "smile": [[101, 99], [104, 100]],
+      "iris": [[[87, 76, 15], [115, 76, 10]]],
       "nur": [
         [260, 0, 315, 87, 75, 122, 47, 145],
         [876, 0, 315, 90, 75, 121, 48, 102]
@@ -66,6 +72,8 @@
       ]
     },
     "couch-gaming": {
+      "smile": [[109, 99]],
+      "iris": [[[101, 86, 17], [129, 86, 10]]],
       "nur": [
         [249, 35, 380, 91, 75, 122, 55, 103]
       ],
@@ -80,6 +88,8 @@
       ]
     },
     "couch-high-five": {
+      "smile": [[108, 91]],
+      "iris": [[[64, 86, 16], [37, 81, 10]]],
       "nur": [
         [372, 55, 390, 88, 72, 116, 52, 170]
       ],
@@ -94,6 +104,8 @@
       ]
     },
     "canoe": {
+      "smile": [[116, 101]],
+      "iris": [[[97, 78, 16], [126, 78, 10]]],
       "nur": [
         [422, 0, 360, 100, 74, 117, 64, 126]
       ],
@@ -108,6 +120,8 @@
       ]
     },
     "water": {
+      "smile": [[119, 84]],
+      "iris": [[[67, 75, 16], [43, 76, 10]]],
       "nur": [
         [334, 40, 384, 104, 65, 106, 30, 123]
       ],
@@ -122,6 +136,8 @@
       ]
     },
     "enrico-reading-pair": {
+      "smile": [],
+      "iris": [[], []],
       "nur": [],
       "enrico": [
         [454, 22, 260, 84, 138],
@@ -133,6 +149,8 @@
       ]
     },
     "nur-facepalm": {
+      "smile": [[94, 95]],
+      "iris": [],
       "nur": [
         [0, 0, 1254, 0, 0, 114, 48, 166]
       ],

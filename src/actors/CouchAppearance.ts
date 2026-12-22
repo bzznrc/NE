@@ -1,7 +1,7 @@
 import type { Actor, Assets, Point } from '../core/types';
 import { drawCharacter, type Protagonist } from './CharacterAppearance';
 import { actorScale, followPath } from './Actor';
-import { PROTAGONIST_HEIGHT, uprightFromHead } from './castProportions';
+import { ATLAS_SCALE, NUR_ATLAS_HEIGHT, uprightFromHead } from './castProportions';
 
 /** Complete dedicated gaming bodies: controllers, thumbs and curled fingers
  * belong to each illustration. Fixed source registration never fits or assembles
@@ -10,7 +10,7 @@ export const COUCH_GAMING_ART = {
   asset: 'couchGaming',
   // Both couch sheets were drawn together at the same density. Nur's
   // crown-to-chin measure registers the complete pair, including their props.
-  sourceToLogical: PROTAGONIST_HEIGHT.nur / uprightFromHead(240),
+  sourceToLogical: NUR_ATLAS_HEIGHT / uprightFromHead(240),
   poses: {
     nur: { source: { x: 0, y: 0, w: 600, h: 887 }, seat: { x: 226, y: 636 } },
     enrico: { source: { x: 600, y: 0, w: 590, h: 887 }, seat: { x: 798, y: 642 } },
@@ -22,9 +22,9 @@ export function drawCouchCharacter(c: CanvasRenderingContext2D, assets: Assets,
   const image = assets[COUCH_GAMING_ART.asset];
   if (!image) return;
   const pose = COUCH_GAMING_ART.poses[who], frame = pose.source;
-  const scale = floorScale * COUCH_GAMING_ART.sourceToLogical;
+  const scale = floorScale * COUCH_GAMING_ART.sourceToLogical * ATLAS_SCALE[who];
   c.save(); c.translate(seat.x, seat.y); c.scale(scale, scale);
-  c.imageSmoothingEnabled = false;
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   c.drawImage(image, frame.x, frame.y, frame.w, frame.h,
     frame.x - pose.seat.x, frame.y - pose.seat.y, frame.w, frame.h);
   c.restore();
@@ -61,8 +61,8 @@ export function leaveCouch(actor: Actor, beforeMs: number, nowMs: number, dt: nu
 }
 
 const palms = {
-  nur: { source: [0,0,494,872], palm: [486,210], seat: [207,639], away: -.19 },
-  enrico: { source: [494,0,481,872], palm: [502,210], seat: [776,617], away: .19 },
+  nur: { source: [0,0,494,872], palm: [486,210], seat: [147,650], away: -.19 },
+  enrico: { source: [494,0,481,872], palm: [502,210], seat: [833,652], away: .19 },
 } as const;
 
 /** The two authored palm edges meet for a beat, with both bodies turning
@@ -71,11 +71,11 @@ export function drawCouchVictory(c: CanvasRenderingContext2D, assets: Assets,
   actor: Actor, seat: Point, floorScale: number, ms: number): void {
   const who = actor.id, mark = departure[who], cue = startsStanding(who);
   if (ms < 910) {
-    const pose = palms[who], scale = floorScale * COUCH_GAMING_ART.sourceToLogical;
+    const pose = palms[who], scale = floorScale * COUCH_GAMING_ART.sourceToLogical * ATLAS_SCALE[who];
     const [sx, sy, sw, sh] = pose.source, [px, py] = pose.palm, [cx, cy] = pose.seat;
     const gap = 1 - ease((ms - 120) / 340) + .75 * ease((ms - 710) / 200);
     c.save(); c.translate(960 - (px - cx) * scale, 477 - (py - cy) * scale);
-    c.rotate(pose.away * gap); c.scale(scale, scale); c.imageSmoothingEnabled = false;
+    c.rotate(pose.away * gap); c.scale(scale, scale); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
     c.drawImage(assets.couchHighFive, sx, sy, sw, sh, sx - cx, sy - cy, sw, sh);
     c.restore();
   } else if (ms < cue) {

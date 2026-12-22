@@ -1,4 +1,4 @@
-import { NUR_HEIGHT } from '../actors/castProportions';
+
 
 /** Authored adult-height references, in the illustration's pixel coordinates.
  * One clamped interpolation sizes floor actors and every elevated contact plane.
@@ -18,7 +18,7 @@ export interface ContactCalibration {
 export interface SceneCalibration extends ContactCalibration {
   planes?: Partial<Record<Exclude<ContactPlane, 'floor'>, ContactCalibration>>;
 }
-export const REFERENCE_BODY_HEIGHT = NUR_HEIGHT;
+export const REFERENCE_BODY_HEIGHT = 208; // Keep room depth independent of cast heights.
 /** Upright-equivalent height at the Castle hall arrival, on a 1672 × 941 plate. */
 export const ARRIVAL_ADULT_HEIGHT = 256;
 

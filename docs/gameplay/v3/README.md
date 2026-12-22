@@ -1,6 +1,18 @@
 # Nur & Enrico — V3 browser review
 
-## Vonder birthday · 19 December 2026
+## Character rollout, 22 December 2026
+
+[Starting and stopping in three outfits](style/gait.png)
+
+| Outfit | Recorded in the game |
+| --- | --- |
+| Everyday | [Vonder party](style/vonder-common-gait.webm) |
+| City | [Olympic Way](style/wembley-olympic-way-gait.webm) |
+| Climbing | [Castle](style/castle-top-rope-gait.webm) |
+
+[The rejection](style/rejection.jpg) / [Harukoma](style/osaka.jpg) / [The call](style/call.jpg)
+
+## Vonder birthday
 
 [All 18 people in photo order](party/lineup.png) · [Room after Paul arrives](party/room.jpg) ·
 [Lily’s verdict](party/lily.jpg) · [Ollie and Sophie](party/siblings.jpg) ·
@@ -15,15 +27,20 @@ the order in the reference, with the seated friends shown standing.
 The room uses the usual perspective. The camera, mask, detective coat,
 wine glass and other costumes stay with their characters.
 
-## Earlier cast and climbing review
+## Cast and climbing review
 
-[Before and after](style/comparison.jpg) · [Lineup at a common scale](style/cast-lineup.jpg) ·
-[All 118 pose samples](style/all-poses.jpg) · [Measurements](style/measurements.json)
+[Cast at equal depth](style/cast-lineup.jpg) · [All 125 pose samples](style/all-poses.jpg) ·
+[Measurements](style/measurements.json)
 
-The lineup uses the same scale for an upright adult in each drawing.
-Individual heights and perspective apply in the actual game. The two
-rows in the comparison show the previous and current artwork at the same
-scale. The screenshots and silent clips below are from Edge.
+The party and cast lineups use each person's standing height on a common
+floor. Nur and Fede both measure 196 logical pixels. The pose sheet uses
+one normalized adult scale to compare anatomy, grips and silhouettes.
+The bottom row of the cast lineup puts the Harukoma drawings
+beside the meal gestures and the two everyday masters used at Vonder.
+
+The birthday, Castle and Turin captures show the new cast.
+The [older comparison](style/comparison.jpg) and home furnishing
+examples document earlier passes.
 
 | Sequence | View | Watch |
 | --- | --- | --- |

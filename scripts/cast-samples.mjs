@@ -11,6 +11,7 @@ const { mealGuestArt } = load('mealGuestArt');
 const { READING_ART } = load('ReadingAppearance');
 const { appearanceAssets, CHARACTERS } = load('CharacterAppearance');
 const { ICECREAM_ART } = load('IcecreamAppearance');
+const { ATLAS_SCALE } = load('castProportions');
 const { COUCH_GAMING_ART } = load('CouchAppearance');
 const { document } = readMasterScriptSource();
 const scenes = document.acts.flatMap(a => a.scenes);
@@ -28,10 +29,12 @@ function add(label, sheet, kind = 'floor') {
 for (const [id, sheet] of Object.entries(supportingArt))
   add(supportingCharacters[id].name, sheet, ['flora', 'yingruo'].includes(id) ? 'wall' : 'floor');
 add('Enrico belay', enricoBelay);
+for (const [label, id] of [['Nur party','nur'], ['Enrico party','enrico']])
+  samples.push([label, id, { x:0, y:0, w:352, h:512 }, CHARACTERS[id].adultHeight * 2, 'floor']);
 // Follow the registered cell directly. New guests can occupy later rows
 // without shifting the dinner, street and sofa samples into the wrong cells.
 const party = new Set(createSupportingPresentation('vonder-common').actors.map(actor => actor.id));
-const partyHeights = {};
+const partyHeights = { 'Nur party': CHARACTERS.nur.adultHeight, 'Enrico party': CHARACTERS.enrico.adultHeight };
 const longCostumes = new Set(['sophie', 'jonathan', 'lily', 'mathilde', 'shradha', 'alessia', 'fede']);
 for (const person of Object.values(supportingCharacters)) {
   if (person.art?.asset !== 'storyPoses') continue;
@@ -49,5 +52,8 @@ add('Sushi', mealGuestArt.steal, 'family');
 for (const [name, pose] of Object.entries(ICECREAM_ART.poses))
   samples.push([name+' cone', 'icecream-holding', {x:pose.x, y:0, w:ICECREAM_ART.width, h:ICECREAM_ART.height}, pose.bodyHeight, 'floor']);
 for (const [name, pose] of Object.entries(COUCH_GAMING_ART.poses))
-  samples.push([name+' TV', 'couch-gaming', pose.source, CHARACTERS[name].adultHeight/COUCH_GAMING_ART.sourceToLogical, 'seat']);
-process.stdout.write(JSON.stringify({ samples, stages:n, partyHeights }));
+  samples.push([name+' TV', 'couch-gaming', pose.source, CHARACTERS[name].adultHeight/(COUCH_GAMING_ART.sourceToLogical*ATLAS_SCALE[name]), 'seat']);
+const castHeights = Object.fromEntries(Object.values(supportingCharacters).map(p => [p.name, p.adultHeight]));
+castHeights.Nur = CHARACTERS.nur.adultHeight;
+castHeights.Enrico = CHARACTERS.enrico.adultHeight;
+process.stdout.write(JSON.stringify({ samples, stages:n, partyHeights, castHeights }));

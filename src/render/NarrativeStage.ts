@@ -15,7 +15,7 @@ const unit = (value: number) => Math.min(1, Math.max(0, value));
 export function drawCall(c: Context, assets: Assets, g: Game) {
   const call = g.interlude, line = g.line;
   c.save();
-  c.imageSmoothingEnabled = false;
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   if (call) {
     c.fillStyle = '#08090b';
     c.fillRect(0, 0, 1672, 941);
@@ -112,7 +112,7 @@ export function drawPassage(c: Context, assets: Assets, g: Game) {
   c.restore();
 }
 
-export const storyFrames = Array.from({ length: 25 }, (_, i) => storyPose(i).frames[0]);
+export const storyFrames = Array.from({ length: 30 }, (_, i) => storyPose(i).frames[0]);
 export function drawStoryActor(c: Context, assets: Assets, g: Game, actor: Actor) {
   const { tableau, pointing } = g.scriptPresentation, nur = actor.id === 'nur';
   let index: number;

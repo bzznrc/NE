@@ -136,7 +136,11 @@ try {
   assert.equal((await save(tab)).activityBests.climb, 4321);
   await tab.goto(away.href);
   await tab.evaluate(() => history.back());
+  // The offline document embeds all art. On a cold Back navigation the
+  // form is parsed well before its submit listener at the end of the file.
   await tab.waitForURL(url.href, { waitUntil: 'commit' });
+  // Back-cache restores already have a document and fire no new DOM event.
+  await tab.waitForFunction(() => document.readyState !== 'loading');
   await enterGroupName(tab, { back: true });
   const cached = await tab.evaluate(() => window.__smokeRestored === true);
   if (!cached) await start(tab, 'Continue');

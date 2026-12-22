@@ -2,6 +2,7 @@ import type { Direction, Point } from '../core/types';
 import { activityContactScale } from '../content/scaleProfiles';
 import { REFERENCE_BODY_HEIGHT, type ContactPlane } from '../systems/SceneScale';
 import { effectOpacity, holdEffect, releaseEffect, updateEffects, type SceneEffects } from '../systems/SceneEffects';
+import { PROTAGONIST_HEIGHT } from './castProportions';
 import { supportingArt, storyPose } from './supportingArt';
 
 export type SupportingCharacterId = 'yingruo' | 'flora' | 'namrata' | 'friso'
@@ -53,13 +54,13 @@ const pending = (id: SupportingCharacterId, name: string): SupportingCharacter =
   artStatus: 'pending', art: supportingArt[id], poses: {},
 });
 
-// Heights are estimates at the same floor depth as Nur (208) and Enrico (222).
+// Heights are estimates at the same floor depth as Nur (196) and Enrico (222).
 // The photos determine the drawings. SceneScale applies perspective once.
 function guest(id: SupportingCharacterId, name: string, index: number, adultHeight: number): SupportingCharacter {
   return { id, name, adultHeight, heightProvisional: true, referenceStatus: 'provided',
     referenceNote: 'Author-identified Vonder group, December 2026. Height estimated from the group and script.',
     artStatus: 'reference-draft', art: storyPose(index),
-    visualSpecification: 'art-source/narrative/party.json', poses: { idle: [0] } };
+    visualSpecification: 'art-source/characters/study/masters.json', poses: { idle: [0] } };
 }
 
 /** Appearance lives here, never inside event code. Cells contain complete bodies;
@@ -69,34 +70,34 @@ export const supportingCharacters: Record<SupportingCharacterId, SupportingChara
   yingruo: {
     id: 'yingruo', name: 'Yingruo', adultHeight: 232, referenceStatus: 'provided',
     referenceNote: 'Yingruo is a tall woman with black hair, as explicitly corrected by the user on 26 November 2026. No moustache or facial hair.',
-    visualSpecification: 'art-source/characters/likeness/supporting-yingruo-production.json',
+    visualSpecification: 'art-source/characters/study/prompts.json',
     artStatus: 'reference-draft', art: supportingArt.yingruo,
     poses: { idle: [0], hanging: [0, 2], gesturing: [1] },
   },
   namrata: {
     id: 'namrata', name: 'Namrata', adultHeight: 208, referenceStatus: 'provided',
     referenceNote: 'User-identified Namrata in the two photographs supplied 26 November 2026.',
-    visualSpecification: 'art-source/characters/likeness/supporting-namrata-production.json',
+    visualSpecification: 'art-source/characters/study/prompts.json',
     artStatus: 'reference-draft', art: supportingArt.namrata,
     poses: { idle: [0], belaying: [0, 1], gesturing: [2] },
   },
   friso: {
     id: 'friso', name: 'Friso', adultHeight: 232, referenceStatus: 'provided',
     referenceNote: 'Author photo, striped cream sweater without the jacket.',
-    visualSpecification: 'art-source/narrative/dinner.json',
+    visualSpecification: 'art-source/characters/study/prompts.json',
     artStatus: 'reference-draft', art: supportingArt.friso,
     poses: { idle: [0], cooking: [1], gesturing: [2] },
   },
   flora: {
     ...pending('flora', 'Flora'), referenceStatus: 'provided', artStatus: 'reference-draft',
     referenceNote: 'User identified Flora as the short blonde-haired person at top right of the star photograph and kneeling in the centre of the climbing group photograph.',
-    visualSpecification: 'art-source/characters/likeness/supporting-flora-production.json',
+    visualSpecification: 'art-source/characters/study/prompts.json',
     art: supportingArt.flora, poses: { idle: [0], squatting: [0], gesturing: [2] },
   },
   'yingruo-belayer': {
     ...pending('yingruo-belayer', 'Alessia'), referenceStatus: 'provided', artStatus: 'reference-draft',
     referenceNote: 'Author-supplied portrait. Long chestnut ponytail, teal shirt and harness.',
-    visualSpecification: 'art-source/characters/likeness/supporting-alessia-production.json',
+    visualSpecification: 'art-source/characters/study/prompts.json',
     poses: { idle: [0], belaying: [0] },
   },
   ollie: guest('ollie', 'Ollie', 0, 232),
@@ -113,12 +114,12 @@ export const supportingCharacters: Record<SupportingCharacterId, SupportingChara
   shradha: guest('shradha', 'Shradha', 25, 211),
   james: guest('james', 'James', 26, 215),
   alessia: guest('alessia', 'Alessia', 27, 208),
-  fede: guest('fede', 'Fede', 28, 201),
+  fede: guest('fede', 'Fede', 28, PROTAGONIST_HEIGHT.nur),
   pat: guest('pat', 'Pat', 29, 214),
   ale: {
     id: 'ale', name: 'Ale', adultHeight: 205, referenceStatus: 'provided',
     referenceNote: 'Author photo, burgundy shirt, cream trousers and loafers.',
-    visualSpecification: 'art-source/narrative/dinner.json',
+    visualSpecification: 'art-source/characters/study/prompts.json',
     artStatus: 'reference-draft', art: storyPose(11), poses: { idle: [0] },
   },
   yugo: {

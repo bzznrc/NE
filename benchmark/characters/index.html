@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nur &amp; Enrico · Character study</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:#211918;color:#faecdc;font:16px/1.45 'Segoe UI',sans-serif;max-width:1712px;padding:24px 20px 50px}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1,h2{font:normal clamp(27px,3vw,48px)/1.2 Georgia,serif;margin:0}
+header{margin-bottom:20px} header span{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:#edbb80}
+nav{margin:14px 0}
+a{color:#edbb80;text-underline-offset:4px}
+button{color:#f7e8d6;background:transparent;padding:9px 16px;border:1px solid #73584a;cursor:pointer;border-radius:22px;font:inherit}
+button[aria-pressed=true]{color:#2b1d16;background:#fae3c9}
+button:hover{border-color:#ffddad}
+.buttons{display:flex;gap:6px;flex-wrap:wrap}
+figure{margin:0}figure img, video{display:block;width:100%;height:auto}
+figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;color:#d4b8a6;gap:12px;font-size:14px;padding-top:12px}
+h2{font-size:30px;margin:42px 0 18px}
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:16px}
+footer{padding-top:32px}
+</style>
+<header><h1>Nur &amp; Enrico</h1><span>Character study &nbsp; / &nbsp; 01</span></header>
+<nav aria-label="Compare artwork">
+  <div class="buttons" id="rooms"></div>
+  <div class="buttons" id="versions"><button>Release</button><button>Study</button></div>
+</nav>
+<figure>
+<a id="full"><img id="scene" width="1672" height="941" alt=""></a>
+<figcaption><span>Hold the space bar to see the release. Open the image for full size.</span><span id="label" aria-live="polite"></span></figcaption>
+</figure>
+<h2>Poses and expressions</h2>
+<figure><a href="review/poses.png"><img src="review/poses.png" alt="Standing, walking, seated and telephone poses, with five expressions per character"></a>
+<figcaption><a href="art/enrico-master.png">Enrico · 170 cm</a><a href="art/nur-master.png">Nur · 150 cm</a></figcaption></figure>
+<h2>Walking in Modena</h2>
+<div class="moves">
+<video aria-label="Crossing the piazza to the left" controls muted loop playsinline preload="auto" src="review/walk-left.webm"></video>
+<video aria-label="Crossing the piazza to the right" controls muted loop playsinline preload="auto" src="review/walk-right.webm"></video>
+</div>
+<footer><a href="README.md">Production notes</a><a href="source/prompts.json">Art sources</a></footer>
+<script>
+const rooms=[['vonder','Vonder'],['modena','Modena'],['modena-seated','Goblet'],['osaka','Osaka']];
+let room=0,version=1;
+const el=id=>document.getElementById(id);
+function choose(group,index){
+  [...el(group).children].forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
+}
+function paint(side=version){
+  choose('rooms',room);choose('versions',side);
+  const title=rooms[room][1]+' · '+(side?'Study':'Release');
+  const src='review/'+rooms[room][0]+(side?'-after':'-before')+'.png';
+  el('scene').src=el('full').href=src;
+  el('scene').alt=title;
+  el('label').textContent=title+'  ·  1672 × 941';
+}
+rooms.forEach(([file,label],i)=>{
+  const btn=document.createElement('button');btn.textContent=label;
+  btn.onclick=()=>{room=i;paint()};el('rooms').append(btn);
+  for(const key of ['before','after']){const img=new Image();img.src='review/'+file+'-'+key+'.png'}
+});
+[...el('versions').children].forEach((btn,i)=>btn.onclick=()=>{version=i;paint()});
+for (const type of ['keydown','keyup']) window.addEventListener(type,e=>{
+ if(e.code!=='Space'||e.target.tagName==='VIDEO'||e.target.matches('button:focus-visible'))return;
+ e.preventDefault();if(!e.repeat)paint(type==='keydown'?0:version)
+});
+window.addEventListener('blur',()=>paint());
+paint();
+</script>
+</html>

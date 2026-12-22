@@ -1,6 +1,6 @@
 import type { Assets, Direction } from '../core/types';
 import type { Game } from '../core/Game';
-import { PROTAGONIST_HEIGHT, uprightFromHead } from './castProportions';
+import { ATLAS_SCALE, PROTAGONIST_HEIGHT, uprightFromHead } from './castProportions';
 import { ATLAS_CELL_HEIGHT, ATLAS_CELL_WIDTH, ATLAS_FOOT_PIVOT_Y, ATLAS_PIVOT_X, ATLAS_SEAT_PIVOT_Y, characterSourceRect } from './atlasLayout';
 
 export type Protagonist = 'nur' | 'enrico';
@@ -47,11 +47,11 @@ export const outfitAsset = (who: Protagonist, outfit: Outfit): string =>
 /** Pose measurements are source-art units, independent of environmental scale.
  * Water fallback metrics are standing-equivalent adults, never the sail bounds. */
 export const ACTIVITY_POSES = {
- nurSurf: { asset:'nurSurf', width:156, height:125, pivotX:78, pivotY:120, adultHeight:uprightFromHead(36.5) },
+ nurSurf: { asset:'nurSurf', width:156, height:130, pivotX:78, pivotY:125, adultHeight:uprightFromHead(36.5) },
  enricoWind: {
-  asset:'enricoWind', width:75, height:113, pivotX:37.5, pivotY:112, adultHeight:uprightFromHead(34.5),
+  asset:'enricoWind', width:83, height:113, pivotX:41.5, pivotY:112, adultHeight:uprightFromHead(34.5),
   // Measured hands in the logical draw box; raster density is independent.
-  frontGrip:{x:6.5,y:39}, rearGrip:{x:23,y:45.5},
+  frontGrip:{x:8.5,y:39.5}, rearGrip:{x:23,y:46.5},
   boomClew:{x:-115,y:-77}, boomOuterControl:{x:-74,y:-80}, boomInnerControl:{x:-60,y:-62},
  },
 } as const;
@@ -65,7 +65,7 @@ export function windBoomContacts() {
 /** One uniformly projected craft; hand grips are in its logical draw space. */
 export const CANOE_POSE = {
  width:500,pivotX:250,pivotY:160,
- grips:[{x:-62,y:-101},{x:96,y:-100}],
+ grips:[{x:-47,y:-87},{x:108,y:-87}],
  paddle: { width: 28, height: 154, gripInset: 5, waterline: -4 },
 } as const;
 
@@ -107,9 +107,10 @@ export function drawCharacter(c: CanvasRenderingContext2D, assets: Assets, p: Ch
   const pivotY = p.contact === 'seat' ? ATLAS_SEAT_PIVOT_Y : ATLAS_FOOT_PIVOT_Y;
   c.save();
   c.translate(Math.round(p.x), Math.round(p.y));
-  c.scale(p.direction === 'left' ? -p.scale : p.scale, p.scale);
+  const scale = p.scale * ATLAS_SCALE[p.who];
+  c.scale(p.direction === 'left' ? -scale : scale, scale);
   // Raster density is independent of the logical cell, pivot and human scale.
-  c.imageSmoothingEnabled = false;
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   c.drawImage(image, source.x, source.y, source.width, source.height,
     -ATLAS_PIVOT_X, -pivotY, ATLAS_CELL_WIDTH, ATLAS_CELL_HEIGHT);
   c.restore();

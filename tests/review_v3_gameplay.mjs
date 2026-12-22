@@ -38,10 +38,16 @@ await context.addInitScript(assetPaths=>{
  };
  const clear=CanvasRenderingContext2D.prototype.clearRect,draw=CanvasRenderingContext2D.prototype.drawImage;
  CanvasRenderingContext2D.prototype.clearRect=function(...args){
-  if(this.canvas.width===1672&&this.canvas.height===941){window.__v3Surface=this.canvas;window.__v3DrawScene=window.__NE__?.snapshot().scene;}
+  // Phaser may also clear a 1672x941 display canvas. Only the game
+  // surface draws the actual scene assets. Keep that surface across fades.
+  if(this.canvas===window.__v3Surface)window.__v3DrawScene=window.__NE__?.snapshot().scene;
   return clear.apply(this,args);
  };
  CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+  if(!window.__v3Surface && this.canvas.width===1672 && this.canvas.height===941 && assetId(image)){
+   window.__v3Surface=this.canvas;
+   window.__v3DrawScene=window.__NE__?.snapshot().scene;
+  }
   if(this.canvas===window.__v3Surface){
    const id=assetId(image);
    if(id){
@@ -75,6 +81,10 @@ async function pageFor(sceneId,flowIndex=journeyStops.find(s=>s.sceneId===sceneI
  assert.equal((await state(page))?.scene,'modena-2019',await page.locator('#loading').textContent());
  if(sceneId==='modena-2019') {
   await page.getByRole('button',{name:'New Game',exact:true}).click();
+  // A combined activities + story run has an earlier fixture in this
+  // isolated context. Follow the same confirmation a player sees.
+  const confirm=page.getByRole('button',{name:'Start over',exact:true});
+  if(await confirm.isVisible())await confirm.click();
   await page.waitForFunction(()=>window.__NE__.snapshot().mode!=='title'&&!window.__NE__.snapshot().transitioning);
  }else await visitJourney(page,sceneId,flowIndex);
  return page;
@@ -317,6 +327,41 @@ try{
   check('Castle hall remains explorable after the ascent',
     !(await state(page)).interactions.some(item => item.id === 'climb') && (await state(page)).mode === 'world');
   await page.close();
+ }
+ // Exercise both the leader and follower on the real floor. Rest must come
+ // from the same atlas as the stride, even in the middle of the party.
+ if(scope.includes('gait')){
+  for(const [scene,suffix] of [['vonder-common',''],['wembley-olympic-way','-city'],['castle-top-rope','-active']]){
+   const page=await pageFor(scene);
+   await finishScript(page);
+   const idle=()=>page.waitForFunction(()=>{
+    const {player,companion}=window.__NE__.snapshot();
+    return player.pose==='idle'&&companion.pose==='idle';
+   });
+   await idle();
+   await capture(page,scene+'-rest');
+   await recordStart(page);
+   await page.waitForTimeout(380);
+   await page.evaluate(()=>{window.__v3AssetDraws={};});
+   for(const direction of ['ArrowRight','ArrowLeft']){
+    await page.keyboard.down(direction);
+    await page.waitForFunction(()=>window.__NE__.snapshot().player.pose==='walk');
+    await page.waitForTimeout(520);
+    await capture(page,scene+'-'+direction);
+    await page.keyboard.up(direction);
+    await idle();
+    await page.waitForTimeout(360);
+   }
+   await capture(page,scene+'-settled');
+   await recordEnd(page,scene+'-gait');
+   const trace=await page.evaluate(()=>window.__v3AssetDraws);
+   for(const who of ['nur','enrico']){
+    const frames=trace[who+suffix]?.sourceRects??[];
+    check(scene+' uses the same '+who+' sheet for rest and stride',
+      frames.includes('[0,0,352,512]')&&frames.some(rect=>JSON.parse(rect)[0]>0));
+   }
+   await collectAssetTrace(page);await page.close();
+  }
  }
  // Focused photo-cast review. Use Journey, all four guest markers and a return visit.
  if(scope.includes('party')){

@@ -3,7 +3,7 @@ import { activityContactScale } from '../content/scaleProfiles';
 import { REFERENCE_BODY_HEIGHT } from '../systems/SceneScale';
 import { CHARACTER_ART } from './Actor';
 import { ATLAS_FOOT_PIVOT_Y, ATLAS_SEAT_PIVOT_Y, soleContacts } from './atlasLayout';
-import { uprightFromHead } from './castProportions';
+import { ATLAS_SCALE, uprightFromHead } from './castProportions';
 import { CHARACTERS, drawCharacter, outfitAsset, outfitForScene, type Protagonist } from './CharacterAppearance';
 import { definePoseSheet, drawRegisteredPose } from './supportingArt';
 import { supportingCharacters, type SupportingArt, type SupportingFrame } from './SupportingCharacters';
@@ -173,7 +173,7 @@ function sole(who: MealActor): Point {
   if (who === 'family') return sourcePoint(who, art.family.frames[0], 229, 687);
   if (who === 'yugo') return sourcePoint(who, art.yugo.frames[0], 319, 702);
   const [x,y] = soleContacts(who, CHARACTER_ART.seated)[0];
-  const seat = seats[who], chair = chairScale(who);
+  const seat = seats[who], chair = chairScale(who) * ATLAS_SCALE[who];
   return { x: seat.x + x * chair, y: seat.y + (ATLAS_FOOT_PIVOT_Y - ATLAS_SEAT_PIVOT_Y + y) * chair };
 }
 
@@ -188,7 +188,7 @@ export function drawMealCharacters(c: CanvasRenderingContext2D, assets: Assets, 
   for (const who of seatingOrder) {
     const pose = mealPose(who, presentation, phone), seat = seats[who];
     if ('who' in pose) {
-      // The everyday atlas already includes each protagonist's relative height.
+      // drawCharacter applies the individual height at the seat pivot.
       drawCharacter(c, assets, { who: pose.who, outfit, frame: pose.frame, x: seat.x, y: seat.y,
         scale: chairScale(who), direction: 'right', contact: 'seat' });
       continue;

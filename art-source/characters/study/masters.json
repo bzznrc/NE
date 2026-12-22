@@ -1,0 +1,76 @@
+{
+  "tool": "Built-in imagegen",
+  "transparent_background": true,
+  "files": [
+    {
+      "name": "master.png",
+      "inputs": [
+        "Author's character art direction sheet, 22 December 2026"
+      ],
+      "prompt": "Draw the two definitive full-body standing sprites of the couple from the upper left of the attached character sheet. Use that image as the precise art direction and character likeness guide. Transparent square PNG, nothing but exactly two figures, each in their own half with plenty of space between. Both relaxed, both turned three quarters toward our RIGHT, both eyes visible, shoulders turned slightly, hands visible relaxed DOWN at sides, both feet planted slightly apart with a small clear gap between the shoes, same baseline, no floor or shadow. Enrico on left, 170cm, about 3.65 heads tall including hair. Nur on right 150cm about 3.35 heads tall i.e. 88% of his height, top of hair at his eyebrows. Adults. Like the reference, give them a very personal small quiet smile with defined corners, warm faces, graceful natural posture, individually designed silhouettes, small warm expressive dark eyes. Enrico's sandy honey light brown hair swept up across from a side part in 3 big short waves, shorter at sides, round black acetate glasses, light sandy stubble visible around mouth and small softly rounded jaw, slim neck, warm ivory crew neck cotton tee with turned up hems, dark denim blue straight jeans, cream lace-up trainers. Nur's deep espresso centre parted smooth full bob turning under just ABOVE the shoulder, small pearl drops, arched brows, gently almond shaped open alert eyes behind very thin rounded bronze glasses, warm olive complexion, black fitted short cap sleeve top tucked into warm charcoal brown slightly wide high waist trousers, thin brown belt small golden buckle and simple ivory sneakers. Same intimate storybook pixel art as the attached, same stylized compact proportions, restrained planes of warm shadow in deliberate pixel clusters, economical dark coffee brown stepped contours, crisp readable against detailed hand painted backgrounds at 130px tall. Avoid outlines inside outlines, soft 3D rendering, slick vector gradients, overtexturing, rosy cheeks, huge eyes, chibi proportions, big grins, floor shadows, labels, letters, grid, extra characters or props. Transparent background, full hair and soles in frame."
+    },
+    {
+      "name": "poses.png",
+      "inputs": [
+        "master.png"
+      ],
+      "prompt": "Draw four animation poses based on these two exact master sprite characters. Square transparent sheet 2 columns by 2 rows. TOP left Enrico seated facing three quarters to our RIGHT, TOP right Nur seated three quarters toward our RIGHT as well. Each is sitting on an invisible dining chair, hips back, upper body upright leaning slightly forward, knees bent at right angles, thighs level and extending out to the RIGHT, feet together flat on ground, hands gently resting on knees. See both shoes clearly, soles horizontal. No actual chairs, no furniture, no props, no shadows. BOTTOM LEFT the very same Enrico standing talking into charcoal smartphone at his visible left-of-image ear, smiling mid sentence, BOTTOM RIGHT same Nur standing in the exact same posture talking into a charcoal smartphone at her visible left-of-image ear, attentive and cheerful. On bottom row both face our right in the same three-quarter view as source and both are full length down to the shoes. Four separate whole figures with space between each one. Keep all original character design, identical clothes, HAIR SHAPE and consistent glasses on BOTH characters, proportions, warm stepped outline and game pixel art finish preserved. Adults ~3.7 heads tall. Gentle interested expressions and believable hands and anatomy. Match the likenesses as exactly as possible, as if from same game sprite sheet. No background, signs, labels, extra objects, seat or platform. Only these 4 uncut full bodies."
+    },
+    {
+      "name": "emotion.png",
+      "inputs": [
+        "master.png"
+      ],
+      "prompt": "Use these two exact sprites in a 5 column by 2 row landscape expression sheet, ten separate busts, preserving identity across every single frame. First row 5 x Enrico, second row 5 x Nur. Each row, from left to right: 1) neutral relaxed listening, mouth resting; 2) happy small warm closed lip smile; 3) laughing with eyes squeezed shut and teeth partially visible, warm laugh; 4) concerned, brows pulled in and up in middle, downturned lips; 5) surprised with raised brows and small open rounded mouth. Consistent three-quarter toward our RIGHT, identical to the master, no change of angle and no tilt or movement of hair. Retain all outlines, shape of heads and features. Only vary eyebrows, eyes, cheeks and lips. Exact sandy light brown soft waved crop, short stubble and round dark frames on him and the same dark bob, pearl earrings and thin round bronze glasses on her in every single frame. Maintain tan, warm skin just as in the master. Same stepped crisp pixel art shapes as source. No generic anime, harsh caricature, overdone grimaces, blush, emojis or effects. Busts include neck and top of shoulders of his ivory tee, her black tee. 10 equally sized, horizontally separated cutouts on transparent background with clear margins on all sides. No text or icons, no borders, no hands."
+    },
+    {
+      "name": "party0.png",
+      "inputs": [
+        "release 3cfe39a story-poses slots 0 to 7, reshaped to 4 × 2",
+        "master.png"
+      ],
+      "prompt": "Image 1 is the edit target. Redraw these EXACT 8 party guests as full-length transparent role playing game sprites, 2 rows of 4 evenly spaced with clear margins between whole bodies, legs and shoes, exactly as they are in image 1 including all clothes, props, hats and likenesses. Image 2, the pair in glasses, is ONLY a style model. Do NOT draw the two people from image 2. Bring the outlines, shape language, shading and deliberate pixel rendering of the eight guest sprites into the same family as the two master sprites in image 2. Same 3.75 heads to height as master. Keep every single person turned slightly toward the viewer's RIGHT as in image 1, same pose. The key change is to strongly dial back any AI cartoon look, the sea of identical smiles and bright white teeth. The party is intimate and these are real friends. Give each character a different expression, quietly happy, amused, thoughtful, curious, in conversation. Restrained warm coffee contours, dark small lively eyes, subtle expressive mouth shapes, absolutely no generic grins, no 3D, no extra detail, no grain. Top row curly brown man in vest giving thumbs up with friendly closed smile; blonde in red with red feather looking amused; bearded beret artist with wine and raised brow; swept black hair glasses detective moustache looking thoughtful. Bottom row wry blonde in dark teal with mask above forehead; long brunette hair photographer holding vintage camera and intent expression; short dark hair bearded man with bow tie suspenders and content closed lips; bob with bangs in olive flapper dress headband laughing. Keep everything visible, no touching, all feet flat and level, no shadows or props beyond those already held by guests, no text. Transparent alpha background."
+    },
+    {
+      "name": "party1.png",
+      "inputs": [
+        "release 3cfe39a story-poses slots 8, 9, 10, 25 to 29, reshaped to 4 × 2",
+        "master.png"
+      ],
+      "prompt": "Image 1 is the edit target. Redraw these EXACT 8 party guests as full-length transparent role playing game sprites, 2 rows of 4 evenly spaced with clear margins between whole bodies, legs and shoes, exactly as they are in image 1 including all clothes, props, hats and likenesses. Image 2, the pair in glasses, is ONLY a style model. Do NOT draw the two people from image 2. Bring the outlines, shape language, shading and deliberate pixel rendering of the eight guest sprites into the same family as the two master sprites in image 2. Same 3.75 heads to height as master. Keep every single person turned slightly toward the viewer's RIGHT as in image 1, same pose. The key change is to strongly dial back any AI cartoon look, the sea of identical smiles and bright white teeth. The party is intimate and these are real friends. Give each character a different expression, quietly happy, amused, thoughtful, curious, in conversation. Restrained warm coffee contours, dark small lively eyes, subtle expressive mouth shapes, absolutely no generic grins, no 3D, no extra detail, no grain. Top row bearded man in hoodie chuckling; long-haired woman in yellow cardigan with thoughtful expression; bun in mauve plum sweater, pleased; dark wavy hair in dark red dress with brown jacket and gold jewellery, quiet smile. Bottom row young man in vest bowtie with joyful laugh and closed eyes; long straight hair in navy dress gold trim with bright eyes and sympathetic closed smile; brunette dancer in black short pearl dress with hand on hip and lively grin; very short hair man with movie camera and warm attentive expression. Keep everything visible, no touching, all feet flat and level, no shadows or props beyond those already held by guests, no text. Transparent alpha background."
+    },
+    {
+      "name": "restaurant.png",
+      "inputs": [
+        "release 3cfe39a meal-yugo and meal-family first columns",
+        "master.png"
+      ],
+      "prompt": "Image 1 is the edit target. Produce a new sprite sheet of the same three seated Japanese characters side by side, isolated on transparency. Keep EXACTLY the head to body proportions, pose, scale, expressions, hair, clothes, hand positions and layout of Image 1. Image 2 is ONLY the artistic direction reference, never draw these two other characters. Refine the three restaurant sprites from Image 1 to match the precise pixel art style in Image 2, the defined warm dark brown contours, gentle expressive small eyes and warm planes of shadow. Subtlety and likeness are paramount. Left, short spiky dark hair Yugo is seated facing right holding his beer mug by handle with other hand resting. Middle, Natsumi seated facing right, in off-white tee green trousers, smiling gently looking at her son with hands resting together at lap height. Right, an adorable small toddler Naru in bear cub bib and red slippers turned to look up at mum on the left with hands on a small wooden tray. As in input, completely invisible furniture, only the little wood line under child's hands may show. Absolutely no table, chair, stool, extra people, captions or other objects, ground or backgrounds, no drop shadows. Do not change their pose. Keep each complete figure clearly separated from next. All shoes visible. High quality intimate Japanese indie narrative RPG style."
+    },
+    {
+      "name": "standing.png",
+      "inputs": [
+        "master.png",
+        "party1.png"
+      ],
+      "prompt": "Image 1 is the edit target. Draw the SAME TWO ADULTS on transparent background keeping these exact likenesses, expressions, hair and costumes and general poses but taking one careful character art revision to fit the proportions of the other game sprites shown in image 2. Image 2 is ONLY the proportions, graphic weight and compactness reference; DO NOT draw any of those extra characters. Exactly two characters on same baseline. The couple in image 1 came out too slender, narrow, and elongated with small heads and thin outlines at gameplay resolution. Bring the scale into line with image 2. Very important: use 3.45 heads to a full figure including the hair for him; 3.25 heads tall for her. They should have slightly shorter limbs, shoulders a little broader, more substantial forearms and bolder dark brown outline. Should look like the other characters when standing next to them, human and relaxed. Same three quarters facing viewer's right for BOTH, feet very slightly apart with GAP between shoes. Hands visible at sides. Enrico on the left, SAME side parted sandy blond brown waves, light sandy stubble, dark rounded glasses, white shirt, medium blue jeans, white sneakers. Nur on right SAME thin bronze glasses, pearl earrings, espresso bob, black cap sleeve short top, brown belt, charcoal brown straight trousers and ivory sneakers. Top of Nur's hair level with his brows. SAME SMALL CLOSED LIP SMILES and eyes as source. Deliberate pixel art clear color planes, no blur, no extra detail, no gradients. Both full length on transparency with clean space between. No shadows or text or ground, no other people."
+    },
+    {
+      "name": "contact.png",
+      "inputs": [
+        "standing.png",
+        "poses.png"
+      ],
+      "prompt": "Draw a transparent 2 x 2 production game sprite sheet. Copy exactly the POSES and arrangement of image 2 with the two character designs and body PROPORTIONS and outline weight from image 1. Image 1 is the approved art and identity reference. Keep the more compact shapes of image 1 with a little broader shoulders, bolder outline, sturdy short limbs, natural stance. Preserve the likeness of their faces and glasses and coiffure as closely as possible in both rows and use the exact same style of T shirts, pants, shoes and hair. Enrico always left, Nur always right, both three quarter facing to our RIGHT. TOP ROW both adults sitting upright over an INVISIBLE chair, relaxed hands resting in lap, feet flat on floor. Vertical shins the height of their heads. BOTTOM ROW both adults upright holding a smartphone at one ear naturally, a hint of speech, mouth slightly open, thoughtful expression. EXACTLY two people on each row, four sprites with clear space in all directions around each one, whole bodies uncut, including both soles. No chairs or furniture or cast shadows. No extra props other than the two mobile phones, no text. Small expressive features, distinct warm deliberate pixel clusters, chocolate outlines, avoid generic exaggerated grins. Clean alpha RGBA."
+    },
+    {
+      "name": "table.png",
+      "inputs": [
+        "contact.png",
+        "release 3cfe39a meal-enrico pose study",
+        "release 3cfe39a meal-nur pose study"
+      ],
+      "prompt": "Use the TOP ROW ONLY of the first image as the seated sprite masters. This is a minimal animation edit. Keep the two seated poses EXACTLY as in image one and make two new whole transparent sprites reacting at dinner. Full body double portrait, one row. On the LEFT Enrico raises a small glass mug of golden beer with white froth at chest height (use image 2 to guide the mug gesture). On the RIGHT Nur raises a pair of chopsticks with a salmon nigiri up to her mouth as in the left pose in image 3. Other hands resting on lap. Both facing viewer's right, same pose and proportions of the top row of first image. Match the first image IN EVERY DETAIL especially swept hair and stubble and dark round glasses of Enrico, rich brunette bob pearl earrings and bronze glasses of Nur. Identical clothing, warm brown outlines and shading as in the first image. One forearm of each is the only change. No phones, no chairs, no table, no background. Just TWO full length separated seated sprite cutouts with feet flat. No ground or shadow. Do NOT include the bottom row or smartphone, do NOT put a fork in her hand."
+    }
+  ]
+}

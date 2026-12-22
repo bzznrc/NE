@@ -3,7 +3,7 @@ import type { Actor, Assets, GameState, Rect } from '../core/types';
 import { spriteFrame, actorScale } from '../actors/Actor';
 import { drawCharacter, grownInTurin, outfitForScene, type Protagonist } from '../actors/CharacterAppearance';
 import { REFERENCE_BODY_HEIGHT, calibrationHeight } from '../systems/SceneScale';
-import { PROTAGONIST_HEIGHT } from '../actors/castProportions';
+import { ATLAS_SCALE, PROTAGONIST_HEIGHT } from '../actors/castProportions';
 import { JapanStage } from './JapanStage';
 import { CoastStage } from './CoastStage';
 import { drawCastleAscent } from './ClimbStage';
@@ -166,7 +166,7 @@ export class SceneRenderer {
   }
 
   private shadow(actor: Actor): void {
-    const c = this.ctx, scale = actorScale(actor);
+    const c = this.ctx, depth = actorScale(actor), scale = depth * ATLAS_SCALE[actor.id];
     const effects = this.game.scriptPresentation.effects;
     const facing = actor.direction === 'right' ? 1 : -1;
     const reading = effects.book === 'in-use' && actor.id === 'enrico' && !!this.assets.enricoReading;
@@ -179,7 +179,7 @@ export class SceneRenderer {
     const floorY = reading ? (soles[0].y + soles[1].y) / 2 : actor.y;
     drawContactShadow(c, centerX, floorY, 40 * scale, 8 * scale, .25);
     for (const sole of soles) {
-      drawContactShadow(c, sole.x, sole.y + scale, 18 * scale, 4 * scale, .52);
+      drawContactShadow(c, sole.x, sole.y + depth, 18 * scale, 4 * scale, .52);
     }
     const stairSeat = actor.pose === 'sit' && this.game.location.id === 'tokyo-night';
     if (stairSeat) {

@@ -2,7 +2,7 @@ import type { Assets, Point } from '../core/types';
 import { castleAscentPose } from '../actors/CastleAscent';
 import { drawCharacter, outfitForScene } from '../actors/CharacterAppearance';
 import { drawRegisteredPose, enricoBelay } from '../actors/supportingArt';
-import { PROTAGONIST_HEIGHT } from '../actors/castProportions';
+import { ATLAS_SCALE, PROTAGONIST_HEIGHT } from '../actors/castProportions';
 import { REFERENCE_BODY_HEIGHT } from '../systems/SceneScale';
 import { activityContactScale } from '../content/scaleProfiles';
 import { drawContactShadow } from './SceneContacts';
@@ -86,7 +86,7 @@ export function drawCastleAscent(c: CanvasRenderingContext2D, assets: Assets, el
     return contact(belayerFeet, origin.x - p.x, p.y - origin.y, belayScale, lean);
   };
   // The tie-in is behind the right hip at the waistband of all rear poses.
-  const rope: TopRope = { anchor, harness: contact(feet, 19, -95, wallScale, pose.lean), grip: null,
+  const rope: TopRope = { anchor, harness: contact(feet, 0, -89, wallScale * ATLAS_SCALE.nur, pose.lean), grip: null,
     guideHand: pin('guideHand'), device: pin('harness'), brakeHand: pin('brakeHand'),
     tail: { x: belayerFeet.x + 45, y: belayerFeet.y + 2 }, tension: .95, colour: '#f5bc3d' };
 

@@ -1,5 +1,57 @@
 # Gameplay and visual verification
 
+## Character rollout, 22 December 2026
+
+[Movement comparison](gameplay/v3/style/gait.png) / [Lineup](gameplay/v3/party/lineup.png) / [Recordings](gameplay/v3/README.md)
+
+Each outfit uses one intact standing drawing for rest and all eight walking
+steps. The legs move around the hips. The upper body stays fixed. Vonder
+uses the everyday atlas and no longer selects a different drawing at rest.
+Nur and Fede measure 196 units and Enrico measures 222. The room reference
+continues to measure 208. The final Turin drawing also starts the grown gait.
+
+- The 18-visit browser run traversed 17 settings and three interludes, compared
+  141 lines with the script, and returned through the route. It preceded the
+  last portrait framing changes. A focused review then checked the final
+  interview, rejection, applications, Hanoi, Yugo and Natsumi close-ups.
+- Separate browser runs exercised the activities, all four party chats and
+  both walkers in Vonder, on Olympic Way and at Castle. The gait fixture
+  records both directions and checks the actual floor sheet used on screen.
+  Run it with `node tests/review_v3_gameplay.mjs gait party` against the dev server.
+- `npm run check` passed, including source-to-runtime RGBA comparisons, gait
+  continuity and the 125-pose measurement sheet. Production and offline
+  builds completed. The smoke fixture waits for document readiness after
+  browser Back, covering both a cached page and a freshly parsed offline file.
+- The lineup and coordinated action drawings are visual references for
+  likeness and timing. Pixel tests catch shifts in scale, masks and contacts.
+  Earlier reports below describe earlier artwork.
+
+## Cast at equal depth — 21 December 2026
+
+[Party](gameplay/v3/party/lineup.png) / [Across settings](gameplay/v3/style/cast-lineup.jpg) /
+[All poses](gameplay/v3/style/all-poses.jpg) / [Party recording](gameplay/v3/party/party.webm)
+
+- The original Osaka meal sheets for Yugo, Natsumi and Naru and both
+  portraits are unchanged. The cast compiler uses warm contours, stepped
+  expression marks and a shared palette for the other actors. Active shoes
+  keep the original lace colours. The Vonder pair have relaxed standing
+  drawings in the same atlas as the guests.
+- Both lineups use the physical heights at equal depth. Nur and Fede
+  measure 201 units. The 208-unit floor calibration and Nur's source rig
+  stay fixed. The 125-pose sheet normalizes standing-equivalent heights
+  for comparison. The canoe remains one intact illustration.
+- `npm run check`, production and portable builds passed. Edge verified
+  development startup and saves after warming the local server. The first
+  cold runs exceeded the fixture's navigation timeout. Production review
+  covered the four chats and Castle. The offline route covered 18 visits,
+  141 lines and reverse travel. After a small shade correction to the
+  second Turin frame, the rebuilt offline game passed the activity review,
+  including the co-op win, paddling, both board rides and Castle.
+  Captured [all five Turin frames](gameplay/v3/style/growth.jpg) again from this build.
+- Reviewed the contact sheets, in-scene captures and frames from the
+  recordings. The colour and anatomy checks catch registration errors
+  and skipped paint steps. Likeness and expression still need visual review.
+
 ## Reference photo audit — 19 December 2026
 
 - Reviewed thumbnails of all 643 distinct still images found in the local

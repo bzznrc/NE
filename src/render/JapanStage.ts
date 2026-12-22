@@ -85,6 +85,7 @@ export class JapanStage {
   }
   // The complete illustrated hands wrap the shaft. Draw the rigid paddles
   // behind this drawing so fingers and the near hull provide real occlusion.
+  c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high';
   c.drawImage(boat,-pose.pivotX,-pose.pivotY,pose.width,pose.width*boat.height/boat.width);
   const waspOpacity=effectOpacity(g.scriptPresentation.effects,'wasp');
   if(waspOpacity>0){

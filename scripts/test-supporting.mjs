@@ -67,8 +67,8 @@ test('Alessia belays Yingruo from a registered complete stance', () => {
 });
 test('Same-plane relative heights are applied exactly once', () => {
   const castle = create('castle-top-rope'), ying = castle.actors.find(actor => actor.id === 'yingruo');
-  const nurEquivalent = { ...ying, id: 'namrata' };
-  assert.ok(Math.abs(scale(castle, ying) / scale(castle, nurEquivalent) - 232 / 208) < 1e-12);
+  const namrata = { ...ying, id: 'namrata' };
+  assert.ok(Math.abs(scale(castle, ying) / scale(castle, namrata) - 232 / 208) < 1e-12);
   assert.ok(Math.abs(snapshot(castle).actors.find(actor => actor.id === 'yingruo').uprightEquivalentHeight - 190 * 232 / 208) < 1e-9);
 });
 test('Every registered pose preserves source aspect ratio and contact origin', () => {
@@ -187,7 +187,7 @@ test('Friso keeps both soles on the parquet across all three kitchen poses', () 
   // Left toe and right sole measured in the three full-size source drawings.
   const soles = [
     { pose: 'idle', facing: 'left', left: 100, right: 148 },
-    { pose: 'cooking', facing: 'left', left: 411, right: 459 },
+    { pose: 'cooking', facing: 'left', left: 385, right: 433 },
     { pose: 'gesturing', facing: 'right', left: 612, right: 660 },
   ];
   const baseline = [];

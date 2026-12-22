@@ -37,7 +37,7 @@ export function drawIcecreamCharacter(c: CanvasRenderingContext2D, assets: Asset
   const { pose, scale, scaleX } = icecreamPose(actor);
   c.save(); c.translate(actor.x, actor.y);
   c.scale(scaleX, scale);
-  c.imageSmoothingEnabled = false;
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   c.drawImage(image, pose.x, 0, ICECREAM_ART.width, ICECREAM_ART.height,
     -pose.floorX, -ICECREAM_ART.floorY, ICECREAM_ART.width, ICECREAM_ART.height);
   c.restore();

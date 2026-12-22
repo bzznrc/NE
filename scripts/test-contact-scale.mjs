@@ -8,10 +8,11 @@ const {contactScale}=vm.runInNewContext(bundle('src/systems/SceneScale.ts'));
 const {CASTLE_ASCENT_MS, castleAscentPose} = vm.runInNewContext(bundle('src/actors/CastleAscent.ts'));
 const {scenes}=vm.runInNewContext(bundle('src/content/scenes.ts'));
 const {Navigation}=vm.runInNewContext(bundle('src/systems/Navigation.ts'));
-const {ACTIVITY_POSES,windBoomContacts}=vm.runInNewContext(bundle('src/actors/CharacterAppearance.ts'));
+const {drawCharacter,ACTIVITY_POSES,windBoomContacts}=vm.runInNewContext(bundle('src/actors/CharacterAppearance.ts'));
 const {CoastStage}=vm.runInNewContext(bundle('src/render/CoastStage.ts'));
 const {drawCastleAscent} = vm.runInNewContext(bundle('src/render/ClimbStage.ts'));
 const {SceneRenderer} = vm.runInNewContext(bundle('src/render/SceneRenderer.ts'));
+const {PROTAGONIST_HEIGHT,NUR_ATLAS_HEIGHT}=vm.runInNewContext(bundle('src/actors/castProportions.ts'));
 const results=[];
 const test=(name,run)=>{try{run();results.push({name,pass:true});console.log('PASS '+name);}catch(error){results.push({name,pass:false,error:String(error)});console.error('FAIL '+name+' '+error);}};
 
@@ -36,7 +37,7 @@ test('Board scale uses human height and never the sail bounding box',()=>{
 });
 test('Seated adult relative height is preserved at equal chair contacts',()=>{
  const scale=activityContactScale('osaka-sushi','chair',691);
- assert.equal(scale*222/(scale*208),222/208);
+ close(scale*PROTAGONIST_HEIGHT.enrico/(scale*PROTAGONIST_HEIGHT.nur),222/196,'relative height');
 });
 
 test('Missing elevated plane fails explicitly',()=>assert.throws(()=>activityContactScale('tokyo-night','board',600)));
@@ -108,7 +109,6 @@ function close(a,b,message){assert.ok(Math.abs(a-b)<1e-8,`${message}: ${a} != ${
 
 const {SupportingStage}=vm.runInNewContext(bundle('src/render/SupportingStage.ts'));
 const {drawStoryActor}=vm.runInNewContext(bundle('src/render/NarrativeStage.ts'));
-const {PROTAGONIST_HEIGHT}=vm.runInNewContext(bundle('src/actors/castProportions.ts'));
 
 function projected(draw, uprightPixels, height, soleY) {
  const {matrix:[mx,,,my,,ty], args:[,,sw,sh,,dy,dw,dh]}=draw;
@@ -117,6 +117,33 @@ function projected(draw, uprightPixels, height, soleY) {
  close(ratio*uprightPixels,height,'one identity and one perspective scale');
  close(ty+my*dy+ratio*416,soleY,'unchanged sole contact');
 }
+
+test('Nur matches Fede at both party depths, including the step into her resting pose',()=>{
+ const {supportingCharacters}=vm.runInNewContext(bundle('src/actors/SupportingCharacters.ts'));
+ const sceneId='vonder-common',calibration=scaleProfiles[sceneId];
+ assert.equal(supportingCharacters.fede.adultHeight,196);
+ for(const y of [calibration.far.feetY,calibration.near.feetY]){
+  const scale=activityContactScale(sceneId,'floor',y),height=supportingCharacters.fede.adultHeight*scale;
+  const c=poseDrawContext(), actor={id:'nur',x:500,y,calibration,direction:'right',pose:'idle',walkDistance:0};
+  const game={supporting:{sceneId},scriptPresentation:{}};
+  for (const id of ['nur','enrico']) {
+   for (const moving of [false,true]) {
+    assert.equal(drawStoryActor(c,{storyPoses:{}},game,{...actor,id,moving}),false,
+      id+' stays on the floor atlas at rest and in motion');
+   }
+  }
+  const master={width:2112,height:512};
+  for (let frame=0;frame<9;frame++) {
+   drawCharacter(c,{nur:master},{...actor,who:'nur',outfit:'everyday',frame,scale});
+   assert.equal(c.draws[frame].image,master);
+   assert.deepEqual(c.draws[frame].matrix,c.draws[0].matrix);
+  }
+  const [a,,,d,,ty]=c.draws[0].matrix;
+  close(a,d,'uniform walking scale');
+  close(d*NUR_ATLAS_HEIGHT,height,'walking height');
+  close(ty,y,'walking pivot');
+ }
+});
 
 test('Whole-body story gestures keep the standing scale on every floor plane and facing',()=>{
  for(const [scene,calibration] of Object.entries(scaleProfiles)){
@@ -205,7 +232,7 @@ test('The Castle ascent crosses the full wall using three complete alternating s
 });
 
 test('Three full ascent poses and the belayer keep the live rope on the clip, grips and mat', () => {
- const context = poseDrawContext(), nur={width:3168,height:512}, sheet={width:2172,height:724};
+ const context = poseDrawContext(), nur={width:3168,height:512}, sheet={width:1810,height:543};
  const wallScale = activityContactScale('castle-top-rope','wall',740);
  const floorScale = activityContactScale('castle-top-rope','floor',797) * 222 / 208;
  let path,ropes;
@@ -221,19 +248,22 @@ test('Three full ascent poses and the belayer keep the live rope on the clip, gr
   const [climber,belayer]=context.draws.slice(-2);
   assert.equal(climber.image,nur);assert.equal(belayer.image,sheet);
   assert.equal(climber.args[0],(6+p.frame-10)*352);assert.equal(climber.args[2],352);
-  assert.deepEqual(belayer.args.slice(0,4),[0,0,256,432]);
-  for(const [drawing,scale] of [[climber,wallScale],[belayer,floorScale]]){
+  assert.deepEqual(belayer.args.slice(0,4),[0,0,362,543]);
+  for(const [drawing,scale] of [[climber,wallScale*PROTAGONIST_HEIGHT.nur/NUR_ATLAS_HEIGHT],[belayer,floorScale]]){
    const [a,b,c,d]=drawing.matrix;
    close(Math.hypot(a,b),scale,'horizontal projection');close(Math.hypot(c,d),scale,'vertical projection');
    close(a*c+b*d,0,'whole pose is not sheared');
   }
   const [lead,tail]=ropes;
+  const [u,v,w1,z,x0,y0]=climber.matrix;
+  close(x0-w1*89,lead[0].x,'harness x');
+  close(y0-z*89,lead[0].y,'harness y');
   assert.deepEqual(lead[1],{x:731,y:210});
   assert.deepEqual(lead[2],tail[0]);
   const [a,b,c,d,tx,ty]=belayer.matrix;
   const [,,,,dx,dy,w,h]=belayer.args;
-  for(const [x,y,endpoint] of [[217,154,tail[0]],[141,234,tail[1]],[80,262,tail[2]]]){
-   const px=dx+x*w/256,py=dy+y*h/432;
+  for(const [x,y,endpoint] of [[287,202,tail[0]],[192,303,tail[1]],[109,345,tail[2]]]){
+   const px=dx+x*w/362,py=dy+y*h/543;
    close(tx+a*px+c*py,endpoint.x,'belay x');close(ty+b*px+d*py,endpoint.y,'belay y');
   }
   assert.equal(tail[3].y,799);

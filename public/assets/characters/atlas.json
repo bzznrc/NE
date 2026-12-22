@@ -59,7 +59,7 @@
     "enrico"
   ],
   "ambientActors": 0,
-  "sourceFamily": "likeness",
+  "sourceFamily": "study",
   "runtimeOutfits": [
     "everyday",
     "city",
@@ -71,7 +71,7 @@
       "perFrameScale": false,
       "wholeLegHipPivot": true,
       "maxAngleDegrees": 12,
-      "rigHeight": 208,
+      "rigHeight": 196,
       "footPivot": [
         88,
         246

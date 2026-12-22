@@ -136,7 +136,9 @@ test('Vonder gaming renders two complete illustrated grips with no controller ov
   const bodies=draws.filter(args=>args[0]===couchGaming);
   assert.equal(bodies.length,2);assert.deepEqual(bodies.map(args=>args.slice(1,5)),[[0,0,600,887],[600,0,590,887]]);
   assert.equal(overlays,0,'Each complete drawing includes its held controller and wrapped fingers');
-  assert.deepEqual(seats,[{x:850,y:650},{x:1070,y:635}]);assert.deepEqual(scales[0],scales[1],'One source density and floor calibration apply to both poses');
+  assert.deepEqual(seats,[{x:850,y:650},{x:1070,y:635}]);
+  for (const pose of scales) assert.equal(pose.x,pose.y,'The complete grip scales uniformly');
+  assert.equal(scales[0].x,scales[1].x,'Nur keeps her adjusted height on the shared sofa sheet');
   assert.deepEqual(plain(game.actors.map(({id,x,y})=>({id,x,y}))),floor);
   assert.ok(game.snapshot().script.directionLedger.find(d=>d.sectionId==='games').detail.includes('hands and naturally held controllers'));
   play(game,'games');tick(game,4000);
