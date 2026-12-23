@@ -85,11 +85,13 @@ saved visit. **Journey** opens the place list, including the later Vonder visit.
 
 WASD/arrows or click to walk. Choose an action from the bottom center of the
 screen, or press E/Space/Enter nearby. Click the dialogue or press E to advance.
+Illustrated memories play within the story. Click or use the dialogue controls
+to move on once the image has faded in. Each picture waits for you.
 Completed actions leave the row for the current visit. Returning to a place
 brings back its choices. The replay icon restarts the current stop from its
-arrival while keeping saved progress and legacy memories.
+arrival while keeping saved progress and memories.
 The fixed edge chevrons follow the authored route. In Modena, finish the greeting,
-early dates and Sirmione invitation, then explore or use the right arrow. It starts
+early dates and Sirmione memory, then explore or use the right arrow. It starts
 the last evening together. Finish that conversation to travel to Windsor.
 First arrivals with an opening sequence start automatically. The book icon opens
 Journey, which is also available with J/M/Escape. Journey visits any place freely
@@ -129,9 +131,11 @@ The game remembers that choice independently of progress.
 [`src/content/story-script-v4.yaml`](src/content/story-script-v4.yaml) is the
 **only authoritative script**. Its exact dialogue, delivery notes, directions,
 review statuses, gameplay briefs, `story_flow` and `interludes` drive the game.
-After Paul arrives at the birthday, select any of the four speech bubbles
-above the guests. Hover to see who is there. Each chat is optional.
-The apartment ending closes on dinner. Unavailable photos are skipped.
+After Paul arrives at the birthday, three optional conversations appear
+above the guests. Hover to see who is there. The forward arrow starts
+Candice’s invitation and the group picture. Use normal dialogue controls
+to advance each of the eleven illustrated memories at your own pace.
+The Amsterdam apartment ending closes on dinner.
 
 `scripts/script-source.mjs` strictly parses and validates YAML at build time for
 Vite and portable export. No parser, generated dialogue cache, translation table
@@ -151,12 +155,11 @@ Namrata belays Flora and Enrico belays Nur. The birthday cast comprises the two 
 and [sixteen guests](docs/gameplay/v3/party/lineup.png) drawn from the group
 reference. The subtitles use the guests’ own names. Keep original photographs
 outside the repository. See [photos and privacy](docs/PHOTO_WORKFLOW.md) for
-the future memory slots and release checks.
+the eleven illustrations and release checks.
 
-Schema 6 reads valid `ne.v06`, then `no-expiration-date.v06`, then explicit v4
-migration. Writes use only the canonical key and preserve legacy backups,
-memories, visits, observations and unknown stable IDs. Optional route position
-and completed-interlude fields distinguish the Vonder visits without migration.
+The game saves progress under `ne.v06`. Continue restores the current visit,
+including the exact illustration if you paused during a memory. The route
+position distinguishes the two Vonder apartment visits.
 
 ## Verify
 

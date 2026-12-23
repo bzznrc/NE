@@ -1,35 +1,53 @@
-# Photos and privacy
+# Illustrated memories and privacy
 
-Keep all original photos, chat screenshots and camera exports outside this
-repository, including its ignored folders. Use them as private references
-for the illustrated cast and locations. Keep the approved drawings and their
-creation notes in `art-source/`. The two early interface designs now live in
-`art-source/ui/`. The illustrated group icon, matcha and sunset selfie are
-visible before login.
+The current local build uses eleven illustrated recreations. The author must
+review the likenesses before any distribution. Keep every original, chat
+screenshot, camera export and side-by-side comparison outside the repository,
+including its ignored folders. The Vite build serves the drawings as separate
+files. Players can keep a copy of any image they receive.
 
-## Current release
+## Story cues
 
-The photo registry in [storyPhotos.ts](../src/content/storyPhotos.ts) is empty.
-Modena, the Vonder party and Osaka skip their photo sequences until newly
-selected images are available. Gameplay screenshots and recordings belong in
-[gameplay/](gameplay/). Generated local reviews go in `tests/results/`.
+| When | Illustration |
+| --- | --- |
+| Modena, after the invitation | Sirmione castle, followed by the return to Goblet |
+| Leaving Windsor Town Centre | Drinks with pink-haired Kaye, then the unsuccessful WhatsApp call |
+| Turin apartment | Nur with the Switch at the close of the hair and beard time-lapse |
+| Leaving Olympic Way | The masked concert selfie inside Wembley Stadium |
+| Leaving the first Vonder apartment visit | Nur cooking, with the rice cooker and air fryer behind her |
+| Leaving the birthday | The wider friendship group after Candice’s invitation |
+| Leaving the indoor Castle hall | Five friends on the rock |
+| After the Osaka dinner | 2024 carrier, 2025 restaurant and 2026 stroller by the daruma |
 
-## Adding a future memory
+The Osaka years follow the author’s order and the three visits in the story
+notes. The supplied images carry no capture dates. The last picture omits
+the carousel and profile controls. The WhatsApp illustration uses only Nur’s
+first name. The existing sunset artwork remains exclusive to the login.
 
-1. Use a new photo approved for players. Keep the full-resolution original
-   outside the project. Export only a suitably sized PNG or WebP with location,
-   camera and other embedded metadata removed.
-2. Place the export in `public/assets/memories/` and register its path relative
-   to `public/` under the existing slot in `approvedPhotos`. Update the expected
-   approved slots in [the playback tests](../scripts/test-script-playback.mjs).
-3. Refresh the runtime map with `node scripts/asset-usage.mjs --runtime-map`.
-   Run `npm run check` and inspect the actual image in the scene. The checks
-   flag unregistered public files and EXIF or XMP metadata. A photo without
-   metadata still needs visual review.
-4. Rebuild the relevant packages. Keep private reference material out of every
-   build. Players can keep a copy of any image they receive. The Vite build
-   also serves game artwork as separate files.
+## Likeness review
 
-Before committing, review the staged file list and inspect new images. The
-ignore rules cover common camera filenames and private folders, but renaming
-an image can bypass them.
+Sirmione anchors the couple’s facial features. The last review adjusted only
+the interiors of their faces in nine pictures. Wembley keeps its original
+masked expressions. Compare the repeated faces across years as well as against
+each source. At gameplay size the Vonder portrait has the smallest faces.
+
+The [sprite review](../art-source/characters/study/face-review.json) covers the
+existing standing, wardrobe, seated and portrait sheets. The face changes
+leave the cast compiler, poses, clothing and every other character intact.
+
+## Working with the illustrations
+
+1. Use the private source photograph and the existing WhatsApp illustration
+   as the style reference. [Creation notes](../art-source/narrative/memories.json)
+   preserve the prompts. Keep full-size lossless illustrations only in
+   `public/assets/memories/`. Check faces, expressions, hands, group membership,
+   background details and personally identifying text against the source.
+2. Remove metadata. Register each illustrated PNG in
+   [storyPhotos.ts](../src/content/storyPhotos.ts). Update the matching
+   nonspoken cue in V4 and the [playback checks](../scripts/test-script-playback.mjs).
+3. Refresh the inventory with `node scripts/asset-usage.mjs --runtime-map`.
+   Run `npm run check` and inspect the scene at gameplay resolution on both
+   hosts. Keep local gameplay captures in `tests/results/`. Inspect the
+   staged files before committing.
+4. Keep publication separate from local review. A file without metadata
+   can still identify people.

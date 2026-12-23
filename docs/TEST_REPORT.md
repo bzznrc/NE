@@ -1,6 +1,41 @@
 # Gameplay and visual verification
 
-## V4 narrative integration, 23 December 2026
+## Illustrated memories and facial details, 23 December 2026
+
+The [eight sequences](PHOTO_WORKFLOW.md) use the V4 timeline, the existing
+narrative controls and a 650 ms dissolve through black. Advance waits for
+a fresh press. The 2024, 2025 and 2026 captions follow the author's Osaka
+sequence. The supplied images had no independent capture dates.
+
+- Compared V4 to `05db401`. All 150 spoken beats including delivery and
+  staging fields, scene and section IDs, story order and interludes match.
+- Typecheck and `npm run check` passed. Production, portable and local Pages
+  builds passed. All 139 delivery checks passed across 64 registered assets.
+- Edge played the full route in development and offline. Both runs matched
+  all 150 lines and all 11 memories in 18 visits, 17 maps and three interludes.
+  Both completed Amsterdam and travelled back through the route. Held keys and
+  a double click advanced one image at a time. The ordinary Journey, Replay and
+  Continue controls still work. Saves now use only the current `ne.v06` key.
+- Startup, save and browser Back checks passed on both hosts. Development
+  passed 29 activity checks and 18 music checks. The recorded activities
+  include the platformer, high-five, belayed climb, canoe and both water rides.
+- Production and local Pages previews passed the opening, Continue during
+  Sirmione, departure, Wembley, all three years in Osaka and the complete
+  Amsterdam exchange, smile, fade, completion and replay.
+- Inspected 1672×941 captures, frames from gameplay recordings and the smaller
+  Pages view. Compared each illustration to the private reference. Sirmione
+  anchored the final face review across nine other pictures. The stadium
+  faces were already consistent behind the masks.
+- Compared decoded pixels before and after the [sprite edits](../art-source/characters/study/face-review.json).
+  Only facial regions changed on four source sheets. All alpha values, bodies,
+  clothing and other cast members are unchanged. Rebuilding with the existing
+  compiler changed six movement sheets and two dialogue portrait sheets.
+
+Local gameplay evidence is under `tests/results/memories/`. Original photos
+and the private review page stay outside the repository. The illustrations
+await the author's approval before publication. No push or deployment.
+
+## Earlier V4 narrative integration, 23 December 2026
 
 [Story and staging notes](SCRIPT_INTEGRATION.md) cover the 11 revised sections
 in nine settings. The supplied V4 file is unchanged. The Sirmione invitation

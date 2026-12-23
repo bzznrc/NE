@@ -2,7 +2,7 @@
 
 Use the Goblet greeting as the benchmark. Watch Nur approach Enrico, advance the first
 four lines and watch both people sit. Check the four evenings, the return to the table
-for Sirmione, then stand and walk away. Inspect the approach and the last step at
+for Sirmione, the full castle picture and the seated return before walking away. Inspect the approach and the last step at
 normal playback speed. Only the right arrow starts the last evening. Check that
 another click cannot skip the exchange.
 
@@ -55,10 +55,10 @@ a recorded Journey visit. Check that the arrows clear the faces, that
 DREAM stays legible, and that the tables and ottoman hide the right parts
 of the distant actors. The near chair crosses Fede’s dress and Pat’s shoes
 rest clear of the table base. Check Shradha’s boots below the blue counter.
-After Paul enters, try the four speech bubbles in different orders. Each
-completed chat removes only its own bubble. Check that Jonathan asks Nur about his role
-and that the siblings still face each other after the photo.
-Expect sixteen friends, two leads and all four bubbles on return.
+After Paul enters, try the three speech bubbles in different orders. Each
+completed chat removes only its own bubble. Check that Jonathan asks Nur about his role.
+Use forward travel for Candice’s invitation and the 19-person group picture.
+Expect sixteen friends, two leads and all three bubbles on return.
 
 ## Rerun
 

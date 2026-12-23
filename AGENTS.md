@@ -6,8 +6,11 @@ V4 request and this source supersede them. Read docs/SCRIPT_INTEGRATION.md,
 docs/LOCATIONS.md and the current top of docs/TEST_REPORT.md. Keep the 17 maps,
 18 visits, three mapless interludes and the two separate Vonder visits.
 Barilla follows Hanoi before Osaka. In Modena, greet includes the montage
-and Sirmione invitation. Only forward travel starts depart. Keep weekend
-hidden until the author approves a Sirmione photo or illustration for display.
+and Sirmione invitation. The weekend section plays automatically. Only
+forward travel starts depart or Candice’s party-photo section. See
+docs/PHOTO_WORKFLOW.md for the eleven illustrations awaiting local review.
+Keep original photos and comparisons outside Git. Obtain author approval
+before publishing the illustrations.
 Keep the party roster intact. Jonathan speaks with Nur in party-friends.
 The Amsterdam dinner exchange and shared smile end the story.
 
@@ -128,11 +131,9 @@ do not restore obsolete aliases. The supplied workspace folder stays in place.
 Historical evidence, original filenames, private references, art prompts and
 authored story wording are not branding-replacement targets.
 
-Save schema remains 6. Prefer a valid `ne.v06`, then valid legacy
-`no-expiration-date.v06`, then explicit v4 migration. Write only the canonical
-key and retain legacy backups; corrupt data or storage access/quota failures
-must not erase recoverable progress. Preserve unknown stable IDs and optional
-scriptSections/activityBests during this compatibility read.
+Read and write only the current `ne.v06` save. Keep in-game Continue and
+replay working, including resuming an illustrated memory. Earlier releases
+need no migration. Preserve progress when storage is unavailable.
 
 ## Authoritative story source
 

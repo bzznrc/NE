@@ -15,7 +15,7 @@ object plus source hash. There is no runtime parser or second dialogue source.
 
 `masterScript.ts` binds source sections to world interaction IDs and builds
 read-only dialogue views from those same beat objects. `ScriptedStory.ts` owns
-ordered source playback, directions and scene staging. WIP/TBD and pending-photo
+ordered source playback, directions and scene staging. WIP/TBD
 sections do not display fabricated text or empty interaction markers. Directions
 remain nonspoken; unsupported artwork is recorded in the direction ledger.
 
@@ -23,6 +23,10 @@ remain nonspoken; unsupported artwork is recorded in the direction ledger.
 `Game.flowIndex` distinguishes Vonder gaming from the later Barilla visit.
 `Interlude.ts` times the COVID, London and Uniqlo beats. `NarrativeStage.ts`
 draws the shared calls, broadcast still, lighting, photos and cooking effects.
+V4’s `memory-photo` directions run inline or on forward travel (`on_exit`).
+`storyPhotos.ts` registers the ordered illustrations. The scene dissolve
+guards each advance. Optional `currentVisit.photo` in schema 6 lets Continue
+resume the displayed image. Existing memory rewards and IDs are unchanged.
 Both kitchens include the appliances in the room painting.
 Journey remains freely navigable and its Test toggle is session-only.
 
@@ -59,7 +63,7 @@ body proportions never derive from a sail or a crouched bounding box. The single
 Supporting characters have stable roles, reference status and independent props.
 Friso and Ale have reference-based dinner and reaction poses. Sixteen friends
 use full standing poses at the party. The birthday roster is checked against
-the actors on entry, during all four chats and on return. Captions, speech
+the actors on entry, during the three chats and Candice’s invitation and on return. Captions, speech
 announcements and the turn toward a guest use the same speaker name.
 The original `yingruo-belayer`
 ID now binds Alessia. The two complete belay stances use the empty margins
@@ -93,8 +97,7 @@ Both hosts use the same playback and persist mute separately from schema 6.
 
 ## Save continuity
 
-SaveStore keeps schema 6 and prefers valid canonical `ne.v06`, then legacy v6,
-then explicit v4 migration. It writes only the canonical key and retains backups.
+SaveStore reads and writes schema 6 under `ne.v06` only.
 Unknown stable scene/memory/observation/section IDs survive. Optional
 `activityBests`, `storyFlowIndex`, `completedInterludes` and per-scene
 `completedActions` tolerate missing or malformed fields without discarding
