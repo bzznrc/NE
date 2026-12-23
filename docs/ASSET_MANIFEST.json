@@ -31,7 +31,7 @@
     },
     {
       "file": "art-source/characters/study/contact.png",
-      "sha256": "8de1647b7050ebda6e290819cfac83a6348eed54a0251408718c124d345d5e33"
+      "sha256": "08c735924029de21dcad38b72837358c8b75d20b2fda647205142f8bfb80a17e"
     },
     {
       "file": "art-source/characters/study/contactExtras.png",
@@ -43,7 +43,7 @@
     },
     {
       "file": "art-source/characters/study/emotion.png",
-      "sha256": "79aaf6a20e29796a6162a4082d010fba2a6de4313f69c9966440c97493a4dea9"
+      "sha256": "f409c02a29cca89b9cdf3233ceebb0883dde91cc15257d513e33bccaab209a6d"
     },
     {
       "file": "art-source/characters/study/gaming.png",
@@ -79,7 +79,7 @@
     },
     {
       "file": "art-source/characters/study/standing.png",
-      "sha256": "54e69256eaba73a92a61739ccb808fbb64a0a777412d9c3109e69d4061f9cfc0"
+      "sha256": "2316a15f3f68e9a972cad9bae91c3966f69b4d15dd7c19493b698df006dfdc32"
     },
     {
       "file": "art-source/characters/study/street.png",
@@ -91,7 +91,7 @@
     },
     {
       "file": "art-source/characters/study/wardrobe.png",
-      "sha256": "197423c4888bd09e0e173dc98e50b46f1d5634170f4448bd2495b06d6d73bbea"
+      "sha256": "92bc864c07be90d8f5c6b9f11124249c6a15bb717e80c19ce81f4513b213c414"
     },
     {
       "file": "art-source/characters/study/water.png",
@@ -120,13 +120,13 @@
     },
     {
       "file": "public/assets/characters/enrico-active.webp",
-      "bytes": 236804,
-      "sha256": "2997a30d0b502d647754ff52a7521d3b3239b8a1e1ef9e6163a3b81811e296dc"
+      "bytes": 237362,
+      "sha256": "59165feaae511a7fbaed06d097de86ee9443e0879093cae46b077840249bebfe"
     },
     {
       "file": "public/assets/characters/enrico-city.webp",
-      "bytes": 259160,
-      "sha256": "7fc4c8a092b87baa99334835a12d4c38d4bcb622b13444994b5fff9479e8924d"
+      "bytes": 259896,
+      "sha256": "1fe546c01a2326c7afeb19c3f37d3a35163b726d4c6836340de40d682947a380"
     },
     {
       "file": "public/assets/characters/enrico-reading.webp",
@@ -145,8 +145,8 @@
     },
     {
       "file": "public/assets/characters/enrico.webp",
-      "bytes": 254120,
-      "sha256": "d7f5d22947e0fb5adbfc2dca45d7979c5aadbd030cc16d0f1d433478320dc71d"
+      "bytes": 255252,
+      "sha256": "7ba9875c5396d9bdd8645f0aa4216342ed3d70ad1ac39181fe2a4037fe8c6098"
     },
     {
       "file": "public/assets/characters/icecream-holding.webp",
@@ -180,18 +180,18 @@
     },
     {
       "file": "public/assets/characters/nur-active.webp",
-      "bytes": 405016,
-      "sha256": "1270e48889c51380ef4b63145a3055bdb72442848b9ba9394407c133af3f6d41"
+      "bytes": 404770,
+      "sha256": "a87acc7a5fd8d7d7cdfaa3ba01acf36ab9fda1b53b0965f08cbd701a176ddf2e"
     },
     {
       "file": "public/assets/characters/nur-city.webp",
-      "bytes": 221318,
-      "sha256": "844bac5c8a363ff5d45440d2c594fc38d1da0e417c676d2d1bb9ddbea571395e"
+      "bytes": 220744,
+      "sha256": "b2ca1763ecc2594b97bae38af723e68d86dbb55b9d4e3ffff0c991b4c1e39fe0"
     },
     {
       "file": "public/assets/characters/nur.webp",
-      "bytes": 210658,
-      "sha256": "c3c0ba9a7119b284a5fd1c24a63d38e1369969e390cd82d501903867bf4595a1"
+      "bytes": 210006,
+      "sha256": "fbea25d8cae8eacaf28a128a4243a43a783845d31702d4c8cf144f100b83494f"
     },
     {
       "file": "public/assets/characters/outfits.json",
@@ -284,6 +284,61 @@
       "sha256": "dcd2ad258498fc4de31d27ee0508d0ea9cf6ae64716f8472ac83e3c3a5afbc64"
     },
     {
+      "file": "public/assets/memories/castle-friends.png",
+      "bytes": 2072176,
+      "sha256": "34ad4d2ecafff7ed895ac4817deb102c993135b1db405b0b2360894aa382db57"
+    },
+    {
+      "file": "public/assets/memories/lake-garda-2019.png",
+      "bytes": 1683920,
+      "sha256": "e8a36ee9f0f9f90baf7fb4d1a6d4d47006edd70ab88c88998b2b5a0305eb6d52"
+    },
+    {
+      "file": "public/assets/memories/osaka-2024.png",
+      "bytes": 1815640,
+      "sha256": "b7e2077a17aa36c3777c2ab6512406043bcd19102b1a2fcd9032a12ef2d8ae34"
+    },
+    {
+      "file": "public/assets/memories/osaka-2025.png",
+      "bytes": 1845799,
+      "sha256": "8bd943c87ab70158dacf005695af0e3c29af95e7aca5a65c57fb24e9c5e9ff38"
+    },
+    {
+      "file": "public/assets/memories/osaka-2026.png",
+      "bytes": 2107257,
+      "sha256": "e094d013259449ae930209d1339ece25265522eba075b66ffe73e5cfd7401457"
+    },
+    {
+      "file": "public/assets/memories/turin-switch.png",
+      "bytes": 1452578,
+      "sha256": "fe088fea14db153e475df06593f86c49f86412a943360f9aca331cb46284ee7e"
+    },
+    {
+      "file": "public/assets/memories/vonder-group.png",
+      "bytes": 2066319,
+      "sha256": "7437e7b79c14407d28adf8334131b91c0ad043f44304fcbad2d31b228daae4ab"
+    },
+    {
+      "file": "public/assets/memories/vonder-kitchen.png",
+      "bytes": 2143760,
+      "sha256": "936c7487505476cc2001cbbae319f429190cf4816a13a86f4ff4c88f26f2c368"
+    },
+    {
+      "file": "public/assets/memories/wembley-stadium.png",
+      "bytes": 2166705,
+      "sha256": "17ce8ed48fa8a96f56c6b511c6f8b294ce7167d64a89a4a031d969f37dcb9a38"
+    },
+    {
+      "file": "public/assets/memories/windsor-call.png",
+      "bytes": 1296269,
+      "sha256": "62778161fa0cf8a1fda9a8d504d3af4eb19b5b24206530d635c9fa903830eb7f"
+    },
+    {
+      "file": "public/assets/memories/windsor-drinks.png",
+      "bytes": 1884414,
+      "sha256": "60f92ff9a5344fb012dd040adf34d503977ad0dd27916842b0e2ca8b83d3dc6a"
+    },
+    {
       "file": "public/assets/modena/bollard-front.webp",
       "bytes": 15414,
       "sha256": "d95911cb074354b2228c243e051818a66b9d9e18a99b1d7d53d07302471c8973"
@@ -365,8 +420,8 @@
     },
     {
       "file": "public/assets/ui/enrico-portrait.webp",
-      "bytes": 42658,
-      "sha256": "571c066f3bada4c5bc1862bd3d49eeeb5ddbf33377a7c5ab45412396c5bf9a9f"
+      "bytes": 42334,
+      "sha256": "230172161c0c7dbb495e87aa358fd18a9d649dd992a92ab949268b9aa198e251"
     },
     {
       "file": "public/assets/ui/nur-facepalm.webp",
@@ -375,8 +430,8 @@
     },
     {
       "file": "public/assets/ui/nur-portrait.webp",
-      "bytes": 41750,
-      "sha256": "ebef1e7778c7da51c81c50c151e87d93847776b17446072844b593625802551f"
+      "bytes": 41744,
+      "sha256": "c41f2c2dc8a051f35c45d3a700d09e0aec999ba393f07058f1bf1c2900e32aff"
     }
   ]
 }
