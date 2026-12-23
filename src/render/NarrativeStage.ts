@@ -92,17 +92,16 @@ export function drawPassage(c: Context, assets: Assets, g: Game) {
   const { passage, photo } = g.scriptPresentation;
   c.save();
   if (photo) {
-    const image = assets[photo.id], t = photo.elapsedMs;
-    c.globalAlpha = unit(Math.min(t, 3400 - t) / 470);
+    const image = assets[photo.id];
     c.fillStyle = '#08090b'; c.fillRect(0, 0, 1672, 941);
-    const scale = Math.min(1480 / image.width, 760 / image.height);
+    const height = photo.year ? 774 : 836;
+    // Keep the stadium roof below the music control on the widest shot.
+    const scale = Math.min(1280 / image.width, height / image.height);
+    const w = image.width * scale, h = image.height * scale;
     c.imageSmoothingEnabled = true;
-    c.drawImage(image, centre - image.width * scale / 2, 436 - image.height * scale / 2,
-      image.width * scale, image.height * scale);
-    if (photo.year) uiText(c, photo.year, centre, 873, 26, theme.ink, 'center');
-    if (g.location.id === 'vonder-common' && t < 300) {
-      c.globalAlpha = .68 * (1 - t / 300); c.fillStyle = '#fffceb'; c.fillRect(0, 0, 1672, 941);
-    }
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(image, centre - w / 2, (photo.year ? 440 : 470.5) - h / 2, w, h);
+    if (photo.year) uiText(c, photo.year, centre, 882, 26, theme.ink, 'center');
   } else if (passage && passage.kind !== 'montage') {
     const out = passage.kind === 'ending' ? 1400 : 880;
     const remaining = passage.durationMs - passage.elapsedMs;

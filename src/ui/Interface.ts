@@ -71,7 +71,7 @@ export function routeInteractions(game: Game): VisibleInteraction[] {
 /** The choice group stays centered at the bottom. Its screen hit areas and
  * the authored world approaches are independent. */
 export function visibleInteractions(game: Game): VisibleInteraction[] {
-  if (game.interlude || game.atOpening || game.state.mode === 'journey' || scaleReviewActors(game)) return [];
+  if (game.interlude || game.scriptPresentation.photo || game.atOpening || game.state.mode === 'journey' || scaleReviewActors(game)) return [];
   const route = routeInteractions(game);
   if (game.state.mode !== 'world' || game.platformer || game.climbElapsedMs !== null || ['seating', 'leaving'].includes(game.state.stage)) return route;
   const actions = [];
@@ -131,7 +131,7 @@ export class Interface {
   hud(): void {
     const c = this.c, g = this.g;
     if (g.state.mode === 'journey') return;
-    if (g.interlude) {
+    if (g.interlude || g.scriptPresentation.photo) {
       this.musicButton(LIVE_UI.music);
       uiIconButton(c, LIVE_UI.journey, 'book');
       return;

@@ -24,9 +24,7 @@ export const modena:LocationDefinition={
   {id:'right-chair',asset:'chairRight',x:1048,y:613,w:77,h:116,depth:692},
   {id:'table',asset:'table',x:875,y:627,w:220,h:108,depth:738},
  ],
- interactions:[
-  {id:'weekend',label:'Sirmione',position:{x:1178,y:810},radius:100,hit:{x:1193,y:733,w:54,h:54},marker:{x:1220,y:760},action:'weekend'}
- ],
+ interactions:[],
  spawn:{x:340,y:850},companionSpawn:{x:966,y:850},
  seats:{nur:{x:874,y:729},enrico:{x:1067,y:729}},
  stand:{nur:{x:854,y:796},enrico:{x:1056,y:796}},exit:{x:1295,y:855}

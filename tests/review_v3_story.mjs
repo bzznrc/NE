@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { readMasterScriptSource } from '../scripts/script-source.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
-import { visitJourney } from './story-driver.mjs';
+import { playMemories, visitJourney } from './story-driver.mjs';
 
 const base = new URL(process.env.NE_URL ?? 'http://127.0.0.1:5173/');base.searchParams.delete('review');
 const host = process.env.NE_HOST_KIND === 'portable' ? 'portable' : process.env.NE_HOST_KIND ?? (base.port==='4173'?'production':'developer');
@@ -133,6 +133,7 @@ async function createPage(sceneId,flowIndex){
  return page;
 }
 async function capture(page,name){const file=`${output}/${name}.png`;await page.screenshot({path:file});screenshots.push(file);}
+const captureMemory=(page,id)=>capture(page,'memory-'+id);
 async function captureRegion(page,name,rect){
  const box=await page.locator('canvas').boundingBox(),x=Math.max(0,rect.x),y=Math.max(0,rect.y);
  const right=Math.min(1672,rect.x+rect.w),bottom=Math.min(941,rect.y+rect.h),file=`${output}/${name}.png`;
@@ -169,13 +170,14 @@ async function play(page,scene,section,replay=false){
   await page.waitForFunction(label=>window.__v3Paint.includes(label),target.label);
   check('The complete paddle action and both key labels are visible',target.label.includes('A / L'));
  }
- const hidden=['wip','tbd'].includes(section.review_status)||section.beats.some(beat=>beat.action==='memory-photo');
+ const memory=section.beats.find(beat=>beat.action==='memory-photo');
+ const hidden=['wip','tbd'].includes(section.review_status);
  if(hidden){check(`${scene.runtime_id}/${section.id}: unapproved/pending content has no interaction marker`,!target);sections.push({sceneId:scene.runtime_id,sectionId:section.id,availability:'pending-no-marker',speech:[]});return;}
  if(section.trigger==='entry'&&!replay){
-  check(`${scene.runtime_id}/${section.id}: starts automatically with arrows and no action buttons`,before.script.entering&&before.script.currentSectionId===section.id&&before.interactions.length===2);
+  check(`${scene.runtime_id}/${section.id}: starts automatically with no action buttons`,before.script.entering&&before.script.currentSectionId===section.id&&before.interactions.every(p=>p.id.startsWith('@')));
  }else if(section.onward){
   const arrow=before.interactions.find(item=>item.id==='@next');
-  check('The Modena departure has only the regular forward arrow',!target && arrow?.enabled);
+  check(`${scene.runtime_id}/${section.id} has only the regular forward arrow`,!target && arrow?.enabled);
   await click(page,arrow.marker);
  }else{
   check(`${scene.runtime_id}/${section.id}: one visible labeled source action`,!!target?.label&&target.enabled);
@@ -190,6 +192,11 @@ async function play(page,scene,section,replay=false){
  while(Date.now()<until){
   const s=await state(page);
   if(s.script.currentSectionId!==section.id&&s.script.completedSectionIds.includes(section.id))break;
+  if(s.scriptPresentation.photo){
+   assert.ok(memory&&!memory.action_options.on_exit,'Closing memories wait for the forward arrow');
+   await playMemories(page,memory,captureMemory);
+   continue;
+  }
   const line=s.script.currentLine;
   const passage=s.scriptPresentation.passage;
   if(passage && ['hanoi','ending'].includes(passage.kind)){
@@ -276,7 +283,7 @@ async function play(page,scene,section,replay=false){
     &&!window.__v3CurrentImageDraws.some(draw=>draw.assetIds.includes('icecreamHolding')));
   check('Actual pointer movement resumes empty-handed exploration',true);
  }
- if(section.id==='greet'){
+ if(section.id==='weekend'){
   await page.waitForTimeout(3300);
   const seated=await state(page);
   check('The Goblet beers stay while both characters remain seated',seated.scriptPresentation.effects.beers==='in-use'&&seated.player.pose==='sit'&&seated.companion.pose==='sit');
@@ -322,7 +329,8 @@ async function play(page,scene,section,replay=false){
   }
   const isBook=section.id==='book',painted=await page.evaluate(isBook=>isBook?window.__v3ReadingFrames:window.__v3TimelapseFrames,isBook);
   for(const item of painted){seenFrames[isBook?'reading':'timelapse'].add(item.frame);const file=`${output}/${isBook?'long-walk-book-':'turin-timelapse-frame-'}${item.frame}.png`;await fs.writeFile(file,Buffer.from(item.png,'base64'));if(!screenshots.includes(file))screenshots.push(file);}
-  check(`${isBook?'Long Walk':'Turin'}: all authored poses are actual complete sheet draws`,JSON.stringify(painted.map(item=>item.frame))===JSON.stringify(isBook?['opening','reading','closing']:[0,1,2,3,4,5]));
+  const expectedFrames=isBook?['opening','reading','closing']:Array.from({length:section.beats.find(beat=>beat.action==='timelapse').action_options.frames},(_,i)=>i);
+  check(`${isBook?'Long Walk':'Turin'}: all authored poses are actual complete sheet draws`,JSON.stringify(painted.map(item=>item.frame))===JSON.stringify(expectedFrames));
   if(isBook)check('Reading phases draw the correct whole closed/open illustrations',painted.every(item=>{
    const expected=readingArt.frames[item.frame==='reading'?1:0].source;return JSON.stringify(item.source)===JSON.stringify([expected.x,expected.y,expected.w,expected.h]);
   }));
@@ -366,7 +374,8 @@ try{
   const arrival=await state(page);
   check(`${step.runtime_id}: both travel arrows are visible on arrival`,arrival.interactions.filter(item=>item.kind==='<'||item.kind==='>').length===2);
   await capture(page,`${String(flowIndex).padStart(2,'0')}-${step.runtime_id}-arrival`);
-  const focused=['modena-2019','windsor-town','turin-apartment','windsor-long-walk','osaka-sushi','vonder-common','castle-top-rope'].includes(step.runtime_id);
+  const closing=scene.sections.filter(section=>step.sections.includes(section.id)).flatMap(section=>section.beats).find(beat=>beat.action==='memory-photo'&&beat.action_options.on_exit);
+  const focused=!!closing||['modena-2019','turin-apartment','windsor-long-walk','osaka-sushi','vonder-common'].includes(step.runtime_id);
   if(focused)await startMovie(page);
   const actions=`${String(flowIndex).padStart(2,'0')}-${step.runtime_id}-actions`;
   for(const id of step.sections){
@@ -376,6 +385,13 @@ try{
    if(section.beats.some(beat=>beat.entry_only))await play(page,scene,section,true);
   }
   if(!scene.sections.some(section=>section.onward))await capture(page,actions);
+  if(closing){
+   const next=(await state(page)).interactions.find(item=>item.id==='@next');
+   assert.ok(next?.enabled);
+   await click(page,next.marker);
+   await playMemories(page,closing,captureMemory);
+  }
+  if((await state(page)).transitioning)await page.waitForFunction(()=>!window.__NE__.snapshot().transitioning);
   if(focused)await finishMovie(page,step.runtime_id+'-staged-story');
   await collectDraws(page,step.runtime_id,flowIndex);
   if(step.runtime_id==='turin-apartment'){

@@ -152,11 +152,12 @@ check('Dinner reuses both everyday seated atlas cells and places the complete gu
 check('Natsumi settles after the authored care gesture',()=>{
  const g=new Game();go(g,'osaka-sushi');g.activate('sushi');
  let witnessed=false;
- for(let i=0;i<1000&&g.state.mode==='dialogue';i++){
+ for(let i=0;i<1000&&g.state.mode==='dialogue'&&!g.scriptPresentation.photo;i++){
   if(g.scriptPresentation.meal.phase==='care')witnessed=true;
   if(g.line)g.advance();
   g.tick(20);
  }
+ finish(g);
  assert.ok(witnessed);assert.equal(g.scriptPresentation.meal.phase,'idle');
 });
 check('Osaka enters its one dinner and retired child/translator aliases do nothing',()=>{const g=new Game();go(g,'osaka-sushi');assert.deepEqual(Array.from(g.location.interactions.map(i=>i.id)),['sushi']);for(const id of ['naru','translate']){g.activate(id);assert.equal(g.state.sequence,'sushi');}g.activate('sushi');assert.equal(g.line.text,g.content.dialogues.sushi.lines[0].text);});

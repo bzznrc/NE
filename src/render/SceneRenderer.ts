@@ -1,4 +1,5 @@
 import type { Game } from '../core/Game';
+import { PHOTO_DISSOLVE_MS } from '../content/storyPhotos';
 import type { Actor, Assets, GameState, Rect } from '../core/types';
 import { spriteFrame, actorScale } from '../actors/Actor';
 import { drawCharacter, grownInTurin, outfitForScene, type Protagonist } from '../actors/CharacterAppearance';
@@ -34,6 +35,7 @@ export class SceneRenderer {
   private lastView?: string;
   private outgoingFrame?: HTMLCanvasElement;
   private dissolveStart?: number;
+  private photoDissolve = false;
 
   constructor(readonly ctx: CanvasRenderingContext2D, readonly assets: Assets, readonly game: Game,
     music?: Pick<MusicControls, 'muted'>) {
@@ -48,17 +50,20 @@ export class SceneRenderer {
    * frame is copied only when entering/leaving an activity or cutting to the call. */
   get dissolveOpacity(): number {
     if (this.dissolveStart === undefined) return 0;
-    const t = Math.max(0, Math.min(1, (this.game.state.elapsed - this.dissolveStart) / (this.game.scriptPresentation.tableau ? .62 : .24)));
+    const duration = this.photoDissolve ? PHOTO_DISSOLVE_MS / 1000 : this.game.scriptPresentation.tableau ? .62 : .24;
+    const t = Math.max(0, Math.min(1, (this.game.state.elapsed - this.dissolveStart) / duration));
     return 1 - t * t * (3 - 2 * t);
   }
 
   private updateDissolve(): void {
     const g = this.game;
-    const view = g.interlude ? 'call' : g.platformer ? 'platformer'
+    const view = g.scriptPresentation.photo ? 'photo:' + g.scriptPresentation.photo.id
+      : g.interlude ? 'call' : g.platformer ? 'platformer'
       : g.climbElapsedMs !== null ? 'climb' : g.scriptPresentation.tableau ?? g.coast.phase;
     if (g.state !== this.lastScene || g.isTransitioning || g.state.mode === 'journey' || g.atOpening) {
       this.dissolveStart = undefined;
     } else if (view !== this.lastView) {
+      this.photoDissolve = view.startsWith('photo:') || !!this.lastView?.startsWith('photo:');
       const source = this.ctx.canvas;
       if (!this.outgoingFrame) {
         this.outgoingFrame = document.createElement('canvas');
@@ -85,8 +90,9 @@ export class SceneRenderer {
       this.transition();
       return;
     }
-    if (g.interlude) {
-      drawCall(c, this.assets, g);
+    if (g.interlude || g.scriptPresentation.photo) {
+      if (g.interlude) drawCall(c, this.assets, g);
+      else drawPassage(c, this.assets, g);
       this.ui.hud();
       if (state.mode === 'journey') this.ui.journey();
       this.transition();
@@ -155,7 +161,7 @@ export class SceneRenderer {
       if (remaining > .5) this.ctx.drawImage(this.outgoingFrame, 0, 0);
       this.ctx.save();
       this.ctx.globalAlpha = 1 - Math.abs(2 * remaining - 1);
-      this.ctx.fillStyle = this.game.interlude ? '#08090b' : '#20171e';
+      this.ctx.fillStyle = this.game.interlude || this.photoDissolve ? '#08090b' : '#20171e';
       this.ctx.fillRect(0, 0, this.game.location.width, this.game.location.height);
       this.ctx.restore();
     }

@@ -41,8 +41,7 @@ common.interactions=[
  {...observe('birthday','Join the party',835,789),marker:{x:790,y:510}},
  chat('siblings','Ollie & Sophie',652,831,871,415,408),
  chat('paul','Paul',666,749,865,554,421),
- chat('friends','Jonathan',887,757,684,1045,405),
- chat('photo','Candice',894,852,674,1244,481)
+ chat('friends','Jonathan',887,757,684,1045,405)
 ];
 export const vonderCommon=study(common);
 vonderCommon.memories=[{id:'vonder-birthday',title:'Our London people',subtitle:'Wembley / January 2025',caption:'A birthday, familiar faces, and the community we built.',asset:'vonderCommon',placeholder:true}];

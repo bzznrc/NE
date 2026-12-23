@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { launchBrowser, enterGroupName } from '../scripts/browser-tool.mjs';
-import { finishScript, visitJourney } from './story-driver.mjs';
+import { finishScript, visitJourney, waitForMemory } from './story-driver.mjs';
 
 const url = new URL(process.env.NE_URL ?? 'http://127.0.0.1:5173/');
 const away = new URL('/__ne_smoke_elsewhere', url.protocol === 'file:' ? 'http://127.0.0.1:5173' : url);
@@ -118,6 +118,28 @@ try {
   await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');
   assert.equal((await state(tab)).script.currentSectionId, null);
   console.log('PASS Continue retains the completed automatic greeting on a return visit');
+
+  await visitJourney(tab, 'windsor-town');
+  await finishScript(tab);
+  await clickAction(tab, '@next');
+  await waitForMemory(tab, 'windsor-drinks');
+  await tab.keyboard.press('j');
+  assert.equal((await state(tab)).mode, 'journey');
+  await tab.keyboard.press('Escape');
+  await waitForMemory(tab, 'windsor-drinks');
+  await tab.keyboard.press('e');
+  await waitForMemory(tab, 'windsor-call');
+  assert.equal((await save(tab)).currentVisit.photo, 'windsor-call');
+  await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');
+  await waitForMemory(tab, 'windsor-call');
+  assert.ok((await state(tab)).memories.includes('future-smoke-memory'));
+  await tab.keyboard.press('Space');
+  await tab.waitForFunction(() => {
+    const s = window.__NE__.snapshot();
+    return s.scene === 'windsor-long-walk' && !s.transitioning;
+  });
+  assert.equal((await save(tab)).currentVisit?.photo, undefined);
+  console.log('PASS Journey resumes the same memory and Continue restores the second Windsor image before the Long Walk');
 
   await visitJourney(tab, 'vonder-apartment', 13);
   await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');

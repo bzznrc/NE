@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {bundle} from './build-portable.mjs';
+import {photoGroups} from '../src/content/storyPhotos.ts';
 const {assets,sceneList}=vm.runInNewContext(bundle('src/content/scenes.ts'));
 const {SCENE_OUTFITS,outfitAsset}=vm.runInNewContext(bundle('src/actors/CharacterAppearance.ts'));
 const graph=new Map();
@@ -24,6 +25,7 @@ for(const scene of sceneList){
  for(const prop of scene.location.props)add(prop.asset,`foreground:${id}/${prop.id}`);
  for(const section of scene.script.sections)for(const beat of section.beats)
   if(beat.type==='dialogue')add(beat.speaker.toLowerCase()+'Portrait',`speaker:${beat.speaker}`);
+  else if(beat.action==='memory-photo')for(const slot of photoGroups[beat.action_options.cue])add(slot,`illustration:${id}/${section.id}`);
  if(!['canoe','seated-meal'].includes(scene.activity)){
   add(outfitAsset(scene.protagonist,SCENE_OUTFITS[id]),`ordinary-actor:${id}`);
   if(scene.companion)add(outfitAsset(scene.protagonist==='nur'?'enrico':'nur',SCENE_OUTFITS[id]),`ordinary-companion:${id}`);

@@ -205,7 +205,7 @@ test('The move to Windsor follows the Modena montage and exact departure',()=>{
  assert.equal(g.line.text,'Quindi il 24 parti per Windsor?');
  g.activate('@next');assert.equal(g.isTransitioning,false);assert.equal(g.state.sequence,'depart');
  finish(g);
- assert.deepEqual([...g.progress.scenes['modena-2019'].scriptSections].sort(),['depart','greet']);
+ assert.deepEqual([...g.progress.scenes['modena-2019'].scriptSections].sort(),['depart','greet','weekend']);
  assert.deepEqual([...g.progress.memories],[]);tick(g,1);assert.equal(g.location.id,'windsor-town');
 });
 
@@ -227,7 +227,7 @@ test('A completed source section and pending departure survive a new runtime',()
  assert.ok(!b.activeInteractions.some(interaction=>interaction.sequence==='depart'));assert.deepEqual([...b.progress.memories],[]);
 });
 
-test('Corrupt storage fails safely',()=>{const store=mem();store.setItem('no-expiration-date.v04','{broken');assert.equal(new SaveStore(store).load(),null);const g=new Game(store);assert.equal(g.state.stage,'arrive');});
+test('Corrupt storage fails safely',()=>{const store=mem();store.setItem('ne.v06','{broken');assert.equal(new SaveStore(store).load(),null);const g=new Game(store);assert.equal(g.state.stage,'arrive');});
 test('Storage denied does not break gameplay',()=>{const store={getItem:()=>{throw Error('denied');},setItem:()=>{throw Error('quota');},removeItem:()=>{throw Error('denied');}};const g=new Game(store);completeTable(g);assert.ok(g.progress.scenes['modena-2019'].scriptSections.includes('greet'));assert.deepEqual([...g.progress.memories],[]);});
 test('Removed menu settings and old number shortcuts do not alter progress',()=>{
  const g=new Game();completeTable(g);const before=JSON.stringify(g.progress);
@@ -337,10 +337,6 @@ test('Multi-location saves restore identity, entry completion, observations and 
  assert.ok(b.progress.scenes['turin-apartment'].scriptSections.includes('news'));assert.ok(b.state.observations.has(action.id));assert.equal(JSON.stringify(b.progress.memories),JSON.stringify(['windsor-independence','future-stable-picture']));
 });
 
-test('Legacy v0.4/v0.5 progress migrates without losing the Modena memory',()=>{
- const store=mem();store.setItem('no-expiration-date.v04',JSON.stringify({version:4,sceneId:'modena-2019',completedConversation:true,memories:['modena-evenings'],observations:['board']}));
- const g=new Game(store);assert.equal(g.progress.version,6);assert.equal(g.state.stage,'arrive');assert.deepEqual([...g.progress.memories],['modena-evenings']);assert.ok(g.state.observations.has('board'));
-});
 test('Unknown travel target has no effect',()=>{const g=new Game();g.travel('unknown');assert.equal(g.location.id,'modena-2019');assert.equal(g.isTransitioning,false);});
 test('Turin fountains and apartment furniture are out of bounds',()=>{
  const g=new Game(undefined,true);g.travel('turin-square');tick(g,1);assert.equal(g.nav.walkable({x:380,y:770}),false);

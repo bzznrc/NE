@@ -77,15 +77,43 @@ test('Story flow revisits Vonder before Japan then places the call between Tener
   assert.deepEqual(document.interludes[2].beats.filter(beat => beat.type === 'dialogue').map(beat => beat.text),
     ['Enrico...', 'Uniqlo...', 'MI HANNO PRESAAAHHH!', 'DAAAJEEE!']);
 });
+test('Eight illustration cues follow the dialogue, visits and dates of the V4 route', () => {
+  const cues = sections.flatMap(section => section.beats.filter(beat => beat.action === 'memory-photo')
+    .map(beat => [section.id, beat.action_options]));
+  assert.deepEqual(cues, [
+    ['weekend', { cue: 'sirmione' }],
+    ['phone', { cue: 'windsor', on_exit: true }],
+    ['visit', { cue: 'turin' }],
+    ['concert', { cue: 'wembley', on_exit: true }],
+    ['home-routine', { cue: 'vonder-kitchen', on_exit: true }],
+    ['party-photo', { cue: 'vonder-friends' }],
+    ['yingruo', { cue: 'castle', on_exit: true }],
+    ['sushi', { cue: 'osaka', captions: ['2024', '2025', '2026'] }],
+  ]);
+  const byId = id => sections.find(section => section.id === id);
+  assert.deepEqual(document.story_flow[0].sections, ['greet', 'weekend', 'depart']);
+  assert.equal(byId('weekend').trigger, 'entry');
+  assert.equal(byId('party-photo').onward, true);
+  for (const id of ['weekend', 'party-photo']) assert.deepEqual(byId(id).interactions, []);
+  assert.equal(byId('visit').beats.at(-2).action, 'timelapse');
+  assert.equal(byId('party-photo').beats.at(-2).speaker, 'Candice');
+  assert.equal(byId('sushi').beats.at(-2).action, 'care');
+  assert.equal(document.interludes.some(scene => scene.beats.some(beat => beat.action === 'memory-photo')), false);
+});
 test('The strict build boundary rejects duplicate keys, malformed speech, missing scenes and broken flow', () => {
   assert.throws(() => parseMasterScript(loaded.source + '\ntitle: Duplicate\n'), /unique|duplicate|same key/i);
+  const section = (data, id) => data.acts.flatMap(act => act.scenes).flatMap(scene => scene.sections).find(item => item.id === id);
   for (const mutate of [
     data => data.acts[0].scenes[0].sections[0].beats[1].text = 42,
     data => delete data.acts[0].scenes[0].runtime_id,
     data => data.acts.at(-1).scenes.pop(),
     data => data.story_flow[0].sections = ['unknown-section'],
     data => data.story_flow[0].runtime_id = 'new-map',
-    data => data.acts[0].scenes[0].sections[1].interactions = [],
+    data => section(data, 'weekend').interactions = ['weekend'],
+    data => section(data, 'party-photo').interactions = ['photo'],
+    data => section(data, 'party-photo').beats.at(-1).action_options.on_exit = true,
+    data => section(data, 'phone').beats.at(-1).action_options.cue = 'unknown-photo',
+    data => section(data, 'sushi').beats.at(-1).action_options.captions.reverse(),
     data => data.acts[0].scenes[0].sections[2].interactions = ['exit'],
     data => data.acts[0].scenes[0].sections[2].trigger = 'entry',
     data => data.revision = 'v3',

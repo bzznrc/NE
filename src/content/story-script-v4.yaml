@@ -1,15 +1,15 @@
 # NE — NUR & ENRICO — FINAL EDITORIAL SCRIPT V4
 # Source for dialogue, story order and staging. Preserve runtime IDs and saves.
-# Pending artwork and photos are editorial dependencies, never visible placeholders.
+# Illustrated memories belong to the story. Original photographs stay private.
 
 schema: ne/dialogue-script/v1
 title: NE
 script: Dialogue Script — V4 (final editorial version)
 description: 'Nur & Enrico (NE): 17 existing settings, 18 scene visits, and three non-explorable interludes. Complete
   narrative from Modena to Amsterdam; one cooperative platformer, light canoe interaction and scripted activities.
-  Real photographs for display remain pending.'
+  Eleven illustrated memories accompany the existing story.'
 source_note: Final V4 editorial review of the author-uploaded current V3. Modena wording updated following author feedback;
-  Sirmione memory artwork remains undecided. Hanoi wording and closing reaction revised with the author;
+  Sirmione follows the invitation as an illustrated memory. Hanoi wording and closing reaction revised with the author;
   Vonder friends conversation replaced with the approved option C. Long Walk thought changed to English;
   Tenerife entry dialogue revised with the author. Amsterdam apartment ending replaced with the approved height
   jokes, domestic callback and final smile. Modena departure, Windsor phone-call bridge and Vonder kitchen
@@ -17,7 +17,6 @@ source_note: Final V4 editorial review of the author-uploaded current V3. Modena
   and looking forward to hosting friends; the final domestic jokes and callback remain intact.
   All other scenes and interludes retain the current V3 baseline.
   Do not use legacy dialogue as fallback.
-  Runtime integration has not been tested.
 fields:
   act: Major narrative grouping, not a separate playable setting.
   scene: One of the 17 existing playable settings. Map scene.id to the latest repository scene ID rather than
@@ -34,6 +33,8 @@ fields:
   story_flow: Authored event order, including a May–July 2026 revisit to Vonder before Osaka and Lake Toya. Scene
     registration numbers are not visit order. Optional sections never gate progression.
   interludes: Non-explorable transition events. They are not new settings or memory IDs.
+  memory-photo: The cue selects a sequence of illustrations. Show it inline unless on_exit is true,
+    in which case it plays on forward travel from this visit. Advance each image with the dialogue controls.
 acts:
   - id: act-1
     title: ACT I — THE BEGINNING
@@ -94,30 +95,22 @@ acts:
               - type: dialogue
                 speaker: Nur
                 text: 👀👀
-              - type: direction
-                text: Return control for exploration and the optional Sirmione memory. The weekend happens in the narrative
-                  even if the player skips the memory or its image is not yet available.
-                action: scenery
             id: greet
             interactions: []
             memory_ids: []
             review_status: approved
             trigger: entry
           - title: Sirmione
-            optional: true
+            optional: false
+            trigger: entry
             beats:
               - type: direction
-                text: Optional memory of their weekend in Sirmione on Lake Garda, 27–28 September 2019. The author has a real
-                  photograph of both characters; whether to show it directly or use a pixel-art recreation remains undecided.
-                  Do not publish the real photograph without approval for public display. No spoken dialogue; skip gracefully
-                  until an approved image is available. The trip is established by the invitation and does not gate progression.
+                text: Dissolve to the couple at the castle in Sirmione on Lake Garda, 27–28 September 2019.
+                  Return to Goblet for exploration before the last evening.
                 action: memory-photo
-                action_options:
-                  photo_status: awaiting_author_photo
-                  do_not_create_new_memory_id: true
+                action_options: { cue: sirmione }
             id: weekend
-            interactions:
-              - weekend
+            interactions: []
             memory_ids: []
             review_status: approved
           - title: The last evening
@@ -169,7 +162,7 @@ acts:
               button. Play the entire exchange before travelling to Windsor.
         runtime_id: modena-2019
         gameplay_note: First meeting and beer exchange on entry, followed by a brief early-dates montage and the invitation
-          to Sirmione before returning control. Optional Sirmione image through weekend, pending author approval of the medium.
+          to Sirmione. Play weekend automatically before returning control.
           The departure exchange plays only when using ordinary forward travel; Windsor is first named in that exchange,
           never in an interaction button. No new setting, memory ID or activity.
       - number: 2
@@ -205,6 +198,11 @@ acts:
               - type: dialogue
                 speaker: Enrico
                 text: Non ne ho idea.
+              - type: direction
+                text: Close Windsor with Enrico having drinks with Kaye and a friend. Keep Kaye’s pink hair.
+                  Dissolve to the failed WhatsApp video call, then continue to the Long Walk.
+                action: memory-photo
+                action_options: { cue: windsor, on_exit: true }
             id: phone
             interactions: []
             memory_ids: []
@@ -260,8 +258,7 @@ acts:
             review_status: approved
         runtime_id: windsor-town
         gameplay_note: One entry phone call and one optional conversation button, plus ordinary exploration and
-          onward travel. No separate laundry call or minigame. The former adulting section is consolidated into
-          home; preserve old save data when integrating.
+          onward travel. No separate laundry call or minigame.
       - number: 3
         id: windsor-long-walk
         title: Windsor — The Long Walk
@@ -356,6 +353,11 @@ acts:
                     - seasons outside windows
                     - Enrico hair gradually longer
                     - Enrico beard gradually longer
+              - type: direction
+                text: Close the time-lapse with Nur playing Slay the Spire on the Nintendo Switch.
+                  Return to the apartment with Enrico’s hair and beard still grown.
+                action: memory-photo
+                action_options: { cue: turin }
             id: visit
             interactions: []
             memory_ids: []
@@ -471,6 +473,10 @@ acts:
               - type: direction
                 text: The pair continue walking toward Vonder.
                 action: walk-companion
+              - type: direction
+                text: Remember the concert inside Wembley Stadium before arriving at the apartment.
+                action: memory-photo
+                action_options: { cue: wembley, on_exit: true }
             id: concert
             interactions: []
             memory_ids: []
@@ -522,6 +528,10 @@ acts:
                   vignette during the later Barilla visit.
                 action: scenery
                 action_options: { cue: routine-end }
+              - type: direction
+                text: On leaving this first visit, show Nur cooking with the rice cooker and air fryer behind her.
+                action: memory-photo
+                action_options: { cue: vonder-kitchen, on_exit: true }
           - title: Two-player couch gaming
             optional: false
             beats:
@@ -722,7 +732,7 @@ acts:
             review_status: approved
             gameplay_note: Existing approved spoken lines remain locked. Play the birthday conversation and Paul's
               solemn entrance automatically once per story visit. Preserve the birthday binding for compatibility
-              without replaying the opening by accident. Return control for four independent guest chats.
+              without replaying the opening by accident. Return control for three independent guest chats.
           - id: party-siblings
             title: Optional — The estranged siblings
             optional: true
@@ -776,30 +786,28 @@ acts:
                 speaker: Jonathan
                 text: Okay. Am I allowed to know what my character is doing?
           - id: party-photo
-            title: Optional — Group photo
-            optional: true
-            interactions: [photo]
+            title: Group photo
+            optional: false
+            onward: true
+            interactions: []
             memory_ids: []
             review_status: approved
             beats:
               - type: direction
                 text: The friends start gathering for a group photo. Lisa and Alina can join the social tableau
                   without playing the murder mystery. Aeneias and Vasilis may be present without spoken lines.
-                  Keep the same eighteen people together. The reference photo is for likenesses only.
+                  Keep the same eighteen people together in the room.
                 action: scenery
                 action_options: { cue: gather }
               - type: dialogue
                 speaker: Candice
                 text: Group photo before everyone gets too drunk?
               - type: direction
-                text: End on the group gathering and a brief camera-flash transition to the real photo if supplied
-                  and approved for this moment. Until then, simply return to the party; do not display an empty
-                  frame or invent a substitute photo.
-                action: scenery
-                action_options: { cue: group-photo }
-            gameplay_note: Candice invites everyone for a photo.
-              Photo placeholder is editorial only; reuse a compatible existing memory slot if appropriate, with
-              no new memory ID or separate photo UI.
+                text: Dissolve to the wider Vonder friendship group. Keep everyone in the photograph and
+                  their original clothes, even where they differ from the birthday scene.
+                action: memory-photo
+                action_options: { cue: vonder-friends }
+            gameplay_note: Candice invites everyone as the player leaves for the Castle.
         runtime_id: vonder-common
       - number: 9
         id: london-castle-outside
@@ -886,6 +894,10 @@ acts:
                 speaker: Enrico
                 text: Trovata.
                 entry_only: true
+              - type: direction
+                text: On leaving the hall, show the climbing friends forming a chain on the outdoor rock before Hanoi.
+                action: memory-photo
+                action_options: { cue: castle, on_exit: true }
             id: yingruo
             interactions:
               - ropes
@@ -1081,13 +1093,11 @@ acts:
                 text: Natsumi gently tends to Naru; the dinner continues.
                 action: care
               - type: direction
-                text: 'Photo ending: after the dinner, gently dissolve through the actual group photographs from
-                  Osaka 2024, 2025 and 2026, in chronological order, with discreet year captions. The 2025 and
-                  2026 meetings were at this restaurant. If only one image is supplied, prefer 2026. Skip unavailable
-                  images and omit the entire sequence if none are supplied. Do not invent photographs or show
-                  blank placeholders.'
-                action: scenery
-                action_options: { cue: osaka-photos }
+                text: After dinner dissolve through the three Osaka reunions. Show Naru in the baby carrier,
+                  then the family outside the restaurant, then the stroller near the daruma.
+                  Place each year discreetly beneath its illustration.
+                action: memory-photo
+                action_options: { cue: osaka, captions: ['2024', '2025', '2026'] }
             id: sushi
             interactions:
               - sushi
@@ -1391,12 +1401,10 @@ editorial_notes:
     as the only full minigame; canoeing is simple A/L advancement without failure; climbing and water sports are
     scripted animations. No deduction, cooking, laundry, scoring or balance games. Optional sections never block
     progression.
-  - The Windsor laundry section adulting from V2 is consolidated into home. Migrate or alias existing completion
-    history compatibly; do not erase saves. Preserve existing section identifiers and bindings, including home-routine,
+  - Preserve existing section identifiers and bindings, including home-routine,
     party-friends, covid-transition and london-rotation. Hanoi retains runtime_id tokyo-night intentionally.
   - 'Modena (V4): preserve the beer exchange, then the early-dates montage and the author-written Sirmione invitation.
-    The montage suggests about a week, not the entire August–October period. Offer the optional Sirmione memory only when
-    its image is approved; the author has a real photo but may choose an illustrated recreation. After the trip, depart begins
+    The montage suggests about a week, not the entire August–October period. After the illustrated weekend, depart begins
     directly with the question about Windsor on the 24th; Enrico mentions the apartment check in on the 25th. Preserve depart and its
     completion history without exposing a dedicated Windsor/departure button.'
   - 'COVID: Enrico returns to family in Vignola off-screen, remains employed in Windsor, and visits Turin after
@@ -1413,7 +1421,7 @@ editorial_notes:
     Nur narrates the birthday murder mystery, Enrico is Prince Charming; the party is fun despite the confusing
     game. Paul addresses Enrico. Do not create a mystery solution or investigation game.'
   - 'Vonder guests: follow the birthday roster. Use real first names for all subtitles, including Lily’s.
-    Use the group photograph for appearance and relative heights. The man at the extreme right wearing headphones did not attend.'
+    The man at the extreme right wearing headphones did not attend the birthday. Keep him in the separate group memory.'
   - 'Castle: the pair started climbing together on an introduction course. Use English climbing terminology even
     in Italian (route, shoes, harness, belay, chalk, boulder). Nur is more technical, Enrico sometimes uses strength,
     and Nur avoids bouldering. Retain the existing Yingruo, Flora and Namrata artwork and indoor dialogue.'
@@ -1426,13 +1434,9 @@ editorial_notes:
     call verbatim.
   - 'Osaka: the 2026 dinner follows a chance meeting on a cruise boat in Thailand and return visits in 2024 and
     2025. The 2025 and 2026 dinners were at the same restaurant. Preserve the existing Yugo actor spelling until
-    the author confirms otherwise. The photo ending uses actual images in chronological order, not generated substitutes.'
-  - 'Photo placeholders (editorial only, not new runtime memory IDs): early-first-trip (exact occasion/location
-    TBD), lake-garda-2019 (Sirmione, existing compatible slot; real photo or game-art recreation pending approval),
-    vonder-group (occasion/attendees TBD), osaka-2024, osaka-2025, osaka-2026. Await author files. If first-trip and
-    Sirmione refer to the same photo, use one slot. Keep artwork
-    reference photos separate from player-facing photographs. Skip missing photos gracefully; never show an empty
-    cover or gate progress. Use existing photo presentation and compatible memory slots where available.'
+    the author confirms otherwise. The three illustrations retain the family’s changing appearance from year to year.'
+  - Keep the source photographs private. Only illustrated recreations may appear on screen.
+    No collection rewards, separate buttons or new memory IDs.
   - Amsterdam is a hopeful imagined near-future ending in January–February 2027, not a factual account of events
     already completed. The canal conversation focuses on the neighbourhood, bakeries and coffee places. The apartment
     begins with missing London friends. Nur lists friends and Enrico interrupts affectionately, smiling as he proposes

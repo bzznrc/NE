@@ -66,7 +66,7 @@ function visualState(game: Game, musicMuted: boolean): string {
       actor.facing, supportingFrame(actor)?.column]),
     ...Object.entries(presentation.effects).flat(),
     presentation.readingPhase, presentation.readingElapsedMs,
-    presentation.passage?.elapsedMs, presentation.tableau, presentation.photo?.elapsedMs,
+    presentation.passage?.elapsedMs, presentation.tableau, presentation.photo?.id, presentation.photo?.elapsedMs,
     presentation.timelapse?.frame, presentation.timelapse?.elapsedMs, presentation.sushiSteal?.elapsedMs,
     presentation.meal.phase, presentation.meal.speaker,
     activeScriptMotion && s.mode !== 'journey' ? support.elapsedMs : 0,

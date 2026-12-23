@@ -2,8 +2,6 @@ import type { Point, SaveData, SceneProgress, StorageLike } from '../core/types'
 import { SAVE_KEY } from '../core/identity';
 
 export { SAVE_KEY };
-const LEGACY_SCHEMA6_KEY = 'no-expiration-date.v06';
-const LEGACY_SCHEMA4_KEY = 'no-expiration-date.v04';
 type RecordValue = Record<string, unknown>;
 
 function isRecord(value: unknown): value is RecordValue {
@@ -33,8 +31,6 @@ export function decodeSave(value: unknown): SaveData | null {
     const observations = stringList(entry.observations);
     if (!observations) continue;
     scenes[id] = { completedConversation: entry.completedConversation, observations, player: position(entry.player) };
-    // Optional additive field: malformed script data never invalidates an old
-    // scene, its memories, visits, observations or completed progression.
     const scriptSections = stringList(entry.scriptSections);
     if (scriptSections) scenes[id].scriptSections = scriptSections;
     const completedActions = stringList(entry.completedActions);
@@ -50,17 +46,11 @@ export function decodeSave(value: unknown): SaveData | null {
     if (sections && actions) {
       result.currentVisit = { sections, actions };
       if (value.currentVisit.pendingReturnLine === true) result.currentVisit.pendingReturnLine = true;
+      if (typeof value.currentVisit.photo === 'string') result.currentVisit.photo = value.currentVisit.photo;
     }
   }
-  // Windsor's two old choices now share one section. Retain the old ID too.
-  const aliasHome = (ids?: string[]) => {
-    if (ids?.includes('adulting') && !ids.includes('home')) ids.push('home');
-  };
-  aliasHome(scenes['windsor-town']?.scriptSections);
-  if (result.sceneId === 'windsor-town') aliasHome(result.currentVisit?.sections);
   const completedInterludes = stringList(value.completedInterludes);
   if (completedInterludes) result.completedInterludes = completedInterludes;
-  // Additive schema6 data: no migration/wipe is required for absent old records.
   // Malformed/unknown score fields cannot discard memories or story visits.
   if (isRecord(value.activityBests)) {
     const bests: NonNullable<SaveData['activityBests']> = {};
@@ -75,27 +65,11 @@ export function decodeSave(value: unknown): SaveData | null {
   return result;
 }
 
-/** Explicit migration from the original single-scene save. */
-export function migrateLegacySave(value: unknown): SaveData | null {
-  if (!isRecord(value) || value.version !== 4 || value.sceneId !== 'modena-2019'
-    || typeof value.completedConversation !== 'boolean') return null;
-  return {
-    version: 6, sceneId: 'modena-2019', visited: ['modena-2019'],
-    memories: value.completedConversation ? ['modena-evenings'] : [],
-    scenes: { 'modena-2019': {
-      completedConversation: value.completedConversation,
-      observations: stringList(value.observations) ?? [], player: position(value.player),
-    } },
-  };
-}
-
-function parse(raw: string | null | undefined): unknown {
+/** Undefined means storage is inaccessible. Missing or corrupt content returns null. */
+function read(storage: StorageLike): unknown {
+  let raw: string | null;
+  try { raw = storage.getItem(SAVE_KEY); } catch { return undefined; }
   try { return raw ? JSON.parse(raw) : null; } catch { return null; }
-}
-
-/** Undefined means inaccessible; missing/corrupt content returns null instead. */
-function read(storage: StorageLike, key: string): unknown {
-  try { return parse(storage.getItem(key)); } catch { return undefined; }
 }
 
 export interface SaveOptions {
@@ -141,25 +115,13 @@ export function mergeSaveProgress(current: SaveData, incoming: SaveData, options
 export class SaveStore {
   constructor(readonly storage?: StorageLike) {}
   load(): SaveData | null {
-    if (!this.storage) return null;
-    const canonical = read(this.storage, SAVE_KEY);
-    const current = decodeSave(canonical);
-    if (current) return current;
-
-    // Renaming the game does not change schema 6 or any stable content IDs.
-    // The original keys remain read-only recovery copies, even after migration.
-    const recovered = decodeSave(read(this.storage, LEGACY_SCHEMA6_KEY))
-      ?? migrateLegacySave(read(this.storage, LEGACY_SCHEMA4_KEY));
-    if (recovered && canonical !== undefined) this.save(recovered);
-    // A blocked read must not overwrite an unseen, potentially newer save.
-    // Quota/restriction failures still allow the recovered in-memory session.
-    return recovered;
+    return this.storage ? decodeSave(read(this.storage)) : null;
   }
   save(data: SaveData, options: SaveOptions = {}): boolean {
     if (!this.storage) return false;
     // Re-read immediately before writing: another tab may have progressed since
     // this session opened. An inaccessible read cannot safely overwrite it.
-    const raw = read(this.storage, SAVE_KEY);
+    const raw = read(this.storage);
     if (raw === undefined) return false;
     const current = decodeSave(raw), incoming = decodeSave(data);
     if (!incoming) return false;

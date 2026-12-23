@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { parseDocument } from 'yaml';
 import { GAME_SLUG, SCRIPT_SCHEMA } from '../src/core/identity.ts';
+import { photoGroups } from '../src/content/storyPhotos.ts';
 
 export const MASTER_SCRIPT_PATH = fileURLToPath(new URL('../src/content/story-script-v4.yaml', import.meta.url));
 export const scriptSourceHash = source => createHash('sha256').update(source, 'utf8').digest('hex');
@@ -26,6 +27,7 @@ export function parseMasterScript(source, filename = path.basename(MASTER_SCRIPT
   for (const key of ['title', 'script', 'description', 'source_note']) requireValue(text(data[key]), filename, `missing ${key}`);
   requireValue(Array.isArray(data.acts) && data.acts.length > 0, filename, 'expected acts');
   const sceneIds = new Set(), runtimeIds = new Set();
+  const unboundPhotos = new Set(Object.keys(photoGroups));
   let sceneCount = 0;
   for (const act of data.acts) {
     const actPath = `${filename} / ${act?.id ?? 'act'}`;
@@ -56,12 +58,15 @@ export function parseMasterScript(source, filename = path.basename(MASTER_SCRIPT
         requireValue(text(section.id) && !sectionIds.has(section.id), sectionPath, 'missing or duplicate section ID');
         sectionIds.add(section.id);
         requireValue(section.trigger === undefined || section.trigger === 'entry', sectionPath, 'invalid section trigger');
-        const onward = scene.runtime_id === 'modena-2019' && section.id === 'depart';
+        const onward = scene.runtime_id === 'modena-2019' && section.id === 'depart'
+          || scene.runtime_id === 'vonder-common' && section.id === 'party-photo';
         requireValue(onward ? section.onward === true && !section.trigger && !section.optional : section.onward === undefined,
-          sectionPath, 'only the Modena departure is onward-only');
+          sectionPath, 'only the Modena departure and Candice’s invitation are onward-only');
+        const weekend = scene.runtime_id === 'modena-2019' && section.id === 'weekend';
+        if (weekend) requireValue(section.trigger === 'entry' && !section.optional, sectionPath, 'Sirmione follows the invitation automatically');
         const allowsUnboundSection = section.trigger === 'entry' || section.review_status === 'tbd';
         requireValue(Array.isArray(section.interactions) && section.interactions.every(text)
-          && (onward ? section.interactions.length === 0 : allowsUnboundSection ? section.interactions.length <= 1 : section.interactions.length === 1),
+          && (onward || weekend ? section.interactions.length === 0 : allowsUnboundSection ? section.interactions.length <= 1 : section.interactions.length === 1),
           sectionPath, 'expected one action, an automatic entry, onward-only departure or unbound TBD direction');
         requireValue(Array.isArray(section.memory_ids) && section.memory_ids.length === 0, sectionPath, 'picture collection rewards are retired; expected an empty memory_ids array');
         requireValue(Array.isArray(section.beats) && section.beats.length > 0, sectionPath, 'expected ordered beats');
@@ -76,6 +81,16 @@ export function parseMasterScript(source, filename = path.basename(MASTER_SCRIPT
           if (beat.optional !== undefined) requireValue(typeof beat.optional === 'boolean', beatPath, 'invalid optional flag');
           if (beat.action !== undefined) requireValue(beat.type === 'direction' && text(beat.action), beatPath, 'action must be a direction action ID');
           if (beat.action_options !== undefined) requireValue(beat.type === 'direction' && object(beat.action_options), beatPath, 'invalid action options');
+          if (beat.action === 'memory-photo') {
+            const { cue, on_exit, captions } = beat.action_options ?? {};
+            requireValue(unboundPhotos.delete(cue), beatPath, 'unknown or repeated illustration group');
+            requireValue(!section.optional && (section.trigger === 'entry' || onward), beatPath, 'illustrations require automatic playback');
+            requireValue(on_exit === undefined || on_exit === true && section.trigger === 'entry' && index === section.beats.length - 1,
+              beatPath, 'an exit illustration must close an entry section');
+            requireValue(cue === 'osaka' ? Array.isArray(captions) && captions.length === photoGroups.osaka.length
+              && captions.every((year, i) => text(year) && photoGroups.osaka[i] === 'osaka-' + year) : captions === undefined,
+              beatPath, 'only Osaka has year captions, in chronological order');
+          }
           if (beat.stage !== undefined) {
             requireValue(beat.type === 'dialogue' && object(beat.stage), beatPath, 'staging metadata must belong to dialogue');
             requireValue(text(beat.stage.cue) || text(beat.stage.meal), beatPath, 'staging needs a cue or meal phase');
@@ -88,6 +103,7 @@ export function parseMasterScript(source, filename = path.basename(MASTER_SCRIPT
     }
   }
   requireValue(sceneCount === 17, filename, `expected all 17 existing settings, found ${sceneCount}`);
+  requireValue(!unboundPhotos.size, filename, `missing illustration groups: ${[...unboundPhotos].join(', ')}`);
   requireValue(data.revision === 'v4', filename, 'expected V4 revision');
   requireValue(Array.isArray(data.interludes) && data.interludes.length === 3, filename, 'expected three non-explorable interludes');
   const interludeIds = new Set();

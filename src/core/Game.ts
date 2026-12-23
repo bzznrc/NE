@@ -4,7 +4,7 @@ import { scenes } from '../content/scenes';
 import { Navigation } from '../systems/Navigation';
 import { holdEffect, releaseEffect, updateEffects } from '../systems/SceneEffects';
 import { SaveStore } from '../systems/SaveStore';
-import { journeyStops, journeyStop, restoreFlow } from '../content/journey';
+import { journeyStops, journeyStop } from '../content/journey';
 import { storyFlow, interludes } from '../content/masterScript';
 import { Interlude } from '../content/Interlude';
 import { paddleCanoe } from '../content/StageDirections';
@@ -67,7 +67,7 @@ export class Game {
     hasSavedGame = false;
     constructor(storage?: StorageLike, public reviewMode = false, opening: 'world' | 'title' = 'world') {
         this.save = new SaveStore(storage);
-        const saved = restoreFlow(this.save.load());
+        const saved = this.save.load();
         this.hasSavedGame = !!saved;
         this.progress = opening === 'title' ? this.emptyProgress() : saved ?? this.emptyProgress();
         this.loadScene('modena-2019', false, journeyStop('modena-2019')!.flowIndex, false);
@@ -83,7 +83,7 @@ export class Game {
     }
     refreshTitleSave(): void {
         if (!this.atOpening || this.transfer) return;
-        const saved = restoreFlow(this.save.load());
+        const saved = this.save.load();
         this.hasSavedGame = !!saved;
         this.progress = saved ?? this.emptyProgress();
     }
@@ -272,18 +272,24 @@ export class Game {
         // with the canal beneath the fully opaque frame.
         this.travel(interlude.destination, nextIndex);
     }
-    // Modena's arrow owns the last evening. It cannot skip the opening,
-    // a seat change or the departure it just started.
+    // Let each forward-only sequence finish before travelling.
     get forwardReady(): boolean {
+        if (this.scriptPresentation.photo || this.state.sequence === 'party-photo') return false;
         return this.location.id !== 'modena-2019' || (this.state.mode === 'world' && this.state.stage === 'together');
     }
-    private travelRoute(direction: -1 | 1): void {
-        if (direction === 1 && !this.forwardReady) return;
+    private travelForward(): void {
+        if (!this.forwardReady) return;
         const departure = this.content.script.sections.find(section => section.onward && this.scriptSectionAvailable(section.id));
-        if (direction === 1 && departure && !this.scriptSectionCompleted(departure.id)) {
+        if (departure && !this.scriptSectionCompleted(departure.id)) {
             this.story.begin?.(this, departure.id, 'onward');
-            return;
-        }
+        } else if (this.story.exitMemory?.(this)) {
+            this.clearActivity();
+            this.activityLine = undefined;
+            this.couchReturnMs = null;
+        } else this.followRoute(1);
+    }
+    // A closing memory stays on screen under the ordinary outbound fade.
+    followRoute(direction: -1 | 1): void {
         let index = this.flowIndex + direction;
         while (direction < 0 && storyFlow[index]?.type === 'interlude') index--;
         const step = storyFlow[index];
@@ -394,7 +400,8 @@ export class Game {
         this.story.begin?.(this, sequence);
     }
     advance(): void {
-        if (this.activityLine && this.state.mode === 'dialogue' && !this.isTransitioning) {
+        if (this.state.mode !== 'dialogue' || this.isTransitioning) return;
+        if (this.activityLine) {
             const length = Array.from(this.activityLine.text).length;
             if (this.state.revealed < length) this.state.revealed = length;
             else {
@@ -408,20 +415,20 @@ export class Game {
             return;
         }
         if (this.interlude) {
-            if (this.state.mode !== 'dialogue' || this.isTransitioning) return;
             const line = this.interlude.line;
             if (!line) return;
             if (this.state.revealed < Array.from(line.text).length) this.state.revealed = Array.from(line.text).length;
             else { this.interlude.advance(); this.state.revealed = 0; this.markScriptChanged(); this.finishInterlude(); }
             return;
         }
-        if (this.state.mode === 'dialogue' && !this.isTransitioning) this.story.advance?.(this);
+        this.story.advance?.(this);
     }
     activate(id: string): void {
         if (this.isTransitioning) return;
         if (id === '@previous' || id === '@next') {
-            if (this.interlude || this.state.mode === 'journey') return;
-            this.travelRoute(id === '@previous' ? -1 : 1);
+            if (this.interlude || this.scriptPresentation.photo || this.state.mode === 'journey') return;
+            if (id === '@previous') this.followRoute(-1);
+            else this.travelForward();
             return;
         }
         if (this.activeInteractions.some(interaction => interaction.id === id && interaction.action === 'activity')) {
@@ -461,6 +468,7 @@ export class Game {
         if (this.isTransitioning)
             return;
         if (this.state.mode === 'dialogue') {
+            if (this.scriptPresentation.photo) { this.advance(); return; }
             const line = this.line;
             if (!line) return;
             if (this.clockMs < this.nextDialogueInput && this.state.revealed >= Array.from(line.text).length) return;
@@ -507,19 +515,20 @@ export class Game {
                 const replay = transfer.kind === 'replay';
                 const resume = transfer.kind === 'resume';
                 this.loadScene(transfer.id, !resume, transfer.flowIndex, !replay, resume);
+                const visit = resume ? this.progress.currentVisit : undefined;
                 if (resume) {
                     // Continuing the current visit keeps its completed choices consumed.
                     const saved = this.progress.scenes[transfer.id];
-                    for (const id of this.progress.currentVisit?.sections ?? saved?.scriptSections ?? []) this.sectionsThisVisit.add(id);
-                    for (const id of this.progress.currentVisit?.actions ?? saved?.completedActions ?? []) this.actionsThisVisit.add(id);
+                    for (const id of visit?.sections ?? saved?.scriptSections ?? []) this.sectionsThisVisit.add(id);
+                    for (const id of visit?.actions ?? saved?.completedActions ?? []) this.actionsThisVisit.add(id);
                     if (transfer.interludeIndex !== undefined) this.startInterlude(transfer.interludeIndex);
                     else {
-                        if (this.progress.currentVisit?.pendingReturnLine)
+                        if (visit?.pendingReturnLine)
                             this.showReturnLine(this.content.script.activity_completion?.dialogue);
                         this.persist();
                     }
                 }
-                if (!this.interlude && !this.activityLine) this.story.enter?.(this);
+                if (!this.interlude && !this.activityLine) this.story.enter?.(this, visit?.photo);
             } else {
                 this.couchReturnMs = this.platformer?.phase === 'complete' ? 0 : null;
                 this.clearActivity();
@@ -666,7 +675,8 @@ export class Game {
             this.progress.storyFlowIndex = this.flowIndex;
             const pendingLine = this.activityLine || this.transfer?.kind === 'activity-return' && this.transfer.dialogue;
             this.progress.currentVisit = { sections: [...this.sectionsThisVisit], actions: [...this.actionsThisVisit],
-                ...(pendingLine ? { pendingReturnLine: true } : {}) };
+                ...(this.scriptPresentation.photo ? { photo: this.scriptPresentation.photo.id } :
+                    pendingLine ? { pendingReturnLine: true } : {}) };
         }
         const previous = this.progress.scenes[this.location.id];
         const sectionIds = previous?.scriptSections;

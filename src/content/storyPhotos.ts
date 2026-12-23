@@ -1,20 +1,18 @@
-/** Only approved, player-facing photos belong here. Keys are editorial
- * slots, never new rewards or save IDs. Paths are relative to public/. */
+/** Illustrated sequences in display order. Each ID is also the asset filename. */
+export const PHOTO_DISSOLVE_MS = 650;
 export const photoGroups = {
-  // Sirmione only. The author will choose a display photo or illustration.
-  'modena-evenings': ['lake-garda-2019'],
-  'vonder-birthday': ['vonder-group'],
-  'osaka-table-memory': ['osaka-2024', 'osaka-2025', 'osaka-2026'],
+  sirmione: ['lake-garda-2019'],
+  windsor: ['windsor-drinks', 'windsor-call'],
+  turin: ['turin-switch'],
+  wembley: ['wembley-stadium'],
+  'vonder-kitchen': ['vonder-kitchen'],
+  'vonder-friends': ['vonder-group'],
+  castle: ['castle-friends'],
+  osaka: ['osaka-2024', 'osaka-2025', 'osaka-2026'],
 } as const;
-type Slot = (typeof photoGroups)[keyof typeof photoGroups][number];
-export const approvedPhotos: Partial<Record<Slot, string>> = {};
+export type PhotoGroup = keyof typeof photoGroups;
 
-export function photoSequence(memory: keyof typeof photoGroups) {
-  const paths = new Set<string>();
-  return photoGroups[memory].filter(id => {
-    const path = approvedPhotos[id];
-    if (!path || paths.has(path)) return false;
-    paths.add(path);
-    return true;
-  });
-}
+/** Only the illustrated exports under public/assets/memories can ship. */
+export const approvedPhotos = Object.fromEntries(
+  Object.values(photoGroups).flat().map(id => [id, `assets/memories/${id}.png`])
+);

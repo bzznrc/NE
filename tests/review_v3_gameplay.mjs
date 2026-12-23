@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
 import { readMasterScriptSource } from '../scripts/script-source.mjs';
-import { finishScript, visitJourney } from './story-driver.mjs';
+import { finishScript, playMemories, visitJourney } from './story-driver.mjs';
 
 const url=new URL(process.env.NE_URL??'http://127.0.0.1:5173/');url.searchParams.delete('review');
 const phase=process.env.NE_V3_PHASE??(process.env.NE_HOST_KIND==='portable'?'portable':url.port==='4173'?'production':'developer');
@@ -36,11 +36,19 @@ await context.addInitScript(assetPaths=>{
   const id=typeof src==='string'?Object.entries(assetPaths).find(([key,file])=>src.endsWith('/'+file)||src===window.NE_ASSETS?.[key])?.[0]:undefined;
   imageIds.set(image,id);return id;
  };
- const clear=CanvasRenderingContext2D.prototype.clearRect,draw=CanvasRenderingContext2D.prototype.drawImage;
+ const clear=CanvasRenderingContext2D.prototype.clearRect,draw=CanvasRenderingContext2D.prototype.drawImage,fill=CanvasRenderingContext2D.prototype.fillText;
+ CanvasRenderingContext2D.prototype.fillText=function(text,...args){
+  if(this.canvas===window.__v3Surface&&/^202[456]$/.test(text))window.__v3PaintedYear=String(text);
+  return fill.call(this,text,...args);
+ };
  CanvasRenderingContext2D.prototype.clearRect=function(...args){
   // Phaser may also clear a 1672x941 display canvas. Only the game
   // surface draws the actual scene assets. Keep that surface across fades.
-  if(this.canvas===window.__v3Surface)window.__v3DrawScene=window.__NE__?.snapshot().scene;
+  if(this.canvas===window.__v3Surface){
+   window.__v3DrawScene=window.__NE__?.snapshot().scene;
+   window.__v3PaintedYear=undefined;
+   window.__v3Illustration=undefined;
+  }
   return clear.apply(this,args);
  };
  CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
@@ -55,12 +63,16 @@ await context.addInitScript(assetPaths=>{
     if(window.__v3DrawScene&&!record.scenes.includes(window.__v3DrawScene))record.scenes.push(window.__v3DrawScene);
     const rect=JSON.stringify(args.length===8?args.slice(0,4):[0,0,image.width,image.height]);
     if(!record.sourceRects.includes(rect))record.sourceRects.push(rect);
+    if(assetPaths[id].includes('assets/memories/')){
+     window.__v3Illustration={id,source:JSON.parse(rect),width:image.width,height:image.height,
+      destination:args.length===8?args.slice(4):args};
+    }
    }
   }
   return draw.call(this,image,...args);
  };
 },runtimeAssets);
-const checks=[],errors=[],captures=[],recordings=[],speech=[],visits=[],runtimeAssetDraws={};
+const checks=[],errors=[],captures=[],recordings=[],speech=[],visits=[],memories=[],runtimeAssetDraws={};
 let currentPage,fatal;
 const state=page=>page.evaluate(()=>window.__NE__.snapshot());
 function check(name,condition){checks.push({name,pass:!!condition});console.log((condition?'PASS ':'FAIL ')+name);assert.ok(condition,name);}
@@ -70,10 +82,10 @@ async function pageFor(sceneId,flowIndex=journeyStops.find(s=>s.sceneId===sceneI
  page.on('response',response=>{if(response.status()>=400)errors.push(`${response.status()} ${response.url()}`);});
  if(sceneId!=='modena-2019')await page.addInitScript(fixture=>{
   if(!sessionStorage.getItem('ne-v3-seeded')){
-   localStorage.removeItem('ne.v06');localStorage.setItem('no-expiration-date.v06',JSON.stringify(fixture));
+   localStorage.setItem('ne.v06',JSON.stringify(fixture));
    sessionStorage.setItem('ne-v3-seeded','yes');
   }
- },{version:6,sceneId,storyFlowIndex:flowIndex,visited:[sceneId],memories:['legacy-personal-memory','future-stable-id'],
+ },{version:6,sceneId,storyFlowIndex:flowIndex,visited:[sceneId],memories:['modena-evenings','future-stable-id'],
   scenes:{[sceneId]:{completedConversation:false,observations:['future-observation']}},activityBests:{surf:13}});
  await openGame(page, url.href);
  await page.waitForFunction(()=>window.__NE__||document.querySelector('#loading')?.textContent?.startsWith('Unable to start:'),null,{timeout:60000});
@@ -100,6 +112,21 @@ async function capture(page,name){
   return {png:canvas.toDataURL('image/png').split(',')[1],snapshot,colors:colors.size};
  });
  await fs.writeFile(`${output}/${name}.png`,Buffer.from(saved.png,'base64'));captures.push({name,snapshot:saved.snapshot});
+}
+async function captureMemory(page,id,s){
+ await capture(page,'memory-'+id);
+ const {draw,year,corners}=await page.evaluate(()=>{
+  const c=window.__v3Surface.getContext('2d');
+  return {draw:window.__v3Illustration,year:window.__v3PaintedYear,
+   corners:[[3,3],[1668,937]].flatMap(([x,y])=>[...c.getImageData(x,y,1,1).data.slice(0,3)])};
+ });
+ assert.equal(draw?.id,id);
+ assert.deepEqual(draw.source,[0,0,draw.width,draw.height]);
+ const [x,y,w,h]=draw.destination;
+ check(id+': the whole drawing fits centrally on black at the source aspect ratio',
+  x>0&&y>0&&x+w<1672&&y+h<941&&Math.abs(x+w/2-836)<=1&&Math.abs(w/h-draw.width/draw.height)<.004&&Math.max(...corners)<24);
+ check(id+': only Osaka paints its year',year===(id.startsWith('osaka-')?id.slice(-4):undefined));
+ memories.push({id,scene:s.scene,flowIndex:s.storyFlowIndex,year,draw});
 }
 async function recordStart(page,key='__v3Capture'){
  await page.evaluate(async key=>{
@@ -204,8 +231,8 @@ async function finishPlatformer(page) {
  await page.waitForFunction(()=>window.__NE__.snapshot().mode!=='title'&&!window.__NE__.snapshot().transitioning);
  const restored=await state(page);
  check('Continue restores the visit and the completed interaction',restored.scene===room.scene&&restored.storyFlowIndex===room.storyFlowIndex&&!restored.interactions.some(item=>item.id==='games'));
- const saved=await page.evaluate(()=>({canonical:JSON.parse(localStorage.getItem('ne.v06')),legacy:localStorage.getItem('no-expiration-date.v06')}));
- check('Legacy backup, both personal memories and historical records survive',saved.canonical.version===6&&!!saved.legacy&&saved.canonical.memories.includes('future-stable-id')&&saved.canonical.memories.includes('legacy-personal-memory')&&saved.canonical.activityBests.surf===13);
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ne.v06')));
+ check('Continue retains both memories and the previous surf record',saved.version===6&&saved.memories.includes('future-stable-id')&&saved.memories.includes('modena-evenings')&&saved.activityBests.surf===13);
  await page.close();
 }
 
@@ -363,10 +390,11 @@ try{
    await collectAssetTrace(page);await page.close();
   }
  }
- // Focused photo-cast review. Use Journey, all four guest markers and a return visit.
+ // Use Journey, the three independent guest markers and Candice's forward-only line.
  if(scope.includes('party')){
   const page=await pageFor('vonder-common');
-  const [birthday,...chats]=sceneList.find(s=>s.location.id==='vonder-common').script.sections;
+  const [birthday,...guests]=sceneList.find(s=>s.location.id==='vonder-common').script.sections;
+  const chats=guests.filter(section=>!section.onward),group=guests.find(section=>section.onward);
   const ids=birthday.beats[0].action_options.guests;
   const ensemble=s=>s.supporting.actors.filter(a=>a.visible).map(a=>a.id).sort();
   const first=await state(page);
@@ -375,8 +403,8 @@ try{
   if(phase==='developer')await recordStart(page);
   const markers=s=>s.interactions.filter(item=>item.kind==='chat'&&item.enabled);
   const remaining=new Set(chats.map(section=>section.id));
-  check('Four independent chats, hidden for the opening',remaining.size===4&&!markers(first).length);
-  // Take the photo before playing the other exchanges, out of script order.
+  check('Three independent chats, hidden for the opening',remaining.size===3&&!markers(first).length);
+  // Speak to the friends out of script order. Candice waits for forward travel.
   for(const section of [birthday,...chats.slice().reverse()]){
    if(section!==birthday){
     const button=markers(await state(page)).find(item=>item.sequence===section.id);
@@ -415,7 +443,8 @@ try{
   await visitJourney(page,'castle-garden');await visitJourney(page,'vonder-common');
   const back=await state(page);
   check('Return visit keeps Paul and skips the introduction',!back.script.entering&&ensemble(back).join()===[...ids].sort().join());
-  check('Returning restores all four choices',markers(back).length===4);
+  check('Returning restores all three choices, without a dedicated photo button',
+   markers(back).length===3&&!markers(back).some(p=>p.id==='photo'||p.sequence===group.id));
   await page.setViewportSize({width:860,height:540});
   await page.waitForFunction(()=>document.querySelector('canvas').getBoundingClientRect().width<=860);
   const canvas=page.locator('canvas'),box=await canvas.boundingBox();
@@ -425,32 +454,42 @@ try{
   await page.waitForFunction(()=>window.__NE__.snapshot().script.currentLine?.speaker==='Sophie');
   check('The siblings can be approached first in a smaller window',(await state(page)).sequence==='party-siblings');
   await clickMarker(back.interactions.find(p=>p.id==='@next').marker);
+  await page.waitForFunction(()=>window.__NE__.snapshot().script.currentLine?.speaker==='Candice');
+  check('Leaving mid-chat starts Candice without consuming a partial conversation',
+   (await state(page)).sequence===group.id&&!(await state(page)).script.completedSectionIds.includes('party-siblings'));
+  await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return s.revealed>=s.script.currentLine.text.length;});
+  await page.keyboard.press('e');
+  await playMemories(page,group.beats.find(beat=>beat.action==='memory-photo'),captureMemory);
   await page.waitForFunction(()=>window.__NE__.snapshot().scene==='castle-garden');
-  check('The next arrow still works mid-chat',(await state(page)).scene==='castle-garden');
+  check('The group picture leads to the Castle',(await state(page)).scene==='castle-garden');
   await collectAssetTrace(page);await page.close();
  }
  // The complete authored route includes Vonder twice and three mapless interludes.
  if(run('story')){
   const page=await pageFor('modena-2019',0);
+  const firstMemory=memories.length;
   for(let index=0;index<journeyStops.length;index++){
    const stop=journeyStops[index];await page.waitForFunction(flowIndex=>{const s=window.__NE__.snapshot();return s.storyFlowIndex===flowIndex&&!s.transitioning;},stop.flowIndex);
    const s=await state(page);visits.push({scene:s.scene,flowIndex:s.storyFlowIndex});
    check(`route ${index+1}: ${stop.sceneId} uses its exact authored visit`,s.scene===stop.sceneId&&s.script.sourceHash===sourceHash&&!s.reviewMode);
    await capture(page,`route-${String(index+1).padStart(2,'0')}-${stop.sceneId}`);
    const scene=sceneList.find(scene=>scene.location.id===stop.sceneId),flow=master.story_flow[stop.flowIndex];
+   let closing;
    for(const sectionId of flow.sections){
     const section=scene.script.sections.find(section=>section.id===sectionId);
     const before=await state(page),point=before.interactions.find(p=>p.enabled&&(section.onward?p.id==='@next':p.sequence===sectionId));
     const entering=section.trigger==='entry';
-    if(section.onward)check('Modena: exploration offers only the route arrows while Sirmione is pending',
-     before.mode==='world' && point && before.interactions.every(p=>p.id.startsWith('@')));
+    const memory=section.beats.find(b=>b.action==='memory-photo');
+    if(memory?.action_options.on_exit)closing=memory;
+    if(section.onward)check(`${stop.sceneId}: only forward travel starts ${sectionId}`,
+     before.mode==='world'&&point&&before.interactions.every(p=>p.id.startsWith('@')));
     if(entering){
      check(`${stop.sceneId}/${sectionId}: entry advances the scene without a trigger button`,before.script.entering&&before.script.currentSectionId===sectionId&&before.interactions.every(p=>p.id.startsWith("@")));
     }else if(!point){
-     check(`${stop.sceneId}/${sectionId}: pending writing/photo has no fallback interaction`,section.beats.every(b=>b.type==='direction')
-      &&(['wip','tbd'].includes(section.review_status)||section.beats.some(b=>b.action==='memory-photo')));continue;
+     check(`${stop.sceneId}/${sectionId}: pending writing has no fallback interaction`,section.beats.every(b=>b.type==='direction')
+      &&['wip','tbd'].includes(section.review_status));continue;
     }
-    const movie=phase==='developer'&&['greet','depart','phone','running','home','visit','dinner','home-routine','birthday','party-friends','night','barilla','water-intro','canal','unpack'].includes(sectionId);
+    const movie=phase==='developer'&&['greet','weekend','depart','phone','running','home','visit','dinner','home-routine','birthday','party-friends','party-photo','sushi','night','barilla','water-intro','canal','unpack'].includes(sectionId);
     if(movie)await recordStart(page);
     if(!entering)await page.mouse.click(point.marker.x,point.marker.y);
     await page.waitForFunction(id=>{const s=window.__NE__.snapshot();return s.script.currentSectionId===id||s.script.completedSectionIds.includes(id);},sectionId,{timeout:30000});
@@ -463,6 +502,11 @@ try{
       check(`${stop.sceneId}/${sectionId}: section completes without gating the route`,now.script.completedSectionIds.includes(sectionId));break;
      }
      const p=now.scriptPresentation;
+     if(p.photo){
+      assert.ok(memory&&!memory.action_options.on_exit,'Closing memories wait for the forward arrow');
+      await playMemories(page,memory,captureMemory);
+      continue;
+     }
      const moment=p.reactionPortrait??(now.supporting.lastCue==='cover-ears'?'ears':p.pointing?'pointing':null)??(p.timelapse?.active?`timelapse-${p.timelapse.frame}`:p.sushiSteal?`sushi-${Math.min(2,Math.floor(p.sushiSteal.elapsedMs/800))}`:p.reading?'silent-reading':null);
      if(moment&&!eventFrames.has(moment)){
       eventFrames.add(moment);await capture(page,`${stop.sceneId}-${sectionId}-${moment}`);
@@ -473,7 +517,7 @@ try{
      if(stop.sceneId==='toya-lake') await page.keyboard.press(heard.size % 2 ? 'a' : 'l');
      const actual=now.script.currentLine;
      if(actual){
-      if(section.onward)assert.ok(!now.interactions.find(item=>item.id==='@next').enabled);
+      if(section.onward)assert.ok(!now.interactions.some(item=>item.id==='@next'&&item.enabled));
       const beat=section.beats[now.script.currentBeatIndex];assert.equal(beat.type,'dialogue');assert.equal(actual.text,beat.text);assert.equal(actual.speaker,beat.speaker);assert.equal(actual.delivery,beat.delivery);
       if (!heard.has(now.script.currentBeatIndex)) {
        heard.set(now.script.currentBeatIndex,actual);
@@ -514,7 +558,7 @@ try{
     await finishScript(page);
    }
    if(index===journeyStops.length-1)break;
-   if(flow.sections.includes('depart'))continue;
+   if(scene.script.sections.some(section=>flow.sections.includes(section.id)&&section.onward))continue;
    const next=master.story_flow[stop.flowIndex+1];
    if(next.type==='interlude'){
     const film=phase==='developer';
@@ -544,8 +588,24 @@ try{
     }
     check(next.id+' plays all authored lines',heard.size===interlude.beats.filter(b=>b.type==='dialogue').length);
     if(film)await recordEnd(page,'story-'+next.id);
+   }else if(closing){
+    if(phase==='developer')await recordStart(page);
+    await page.mouse.click(1608,500);
+    await playMemories(page,closing,captureMemory);
+    if(phase==='developer'){
+     await page.waitForFunction(id=>{const s=window.__NE__.snapshot();return s.scene===id&&!s.transitioning;},next.runtime_id);
+     await recordEnd(page,'story-'+stop.sceneId+'-exit');
+    }
    }else await page.mouse.click(1608,500);
   }
+  const expectedMemories=[
+   ['lake-garda-2019',0],
+   ['windsor-drinks',1],['windsor-call',1],['turin-switch',5],['wembley-stadium',7],
+   ['vonder-kitchen',8],['vonder-group',9],['castle-friends',11],
+   ['osaka-2024',14],['osaka-2025',14],['osaka-2026',14],
+  ];
+  assert.deepEqual(memories.slice(firstMemory).map(m=>[m.id,m.flowIndex]),expectedMemories);
+  check('Each memory appeared once in its intended visit, with no repeat during Barilla',memories.length-firstMemory===expectedMemories.length);
   const expectedLines=master.story_flow.flatMap(step=>{
    if(step.type==='interlude')return master.interludes.find(item=>item.id===step.id).beats.filter(beat=>beat.type==='dialogue');
    const scene=master.acts.flatMap(act=>act.scenes).find(item=>item.runtime_id===step.runtime_id);
@@ -567,7 +627,8 @@ try{
     const snapshot=window.__NE__.snapshot();
     return snapshot.storyFlowIndex===index&&!snapshot.transitioning;
    },stop.flowIndex);
-   check(`previous arrow returns to ${stop.sceneId}`, (await state(page)).scene===stop.sceneId);
+   const back=await state(page);
+   check(`previous arrow returns to ${stop.sceneId} without a memory`,back.scene===stop.sceneId&&!back.scriptPresentation.photo);
   }
   check('the first scene visibly disables its previous arrow',(await state(page)).interactions.some(action=>action.id==='@previous'&&!action.enabled));
   await collectAssetTrace(page);await page.close();
@@ -576,7 +637,7 @@ try{
 }catch(error){fatal=String(error.stack??error);console.error(fatal);if(currentPage&&!currentPage.isClosed()){
  try{await capture(currentPage,'failure');}catch{} }
 }finally{
- await fs.writeFile(`${output}/report.json`,JSON.stringify({phase,scope,url:url.href,sourceHash,artifact,checks,errors,captures,recordings,speech,visits,runtimeAssetDraws,fatal},null,2));
+ await fs.writeFile(`${output}/report.json`,JSON.stringify({phase,scope,url:url.href,sourceHash,artifact,checks,errors,captures,recordings,speech,visits,memories,runtimeAssetDraws,fatal},null,2));
  await browser.close();
 }
 if(fatal||checks.some(c=>!c.pass)||errors.length)process.exitCode=1;

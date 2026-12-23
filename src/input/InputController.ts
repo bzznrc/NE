@@ -51,13 +51,13 @@ export class InputController {
       const point = this.point(event);
       const menu = game.state.mode === 'journey';
       const book = !menu && inRect(point, LIVE_UI.journey);
-      const replay = !menu && !game.interlude && inRect(point, LIVE_UI.replay);
+      const replay = !menu && !game.interlude && !game.scriptPresentation.photo && inRect(point, LIVE_UI.replay);
       const musicHit = !!music && !menu && inRect(point, LIVE_UI.music);
       const interfaceHit = musicHit || (menu
         ? [JOURNEY_UI.test, JOURNEY_UI.close, JOURNEY_UI.visit].some(rect => inRect(point, rect))
           || inRect(point, JOURNEY_UI.roster) && journeyRows(game.journey.scrollY).some(row => inRect(point, row.rect))
         : book || replay
-          || (game.state.mode === 'dialogue' && inRect(point, LIVE_UI.dialogue)) || !!activityActionAt(game, point));
+          || (game.state.mode === 'dialogue' && (!!game.scriptPresentation.photo || inRect(point, LIVE_UI.dialogue))) || !!activityActionAt(game, point));
       const hotspot = interactionAt(game, point);
       canvas.title = musicHit ? (music?.muted ? 'Unmute music (V)' : 'Mute music (V)')
         : replay ? 'Replay this scene' : book ? 'Journey'
@@ -105,6 +105,7 @@ export class InputController {
     if (g.isTransitioning) return;
     if (state.mode === 'journey') { this.journeyClick(point); return; }
     if (inRect(point, LIVE_UI.journey)) { g.openJourney(); return; }
+    if (g.scriptPresentation.photo) { g.action(); return; }
     if (!g.interlude && inRect(point, LIVE_UI.replay)) { g.replayScene(); return; }
     const hit = interactionAt(g, point);
     if (hit?.id === '@previous' || hit?.id === '@next') {

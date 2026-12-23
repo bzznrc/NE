@@ -2,17 +2,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { bundle } from './build-portable.mjs';
+import { imageInfo } from './image-info.mjs';
 import { finishSection } from './test-story-helpers.mjs';
 
 const { journeyStops, journeyUnlocked, journeyStop } = vm.runInNewContext(bundle('src/content/journey.ts'));
 const { Game } = vm.runInNewContext(bundle('src/core/Game.ts'));
 const { setUiViewport, uiSize, uiFont, uiLines, interfaceTokens } = vm.runInNewContext(bundle('src/ui/tokens.ts'));
-const { Interface, JOURNEY_UI, journeyRows, clampJourneyScroll, interactionAt, interactionMarkerKind,
+const { Interface, JOURNEY_UI, LIVE_UI, journeyRows, clampJourneyScroll, interactionAt, interactionMarkerKind,
   visibleInteractions, TRAVEL_MARKERS, ACTION_ROW } = vm.runInNewContext(bundle('src/ui/Interface.ts'));
 const { InputController } = vm.runInNewContext(bundle('src/input/InputController.ts'));
 const { ActivityStage } = vm.runInNewContext(bundle('src/render/ActivityStage.ts'));
 const { activityActionAt } = vm.runInNewContext(bundle('src/ui/ActivityInterface.ts'));
-const { sceneList } = vm.runInNewContext(bundle('src/content/scenes.ts'));
+const { sceneList, assets } = vm.runInNewContext(bundle('src/content/scenes.ts'));
+const { drawPassage } = vm.runInNewContext(bundle('src/render/NarrativeStage.ts'));
 const expectedRoute = ['modena-2019','windsor-town','windsor-long-walk','turin-square','turin-apartment',
   'wembley-olympic-way','vonder-apartment','vonder-common','castle-garden','castle-top-rope',
   'tokyo-night','vonder-apartment','osaka-sushi','toya-lake','toya-farm','tenerife-coast','amsterdam-canal','amsterdam-apartment'];
@@ -98,23 +100,90 @@ test('Disabled arrows consume their pointer hit without walking, travelling or w
 test('Actual arrow pointer dispatch traverses the complete route both ways in ordinary play', () => {
   const game = new Game();
   const legacy = JSON.stringify(game.progress.memories);
+  const exits = new Map([
+    ['windsor-town', 'windsor-drinks'], ['wembley-olympic-way', 'wembley-stadium'],
+    ['vonder-apartment', 'vonder-kitchen'], ['castle-top-rope', 'castle-friends'],
+  ]);
   finishSection(game);
   for (const id of expectedRoute.slice(1)) {
     const arrow = visibleInteractions(game).find(action => action.id === '@next');
+    const expected = game.scriptSectionAvailable('barilla') ? undefined : exits.get(game.location.id);
     InputController.prototype.click.call({ game }, arrow.marker);
-    if (game.state.sequence === 'depart') {
+    assert.equal(game.scriptPresentation.photo?.id, expected, 'closing image before ' + id);
+    if (game.state.sequence === 'depart' || game.state.sequence === 'party-photo') {
       InputController.prototype.click.call({ game }, arrow.marker);
       assert.equal(game.isTransitioning, false);
       finishSection(game);
-    }
+    } else if (game.scriptPresentation.photo) finishSection(game);
     settleRoute(game);
     assert.equal(game.location.id, id); assert.equal(game.reviewMode, false);
   }
   for (const id of expectedRoute.slice(0, -1).reverse()) {
     const arrow = visibleInteractions(game).find(action => action.id === '@previous');
-    InputController.prototype.click.call({ game }, arrow.marker); settleRoute(game); assert.equal(game.location.id, id);
+    InputController.prototype.click.call({ game }, arrow.marker);
+    assert.equal(game.scriptPresentation.photo, undefined);
+    settleRoute(game); assert.equal(game.location.id, id);
   }
   assert.equal(JSON.stringify(game.progress.memories), legacy);
+});
+
+test('Each illustrated memory is centred and uncropped with the Osaka year below the image', () => {
+  for (const [id, file] of Object.entries(assets)) {
+    if (!file.startsWith('assets/memories/')) continue;
+    const image = imageInfo('public/' + file), c = context();
+    const year = id.startsWith('osaka-') ? id.slice(-4) : undefined;
+    drawPassage(c, { [id]: image }, { scriptPresentation: { photo: { id, year } } });
+    assert.equal(c.images.length, 1, id);
+    assert.equal(c.images[0].length, 5, 'full source rectangle for ' + id);
+    const [, x, y, w, h] = c.images[0];
+    assert.ok(x > 0 && y > 0 && x + w < 1672 && y + h < 941, id);
+    assert.ok(x + w <= LIVE_UI.music.x || y >= LIVE_UI.music.y + LIVE_UI.music.h, 'clear of music control: ' + id);
+    assert.ok(Math.abs(w / h - image.width / image.height) < 1e-8, id);
+    assert.equal(x + w / 2, 836, id);
+    assert.deepEqual(c.labels.map(label => label.text), year ? [year] : []);
+    if (year) assert.ok(c.labels[0].y > y + h && c.labels[0].y < 941);
+    else assert.equal(y + h / 2, 470.5, id);
+  }
+});
+
+test('Windsor holds each memory for one input, pauses and continues on the exact image', () => {
+  const data = new Map();
+  const store = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const game = new Game(store);
+  visit(game, 'windsor-town'); finishSection(game);
+  assert.equal(game.scriptPresentation.photo, undefined);
+  assert.ok(game.activeInteractions.some(action => action.id === 'my-door'));
+  game.activate('@next');
+  assert.equal(game.scriptPresentation.photo?.id, 'windsor-drinks');
+  const initial = copy(game.scriptPresentation.photo);
+  assert.equal(initial.index, 0);
+  assert.equal(visibleInteractions(game).length, 0); assert.equal(game.line, undefined);
+  game.openJourney(); settle(game); game.closeJourney();
+  game.focusLost(); settle(game); game.focusGained();
+  assert.deepEqual(copy(game.scriptPresentation.photo), initial);
+  game.keyDown('e'); game.keyUp('e'); // input during the first dissolve
+  for (let i = 0; i < 5; i++) settle(game);
+  assert.equal(game.scriptPresentation.photo.id, 'windsor-drinks');
+  game.keyDown('e');
+  InputController.prototype.click.call({ game }, { x: 836, y: 460 }); // rapid duplicate
+  settle(game); game.keyDown('e', true); game.keyUp('e'); settle(game);
+  assert.equal(game.scriptPresentation.photo.id, 'windsor-call');
+  assert.equal(game.scriptPresentation.photo.index, 1);
+  game.persist();
+  const resumed = new Game(store, false, 'title');
+  resumed.continueGame(); settle(resumed);
+  assert.equal(resumed.scriptPresentation.photo.id, 'windsor-call');
+  InputController.prototype.click.call({ game: resumed }, { x: 836, y: 460 });
+  settle(resumed);
+  assert.equal(resumed.location.id, 'windsor-long-walk');
+  assert.equal(resumed.scriptPresentation.photo, undefined);
+  assert.equal(resumed.progress.currentVisit.photo, undefined);
+  resumed.activate('@previous'); settle(resumed);
+  assert.equal(resumed.location.id, 'windsor-town'); assert.equal(resumed.scriptPresentation.photo, undefined);
+  resumed.activate('@next'); assert.equal(resumed.scriptPresentation.photo.id, 'windsor-drinks');
+  resumed.openJourney(); resumed.selectJourneyScene('tokyo-night'); resumed.visitJourneyScene(); settle(resumed);
+  assert.equal(resumed.location.id, 'tokyo-night'); assert.equal(resumed.scriptPresentation.photo, undefined);
+  assert.deepEqual(copy(resumed.progress.memories), []);
 });
 
 test('Edge arrows interrupt entry dialogue without completing it, and returning retries the same source',()=>{
@@ -174,7 +243,8 @@ test('Each outcome has one live target in the centered row or at a party guest',
       }
       const c=context();new Interface(c,{},game).markers();
       assert.deepEqual(c.labels.map(label=>label.text),copy(row.map(action=>action.label)),'one visible label per row button');
-      assert.equal(c.strokes.length,2+chats.length,'the two arrows and each speech bubble have an icon');
+      assert.equal(c.strokes.length,game.scriptPresentation.photo ? 0 : 2+chats.length,
+        'the two arrows and speech bubbles stay off the cinematic image');
       assert.ok(c.surfaces.every(surface=>surface.radius===interfaceTokens.radius),'all button backgrounds share a corner radius');
       for (let a = 0; a < ordinary.length; a++) for (let b = a + 1; b < ordinary.length; b++) {
         const one = ordinary[a], two = ordinary[b];
@@ -215,6 +285,9 @@ test('Route arrows remain available during an optional activity and leave it saf
   assert.equal(game.climbElapsedMs,0);
   const actions = visibleInteractions(game); assert.equal(actions.length, 2);
   InputController.prototype.click.call({ game }, actions.find(action => action.id === '@next').marker);
+  assert.equal(game.scriptPresentation.photo.id, 'castle-friends');
+  assert.equal(game.climbElapsedMs, null);
+  finishSection(game);
   settle(game); assert.equal(game.location.id, 'tokyo-night'); assert.equal(game.climbElapsedMs, null);
 });
 

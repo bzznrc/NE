@@ -113,7 +113,7 @@ export interface ScriptPresentation {
     caption?: string;
     pointing?: boolean;
     passage?: { elapsedMs: number; durationMs: number; kind: 'montage' | 'ending' | 'hanoi' };
-    photo?: { id: string; year?: string; elapsedMs: number };
+    photo?: { id: string; index: number; year?: string; elapsedMs: number };
     reactionPortrait?: 'nurFacepalm';
     readingPhase?: 'opening' | 'reading' | 'closing';
     readingElapsedMs?: number;
@@ -192,7 +192,7 @@ export interface SceneProgress {
     completedConversation: boolean;
     observations: string[];
     player?: Point;
-    /** Additive schema6 section completion; absent older saves replay the new script. */
+    /** Sections completed across all visits to this scene. */
     scriptSections?: string[];
     /** Choices whose completion is separate from the authored section, e.g. game success. */
     completedActions?: string[];
@@ -205,17 +205,17 @@ export interface SaveData {
     visited: string[];
     memories: string[];
     scenes: Record<string, SceneProgress>;
-    /** Optional additive schema6 field; old saves keep all existing progress. */
     activityBests?: Partial<Record<'platformer' | 'climb' | 'canoe' | 'surf' | 'windsurf', number>>;
     /** Script route position distinguishes two visits to the same Vonder setting. */
     storyFlowIndex?: number;
     /** Choices used on this particular visit, separate from the lifetime history. */
-    currentVisit?: { sections: string[]; actions: string[]; pendingReturnLine?: true };
+    currentVisit?: { sections: string[]; actions: string[]; pendingReturnLine?: true; photo?: string };
     completedInterludes?: string[];
 }
 export interface StoryScript {
     load?(g: import('./Game').Game): void;
-    enter?(g: import('./Game').Game): void;
+    enter?(g: import('./Game').Game, photoId?: string): void;
+    exitMemory?(g: import('./Game').Game): boolean;
     currentLine?(g: import('./Game').Game): DialogueLine | undefined;
     begin?(g: import('./Game').Game, id: string, via?: 'onward'): void;
     advance?(g: import('./Game').Game): void;
