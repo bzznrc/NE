@@ -11,7 +11,7 @@ const files = await fs.readdir('publish');
 assert.deepEqual(files.sort(), ['group.png','index.html','matcha.png','nur.webp','piazza.webp','story.bin','trip.png','wallpaper.svg']);
 const html = await fs.readFile('publish/index.html','utf8');
 assert.ok(!html.toLowerCase().includes(answer.toLowerCase()));
-assert.ok(!html.includes('window.NE_ASSETS=') && !html.includes('story-script-v3'));
+assert.ok(!html.includes('window.NE_ASSETS=') && !html.includes('story-script-v'));
 const mime = {html:'text/html; charset=utf-8',svg:'image/svg+xml',webp:'image/webp',png:'image/png',bin:'application/octet-stream'};
 const server = createServer(async (req,res)=>{
   const path = new URL(req.url,'http://localhost').pathname;

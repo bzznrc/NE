@@ -1,13 +1,15 @@
-# Current V3 handoff — 18 December 2026
+# Current V4 handoff — 23 December 2026
 
-Use `src/content/story-script-v3.yaml` as the only story. Earlier V2 route,
+Use `src/content/story-script-v4.yaml` as the only story. Earlier route,
 dialogue, entry and missing-art notes below are historical. The author’s
-V3 request and this source supersede them. Read docs/SCRIPT_INTEGRATION.md,
+V4 request and this source supersede them. Read docs/SCRIPT_INTEGRATION.md,
 docs/LOCATIONS.md and the current top of docs/TEST_REPORT.md. Keep the 17 maps,
 18 visits, three mapless interludes and the two separate Vonder visits.
-Barilla follows Hanoi before Osaka. Ale and all eleven birthday guests have
-author-requested temporary art. Keep real photos out of the asset registry
-until approved for display. The Amsterdam dinner exchange ends the story.
+Barilla follows Hanoi before Osaka. In Modena, greet includes the montage
+and Sirmione invitation. Only forward travel starts depart. Keep weekend
+hidden until the author approves a Sirmione photo or illustration for display.
+Keep the party roster intact. Jonathan speaks with Nur in party-friends.
+The Amsterdam dinner exchange and shared smile end the story.
 
 # Production polish — 14 December 2026
 

@@ -1,14 +1,13 @@
-# Nur & Enrico — V3 integration
+# Nur & Enrico — V4 integration
 
-The sole story is [story-script-v3.yaml](../src/content/story-script-v3.yaml).
-V3 has 32 sections across 17 settings with 128 scene lines, 12 interlude
-lines and one Castle return line. The author’s follow-up removes the first
-four lines and pause in Amsterdam, restores the question mark in the spring
-call and cuts the time card. Original section IDs, including `unpack`,
-preserve save compatibility. Both builds validate the same YAML.
+The sole story is [story-script-v4.yaml](../src/content/story-script-v4.yaml).
+V4 changes 11 of the 32 sections across nine settings. The route and all
+scene, section, activity and memory IDs are unchanged. The script contains
+137 scene lines, 12 interlude lines and one Castle return line. Development,
+production, portable and Pages builds validate the same YAML.
 
 See [the route](LOCATIONS.md), [review notes](TEST_REPORT.md) and
-[the illustrated review](gameplay/v3/README.md).
+[the earlier visual baseline](gameplay/v3/README.md).
 
 ## Playback
 
@@ -18,7 +17,7 @@ See [the route](LOCATIONS.md), [review notes](TEST_REPORT.md) and
 - `ScriptedStory` runs entry sections in order. A completed entry remains
   quiet on ordinary returns. Replay resets the current visit. A choice is
   consumed for the visit that played it. The optional Castle rope repeat
-  excludes its first-entry line. The forward and back arrows remain usable.
+  excludes its first-entry line. Only Modena holds the forward arrow during its scripted sequences.
 - `Interlude` times the cutaways. `NarrativeStage` draws their captions and
   calls, reusing the text layout and reveal clock. The same portraits share
   the street view in Windsor. Ordinary phone props, the Osaka translator
@@ -35,16 +34,16 @@ See [the route](LOCATIONS.md), [review notes](TEST_REPORT.md) and
 
 | Setting | What changed |
 | --- | --- |
-| Modena | Nur approaches Enrico on entry. The first four lines lead to the seated exchange and beers. The departure action or forward arrow after the greeting plays four evenings at Goblet, then the Windsor discussion and onward travel. The montage has no literal date label. |
-| Windsor | Automatic call, one optional home conversation with the silent reaction, then the Long Walk reflection and optional silent reading. **Read** holds the open book until movement. The destination survives the close. |
+| Modena | Nur approaches Enrico on entry. The first four lines lead to the seated exchange and beers. Four early dates dissolve back to the table for the Sirmione invitation. Exploration follows, even with no image. Only the forward arrow starts `depart`. All seven lines and the final pause play before Windsor. |
+| Windsor | Opening phone call with Nur’s connecting question, one optional home conversation with the silent reaction, then the Long Walk reflection and optional silent reading. **Read** holds the open book until movement. The destination survives the close. |
 | Spring 2020 | A silent desk illustration, the second broadcast with the congiunti caption, two calls and a direct fade to the Turin square. Vignola stays off-screen. |
 | Turin | Quiet square, two private apartment sections and five hair and beard stages. Dinner brings Friso and Ale into the room. Giulia shouts off-screen and all four cover their ears. Friso stays for the optional stove exchange. |
-| London | The rotation call leads into the concert walk. The first Vonder kitchen moves from the oven to the air fryer. The TV still opens the two-player platformer. |
-| Birthday | Sixteen friends join the two leads. Nur narrates, Enrico plays Prince Charming and Paul enters from the door. Four optional chats follow in any order. Ollie and Sophie play siblings, Paul flirts, Jonathan accuses the prince and Lily responds, and Candice calls for the group picture. Jonathan and Lily keep the original `friends` and `party-friends` IDs. |
-| Castle and Hanoi | Alessia belays Yingruo, Namrata belays Flora and Enrico belays Nur during the optional climb. The seated Hanoi exchange at Concon House has a quiet closing fade. Its save ID remains `tokyo-night`. |
+| London | The rotation call leads into the concert walk. In the first Vonder kitchen Enrico takes a small step toward the air fryer. Nur turns, pauses and responds with 👀. The pointing pose wears his outdoor blazer and stays on the canal. The TV still opens the two-player platformer. |
+| Birthday | Sixteen friends join the two leads. Nur narrates, Enrico plays Prince Charming and Paul enters from the door. Four optional chats follow in any order. Ollie and Sophie play siblings, Paul flirts, Jonathan asks Nur about his instructions, and Candice calls for the group picture. The chat keeps the original `friends` and `party-friends` IDs. |
+| Castle and Hanoi | Alessia belays Yingruo, Namrata belays Flora and Enrico belays Nur during the optional climb. After the two silences at Concon House, Enrico’s relieved smile and Nur’s response use the existing dialogue portraits. The seated composition holds through the fade. Its save ID remains `tokyo-night`. |
 | Vonder return | The May interview, June phone check, July rejection and renewed applications use the same apartment and sofa. The return has no kitchen opening or TV action. |
-| Japan and Tenerife | Osaka plays on entry, preserving one physical translation phone and the theft. Both paddles, the wasp, ice cream and optional water rides remain. The beach conversation introduces the pending decision. |
-| Uniqlo and Amsterdam | Enrico receives the incoming call. Nur joins the frame. Pauses separate the fragments before both reactions. The canal walk leads home. The appliances from Vonder sit on the shorter black cabinet. The last exchange, hold and gentle fade end the story. |
+| Japan and Tenerife | Osaka plays on entry, preserving one physical translation phone and the theft. Both paddles, the wasp, ice cream and optional water rides remain. The beach conversation keeps the authored shrug emoji. The cast has no matching shrug. |
+| Uniqlo and Amsterdam | Enrico receives the incoming call. Nur joins the frame. Pauses separate the fragments before both reactions. The canal walk focuses on bakeries and coffee. At home the couple sit on the green sofa. Enrico smiles and gestures as he interrupts the list of friends on normal dialogue advance. Dissolves separate the height jokes and the kitchen callback. The pair turn back to one another for the smile and closing fade. |
 
 ## Artwork and sources
 
@@ -95,7 +94,7 @@ stays hidden until a matching image exists. No photos ship in this build.
 
 | Existing memory | Awaiting approval |
 | --- | --- |
-| `modena-evenings` | First trip and Lake Garda, 27–28 September 2019. Confirm whether these are the same occasion. A shared file appears once. |
+| `modena-evenings` | Sirmione, 27–28 September 2019. The author will choose a display photo or illustration for the existing `lake-garda-2019` slot. An unrelated first-trip image cannot enable `weekend`. |
 | `vonder-birthday` | A player-facing group picture. The supplied likeness reference includes a non-attendee and stays out of the game. |
 | `osaka-table-memory` | The 2024, 2025 and 2026 encounters, in that order. |
 

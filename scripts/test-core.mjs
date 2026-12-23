@@ -23,6 +23,7 @@ function play(g,sectionId){
   }
   assert.ok(g.scriptSectionCompleted(section.id));return;
  }
+ if(section.onward){g.activate('@next');finish(g);return;}
  const action=entry(g,section.id);g.activate(action.id);finish(g);return action;
 }
 function completeTable(g){play(g,'greet');assert.ok(g.progress.scenes['modena-2019'].scriptSections.includes('greet'));if(g.state.mode!=='journey')g.openJourney();}
@@ -197,7 +198,13 @@ test('Restoring a saved player near the companion establishes free space before 
  g.travel('tenerife-coast');tick(g,1);g.travel('amsterdam-apartment');tick(g,1);checkSpace(g);
 });
 test('The move to Windsor follows the Modena montage and exact departure',()=>{
- const g=new Game();finish(g);g.activate('exit');assert.equal(g.state.sequence,'depart');finish(g);
+ const g=new Game();finish(g);
+ g.activate('exit');g.activate('weekend');g.beginDialogue('depart');g.action();
+ assert.equal(g.state.mode,'world');assert.equal(g.activeInteractions.length,0);
+ g.activate('@next');assert.equal(g.state.sequence,'depart');
+ assert.equal(g.line.text,'Quindi il 24 parti per Windsor?');
+ g.activate('@next');assert.equal(g.isTransitioning,false);assert.equal(g.state.sequence,'depart');
+ finish(g);
  assert.deepEqual([...g.progress.scenes['modena-2019'].scriptSections].sort(),['depart','greet']);
  assert.deepEqual([...g.progress.memories],[]);tick(g,1);assert.equal(g.location.id,'windsor-town');
 });
@@ -209,7 +216,7 @@ test('The move to Windsor follows the Modena montage and exact departure',()=>{
 
 
 
-test('An unavailable departure does not falsely complete the meeting or create a reward',()=>{const g=new Game();const depart=g.content.script.sections.find(section=>section.id==='depart');g.activate(depart.interactions[0]);assert.equal(g.state.stage,'arrive');assert.ok(!g.progress.scenes['modena-2019']?.scriptSections?.includes('depart'));assert.deepEqual([...g.progress.memories],[]);});
+test('An unavailable departure does not falsely complete the meeting or create a reward',()=>{const g=new Game();g.activate('@next');assert.equal(g.isTransitioning,false);assert.equal(g.state.stage,'arrive');assert.ok(!g.progress.scenes['modena-2019']?.scriptSections?.includes('depart'));assert.deepEqual([...g.progress.memories],[]);});
 
 test('Both Journey entry paths pause world simulation',()=>{const g=new Game();g.navigate({x:700,y:820});g.openJourney(true);const x=g.state.player.x;tick(g,4);assert.equal(g.state.player.x,x);g.closeJourney();g.openJourney();tick(g,4);assert.equal(g.state.player.x,x);g.openJourney();tick(g,.5);assert.ok(g.state.player.x>x);});
 test('A completed source section and pending departure survive a new runtime',()=>{
@@ -345,13 +352,13 @@ test('Focus loss pauses click paths and the scene clock until focus returns',()=
  tick(g,4);assert.equal(g.state.player.x,x);assert.equal(g.state.elapsed,elapsed);
  g.focusGained();tick(g,.2);assert.ok(g.state.player.x>x);
 });
-test('Nearest interaction uses the closest enabled point without reordering content',()=>{
+test('The former departure point has no invisible proximity action',()=>{
  const g=explore();const original=g.location.interactions.map(x=>x.id).join(',');
- Object.assign(g.state.player,modena.exit);g.refreshNearest();assert.equal(g.state.nearest.id,'exit');
+ Object.assign(g.state.player,modena.exit);g.refreshNearest();assert.equal(g.state.nearest,null);g.action();assert.equal(g.state.mode,'world');
  assert.equal(g.location.interactions.map(x=>x.id).join(','),original);
 });
 
-test('Read-only diagnostics cannot change V3 staging, route data or interlude source words',()=>{
+test('Read-only diagnostics cannot change V4 staging, route data or interlude source words',()=>{
  const g=new Game();g.scriptPresentation.timelapse={frame:2,elapsedMs:2200,durationMs:6600,active:true};
  g.scriptPresentation.sushiSteal={elapsedMs:250,durationMs:2400};const snap=g.snapshot(),next=g.routeStop.next;
  snap.scriptPresentation.timelapse.frame=99;snap.scriptPresentation.sushiSteal.elapsedMs=99999;snap.route.next='unknown';

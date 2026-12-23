@@ -63,7 +63,7 @@ export function routeInteractions(game: Game): VisibleInteraction[] {
     const marker = { x: direction === 'previous' ? TRAVEL_MARKERS.left : TRAVEL_MARKERS.right, y: TRAVEL_MARKERS.y };
     const radius = TRAVEL_MARKERS.hitRadius;
     return { id: '@' + direction, label: direction === 'previous' ? 'Previous place' : 'Next place',
-      action: 'travel', target, position: { ...marker }, marker, radius: 0, enabled: !!target,
+      action: 'travel', target, position: { ...marker }, marker, radius: 0, enabled: !!target && (direction !== 'next' || game.forwardReady),
       hit: { x: marker.x - radius, y: marker.y - radius, w: radius * 2, h: radius * 2 } };
   });
 }
@@ -162,21 +162,25 @@ export class Interface {
 
   dialogue(): void {
     const c = this.c, g = this.g, line = g.line;
-    const reaction = g.scriptPresentation.reactionPortrait;
-    if (!line && !reaction) return;
+    const { reactionPortrait: reaction, passage } = g.scriptPresentation;
+    // The last speaker relaxes, then Nur answers silently in the same portrait slot.
+    const relief = passage?.kind === 'hanoi' && passage.elapsedMs < 1800 ? passage.elapsedMs : undefined;
+    if (!line && !reaction && relief === undefined) return;
     const textX = 280;
     const { rows, leading, textY, speakerY, scrim } = dialogueLayout(c, line?.text ?? '');
     uiFade(c, scrim);
-    const portrait = this.assets[reaction ?? line!.speaker.toLowerCase() + 'Portrait'];
+    const who = relief === undefined ? line?.speaker.toLowerCase() : relief < 850 ? 'enrico' : 'nur';
+    const portrait = this.assets[reaction ?? who + 'Portrait'];
     if (portrait && !g.scriptPresentation.phoneCall) {
       const crop = { x: 155, y: textY - 42, w: 82, h: 82 };
       c.save(); c.beginPath(); c.roundRect(crop.x, crop.y, crop.w, crop.h, theme.radius); c.clip();
-      const who = line?.speaker.toLowerCase();
+      if (relief !== undefined) c.globalAlpha *= Math.min(1, Math.abs(relief - 850) / 140, (1800 - relief) / 200);
       if (!reaction && (who === 'nur' || who === 'enrico')) {
         // Whole busts from the expression sheet. A change to a seat or a
         // costume must never move a face out of the dialogue window.
         const { tableau, canoe } = g.scriptPresentation;
-        const expression = tableau === 'rejection' || tableau === 'waiting' ? 3
+        const expression = relief !== undefined ? 1
+          : tableau === 'rejection' || tableau === 'waiting' ? 3
           : canoe?.frantic || g.supporting.lastCue === 'cover-ears' ? 4
           : g.location.id === 'tokyo-night' || tableau === 'applications' || line?.delivery === 'thinking' ? 0
           : canoe ? 2 : 1;
@@ -186,7 +190,8 @@ export class Interface {
     }
     if (!line) return;
     uiText(c, line.speaker, textX, speakerY, 20, theme.accent);
-    if (line.delivery) {
+    // The affectionate interruption is acted out with the seated smile.
+    if (line.delivery && g.scriptPresentation.tableau !== 'sofa') {
       c.save(); c.font = uiFont(20);
       const nameWidth = c.measureText(line.speaker).width; c.restore();
       uiText(c, line.delivery, textX + nameWidth + 24, speakerY, 18, theme.muted);

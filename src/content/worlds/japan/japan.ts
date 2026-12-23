@@ -1,7 +1,7 @@
 import type {SceneDefinition,LocationDefinition} from '../../../core/types';
 import {baseLocation,observe} from '../../sceneHelpers';
 
-/** Layout and memory catalog only. Story beats come from story-script-v3.yaml. */
+/** Layout and memory catalog only. Story beats come from the master script. */
 const study=(location:LocationDefinition):SceneDefinition=>({
  location,protagonist:'nur',companion:true,memories:[],observations:{}});
 

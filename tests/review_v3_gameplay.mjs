@@ -1,4 +1,4 @@
-/** V3 acceptance uses only real keys/pointer events and the read-only snapshot.
+/** V4 acceptance uses only real keys/pointer events and the read-only snapshot.
  * Fixture saves seed isolated browser contexts; no runtime debug mutator drives play. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -12,7 +12,7 @@ import { finishScript, visitJourney } from './story-driver.mjs';
 
 const url=new URL(process.env.NE_URL??'http://127.0.0.1:5173/');url.searchParams.delete('review');
 const phase=process.env.NE_V3_PHASE??(process.env.NE_HOST_KIND==='portable'?'portable':url.port==='4173'?'production':'developer');
-const output=process.env.NE_V3_OUTPUT??`tests/results/v3/${phase}/${process.argv[2]??'gameplay'}`;
+const output=process.env.NE_V3_OUTPUT??`tests/results/v4/${phase}/${process.argv[2]??'gameplay'}`;
 const scope=process.env.NE_V3_SCOPE?.split(',')??process.argv.slice(2);
 const run=kind=>scope.length===0||scope.includes(kind)||(kind!=='story'&&scope.includes('activities'));
 const {journeyStops}=vm.runInNewContext(bundle('src/content/journey.ts'));
@@ -395,7 +395,8 @@ try{
     assert.equal(s.script.currentLine.speaker,beat.speaker);assert.equal(s.script.currentLine.text,beat.text);
     speech.push({section:section.id,speaker:beat.speaker,text:beat.text});
     assert.ok(!markers(s).length);
-    if(beat.speaker==='Lily')check('Lily delivers her own aside',s.supporting.actors.some(a=>a.id==='lily'&&a.expression==='speaking'));
+    if(section.id==='party-friends')assert.deepEqual(s.supporting.actors.filter(a=>a.expression==='speaking').map(a=>a.id),
+     beat.speaker==='Jonathan'?['jonathan']:[]);
     // Let the line type out. A second press within the game's 180 ms
     // input guard can be ignored, especially in the faster packaged hosts.
     await page.waitForFunction(length=>window.__NE__.snapshot().revealed>=length,Array.from(beat.text).length);
@@ -439,15 +440,17 @@ try{
    const scene=sceneList.find(scene=>scene.location.id===stop.sceneId),flow=master.story_flow[stop.flowIndex];
    for(const sectionId of flow.sections){
     const section=scene.script.sections.find(section=>section.id===sectionId);
-    const before=await state(page),point=before.interactions.find(p=>p.sequence===sectionId&&p.enabled);
+    const before=await state(page),point=before.interactions.find(p=>p.enabled&&(section.onward?p.id==='@next':p.sequence===sectionId));
     const entering=section.trigger==='entry';
+    if(section.onward)check('Modena: exploration offers only the route arrows while Sirmione is pending',
+     before.mode==='world' && point && before.interactions.every(p=>p.id.startsWith('@')));
     if(entering){
      check(`${stop.sceneId}/${sectionId}: entry advances the scene without a trigger button`,before.script.entering&&before.script.currentSectionId===sectionId&&before.interactions.every(p=>p.id.startsWith("@")));
     }else if(!point){
      check(`${stop.sceneId}/${sectionId}: pending writing/photo has no fallback interaction`,section.beats.every(b=>b.type==='direction')
       &&(['wip','tbd'].includes(section.review_status)||section.beats.some(b=>b.action==='memory-photo')));continue;
     }
-    const movie=phase==='developer'&&['depart','phone','home','visit','dinner','home-routine','birthday','party-friends','night','barilla','unpack'].includes(sectionId);
+    const movie=phase==='developer'&&['greet','depart','phone','running','home','visit','dinner','home-routine','birthday','party-friends','night','barilla','water-intro','canal','unpack'].includes(sectionId);
     if(movie)await recordStart(page);
     if(!entering)await page.mouse.click(point.marker.x,point.marker.y);
     await page.waitForFunction(id=>{const s=window.__NE__.snapshot();return s.script.currentSectionId===id||s.script.completedSectionIds.includes(id);},sectionId,{timeout:30000});
@@ -456,7 +459,7 @@ try{
      const now=await state(page);
      if(now.script.currentSectionId!==sectionId&&now.script.completedSectionIds.includes(sectionId)){
       const expected=section.beats.filter(b=>b.type==='dialogue');
-      check(`${stop.sceneId}/${sectionId}: all exact ordered V3 lines played`,heard.size===expected.length);
+      check(`${stop.sceneId}/${sectionId}: all exact ordered V4 lines played`,heard.size===expected.length);
       check(`${stop.sceneId}/${sectionId}: section completes without gating the route`,now.script.completedSectionIds.includes(sectionId));break;
      }
      const p=now.scriptPresentation;
@@ -470,6 +473,7 @@ try{
      if(stop.sceneId==='toya-lake') await page.keyboard.press(heard.size % 2 ? 'a' : 'l');
      const actual=now.script.currentLine;
      if(actual){
+      if(section.onward)assert.ok(!now.interactions.find(item=>item.id==='@next').enabled);
       const beat=section.beats[now.script.currentBeatIndex];assert.equal(beat.type,'dialogue');assert.equal(actual.text,beat.text);assert.equal(actual.speaker,beat.speaker);assert.equal(actual.delivery,beat.delivery);
       if (!heard.has(now.script.currentBeatIndex)) {
        heard.set(now.script.currentBeatIndex,actual);
@@ -477,8 +481,8 @@ try{
        if(now.revealed<Array.from(actual.text).length)await page.keyboard.press('e');
        await page.waitForTimeout(movie?490:225);
        if(now.rendering.dissolve>0)await page.waitForFunction(()=>window.__NE__.snapshot().rendering.dissolve===0);
-       const key=p.tableau??sectionId;
-       if(!eventFrames.has(key)||actual.speaker==='Giulia'||actual.speaker==='Paul'||sectionId==='unpack'&&heard.size===section.beats.filter(b=>b.type==='dialogue').length){
+       const key=['greet','depart','phone','home-routine','party-friends','night','water-intro','canal','unpack'].includes(sectionId)?'line':p.tableau??sectionId;
+       if(key==='line'||!eventFrames.has(key)||actual.speaker==='Giulia'||actual.speaker==='Paul'||sectionId==='unpack'&&heard.size===section.beats.filter(b=>b.type==='dialogue').length){
         eventFrames.add(key);await capture(page,stop.sceneId+'-'+sectionId+'-'+key+'-'+heard.size);
        }
       }
@@ -555,6 +559,8 @@ try{
   check('all 17 existing maps and all 18 authored scene visits are traversed',new Set(visits.map(v=>v.scene)).size===17&&visits.length===18);
   check('Vonder gaming and later Barilla remain two separate visits',visits.filter(v=>v.scene==='vonder-apartment').length===2);
   check('route never grants or replaces saved personal memories',(await state(page)).memories.join(',')==='');
+  const completed=await page.evaluate(()=>JSON.parse(localStorage.getItem('ne.v06')).scenes['amsterdam-apartment']);
+  check('The ending saves completion after the fade',completed.completedConversation&&completed.scriptSections.includes('unpack'));
   for(const stop of journeyStops.slice(0,-1).reverse()){
    await page.mouse.click(64,500);
    await page.waitForFunction(index=>{

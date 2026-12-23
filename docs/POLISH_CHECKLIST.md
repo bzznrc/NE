@@ -1,8 +1,10 @@
 # Visual polish checklist
 
 Use the Goblet greeting as the benchmark. Watch Nur approach Enrico, advance the first
-four lines and watch both people sit. Finish their exchange, then stand and walk away. Inspect
-the approach and the last step at normal playback speed.
+four lines and watch both people sit. Check the four evenings, the return to the table
+for Sirmione, then stand and walk away. Inspect the approach and the last step at
+normal playback speed. Only the right arrow starts the last evening. Check that
+another click cannot skip the exchange.
 
 - Soles meet the ground at rest, through a turn and on release. Travel speed
   and stride agree as the figure crosses from the far plane to the foreground.
@@ -54,8 +56,8 @@ DREAM stays legible, and that the tables and ottoman hide the right parts
 of the distant actors. The near chair crosses Fede’s dress and Pat’s shoes
 rest clear of the table base. Check Shradha’s boots below the blue counter.
 After Paul enters, try the four speech bubbles in different orders. Each
-completed chat removes only its own bubble. Check Lily’s name on the
-punchline and that the siblings still face each other after the photo.
+completed chat removes only its own bubble. Check that Jonathan asks Nur about his role
+and that the siblings still face each other after the photo.
 Expect sixteen friends, two leads and all four bubbles on return.
 
 ## Rerun

@@ -217,7 +217,7 @@ export interface StoryScript {
     load?(g: import('./Game').Game): void;
     enter?(g: import('./Game').Game): void;
     currentLine?(g: import('./Game').Game): DialogueLine | undefined;
-    begin?(g: import('./Game').Game, id: string): void;
+    begin?(g: import('./Game').Game, id: string, via?: 'onward'): void;
     advance?(g: import('./Game').Game): void;
     snapshot?(g: import('./Game').Game): unknown;
     synchronizeClock?(g: import('./Game').Game): void;

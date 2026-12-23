@@ -1,18 +1,23 @@
-# NE — NUR & ENRICO — FINAL EDITORIAL SCRIPT V3
+# NE — NUR & ENRICO — FINAL EDITORIAL SCRIPT V4
 # Source for dialogue, story order and staging. Preserve runtime IDs and saves.
 # Pending artwork and photos are editorial dependencies, never visible placeholders.
 
 schema: ne/dialogue-script/v1
 title: NE
-script: Dialogue Script — V3 (final editorial version)
+script: Dialogue Script — V4 (final editorial version)
 description: 'Nur & Enrico (NE): 17 existing settings, 18 scene visits, and three non-explorable interludes. Complete
   narrative from Modena to Amsterdam; one cooperative platformer, light canoe interaction and scripted activities.
   Real photographs for display remain pending.'
-source_note: Based on the uploaded V2 and the cumulative December 2026 collaborative review. This V3 is the selected
-  editorial baseline for integration. It incorporates the retained and newly written dialogue, corrected guest
-  names, chronological May–July Barilla revisit before August Osaka/Toya, and the newly drafted Amsterdam ending.
-  Approved status denotes text selected for this final edition, not a claim that every individual new line was
-  separately confirmed. Do not use legacy dialogue as fallback. Runtime integration has not been tested.
+source_note: Final V4 editorial review of the author-uploaded current V3. Modena wording updated following author feedback;
+  Sirmione memory artwork remains undecided. Hanoi wording and closing reaction revised with the author;
+  Vonder friends conversation replaced with the approved option C. Long Walk thought changed to English;
+  Tenerife entry dialogue revised with the author. Amsterdam apartment ending replaced with the approved height
+  jokes, domestic callback and final smile. Modena departure, Windsor phone-call bridge and Vonder kitchen
+  callback revised with the author. Amsterdam now separates discovering the neighbourhood from missing London
+  and looking forward to hosting friends; the final domestic jokes and callback remain intact.
+  All other scenes and interludes retain the current V3 baseline.
+  Do not use legacy dialogue as fallback.
+  Runtime integration has not been tested.
 fields:
   act: Major narrative grouping, not a separate playable setting.
   scene: One of the 17 existing playable settings. Map scene.id to the latest repository scene ID rather than
@@ -65,22 +70,47 @@ acts:
                 speaker: Nur
                 text: Piano, che non sei allenato.
               - type: direction
-                text: They smile. The conversation carries on over their beers. Let the growing interest come
-                  through in their expressions and a short pause, not an explanation.
+                text: They smile and settle into their first conversation over the beers.
                 action: pause
                 action_options:
-                  duration_ms: 800
+                  duration_ms: 500
+              - type: direction
+                text: A brief montage in the same Goblet setting suggests several early dates over roughly a week. Reuse
+                  lighting variations and relaxed poses. No mention of Windsor or the impending departure in this opening
+                  sequence. Then skip forward to a later evening before the September trip; do not imply that August to
+                  October lasted one week.
+                action: timelapse
+                action_options:
+                  period: roughly one week of early dates
+              - type: dialogue
+                speaker: Enrico
+                text: Maa... piani per il prossimo weekend?
+              - type: dialogue
+                speaker: Nur
+                text: I'm listening.
+              - type: dialogue
+                speaker: Enrico
+                text: Facciamo un giretto a Sirmione?
+              - type: dialogue
+                speaker: Nur
+                text: 👀👀
+              - type: direction
+                text: Return control for exploration and the optional Sirmione memory. The weekend happens in the narrative
+                  even if the player skips the memory or its image is not yet available.
+                action: scenery
             id: greet
             interactions: []
             memory_ids: []
             review_status: approved
             trigger: entry
-          - title: Optional — Lake Garda memory (photograph only)
+          - title: Sirmione
             optional: true
             beats:
               - type: direction
-                text: Optional photographic memory of their weekend at Lake Garda, 27–28 September 2019. No spoken
-                  dialogue.
+                text: Optional memory of their weekend in Sirmione on Lake Garda, 27–28 September 2019. The author has a real
+                  photograph of both characters; whether to show it directly or use a pixel-art recreation remains undecided.
+                  Do not publish the real photograph without approval for public display. No spoken dialogue; skip gracefully
+                  until an approved image is available. The trip is established by the invitation and does not gate progression.
                 action: memory-photo
                 action_options:
                   photo_status: awaiting_author_photo
@@ -90,26 +120,21 @@ acts:
               - weekend
             memory_ids: []
             review_status: approved
-          - title: Windsor departure — after the montage
+          - title: The last evening
             optional: false
             beats:
               - type: direction
-                text: A brief visual montage, using the same Goblet setting, suggests about a week of getting
-                  to know each other. Use a few short dissolves between visits, subtle changes in lighting and
-                  relaxed poses. No extra dialogue, new backgrounds or exact date captions. The montage is a compressed
-                  impression of their early dates, not a claim that the real move happened a week after they met.
-                action: timelapse
-                action_options:
-                  period: roughly one week
-              - type: direction
-                text: As the October departure approaches, they are together outside Goblet again.
+                text: After the September Sirmione trip, another evening outside Goblet as the October departure approaches.
+                  This sequence is invoked by normal forward navigation only, not by an entry trigger, an ordinary conversation
+                  button or the Sirmione memory. No visible Windsor-labelled button. Begin directly with Nur's question
+                  about the departure date and Windsor; this is the first mention of the destination in dialogue.
                 action: scenery
               - type: dialogue
                 speaker: Nur
-                text: Quindi parti il 24?
+                text: Quindi il 24 parti per Windsor?
               - type: dialogue
                 speaker: Enrico
-                text: Sì.
+                text: Yup, e il 25 ho il check in nell'appartamento.
               - type: dialogue
                 speaker: Nur
                 text: E noi?
@@ -131,19 +156,22 @@ acts:
                 speaker: Enrico
                 text: Sì, dai.
               - type: direction
-                text: Nur is willing to try; Enrico agrees without being fully convinced. End quietly, then use
-                  the normal forward transition to Windsor. Do not display this direction as dialogue.
+                text: Nur is willing to try; Enrico agrees without being fully convinced. End quietly, then use the normal
+                  forward transition to Windsor. Do not display this direction as dialogue.
                 action: story-pause
             id: depart
             onward: true
-            interactions:
-              - exit
+            interactions: []
             memory_ids: []
             review_status: approved
+            gameplay_note: Onward-only narrative sequence. Preserve depart and existing completion history. If the runtime
+              still uses exit as an internal compatibility alias, keep it internal and do not render a dedicated conversation
+              button. Play the entire exchange before travelling to Windsor.
         runtime_id: modena-2019
-        gameplay_note: Opening dialogue on entry; optional Lake Garda photo if supplied; departure conversation
-          as the final beat before normal forward travel. A short one-week montage precedes the departure exchange.
-          No minigame.
+        gameplay_note: First meeting and beer exchange on entry, followed by a brief early-dates montage and the invitation
+          to Sirmione before returning control. Optional Sirmione image through weekend, pending author approval of the medium.
+          The departure exchange plays only when using ordinary forward travel; Windsor is first named in that exchange,
+          never in an interaction button. No new setting, memory ID or activity.
       - number: 2
         id: windsor-town-centre
         title: Windsor — City center, Autumn 2019
@@ -163,8 +191,11 @@ acts:
                 speaker: Enrico
                 text: Quando vuoi!
               - type: dialogue
+                speaker: Nur
+                text: Ma come ti trovi lì?
+              - type: dialogue
                 speaker: Enrico
-                text: Oggi ho scoperto un micropub fighissimo.
+                text: Bene! Oggi ho scoperto un micropub fighissimo.
               - type: dialogue
                 speaker: Enrico
                 text: E ho conosciuto una tipa stranissima con i capelli blu lol.
@@ -245,7 +276,7 @@ acts:
                 action: scenery
               - type: dialogue
                 speaker: Enrico
-                text: Niente male Windsor, niente male.
+                text: Not too bad.
                 delivery: thinking
             id: running
             interactions: []
@@ -478,10 +509,14 @@ acts:
               - type: dialogue
                 speaker: Enrico
                 stage: { cue: air-fryer }
-                text: No, oggi le facciamo nell'air fryer.
+                text: Sì, ma oggi abbiamo l'air fryer.
+              - type: direction
+                text: Enrico proudly presents the air fryer. Keep the gesture small and let the pause land.
+                action: gesture
+                action_options: { actor: enrico }
               - type: dialogue
                 speaker: Nur
-                text: Ah beh, cambiamo proprio tutto.
+                text: 👀
               - type: direction
                 text: Return control. The existing television interaction is available. Do not replay this entry
                   vignette during the later Barilla visit.
@@ -720,26 +755,26 @@ acts:
                 speaker: Paul
                 text: And you, mademoiselle, are you single? Sorry, a suspect?
           - id: party-friends
-            title: Optional — The evidence
+            title: Optional — The instructions
             optional: true
             interactions: [friends]
             memory_ids: []
             review_status: approved
             beats:
               - type: direction
-                text: Jonathan accuses Prince Charming. Enrico answers him while Nur listens.
-                  Lily delivers the verdict with a straight face.
+                text: Jonathan asks Nur, the narrator, to clarify his role. He is genuinely confused
+                  by the vague instructions. Keep the exchange playful and deadpan, not an actual investigation.
                 action: scenery
                 action_options: { cue: suspects }
               - type: dialogue
                 speaker: Jonathan
-                text: Your Highness, I saw you slip something into the Archduchess's drink.
+                text: Am I allowed to lie?
               - type: dialogue
-                speaker: Enrico
-                text: Ice.
+                speaker: Nur
+                text: Depends on your character.
               - type: dialogue
-                speaker: Lily
-                text: And now the evidence has melted.
+                speaker: Jonathan
+                text: Okay. Am I allowed to know what my character is doing?
           - id: party-photo
             title: Optional — Group photo
             optional: true
@@ -948,13 +983,14 @@ acts:
                   duration_ms: 900
               - type: dialogue
                 speaker: Enrico
-                text: A volte vorrei dirti delle cose, poi penso a come potresti prenderle e non te le dico più.
+                text: A volte vorrei dirti delle cose, ma ho paura di come potresti reagire e che finisca in una
+                  discussione. E quindi evito.
               - type: dialogue
                 speaker: Nur
-                text: E nel frattempo io non so niente.
+                text: Ma così io non posso sapere cosa pensi.
               - type: dialogue
                 speaker: Enrico
-                text: Eh. E io continuo a pensarci finché non viene fuori tutto.
+                text: Lo so. Ci sono un po' di cose che mi tengo dentro, ma in un modo o nell'altro poi emergono.
               - type: direction
                 text: A short silence. Enrico relaxes slightly; keep the moment understated.
                 action: pause
@@ -964,8 +1000,9 @@ acts:
                 speaker: Enrico
                 text: Comunque già solo ad avertelo detto mi sento molto più leggero.
               - type: direction
-                text: They remain seated together for a quiet moment. No claim that every problem has been resolved;
-                  the relief comes from finally having been able to talk. Fade out gently.
+                text: Enrico gives a small, relieved smile; Nur smiles back. Hold this quiet shared moment before
+                  fading out. No claim that every problem has been resolved; the relief comes from finally having
+                  been able to talk. Keep the expression subtle and use existing poses or expression assets if available.
                 action: scenery
                 action_options: { cue: hanoi-close }
             id: night
@@ -1161,16 +1198,18 @@ acts:
                 action_options: { cue: check-phone }
               - type: dialogue
                 speaker: Nur
-                text: Oggi non apro LinkedIn.
+                text: Per oggi basta LinkedIn, queste onde non si cavalcheranno da sole.
               - type: dialogue
                 speaker: Enrico
-                text: Neanche per Uniqlo?
+                text: Hai saputo più niente da Uniqlo?
               - type: dialogue
                 speaker: Nur
-                text: Neanche per Uniqlo.
+                text: Nope 🤷‍♀️
+                stage: { cue: shrug, actor: nur }
               - type: direction
-                text: They put the phone away and enjoy the beach. Return control; both existing optional water-sport
-                  animations remain independently available.
+                text: If the existing animation system supports it, Nur shrugs as she says Nope; the gesture
+                  may replace the displayed emoji. Otherwise retain the authored emoji. They put the phone away
+                  and enjoy the beach. Return control; both existing optional water-sport animations remain independently available.
                 action: scenery
                 action_options: { cue: beach }
             id: water-intro
@@ -1237,12 +1276,18 @@ acts:
               - type: direction
                 text: Enrico points down the street.
                 action: gesture
+              - type: direction
+                text: Nur notices another coffee place as they walk. No new location or artwork is required.
+                action: scenery
               - type: dialogue
                 speaker: Nur
-                text: Comunque non vedo l'ora che arrivi la primavera.
+                text: Oh, anche questo me l'ero salvato!
               - type: dialogue
                 speaker: Enrico
-                text: Dai, ormai ci manca poco.
+                text: Ma quanti posti ti sei salvata?
+              - type: dialogue
+                speaker: Nur
+                text: Dettagli.
               - type: direction
                 text: They continue walking together. Return control for a short exploration of the existing street,
                   then onward to the apartment. No spring or summer background is required.
@@ -1268,28 +1313,41 @@ acts:
             memory_ids: []
             beats:
               - type: direction
-                text: Nur and Enrico are settling into their new Amsterdam home in January or February. They
-                  are pleased with the apartment and the neighbourhood. Keep this imagined future ordinary and
-                  optimistic, not an elaborate epilogue.
+                text: Nur and Enrico are sitting together in their new Amsterdam apartment in January or February.
+                  They are still settling in and miss their London friends. This is an imagined near-future scene.
                 action: scenery
               - type: dialogue
                 speaker: Nur
-                text: Però mi piace un sacco sta casa.
+                text: Mi fa ancora un po' strano essere qua.
               - type: dialogue
                 speaker: Enrico
-                text: Anche a me. Dai, finalmente ci rifacciamo una routine.
+                text: Eh, ci mancheranno un po' quelli del Castle.
               - type: dialogue
                 speaker: Nur
-                text: Dobbiamo trovare una palestra di climbing.
+                text: E Paul, e Candice, e Chang, e Joyce, e...
               - type: dialogue
                 speaker: Enrico
-                text: Mi mancheranno un sacco quelli del Castle.
-              - type: dialogue
-                speaker: Nur
-                text: Tanto a Londra ci torno per lavoro. Li vado a trovare.
+                delivery: gently interrupting Nur, with a smile
+                text: Dai, appena abbiamo sistemato tutto, quella diventa la stanza degli ospiti e questa casa diventa un ostello.
               - type: direction
-                text: A quiet beat. They look at the kitchen. The familiar rice cooker and air fryer, if available,
-                  are small visual callbacks to Vonder.
+                text: Short dissolve to another ordinary moment in the same apartment. Nur has discovered that
+                  some fixtures are too high for her. No new bathroom view, guest room artwork or other assets are required.
+                action: scenery
+              - type: dialogue
+                speaker: Nur
+                text: Enrico, non arrivo allo specchio.
+              - type: dialogue
+                speaker: Nur
+                text: E quando sono sul cesso mi penzolano le gambe.
+              - type: dialogue
+                speaker: Enrico
+                text: Ti prendiamo uno sgabellino.
+              - type: dialogue
+                speaker: Nur
+                text: E uno squatty potty nuovo 🥲
+              - type: direction
+                text: Brief comic pause, then they turn their attention to the kitchen. The familiar rice cooker
+                  and air fryer, if available, are small visual callbacks to Vonder. No extra spoken bridge.
                 action: scenery
                 action_options: { cue: kitchen }
               - type: dialogue
@@ -1302,8 +1360,8 @@ acts:
                 speaker: Nur
                 text: Yup.
               - type: direction
-                text: Hold on the two of them at home for a few seconds. Let the existing music and warm apartment
-                  composition carry the ending. Fade out gently and mark the story complete using the existing
+                text: They smile. Hold on the two of them at home for a few seconds. Let the existing music and
+                  warm apartment composition carry the ending. Fade to black and mark the story complete using the existing
                   progression system. Keep Journey/replay accessible. No personal message, fourth-wall break,
                   invented letter, or placeholder on screen.
                 action: pause
@@ -1321,6 +1379,10 @@ editorial_notes:
   - 'Player-facing title: Nur & Enrico. Keep NE as the project identifier. Preserve the existing minimal UI and
     music, 17 settings, runtime IDs, section IDs and memory/save compatibility. Use existing scene and animation
     systems, not a new game or cutscene engine.'
+  - V4 is a narrative-only revision. Keep the current implementation and its artwork, character designs, UI,
+    layouts, cameras, existing animations, music and activities as the visual and gameplay baseline. Reuse existing
+    poses, reactions and transitions for the revised staging. Only add an asset or animation when necessary for
+    an approved beat, matching the current art direction and animation standards. Do not restyle the game.
   - Spoken conversations between Enrico and Nur are in Italian unless an explicit exception is written (e.g. Yup.).
     Guest dialogue and other languages follow the exact authored lines; do not translate automatically. Directions,
     actor descriptions and delivery notes are not spoken dialogue.
@@ -1330,11 +1392,13 @@ editorial_notes:
     scripted animations. No deduction, cooking, laundry, scoring or balance games. Optional sections never block
     progression.
   - The Windsor laundry section adulting from V2 is consolidated into home. Migrate or alias existing completion
-    history compatibly; do not erase saves. Preserve all remaining original section identifiers. New section home-routine
-    and party-friends and new interludes covid-transition and london-rotation need runtime binding. Hanoi retains
-    runtime_id tokyo-night intentionally.
-  - Modena montage depicts about one week of early dates in compressed form, before the October departure. Do
-    not imply the literal August–October period lasted one week. Lake Garda is an optional photographic memory.
+    history compatibly; do not erase saves. Preserve existing section identifiers and bindings, including home-routine,
+    party-friends, covid-transition and london-rotation. Hanoi retains runtime_id tokyo-night intentionally.
+  - 'Modena (V4): preserve the beer exchange, then the early-dates montage and the author-written Sirmione invitation.
+    The montage suggests about a week, not the entire August–October period. Offer the optional Sirmione memory only when
+    its image is approved; the author has a real photo but may choose an illustrated recreation. After the trip, depart begins
+    directly with the question about Windsor on the 24th; Enrico mentions the apartment check in on the 25th. Preserve depart and its
+    completion history without exposing a dedicated Windsor/departure button.'
   - 'COVID: Enrico returns to family in Vignola off-screen, remains employed in Windsor, and visits Turin after
     interregional travel becomes possible. The Conte broadcasts are contextual references; the congiunti joke
     is fictionalized. The second joke line is assigned to Nur as a response (the working draft interpretation).
@@ -1354,7 +1418,7 @@ editorial_notes:
     in Italian (route, shoes, harness, belay, chalk, boulder). Nur is more technical, Enrico sometimes uses strength,
     and Nur avoids bouldering. Retain the existing Yingruo, Flora and Namrata artwork and indoor dialogue.'
   - 'Hanoi: the actual disagreement remains private. The scene depicts relief after speaking openly, not a complete
-    resolution. Do not connect that discussion to the job search.'
+    resolution. End on a small shared smile. Do not connect that discussion to the job search.'
   - The Barilla relocation was under discussion from early 2026. Nur interviewed in Amsterdam around May, waited
     roughly a month, was rejected around July and actively resumed applying elsewhere. Dates are approximate;
     these conversations are fictionalized. The August Osaka/Toya visit follows the rejection. The Tenerife Uniqlo
@@ -1364,15 +1428,18 @@ editorial_notes:
     2025. The 2025 and 2026 dinners were at the same restaurant. Preserve the existing Yugo actor spelling until
     the author confirms otherwise. The photo ending uses actual images in chronological order, not generated substitutes.'
   - 'Photo placeholders (editorial only, not new runtime memory IDs): early-first-trip (exact occasion/location
-    TBD), lake-garda-2019 (existing compatible slot), vonder-group (occasion/attendees TBD), osaka-2024, osaka-2025,
-    osaka-2026. Await author files. If first-trip and Lake Garda refer to the same photo, use one slot. Keep artwork
+    TBD), lake-garda-2019 (Sirmione, existing compatible slot; real photo or game-art recreation pending approval),
+    vonder-group (occasion/attendees TBD), osaka-2024, osaka-2025, osaka-2026. Await author files. If first-trip and
+    Sirmione refer to the same photo, use one slot. Keep artwork
     reference photos separate from player-facing photographs. Skip missing photos gracefully; never show an empty
     cover or gate progress. Use existing photo presentation and compatible memory slots where available.'
   - Amsterdam is a hopeful imagined near-future ending in January–February 2027, not a factual account of events
-    already completed. The couple looks forward to the apartment, neighbourhood, routine, activities and spring/summer;
-    the Castle friends will be missed, and Nur can reconnect on London work trips. End on the rice and vegetables
-    callback, not a grand declaration. A personal message is intentionally deferred and must not appear as a placeholder
-    or substitute ending.
+    already completed. The canal conversation focuses on the neighbourhood, bakeries and coffee places. The apartment
+    begins with missing London friends. Nur lists friends and Enrico interrupts affectionately, smiling as he proposes
+    a guest room and jokingly calls their home a hostel. Then use the author's jokes about the high mirror, toilet and
+    squatty potty, followed by the approved rice and vegetables callback and shared smile. Use short visual beats to
+    separate the moments. The guest room is a future plan, not a new environment or prop requirement. Do not add a new bathroom setting. A personal message is intentionally deferred and must not appear
+    as a placeholder or substitute ending.
 interludes:
   - id: covid-transition
     title: The world changes — COVID-19
@@ -1597,4 +1664,4 @@ story_flow:
     runtime_id: amsterdam-apartment
     sections:
       - unpack
-revision: v3
+revision: v4

@@ -1,5 +1,32 @@
 # Gameplay and visual verification
 
+## V4 narrative integration, 23 December 2026
+
+[Story and staging notes](SCRIPT_INTEGRATION.md) cover the 11 revised sections
+in nine settings. The supplied V4 file is unchanged. The Sirmione invitation
+plays on entry. The optional image stays hidden pending approval of a photo
+or illustration. The air fryer uses a step and a turn, Hanoi uses two quiet
+portrait smiles, and Tenerife keeps the shrug emoji. All use existing art.
+
+- Typecheck, `npm run check` and the production, portable, Pages and protected
+  ZIP builds passed locally. Delivery checks compared all 53 registered
+  images byte for byte with the production and portable copies.
+- Edge played the route on localhost and from the offline file. Both runs
+  matched all 150 spoken lines with V4, visited 17 maps across 18 visits
+  and three interludes, then traveled back through the route. Both passed
+  the startup, Continue, save and browser Back checks.
+- Development checks covered the two Vonder visits, the TV win, Castle,
+  canoe, both water rides, music and pause. The protected build opened
+  locally. No build was deployed.
+- On production and the local Pages preview, clicking ahead could not skip
+  Modena’s opening or any of the seven departure lines. The forward arrow
+  was the only departure control. Amsterdam held the shared smile, faded
+  to black, saved completion and reopened the conversation through Replay.
+- Reviewed gameplay screenshots and frames from recordings at 1672×941,
+  with smaller checks at 960×540 and 920×518. The final Amsterdam sofa
+  alignment was checked again in production and the Pages preview.
+  Local captures and test reports are under `tests/results/v4/`.
+
 ## Character rollout, 22 December 2026
 
 [Movement comparison](gameplay/v3/style/gait.png) / [Lineup](gameplay/v3/party/lineup.png) / [Recordings](gameplay/v3/README.md)

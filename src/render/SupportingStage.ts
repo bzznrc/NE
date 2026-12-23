@@ -31,6 +31,10 @@ export class SupportingStage {
   }
   private get sofaConversation() {
     const beat = this.game.scriptPresentation.tableau;
+    if (beat === 'sofa') return {
+      nur: sofaPoses.interview.nur,
+      enrico: this.game.line?.delivery ? sofaPoses.interview.enrico : sofaPoses.applications.enrico,
+    };
     return beat === 'interview' || beat === 'rejection' || beat === 'applications' ? sofaPoses[beat] : null;
   }
 
@@ -48,7 +52,7 @@ export class SupportingStage {
     if (television > 0) layers.push({ depth: 575, draw: () => this.television(television) });
     if (this.sofaConversation) {
       layers.push({ depth: 780, draw: () => this.conversation() });
-      layers.push({ depth: 900, draw: () => this.couchForeground() });
+      if (state.sceneId === 'vonder-apartment') layers.push({ depth: 900, draw: () => this.couchForeground() });
     } else if (this.couchGaming || this.game.couchReturnMs !== null) {
       layers.push({ depth: 780, draw: () => this.couchPlayers() });
       layers.push({ depth: 900, draw: () => this.couchForeground() });
@@ -107,14 +111,20 @@ export class SupportingStage {
   private conversation() {
     const pair = this.sofaConversation;
     if (!pair) return;
-    const floor = activityContactScale('vonder-apartment', 'floor', 790);
-    for (const seat of VONDER_COOP_SEATS) {
+    const home = this.game.location.id === 'amsterdam-apartment';
+    const seats = home ? [
+      { who: 'nur', x: 269, y: 607 },
+      // Both whole Enrico poses land on the same cushion and floor contacts.
+      { who: 'enrico', x: pair.enrico === sofaPoses.interview.enrico ? 396 : 387, y: 606 },
+    ] as const : VONDER_COOP_SEATS;
+    for (const seat of seats) {
+      const floor = activityContactScale(this.game.location.id, 'floor', home ? seat.y + 100 : 790);
       const nur = seat.who === 'nur';
       const pose = storyFrames[pair[seat.who]];
       const scale = floor * PROTAGONIST_HEIGHT[seat.who] / REFERENCE_BODY_HEIGHT;
       // Sit a little closer, on the cushion edge. Mirror the whole second
       // drawing so both sets of knees stay forward while they look inward.
-      const hip = { x: seat.x + (nur ? 41 : -19), y: seat.y + 9 };
+      const hip = home ? seat : { x: seat.x + (nur ? 41 : -19), y: seat.y + 9 };
       const y = hip.y + (pose.pins.feet!.y - pose.pins.pelvis!.y) * scale;
       drawContactShadow(this.c, hip.x, hip.y, 53, 10, .38);
       for (const side of [-1, 1]) drawContactShadow(this.c, hip.x + side * 26, y, 22, 6, .35);

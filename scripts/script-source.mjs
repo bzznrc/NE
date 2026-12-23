@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { parseDocument } from 'yaml';
 import { GAME_SLUG, SCRIPT_SCHEMA } from '../src/core/identity.ts';
 
-export const MASTER_SCRIPT_PATH = fileURLToPath(new URL('../src/content/story-script-v3.yaml', import.meta.url));
+export const MASTER_SCRIPT_PATH = fileURLToPath(new URL('../src/content/story-script-v4.yaml', import.meta.url));
 export const scriptSourceHash = source => createHash('sha256').update(source, 'utf8').digest('hex');
 
 function requireValue(condition, where, message) {
@@ -17,7 +17,7 @@ function requireValue(condition, where, message) {
 const text = value => typeof value === 'string' && value.length > 0;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-export function parseMasterScript(source, filename = 'story-script-v3.yaml') {
+export function parseMasterScript(source, filename = path.basename(MASTER_SCRIPT_PATH)) {
   const document = parseDocument(source, { uniqueKeys: true, strict: true, prettyErrors: true });
   if (document.errors.length) throw new Error(`${filename}: ${document.errors.map(error => error.message).join('\n')}`);
   const data = document.toJS({ maxAliasCount: 0 });
@@ -56,10 +56,13 @@ export function parseMasterScript(source, filename = 'story-script-v3.yaml') {
         requireValue(text(section.id) && !sectionIds.has(section.id), sectionPath, 'missing or duplicate section ID');
         sectionIds.add(section.id);
         requireValue(section.trigger === undefined || section.trigger === 'entry', sectionPath, 'invalid section trigger');
+        const onward = scene.runtime_id === 'modena-2019' && section.id === 'depart';
+        requireValue(onward ? section.onward === true && !section.trigger && !section.optional : section.onward === undefined,
+          sectionPath, 'only the Modena departure is onward-only');
         const allowsUnboundSection = section.trigger === 'entry' || section.review_status === 'tbd';
         requireValue(Array.isArray(section.interactions) && section.interactions.every(text)
-          && (allowsUnboundSection ? section.interactions.length <= 1 : section.interactions.length === 1), sectionPath,
-          'expected one action, an automatic entry or an unbound TBD direction');
+          && (onward ? section.interactions.length === 0 : allowsUnboundSection ? section.interactions.length <= 1 : section.interactions.length === 1),
+          sectionPath, 'expected one action, an automatic entry, onward-only departure or unbound TBD direction');
         requireValue(Array.isArray(section.memory_ids) && section.memory_ids.length === 0, sectionPath, 'picture collection rewards are retired; expected an empty memory_ids array');
         requireValue(Array.isArray(section.beats) && section.beats.length > 0, sectionPath, 'expected ordered beats');
         if (['wip', 'tbd'].includes(section.review_status)) requireValue(section.beats.every(beat => beat.type === 'direction'), sectionPath, 'WIP/TBD sections cannot supply unapproved speech');
@@ -85,7 +88,7 @@ export function parseMasterScript(source, filename = 'story-script-v3.yaml') {
     }
   }
   requireValue(sceneCount === 17, filename, `expected all 17 existing settings, found ${sceneCount}`);
-  requireValue(data.revision === 'v3', filename, 'expected V3 revision');
+  requireValue(data.revision === 'v4', filename, 'expected V4 revision');
   requireValue(Array.isArray(data.interludes) && data.interludes.length === 3, filename, 'expected three non-explorable interludes');
   const interludeIds = new Set();
   for (const interlude of data.interludes) {

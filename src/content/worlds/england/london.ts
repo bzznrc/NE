@@ -1,7 +1,7 @@
 import type {SceneDefinition,LocationDefinition} from '../../../core/types';
 import {baseLocation,observe} from '../../sceneHelpers';
 
-// Layout and memory catalog only; story-script-v3.yaml owns all scripted beats.
+// Layout and memory catalog only; the master script owns all scripted beats.
 // The Castle is London's climbing centre, never Windsor Castle.
 const study=(location:LocationDefinition):SceneDefinition=>({
  location,protagonist:'nur',companion:true,memories:[],observations:{}});
@@ -41,7 +41,7 @@ common.interactions=[
  {...observe('birthday','Join the party',835,789),marker:{x:790,y:510}},
  chat('siblings','Ollie & Sophie',652,831,871,415,408),
  chat('paul','Paul',666,749,865,554,421),
- chat('friends','Jonathan & Lily',887,757,684,1045,405),
+ chat('friends','Jonathan',887,757,684,1045,405),
  chat('photo','Candice',894,852,674,1244,481)
 ];
 export const vonderCommon=study(common);

@@ -272,11 +272,16 @@ export class Game {
         // with the canal beneath the fully opaque frame.
         this.travel(interlude.destination, nextIndex);
     }
+    // Modena's arrow owns the last evening. It cannot skip the opening,
+    // a seat change or the departure it just started.
+    get forwardReady(): boolean {
+        return this.location.id !== 'modena-2019' || (this.state.mode === 'world' && this.state.stage === 'together');
+    }
     private travelRoute(direction: -1 | 1): void {
+        if (direction === 1 && !this.forwardReady) return;
         const departure = this.content.script.sections.find(section => section.onward && this.scriptSectionAvailable(section.id));
-        if (direction === 1 && departure && !this.scriptSectionCompleted(departure.id) && this.state.mode === 'world'
-            && this.state.stage === 'together') {
-            this.beginDialogue(departure.id);
+        if (direction === 1 && departure && !this.scriptSectionCompleted(departure.id)) {
+            this.story.begin?.(this, departure.id, 'onward');
             return;
         }
         let index = this.flowIndex + direction;

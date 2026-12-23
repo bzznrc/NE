@@ -14,7 +14,7 @@ type PendingDirection =
     | { kind: 'reading'; elapsedMs: number }
     | { kind: 'canoe-away' | 'water-ride' }
     | { kind: 'seating' }
-    | { kind: 'motion'; actor: Actor['id']; resumeSameBeat?: boolean; reading?: boolean; companionWalk?: boolean; watch?: Point; cueAfter?: string; cueActor?: string };
+    | { kind: 'motion'; actor: Actor['id']; resumeSameBeat?: boolean; reading?: boolean; companionWalk?: boolean; holdMs?: number; watch?: Point; cueAfter?: string; cueActor?: string };
 
 interface Playback {
     section: ScriptSection | null;
@@ -109,9 +109,12 @@ export class ScriptedStory implements StoryScript {
         if (section) this.begin(game, section.id);
     }
 
-    begin(game: Game, id: string): void {
+    begin(game: Game, id: string, via?: 'onward'): void {
         const section = this.source.sections.find(item => item.id === id || item.interactions.includes(id));
-        if (!section || !this.available(game, section)) return;
+        if (!section) return;
+        if (section.onward) {
+            if (via !== 'onward' || !game.forwardReady || this.completed(game, section)) return;
+        } else if (!this.available(game, section)) return;
         this.play(game, section, false);
     }
 
@@ -187,7 +190,8 @@ export class ScriptedStory implements StoryScript {
                 const speaker = setSupportingSpeaker(game.supporting, beat.speaker);
                 this.faceSpeaker(game, beat.speaker, speaker?.position);
                 if (beat.stage?.cue === 'air-fryer') game.scriptPresentation.tableau = 'air-fryer';
-                else if (beat.stage?.cue) cueSupporting(game.supporting, beat.stage.cue, beat.stage.actor, beat.stage.duration_ms);
+                // No matching whole shrug pose. Keep the authored emoji on screen.
+                else if (beat.stage?.cue && beat.stage.cue !== 'shrug') cueSupporting(game.supporting, beat.stage.cue, beat.stage.actor, beat.stage.duration_ms);
                 if (beat.stage?.meal) this.meal(game, beat.stage.meal, beat.stage.actor ?? beat.speaker.toLowerCase(), beat.stage.duration_ms ?? 1500);
                 game.state.mode = 'dialogue';
                 game.state.lineIndex = section.beats.slice(0, state.beatIndex).filter(item => item.type === 'dialogue').length;
@@ -221,7 +225,7 @@ export class ScriptedStory implements StoryScript {
         const lead = floorActors.find(actor => actor.id === speaker.toLowerCase());
         const target = guest ?? lead;
         if (!target) return;
-        if (game.scriptPresentation.tableau === 'suspects' && lead?.id === 'enrico') {
+        if (game.scriptPresentation.tableau === 'suspects' && lead?.id === 'nur') {
             const suspect = game.supporting.actors.find(person => person.id === 'jonathan');
             if (suspect) for (const actor of floorActors) face(actor, suspect.position);
             return;
@@ -263,11 +267,25 @@ export class ScriptedStory implements StoryScript {
                 state.startPlatformer = true;
                 return { status: 'enacted' };
             case 'scenery':
+                if (state.section?.onward) {
+                    // Another evening, after the trip. Reuse the last twilight lighting.
+                    view.tableau = 'date-3';
+                    return { status: 'enacted' };
+                }
                 if (cue === 'group-photo') return this.photos(game, 'vonder-birthday');
                 if (cue === 'osaka-photos') return this.photos(game, 'osaka-table-memory');
                 if (cue === 'hanoi-close') {
-                    view.passage = { kind: 'hanoi', elapsedMs: 0, durationMs: 2350 };
+                    view.passage = { kind: 'hanoi', elapsedMs: 0, durationMs: 3850 };
                     return wait(view.passage.durationMs);
+                }
+                if (state.section?.id === 'unpack' && !cue) {
+                    // The two unlabelled scenery beats bookend the conversation on the sofa.
+                    if (state.beatIndex === 0) {
+                        view.tableau = 'sofa';
+                        return { status: 'enacted' };
+                    }
+                    view.tableau = 'at-home';
+                    return wait(750);
                 }
                 if (cue) {
                     view.tableau = cue;
@@ -300,6 +318,8 @@ export class ScriptedStory implements StoryScript {
                 return { status: 'enacted', pending: { kind: 'seating' } };
             case 'pause':
                 if (cue === 'ending') {
+                    face(game.state.player, game.state.companion);
+                    face(game.state.companion, game.state.player);
                     view.passage = { kind: 'ending', elapsedMs: 0, durationMs: milliseconds + 2150 };
                     return wait(view.passage.durationMs);
                 }
@@ -361,8 +381,10 @@ export class ScriptedStory implements StoryScript {
                 startWaterRide(game, beat.action);
                 return { status: 'enacted', pending: { kind: 'water-ride' } };
             case 'timelapse':
-                if (state.section?.onward) {
-                    view.passage = { kind: 'montage', elapsedMs: 0, durationMs: 4800 };
+                if (game.location.id === 'modena-2019') {
+                    // Four evenings, then a short dissolve back to the table for the invitation.
+                    view.tableau = 'date-0';
+                    view.passage = { kind: 'montage', elapsedMs: 0, durationMs: 4 * 1200 + 650 };
                     return wait(view.passage.durationMs);
                 }
                 holdEffect(game.scriptPresentation.effects, 'seasons');
@@ -380,6 +402,13 @@ export class ScriptedStory implements StoryScript {
                     this.approach(game, 'enrico', { x: 436, y: 737 });
                     const friso = game.supporting.actors.find(actor => actor.id === 'friso');
                     return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', watch: friso?.position } };
+                }
+                if (view.tableau === 'air-fryer') {
+                    // The pointing drawing wears the canal blazer. Keep both kitchen outfits.
+                    const enrico = this.actor(game, 'enrico');
+                    this.actor(game, 'nur').direction = 'left';
+                    this.approach(game, 'enrico', { x: enrico.x - 34, y: enrico.y + 12 });
+                    return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', holdMs: 550 } };
                 }
                 for (const actor of game.actors) actor.direction = 'right';
                 view.pointing = true;
@@ -471,7 +500,7 @@ export class ScriptedStory implements StoryScript {
         if (passage) {
             passage.elapsedMs += deltaMs;
             if (passage.kind === 'montage') {
-                const frame = Math.min(3, Math.floor(passage.elapsedMs / 1200));
+                const frame = Math.min(4, Math.floor(passage.elapsedMs / 1200));
                 if (game.scriptPresentation.tableau !== 'date-' + frame) {
                     game.scriptPresentation.tableau = 'date-' + frame;
                     const seated = frame % 2 === 0;
@@ -536,6 +565,10 @@ export class ScriptedStory implements StoryScript {
                     game.scriptPresentation.readingPhase = 'opening';
                     game.scriptPresentation.readingElapsedMs = 0;
                     state.pending = { kind: 'reading', elapsedMs: 0 };
+                    return true;
+                }
+                if (pending.holdMs) {
+                    state.pending = { kind: 'pause', remainingMs: pending.holdMs };
                     return true;
                 }
                 if (pending.cueAfter) cueSupporting(game.supporting, pending.cueAfter, pending.cueActor, 2200);

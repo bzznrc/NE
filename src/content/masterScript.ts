@@ -1,8 +1,8 @@
-import document, { sourceHash } from './story-script-v3.yaml';
+import document, { sourceHash } from './story-script-v4.yaml';
 import type { SceneContent, SceneDefinition, RuntimeScript, ScriptDocument } from '../core/types';
 import { ScriptedStory } from './ScriptedStory';
 
-/** Story text and beat order exist only in story-script-v3.yaml. All derived views
+/** Story text and beat order exist only in story-script-v4.yaml. All derived views
  * below point to those parsed beats; none is a hand-maintained dialogue copy. */
 export const masterScript = document as ScriptDocument;
 export const masterScriptHash = sourceHash;

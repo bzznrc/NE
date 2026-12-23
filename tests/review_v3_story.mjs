@@ -1,4 +1,4 @@
-/** V3 browser story acceptance. Only real pointer/keyboard input controls the game;
+/** V4 browser story acceptance. Only real pointer/keyboard input controls the game;
  * diagnostics are read-only and storage fixtures live in an isolated browser. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -12,7 +12,7 @@ import { visitJourney } from './story-driver.mjs';
 
 const base = new URL(process.env.NE_URL ?? 'http://127.0.0.1:5173/');base.searchParams.delete('review');
 const host = process.env.NE_HOST_KIND === 'portable' ? 'portable' : process.env.NE_HOST_KIND ?? (base.port==='4173'?'production':'developer');
-const output = process.env.NE_V3_STORY_OUTPUT ?? `tests/results/v3/${host}/story`;
+const output = process.env.NE_V3_STORY_OUTPUT ?? `tests/results/v4/${host}/story`;
 const dimensions=(process.env.NE_V3_STORY_VIEWPORT??'1672x941').split('x').map(Number);
 assert.ok(dimensions.length===2&&dimensions.every(value=>Number.isInteger(value)&&value>=320));
 const viewport={width:dimensions[0],height:dimensions[1]};
@@ -153,7 +153,7 @@ async function finishMovie(page,name){
   const canvas=document.createElement('canvas');canvas.width=1338;canvas.height=1200;const c=canvas.getContext('2d');c.fillStyle='#252023';c.fillRect(0,0,1338,1200);
   for(const [index,fraction] of [.08,.24,.4,.56,.72,.88].entries()){
    const time=Math.max(.01,Math.min(video.duration-.03,video.duration*fraction));video.currentTime=time;await new Promise(resolve=>video.onseeked=resolve);
-   const x=index%2*669,y=Math.floor(index/2)*400;c.drawImage(video,x,y,669,376);c.fillStyle='#f8f1e7';c.font='17px Segoe UI';c.fillText(`${time.toFixed(2)}s / actual V3 event`,x+12,y+394);
+   const x=index%2*669,y=Math.floor(index/2)*400;c.drawImage(video,x,y,669,376);c.fillStyle='#f8f1e7';c.font='17px Segoe UI';c.fillText(`${time.toFixed(2)}s / actual V4 event`,x+12,y+394);
   }
   return canvas.toDataURL('image/png').split(',')[1];
  },encoded);
@@ -173,6 +173,10 @@ async function play(page,scene,section,replay=false){
  if(hidden){check(`${scene.runtime_id}/${section.id}: unapproved/pending content has no interaction marker`,!target);sections.push({sceneId:scene.runtime_id,sectionId:section.id,availability:'pending-no-marker',speech:[]});return;}
  if(section.trigger==='entry'&&!replay){
   check(`${scene.runtime_id}/${section.id}: starts automatically with arrows and no action buttons`,before.script.entering&&before.script.currentSectionId===section.id&&before.interactions.length===2);
+ }else if(section.onward){
+  const arrow=before.interactions.find(item=>item.id==='@next');
+  check('The Modena departure has only the regular forward arrow',!target && arrow?.enabled);
+  await click(page,arrow.marker);
  }else{
   check(`${scene.runtime_id}/${section.id}: one visible labeled source action`,!!target?.label&&target.enabled);
   await click(page,target.marker);
@@ -187,6 +191,11 @@ async function play(page,scene,section,replay=false){
   const s=await state(page);
   if(s.script.currentSectionId!==section.id&&s.script.completedSectionIds.includes(section.id))break;
   const line=s.script.currentLine;
+  const passage=s.scriptPresentation.passage;
+  if(passage && ['hanoi','ending'].includes(passage.kind)){
+   const phase=passage.elapsedMs>1150?'response':passage.elapsedMs>250?'first':null;
+   if(phase&&!seenBeats.has(phase)){seenBeats.add(phase);await capture(page,passage.kind+'-'+phase);}
+  }
   if(s.scriptPresentation.pointing && !seenBeats.has('point')){
    seenBeats.add('point');await capture(page,'canal-pointing');
   }
@@ -223,7 +232,7 @@ async function play(page,scene,section,replay=false){
     if(section.id==='birthday'&&line.speaker==='Paul')await capture(page,`party-paul-${speech.length}`);
     if(scene.runtime_id==='castle-top-rope')await capture(page,`castle-${section.id}-${speech.length}`);
     if(section.id==='dinner')check('Friso cooks while Nur and Enrico are both standing',s.actorCount===2&&s.player.pose!=='sit'&&s.companion.pose!=='sit');
-    if(['dinner','barilla','home-routine','unpack'].includes(section.id) && requested)
+    if(['greet','depart','phone','dinner','barilla','home-routine','party-friends','night','water-intro','canal','unpack'].includes(section.id) && requested)
      await capture(page,`${section.id}-${s.scriptPresentation.tableau??'home'}-${speech.length}`);
     if(section.id==='carbonara-heat')await capture(page,'turin-carbonara-reaction');
     if(section.id==='games'&&speech.length===1)await capture(page,'vonder-games-couch');
@@ -359,12 +368,14 @@ try{
   await capture(page,`${String(flowIndex).padStart(2,'0')}-${step.runtime_id}-arrival`);
   const focused=['modena-2019','windsor-town','turin-apartment','windsor-long-walk','osaka-sushi','vonder-common','castle-top-rope'].includes(step.runtime_id);
   if(focused)await startMovie(page);
+  const actions=`${String(flowIndex).padStart(2,'0')}-${step.runtime_id}-actions`;
   for(const id of step.sections){
    const section=scene.sections.find(section=>section.id===id);
+   if(section.onward)await capture(page,actions);
    await play(page,scene,section);
    if(section.beats.some(beat=>beat.entry_only))await play(page,scene,section,true);
   }
-  await capture(page,`${String(flowIndex).padStart(2,'0')}-${step.runtime_id}-actions`);
+  if(!scene.sections.some(section=>section.onward))await capture(page,actions);
   if(focused)await finishMovie(page,step.runtime_id+'-staged-story');
   await collectDraws(page,step.runtime_id,flowIndex);
   if(step.runtime_id==='turin-apartment'){

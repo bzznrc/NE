@@ -25,8 +25,7 @@ export const modena:LocationDefinition={
   {id:'table',asset:'table',x:875,y:627,w:220,h:108,depth:738},
  ],
  interactions:[
-  {id:'weekend',label:'Lake Garda',position:{x:1178,y:810},radius:100,hit:{x:1193,y:733,w:54,h:54},marker:{x:1220,y:760},action:'weekend'},
-  {id:'exit',label:'The move to Windsor',position:{x:1295,y:855},radius:82,hit:{x:1278,y:743,w:54,h:54},marker:{x:1305,y:770},action:'leave'}
+  {id:'weekend',label:'Sirmione',position:{x:1178,y:810},radius:100,hit:{x:1193,y:733,w:54,h:54},marker:{x:1220,y:760},action:'weekend'}
  ],
  spawn:{x:340,y:850},companionSpawn:{x:966,y:850},
  seats:{nur:{x:874,y:729},enrico:{x:1067,y:729}},

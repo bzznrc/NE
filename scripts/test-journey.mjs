@@ -45,7 +45,7 @@ function context() {
   };
 }
 
-test('V3 flow keeps 17 settings with Vonder after Hanoi and Tenerife after Japan', () => {
+test('V4 flow keeps 17 settings with Vonder after Hanoi and Tenerife after Japan', () => {
   assert.deepEqual(copy(journeyStops.map(stop => stop.sceneId)), expectedRoute);
   assert.deepEqual([...new Set(journeyStops.map(stop => stop.sceneId))].sort(), [...sceneList.map(scene => scene.location.id)].sort());
   for (const [index, stop] of journeyStops.entries()) {
@@ -74,7 +74,7 @@ test('Every setting renders exactly two fixed arrows, with disabled boundaries a
     assert.deepEqual(copy(arrows.map(action => action.marker)), [
       { x: TRAVEL_MARKERS.left, y: TRAVEL_MARKERS.y }, { x: TRAVEL_MARKERS.right, y: TRAVEL_MARKERS.y }]);
     assert.deepEqual(copy(arrows.map(action => action.target ?? null)), [expectedRoute[index - 1] ?? null, expectedRoute[index + 1] ?? null]);
-    assert.deepEqual(copy(arrows.map(action => action.enabled)), [index > 0, index < expectedRoute.length - 1]);
+    assert.deepEqual(copy(arrows.map(action => action.enabled)), [index > 0, index > 0 && index < expectedRoute.length - 1]);
     const c = context(); new Interface(c, {}, game).markers();
     assert.deepEqual(c.strokes.map(stroke => stroke.color), Array.from(arrows, arrow => arrow.enabled ? interfaceTokens.ink : interfaceTokens.disabled), id);
     for (const action of actions) assert.equal(interactionAt(game, action.marker)?.id, action.id, id + '/' + action.id);
@@ -98,9 +98,16 @@ test('Disabled arrows consume their pointer hit without walking, travelling or w
 test('Actual arrow pointer dispatch traverses the complete route both ways in ordinary play', () => {
   const game = new Game();
   const legacy = JSON.stringify(game.progress.memories);
+  finishSection(game);
   for (const id of expectedRoute.slice(1)) {
     const arrow = visibleInteractions(game).find(action => action.id === '@next');
-    InputController.prototype.click.call({ game }, arrow.marker); settleRoute(game);
+    InputController.prototype.click.call({ game }, arrow.marker);
+    if (game.state.sequence === 'depart') {
+      InputController.prototype.click.call({ game }, arrow.marker);
+      assert.equal(game.isTransitioning, false);
+      finishSection(game);
+    }
+    settleRoute(game);
     assert.equal(game.location.id, id); assert.equal(game.reviewMode, false);
   }
   for (const id of expectedRoute.slice(0, -1).reverse()) {

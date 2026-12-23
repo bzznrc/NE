@@ -88,7 +88,9 @@ screen, or press E/Space/Enter nearby. Click the dialogue or press E to advance.
 Completed actions leave the row for the current visit. Returning to a place
 brings back its choices. The replay icon restarts the current stop from its
 arrival while keeping saved progress and legacy memories.
-The fixed edge chevrons follow the authored route, including during scene dialogue.
+The fixed edge chevrons follow the authored route. In Modena, finish the greeting,
+early dates and Sirmione invitation, then explore or use the right arrow. It starts
+the last evening together. Finish that conversation to travel to Windsor.
 First arrivals with an opening sequence start automatically. The book icon opens
 Journey, which is also available with J/M/Escape. Journey visits any place freely
 and contains a session-only Test toggle. The route has 17 maps,
@@ -124,7 +126,7 @@ The game remembers that choice independently of progress.
 
 ## Content and architecture
 
-[`src/content/story-script-v3.yaml`](src/content/story-script-v3.yaml) is the
+[`src/content/story-script-v4.yaml`](src/content/story-script-v4.yaml) is the
 **only authoritative script**. Its exact dialogue, delivery notes, directions,
 review statuses, gameplay briefs, `story_flow` and `interludes` drive the game.
 After Paul arrives at the birthday, select any of the four speech bubbles
@@ -170,11 +172,11 @@ scale and artwork checks. Python 3.13 with the pinned `requirements-art.txt` lib
 A workspace-local runtime is in `.tools/python-v2` (Pillow 13.0.0, NumPy 2.2.6).
 Add it and the local Node directory to PATH when using this machine's fallback tools.
 
-`npm run test:browser:script` plays V3 from New Game through Amsterdam with real pointer
+`npm run test:browser:script` plays V4 from New Game through Amsterdam with real pointer
 and keyboard input. `npm run test:browser:activities` plays the television level, the lake crossing, both beach rides and the Castle reach. Use `NE_URL` to select the developer
 or production URL. For offline checks set `NE_HOST_KIND=portable` and use the
 exported file’s URL.
-See the [V3 integration and reference list](docs/SCRIPT_INTEGRATION.md)
+See the [V4 integration and reference list](docs/SCRIPT_INTEGRATION.md)
 and [verification scope](docs/TEST_REPORT.md). Earlier reports are historical.
 
 Run `npm run test:browser:smoke` with the game served locally for a quick check

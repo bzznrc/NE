@@ -18,11 +18,11 @@ const sections = sourceScenes.flatMap(scene => scene.sections);
 const plain = value => JSON.parse(JSON.stringify(value));
 const { sceneList, memories } = vm.runInNewContext(bundle('src/content/scenes.ts'));
 
-test('Both hosts compile the V3 YAML as the sole live dialogue source', () => {
-  assert.equal(path.basename(MASTER_SCRIPT_PATH), 'story-script-v3.yaml');
-  assert.deepEqual(fs.readdirSync('src/content').filter(name => /\.ya?ml$/i.test(name)), ['story-script-v3.yaml']);
-  assert.match(fs.readFileSync('src/content/masterScript.ts', 'utf8'), /from '.\/story-script-v3.yaml'/);
-  assert.equal(document.title, GAME_NAME); assert.equal(document.schema, SCRIPT_SCHEMA); assert.equal(document.revision, 'v3');
+test('Both hosts compile the V4 YAML as the sole live dialogue source', () => {
+  assert.equal(path.basename(MASTER_SCRIPT_PATH), 'story-script-v4.yaml');
+  assert.deepEqual(fs.readdirSync('src/content').filter(name => /\.ya?ml$/i.test(name)), ['story-script-v4.yaml']);
+  assert.match(fs.readFileSync('src/content/masterScript.ts', 'utf8'), /from '.\/story-script-v4.yaml'/);
+  assert.equal(document.title, GAME_NAME); assert.equal(document.schema, SCRIPT_SCHEMA); assert.equal(document.revision, 'v4');
   assert.equal(loaded.sourceHash, scriptSourceHash(fs.readFileSync(MASTER_SCRIPT_PATH, 'utf8')));
 });
 test('The television and scripted climb have their authored return and climb line', () => {
@@ -30,7 +30,7 @@ test('The television and scripted climb have their authored return and climb lin
     { kind: 'platformer' }, { kind: 'climb', dialogue: { speaker: 'Enrico', text: 'Taaac brava!' } },
   ]);
 });
-test('All 17 runtime settings bind their exact V3 sections and retain all 18 legacy memory IDs', () => {
+test('All 17 runtime settings bind their exact V4 sections and retain all 18 legacy memory IDs', () => {
   assert.equal(sceneList.length, 17); assert.equal(new Set(sourceScenes.map(scene => scene.runtime_id)).size, 17);
   assert.equal(memories.length, 18); assert.equal(new Set(memories.map(memory => memory.id)).size, 18);
   for (const scene of sceneList) {
@@ -86,6 +86,9 @@ test('The strict build boundary rejects duplicate keys, malformed speech, missin
     data => data.story_flow[0].sections = ['unknown-section'],
     data => data.story_flow[0].runtime_id = 'new-map',
     data => data.acts[0].scenes[0].sections[1].interactions = [],
+    data => data.acts[0].scenes[0].sections[2].interactions = ['exit'],
+    data => data.acts[0].scenes[0].sections[2].trigger = 'entry',
+    data => data.revision = 'v3',
     data => data.acts[0].scenes[0].sections[0].beats[1].entry_only = true,
     data => data.interludes[0].beats[3].speaker = '',
   ]) { const bad = structuredClone(document); mutate(bad); assert.throws(() => parseMasterScript(stringify(bad))); }
@@ -97,13 +100,13 @@ test('No fallback dialogue lives in world geometry modules or translations', () 
     assert.equal(typeof beat.text, 'string'); assert.equal(Object.hasOwn(beat, 'it'), false); assert.equal(Object.hasOwn(beat, 'en'), false);
   }
 });
-test('The spring call cuts straight to Turin and Amsterdam opens on the house', () => {
+test('The spring call cuts straight to Turin and Amsterdam closes on the dinner callback', () => {
   const spring = document.interludes.find(item => item.beats.some(beat => beat.action_options?.runtime_id === 'turin-square'));
   assert.ok(spring.beats.some(beat => beat.text === 'We congiunta, ci ricongiungiamo?'));
   assert.equal(spring.beats.at(-1).action_options.display, undefined);
   const home = sections.find(section => section.id === 'unpack').beats.filter(beat => beat.type === 'dialogue');
-  assert.equal(home[0].text, 'Però mi piace un sacco sta casa.');
-  assert.equal(home.at(-1).text, 'Yup.');
+  assert.equal(home[0].text, "Mi fa ancora un po' strano essere qua.");
+  assert.deepEqual(home.slice(-3).map(line=>line.text), ['Che facciamo da mangiare?', 'Riso e verdure?', 'Yup.']);
 });
 
 test('Silent reading, five timelapse frames and the quiet ending are preserved', () => {
@@ -113,10 +116,10 @@ test('Silent reading, five timelapse frames and the quiet ending are preserved',
   assert.equal(lapse.action_options.frames, 5);
   assert.equal(sourceScenes.find(scene => scene.runtime_id === 'amsterdam-apartment').sections[0].beats.at(-1).action, 'pause');
 });
-fs.mkdirSync('tests/results/v3', { recursive: true });
+fs.mkdirSync('tests/results/v4', { recursive: true });
 const report = { total: results.length, passed: results.filter(result => result.pass).length, sourceHash: loaded.sourceHash,
-  authoritativeSource: 'src/content/story-script-v3.yaml', settings: sourceScenes.length, sections: sections.length,
+  authoritativeSource: 'src/content/story-script-v4.yaml', settings: sourceScenes.length, sections: sections.length,
   pendingNarrative: sections.filter(section => ['wip','tbd','provisional'].includes(section.review_status)).map(section => ({id:section.id,status:section.review_status})), results };
-fs.writeFileSync('tests/results/v3/source-preservation.json', JSON.stringify(report, null, 2));
+fs.writeFileSync('tests/results/v4/source-preservation.json', JSON.stringify(report, null, 2));
 fs.writeFileSync('tests/results/script-source-report.json', JSON.stringify(report, null, 2));
 if (results.some(result => !result.pass)) process.exitCode = 1;

@@ -35,7 +35,9 @@ function assertFades(game, effect) {
 }
 function play(game,id,{observe=()=>{}}={}) {
   const section=game.content.script.sections.find(section=>section.id===id);
-  if(game.snapshot().script.currentSectionId!==id)game.beginDialogue(id);
+  if(game.snapshot().script.currentSectionId!==id){
+    if(section.onward)game.activate('@next');else game.beginDialogue(id);
+  }
   const lines=[];let lastBeat=-1,guard=0;
   while(game.snapshot().script.currentSectionId===id&&guard++<4000){
     const state=game.snapshot().script;observe(game);
@@ -51,7 +53,7 @@ function play(game,id,{observe=()=>{}}={}) {
 function expected(section){return plain(section.beats.filter(beat=>beat.type==='dialogue').map(({speaker,text,delivery})=>({speaker,text,...(delivery?{delivery}:{})})));}
 function storage(data){const values=new Map(data?[['ne.v06',JSON.stringify(data)]]:[]);return{getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};}
 
-test('Every playable V3 source section plays exactly in authored story-flow order across 17 settings',()=>{
+test('Every playable V4 source section plays exactly in authored story-flow order across 17 settings',()=>{
   const game=new Game(undefined,true),visited=new Set();let dialogue=0,sections=0,pending=0;
   for(const [index,step] of source.story_flow.entries()){
     if(step.type!=='scene')continue;
@@ -70,7 +72,7 @@ test('Every playable V3 source section plays exactly in authored story-flow orde
       if(game.platformer){game.activityAction('exit');tick(game,800);}
     }
   }
-  assert.equal(visited.size,17);assert.equal(sections,31);assert.equal(pending,1);assert.equal(dialogue,128);
+  assert.equal(visited.size,17);assert.equal(sections,31);assert.equal(pending,1);assert.equal(dialogue,137);
   assert.deepEqual(plain(game.progress.memories),[]);assert.equal(game.progress.visited.length,17);
 });
 test('Pending author photos have no misleading markers and Tenerife choices follow the opening',()=>{
@@ -94,8 +96,19 @@ test('Modena beers stay for the seated visit and fade for three seconds when the
   const game=new Game();
   const effects=game.scriptPresentation.effects;
   assert.equal(effectOpacity(effects,'beers'),0);
-  const lines=play(game,'greet');
-  assert.equal(lines.length,6);
+  const frames=new Set();
+  const lines=play(game,'greet',{observe:g=>{
+    if(g.scriptPresentation.passage?.kind==='montage'){
+      assert.equal(g.line,undefined);
+      assert.equal(g.state.lineIndex,5);
+      frames.add(g.scriptPresentation.tableau);
+    }
+    assert.equal(g.scriptPresentation.timelapse,undefined);
+  }});
+  assert.deepEqual([...frames],['date-0','date-1','date-2','date-3','date-4']);
+  assert.equal(lines.length,10);
+  assert.ok(lines.every(line=>!line.text.includes('Windsor')));
+  assert.deepEqual(lines.slice(-2).map(l=>l.text),['Facciamo un giretto a Sirmione?','👀👀']);
   tick(game,10000);
   assert.equal(effects.beers,'in-use');
   assert.ok(game.actors.every(actor=>actor.pose==='sit'));
@@ -299,13 +312,16 @@ test('Vonder has exactly the photographed guests, one entrance and four independ
     assert.ok(section.optional&&before.includes(section.interactions[0]));
     const lines=play(game,id,{observe:()=>{
       const name=game.line?.speaker.toLowerCase();
-      if(name&&name!=='enrico'){
+      if(name==='nur' && id==='party-friends'){
+        assert.equal(guests().some(a=>a.expression==='speaking'),false);
+        assert.equal(game.state.player.direction,'right');
+      }else if(name&&name!=='enrico'){
         assert.ok(ids.includes(name),name);
         assert.deepEqual(guests().filter(a=>a.expression==='speaking').map(a=>a.id),[name]);
       }
     }});
     if(id==='party-photo')assert.deepEqual(lines.map(l=>l.speaker),['Candice']);
-    if(id==='party-friends')assert.deepEqual(lines.map(l=>l.speaker),['Jonathan','Enrico','Lily']);
+    if(id==='party-friends')assert.deepEqual(lines.map(l=>l.speaker),['Jonathan','Nur','Jonathan']);
     if(id==='party-siblings')assert.deepEqual(lines.map(l=>l.speaker),['Sophie','Ollie','Sophie']);
     assert.deepEqual(available(),before.filter(item=>item!==section.interactions[0]));
     verifyCast();
@@ -364,13 +380,15 @@ test('The public directory contains only registered game art and its atlas metad
   const expected = new Set([...Object.values(assets), 'assets/characters/atlas.json', 'assets/characters/outfits.json']);
   assert.deepEqual(files, [...expected].sort());
 });
-test('Photo slots skip gaps, deduplicate a shared trip and keep dinner years ordered',()=>{
+test('Only the approved Sirmione slot can enable the weekend and dinner years stay ordered',()=>{
   const {approvedPhotos,photoSequence}=vm.runInNewContext(bundle('src/content/storyPhotos.ts'));
   assert.deepEqual(Object.keys(approvedPhotos), [], 'Only newly approved memory images may be registered');
   assert.deepEqual([...photoSequence('vonder-birthday')],[]);
-  approvedPhotos['early-first-trip']=approvedPhotos['lake-garda-2019']='trip.webp';
+  approvedPhotos['early-first-trip']='other.webp';
+  assert.deepEqual([...photoSequence('modena-evenings')],[]);
+  approvedPhotos['lake-garda-2019']='trip.webp';
   approvedPhotos['osaka-2026']='later.webp';approvedPhotos['osaka-2024']='first.webp';
-  assert.deepEqual([...photoSequence('modena-evenings')],['early-first-trip']);
+  assert.deepEqual([...photoSequence('modena-evenings')],['lake-garda-2019']);
   assert.deepEqual([...photoSequence('osaka-table-memory')],['osaka-2024','osaka-2026']);
 });
 test('Windsor entry, optional call, legacy section alias and replay remain separate',()=>{
@@ -477,7 +495,7 @@ test('The Uniqlo departure stays on black until the canal is staged at full opac
   tick(game,20);assert.equal(game.fade,1);assert.equal(game.location.id,'amsterdam-canal');
   assert.equal(game.interlude,null);
 });
-test('Schema6 memories, unknown stable IDs, observations and old records survive V3 playback and reload',()=>{
+test('Schema6 memories, unknown stable IDs, observations and old records survive V4 playback and reload',()=>{
   const data={version:6,sceneId:'modena-2019',visited:['modena-2019','windsor-town'],memories:['modena-evenings','future-memory'],activityBests:{climb:12345},
     scenes:{'modena-2019':{completedConversation:true,scriptSections:['future-section'],observations:['future-observation']}}};
   const store=storage(data),game=new Game(store);play(game,'greet');game.persist();const restored=new Game(store);
@@ -485,13 +503,23 @@ test('Schema6 memories, unknown stable IDs, observations and old records survive
   assert.ok(restored.progress.scenes['modena-2019'].observations.includes('future-observation'));assert.equal(restored.progress.activityBests.climb,12345);
 });
 test('The ending has no extra message and script diagnostics are immutable copies',()=>{
-  const game=new Game(undefined,true);visit(game,'amsterdam-apartment');const lines=play(game,'unpack');
-  assert.equal(lines.length,8);assert.equal(game.snapshot().script.directionLedger.at(-1).status,'enacted');assert.ok(game.progress.scenes['amsterdam-apartment'].completedConversation);
+  const game=new Game(undefined,true);visit(game,'amsterdam-apartment');const moments=new Set();
+  const lines=play(game,'unpack',{observe:g=>{
+    if(g.line)moments.add(g.scriptPresentation.tableau);
+    if(g.scriptPresentation.passage?.kind==='ending'){
+      assert.equal(g.scriptSectionCompleted('unpack'),false);
+      assert.equal(g.line,undefined);
+      assert.equal(g.state.player.direction,'right');
+      assert.equal(g.state.companion.direction,'left');
+    }
+  }});
+  assert.deepEqual([...moments],['sofa','at-home','kitchen']);
+  assert.equal(lines.length,11);assert.equal(game.snapshot().script.directionLedger.at(-1).status,'enacted');assert.ok(game.progress.scenes['amsterdam-apartment'].completedConversation);
   assert.equal(lines.some(line=>line.text.includes('Final personal message')),false);
   visit(game,'modena-2019');game.beginDialogue('greet');tick(game,3400);const snapshot=game.snapshot().script,original=game.line.text;
   snapshot.currentLine.text='changed';snapshot.directionLedger[0].text='changed';assert.equal(game.line.text,original);
   assert.equal(game.snapshot().script.directionLedger[0].text,game.content.script.sections[0].beats[0].text);
 });
-fs.mkdirSync('tests/results/v3',{recursive:true});
-fs.writeFileSync('tests/results/v3/playback-report.json',JSON.stringify({total:results.length,passed:results.filter(result=>result.pass).length,results},null,2));
+fs.mkdirSync('tests/results/v4',{recursive:true});
+fs.writeFileSync('tests/results/v4/playback-report.json',JSON.stringify({total:results.length,passed:results.filter(result=>result.pass).length,results},null,2));
 if(results.some(result=>!result.pass))process.exitCode=1;

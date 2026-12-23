@@ -8,7 +8,7 @@ The host template's native title buttons are bound by `TitleScreen` in both host
 
 ## Story data
 
-`content/story-script-v3.yaml` is the only script. `scripts/script-source.mjs`
+`content/story-script-v4.yaml` is the only script. `scripts/script-source.mjs`
 parses strict YAML at build time, rejects duplicate keys, validates the 17 runtime
 bindings, source beats, flow sections and interlude references, and embeds an
 object plus source hash. There is no runtime parser or second dialogue source.

@@ -1,7 +1,8 @@
 /** Only approved, player-facing photos belong here. Keys are editorial
  * slots, never new rewards or save IDs. Paths are relative to public/. */
 export const photoGroups = {
-  'modena-evenings': ['early-first-trip', 'lake-garda-2019'],
+  // Sirmione only. The author will choose a display photo or illustration.
+  'modena-evenings': ['lake-garda-2019'],
   'vonder-birthday': ['vonder-group'],
   'osaka-table-memory': ['osaka-2024', 'osaka-2025', 'osaka-2026'],
 } as const;

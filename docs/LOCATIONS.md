@@ -1,7 +1,7 @@
-# V3 locations and story flow
+# V4 locations and story flow
 
 The sole route authority is `story_flow` in
-[`story-script-v3.yaml`](../src/content/story-script-v3.yaml).
+[`story-script-v4.yaml`](../src/content/story-script-v4.yaml).
 There are **17 maps and 18 scene visits**, plus three non-explorable interludes.
 `journey.ts` derives the route and Journey list directly from that data.
 Every known place remains freely accessible; optional activities never gate travel.

@@ -181,7 +181,7 @@ test('Sofa contacts and scale stay fixed across interview, rejection and applica
  const assets={storyPoses:{}};
  for(const tableau of ['interview','rejection','applications']){
   const c=poseDrawContext();
-  new SupportingStage(c,assets,{scriptPresentation:{tableau}}).conversation();
+  new SupportingStage(c,assets,{location:{id:'vonder-apartment'},scriptPresentation:{tableau}}).conversation();
   assert.equal(c.draws.length,2);
   for(const [i,id] of ['nur','enrico'].entries()){
    const h=PROTAGONIST_HEIGHT[id]*activityContactScale('vonder-apartment','floor',790);
@@ -189,6 +189,21 @@ test('Sofa contacts and scale stay fixed across interview, rejection and applica
    assert.ok(sole>(i?740:760)&&sole<(i?780:800),'soles land in the floor strip');
    projected(c.draws[i],400,h,sole);
   }
+ }
+});
+
+test('Amsterdam keeps both seated feet at the same depth through the interruption',()=>{
+ const id='amsterdam-apartment';
+ for(const delivery of [undefined,'smiling']){
+  const c=poseDrawContext();
+  new SupportingStage(c,{storyPoses:{}},{location:{id},scriptPresentation:{tableau:'sofa'},line:{delivery}}).conversation();
+  assert.equal(c.draws.length,2);
+  for(const [i,who] of ['nur','enrico'].entries()){
+   const hip=i?606:607;
+   const h=PROTAGONIST_HEIGHT[who]*activityContactScale(id,'floor',hip+100);
+   projected(c.draws[i],400,h,hip+134*h/400);
+  }
+  assert.equal(c.draws[1].args[0],(delivery?1:3)*256,'Enrico changes from listening to the smiling pose');
  }
 });
 
