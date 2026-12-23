@@ -17,5 +17,115 @@
     "osaka-2024": "Image 1 is the real target to redraw. Image 2 is the sunset pixel art style benchmark. 4:3 horizontal Osaka street selfie of FOUR adults and one very young BABY in front of a busy pedestrian shopping street with tiny people, signs, cones and a stroller. Left near lens: big warm toothy smile of Yugo with short spiky black hair, tan beige crewneck, diagonal black strap. Centre-left: young Nur with loose long dark hair, round transparent glasses, navy cardigan over white, black strap, broad toothy smile. Behind: taller slim Enrico with dark gray cap with red patch, black round glasses, stubble, burgundy shirt with white trefoil and black shoulder strap, wide narrow-toothed smile. Right front: laughing Natsumi with her dark straight hair and light fringe, little earrings, black shirt and grey baby carrier, waving to the camera with one open hand, wedding ring, five fingers. Only the TOP AND BACK OF THE BALD BABY HEAD peeks from the grey carrier at bottom edge. Do not invent a baby face or change position. Maintain recognizably separate eyes, nose, jaw, smile shape each. No year or caption drawn. 260x195 logical pixel art.",
     "osaka-2025": "Image 1 is the real target to redraw. Image 2 is the sunset pixel art style benchmark. 4:3 horizontal travel selfie outside an Osaka restaurant. FOUR adults and a small child exactly. Maintain the high-angle perspective and placement with orange restaurant menu sign, tree in concrete planter, door, pavement and outside menu board, like the source. Left edge selfie taker Yugo with black baseball cap and black hoodie, clipped by left edge, broad laughing eyes and open smile. Nur leaning in from behind left of centre, shoulder-length hair, no glasses, laughing with tilted head. Centre front Natsumi, dark hair with straight fringe, beige coat smiling brightly and holding toddler wearing a striped bib and navy shirt immediately in front of her. Preserve little Naru's hair wisps, closed downcast eyes, fingers in mouth and other hand up by Natsumi's cheek. Yugo's hand reaches from left to tickle the child and mother's hand cradles the child's cheek. Be very careful about the tiny fingers. Upper right Enrico with short tousled dark-blonde hair, round dark glasses, fair stubble, elongated face, big grin, dark red and navy plaid shirt, jeans, black backpack. No year or caption drawn. Match their individual expressions and all positions at about 260x195 logical pixel resolution.",
     "osaka-2026": "Image 1 is the real target to redraw. Image 2 is the sunset pixel art style benchmark. 3:2 landscape, ONLY the photographic content, recreate the original full photograph without any UI or white top or bottom lines: remove bottom carousel dots and bottom-left circle head icon, show pavement and complete stroller wheels through there. No year or caption. Japanese forested hill backdrop, green hills and narrow strip of blue sky set above the tiled wall lined with hundreds of tiny red daruma dolls. Full-body group, EXACTLY four adults and a toddler. From left, grinning Yugo in black cap, white tee, navy shorts, cross body strap, sandals, legs wide and hand outstretched. Crouched Natsumi with long hair and bangs wearing a beige top and black trousers waving. Small Naru with black bangs sits inside a cream stroller at centre wearing turquoise patterned outfit, one leg up, bright blue socks, snack packet in front of mouth. Just behind the stroller smiling Nur in a short brown bob with tinted glasses, pale open shirt, dark inner top, long green skirt, white shoes and thumbs up. Enrico taller at right, fair stubble, pink cap, sunglasses, dark teal shirt and shorts, watch and trainers bending forwards. Retain exact expressions, spacing of hands, bags and wooded bench on right. Full figures down to shoes. No added people or changing who is wearing what. Aim for 360x240 logical pixel art for the small faces."
+  },
+  "faceReview": {
+    "tool": "Built-in image_gen",
+    "references": "The full-size illustrations from ebd073e supplied the working details. Sirmione supplied the likeness reference. The original photograph stays private.",
+    "registration": "Each 512 px detail was sampled at the listed image centre and width. Face interiors from the edited detail were registered at the original scale in the same picture. Keep the original framing and all pixels outside those regions. Sirmione and Wembley remain unchanged.",
+    "columns": [
+      "illustration",
+      "centreX",
+      "centreY",
+      "width"
+    ],
+    "groups": {
+      "Nur": [
+        [
+          "vonder-kitchen",
+          555,
+          310,
+          353
+        ],
+        [
+          "turin-switch",
+          1036,
+          414,
+          473
+        ],
+        [
+          "osaka-2024",
+          595,
+          505,
+          306
+        ],
+        [
+          "osaka-2025",
+          516,
+          552,
+          328
+        ]
+      ],
+      "Enrico": [
+        [
+          "windsor-drinks",
+          1158,
+          560,
+          536
+        ],
+        [
+          "windsor-call",
+          493,
+          940,
+          808
+        ],
+        [
+          "osaka-2024",
+          818,
+          285,
+          282
+        ],
+        [
+          "osaka-2025",
+          1020,
+          230,
+          286
+        ]
+      ],
+      "Friends": [
+        [
+          "castle-friends",
+          661,
+          441,
+          208
+        ],
+        [
+          "castle-friends",
+          367,
+          208,
+          204
+        ],
+        [
+          "osaka-2026",
+          794,
+          286,
+          180
+        ],
+        [
+          "osaka-2026",
+          937,
+          166,
+          173
+        ],
+        [
+          "vonder-group",
+          519,
+          934,
+          106
+        ],
+        [
+          "vonder-group",
+          725,
+          973,
+          107
+        ]
+      ]
+    },
+    "common": "Image 1 is the pixel artist's working sheet of close-up detail views from a series of finished pixel illustrations of memories in a narrative video game. EDIT IMAGE 1 ONLY. Reproduce the sheet faithfully with EXACTLY its existing layout and crops, same scale, pixel size, outer head outlines and EVERYTHING around these faces. Make one precise change: paint a consistency pass on ONLY the INTERIOR facial features so it's immediately obvious that each of these faces is the SAME person in all four instances. Image 2, the illustrated castle selfie, is the definitive style AND identity anchor. Image 3 is the real face reference of this same couple. Bring that particular likeness, using the same angular pixel clusters, warm and cool shading and STEPPED pixel edges of image 2 to each interior face. Retain the charm of the real people, no beautification, no anime and no photo skin, blush, eyelashes, speckle or realism. Preserve the differences between the time periods, hairlines, clothing, accessories and expressions, including distinctive gazes and camera angles shown in Image 1. Do not copy the lighting between cells. No text, gridlines, borders, new elements, redraw of clothing or scenery or labels. Exactly preserve the entire existing first image's composition.",
+    "groupInstruction": "For Friends replace 'each of these faces is the SAME person in all four instances' with 'the couple is the SAME two people in all THREE rows'. Append the matching suffix with one space.",
+    "suffixes": {
+      "Nur": "Image 1 is four close-ups of Nur, 2 columns and 2 rows, same square size 1024×1024 output. This is the woman on the right in image 2 with naturally full cheeks, soft oval face, small dark almond eyes that subtly crinkle at the outside and the gentle crease underneath with her smile, distinct darker gently angled brows, characteristic rounded broad tip to the nose and nostrils, a small highlight on the cheek, dimples to both sides of her lovely broad slightly asymmetric smile with a single row of naturally individually delineated upper teeth. Use these details of her particular face consistently in ALL FOUR of the four face panels. In the top left retain her original cheeky CLOSED lips with a little smile and the loose strand across her face but soften that angular face and sharply drawn eyebrows, keep her eyes wide and warm. In the top right keep her looking down and left and reclining. Bottom left keep her thin specs. Bottom right especially match the Sirmione woman, her nose, dimpled smile, gently squinting, laughing face and brow shapes. No changes whatsoever to the frame, background, layout and pose in each scene. Keep original pixel cluster scale in each panel.",
+      "Enrico": "Image 1 is four close-ups of Enrico, 2 columns and 2 rows, same square size 1024×1024 output. This is the tall young man on the left in image 2 with light eyes behind round black glasses, defined angular expressive brows, a long narrow face and gently tapered chin, distinctive narrow bridge spreading to a softly rounded highlight on the tip of the nose, dark-blond/light sandy wispy moustache, short fair sandy stubble and a tiny soul patch, and smile creases close to the upturned corners of his wide toothy grin with a single row of naturally individually delineated upper teeth. Use these unique details consistently in ALL FOUR of the four face panels. Preserve exact glasses, hair, hats, pose, crop, asymmetry and age specific to each cell. In the top left keep that subtle closed mouth smile and lifted cheeks, in the top right keep EXACTLY the comic deeply disappointed upside-down pout, sad eyes looking at camera and foreshortened perspective, his tiny mole and warm dimmer shadows. In the bottom two keep the real smiles, really match the man on left of image 2. Particularly the curves of nose, upper and lower eyelids, blond wispy moustache and smiling teeth. Do not lose the specific character of his eyes, chin and cheeks. Same pixel size as the individual panels.",
+      "Friends": "Image 1 is SIX head details, two columns by three rows, 1024x1536 portrait canvas. Preserve their size and alignment with extreme precision throughout the sheet. The first column is Nur, the woman on the RIGHT in Image 2, the second is Enrico the man from the LEFT in Image 2. In all three rows keep her high dark gently angled eyebrows, dark almond eyes that crinkle at the outside and the gentle crease underneath with her smile, distinct rounded broad tip to the nose and nostrils, a gentle cheek highlight, dimples to both sides of her lovely broad slightly asymmetric smile with a single row of naturally individually delineated upper teeth. In all three rows he has round black spectacles, expressive brows, narrow bridge spreading to a softly rounded highlight on the tip of the nose, distinctive wispy light sandy moustache and fair short chin stubble and a tiny soul patch, vertical smile creases close to the upturned corners of his wide toothy grin with a row of naturally individually delineated upper teeth. Preserve their eyewear for each memory. Keep the delighted tilt of the heads and red helmets, her completely closed eyes and his sunglasses on top row, tinted sunglasses in middle row, retain their particular poses, specific glasses, light and tilt at the indoor party on the bottom row. Even the bottom faces with fewer pixels should obviously be the SAME TWO delighted faces as image 2 caricatured the exact same way. No changes whatsoever to the frame, background, layout and pose in each scene. Keep original pixel cluster scale in each panel. Do not copy the man's hair or the woman's blue sunglasses from image 2."
+    }
   }
 }
