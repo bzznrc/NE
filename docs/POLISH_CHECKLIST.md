@@ -21,6 +21,12 @@ another click cannot skip the exchange.
   Enrico faces her from the footstool without shifting as he gestures.
   Check the shared smile fades to the centred title and one fresh tap
   restores the apartment.
+- The Windsor exit shows the drinks picture once. Check **Read** beside the
+  bench and **Dinner with friends** on the parquet. Friso needs space to
+  gesture without touching Enrico. Watch for both smiles after the London
+  announcement and on the last Concon House line.
+- Tap both canoe paddles without skipping the current caption. Check for
+  two white scoops at Lake Hill and a small red heart below the closing title.
 - On a tablet hold movement on both corners and tap both jump arrows.
   Test a slide between directions, release, Journey, app switching, the lift
   and a shared exit. Check the layout in portrait and landscape.

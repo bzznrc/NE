@@ -162,7 +162,7 @@ export class Interface {
         const expression = relief !== undefined ? 1
           : tableau === 'rejection' || tableau === 'waiting' ? 3
           : canoe?.frantic || g.supporting.lastCue === 'cover-ears' ? 4
-          : g.location.id === 'tokyo-night' || tableau === 'applications' || line?.delivery === 'thinking' ? 0
+          : g.scriptPresentation.serious || tableau === 'applications' || line?.delivery === 'thinking' ? 0
           : canoe ? 2 : 1;
         c.drawImage(portrait, expression * 82, 0, 82, 91, crop.x, crop.y - 5, crop.w, 91);
       } else uiImage(c, portrait, { ...crop, y: crop.y - 5, h: 92 });

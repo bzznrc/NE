@@ -159,9 +159,13 @@ CHAIRS = {
 }
 
 
-def compile_seated(who, outfit):
+def compile_seated(who, outfit, sheet=None):
     name, rect, scale, hip = CHAIRS[who, outfit]
-    return register(source(name), rect, CELL, scale, hip, PELVIS)
+    return register(source(sheet or name), rect, CELL, scale, hip, PELVIS)
+
+
+def quiet_seats():
+    return strip(*(compile_seated(who, 'everyday', 'quiet-seats') for who in ('nur', 'enrico')))
 
 
 def castle_poses():
@@ -279,9 +283,8 @@ def compile_reading():
 
 
 def compile_icecream():
-    return strip(*[register(source('street'),(l,444,r,887),(200,512),h/(b-t),
-                            (x,b),(100,499))
-                   for l,r,x,t,b,h in [(1330,1774,1501,470,877,452),(890,1330,1086,454,876,480)]])
+    return strip(register(source('vanilla'), (0,0,444,443), (200,512), 452/407, (171,433), (100,499)),
+                 register(source('street'), (890,444,1330,887), (200,512), 480/422, (1086,876), (100,499)))
 
 
 def compile_gaming():
@@ -405,7 +408,7 @@ def compile_portraits():
 def preflight_sources():
     names = ('standing','contact','emotion','restaurant','table','party0','party1',
              'wardrobe','growth','street','gaming','home','dinner','contactExtras',
-             'belay','ascent','water','calls')
+             'belay','ascent','water','calls','quiet-seats','vanilla')
     files = [SOURCE / (name + '.png') for name in names]
     files += [SOURCE / 'prompts.json', SOURCE / 'masters.json', NARRATIVE / 'broadcast3.png']
     files += [OSAKA / ('meal-' + name + '.webp') for name in ('yugo','family','family-steal')]
@@ -428,6 +431,7 @@ def main():
     publish(compile_atlas(turin_master(), 'enrico','turin', standing_only=True),'enrico-turin-walk')
     publish(compile_reading(),'enrico-reading')
     publish(compile_icecream(),'icecream-holding')
+    publish(quiet_seats(),'quiet-seats')
     compile_story()
     compile_meals()
     compile_gaming()
@@ -446,11 +450,11 @@ def main():
                              'wholeLegHipPivot': True, 'maxAngleDegrees': MAX_WALK_ANGLE_DEGREES,
                              'rigHeight': height,
                              'footPivot': list(PIVOT)} for who, height in HEIGHT.items()}}
-    (OUT / 'atlas.json').write_text(json.dumps(metadata, indent=2))
+    (OUT / 'atlas.json').write_text(json.dumps(metadata, indent=2), newline='\n')
     (OUT / 'outfits.json').write_text(json.dumps({'presets': OUTFITS, 'density': D,
         'method': 'complete source heads/bodies; intact walking legs; whole-body seated illustrations',
         'frameWidth': W * D, 'frameHeight': H * D, 'logicalFrame': [W, H],
-        'pivot': list(PIVOT), 'activityArtStatus': 'registered benchmark illustrations'}, indent=2))
+        'pivot': list(PIVOT), 'activityArtStatus': 'registered benchmark illustrations'}, indent=2), newline='\n')
     (ROOT / 'docs/ASSET_MANIFEST.json').write_text(json.dumps({
         'version': '0.9.0', 'pass': 'illustrated-cast', 'personal_photographs_bundled': False,
         'character_raster_density': D,
@@ -461,7 +465,7 @@ def main():
         'assets': [{'file': path.relative_to(ROOT).as_posix(), 'bytes': path.stat().st_size,
                     'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
                    for path in sorted((ROOT / 'public/assets').rglob('*')) if path.is_file()],
-    }, indent=2))
+    }, indent=2), newline='\n')
     print('Built deduplicated 2x walking atlases, portraits, whole contextual poses and contact sheets.')
 
 

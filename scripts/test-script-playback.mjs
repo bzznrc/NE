@@ -289,7 +289,7 @@ test('The stove is a separate carbonara visual gag with Friso exact reaction and
   }});
   assert.ok(cooking,'Friso is cooking again before Enrico arrives');
   assert.ok(reaction,'Friso reacts after Enrico arrives, so the gesture has not expired during his approach');
-  assert.deepEqual(lines,[{speaker:'Friso',text:'COSÌ CUOCI LE UOVAAAHHH!'}]);
+  assert.deepEqual(lines,[{speaker:'Friso',text:'AARRGGHH non cuocere le uova!'}]);
   assert.equal(game.supporting.stove,'off-heat');assert.equal(game.platformer,null);
   assert.ok(game.snapshot().script.directionLedger.some(item=>item.sectionId==='carbonara-heat'&&item.action==='gesture'&&item.status==='enacted'));
   tick(game,3000);
@@ -510,8 +510,8 @@ test('The public directory contains only registered game art and its atlas metad
   const expected = new Set([...Object.values(assets), 'assets/characters/atlas.json', 'assets/characters/outfits.json']);
   assert.deepEqual(files, [...expected].sort());
 });
-test('All eleven illustrations have unique registered exports ordered by story cue',()=>{
-  const slots=['lake-garda-2019','windsor-drinks','windsor-call','turin-switch','wembley-stadium','vonder-kitchen',
+test('All ten illustrations have unique registered exports ordered by story cue',()=>{
+  const slots=['lake-garda-2019','windsor-drinks','turin-switch','wembley-stadium','vonder-kitchen',
     'vonder-group','castle-friends','osaka-2024','osaka-2025','osaka-2026'];
   assert.deepEqual(Object.values(photoGroups).flat(),slots);
   assert.deepEqual(Object.keys(approvedPhotos).sort(),[...slots].sort());
@@ -606,6 +606,24 @@ test('A quick duplicate dialogue input keeps a just-revealed line on screen',()=
   tick(game,190);game.action();assert.notEqual(game.line,revealed);
 });
 
+test('Both faces stay serious through the pauses and soften only on the last Hanoi line',()=>{
+  const game=new Game();visit(game,'tokyo-night');
+  const reactions=[];
+  assert.ok(game.scriptPresentation.serious);
+  play(game,'night',{observe:g=>{
+    if(g.line)reactions.push(g.scriptPresentation.serious);
+    else if(!g.scriptPresentation.passage)assert.ok(g.scriptPresentation.serious);
+    else assert.equal(g.scriptPresentation.serious,false);
+  }});
+  assert.deepEqual(reactions,[true,true,true,false]);
+});
+test('Both callers smile after Nur announces London and keep the smile through her reply',()=>{
+  const call=new Interlude(source.interludes.find(s=>s.id==='london-rotation'));
+  call.update(650);
+  assert.equal(call.line.speaker,'Nur');assert.equal(call.sharedSmile,false);
+  call.advance();assert.equal(call.line.speaker,'Enrico');assert.equal(call.sharedSmile,true);
+  call.advance();assert.equal(call.line.speaker,'Nur');assert.equal(call.sharedSmile,true);
+});
 test('The Windsor reaction is silent and holds under Journey before the exact reply',()=>{
   const game=new Game();visit(game,'windsor-town');let reaction=false;
   play(game,'phone');play(game,'home',{observe:g=>{

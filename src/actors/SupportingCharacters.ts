@@ -183,8 +183,8 @@ export interface SupportingPresentation {
 }
 
 // The front-right edge of the painted worktop sits at y456. Keep the pan
-// base there, with Friso's planted feet just clear of the bookcase.
-export const TURIN_COOK_FEET = { x: 310, y: 585 };
+// base there, with Friso standing in front of the bookcase.
+export const TURIN_COOK_FEET = { x: 306, y: 618 };
 export const TURIN_PAN = { x: 220, y: 443 };
 
 export function stoveOpacity(state: SupportingPresentation): number {
@@ -227,7 +227,7 @@ export function createSupportingPresentation(sceneId: string): SupportingPresent
       }
     }
   } else if (sceneId === 'turin-apartment') {
-    state.actors = [actor('friso', TURIN_COOK_FEET.x, TURIN_COOK_FEET.y, 'idle', 'floor', 'feet', 'left'),
+    state.actors = [actor('friso', TURIN_COOK_FEET.x, TURIN_COOK_FEET.y, 'idle', 'counter', 'feet', 'left'),
       actor('ale', 1070, 727, 'idle', 'floor', 'feet', 'left')];
     for (const guest of state.actors) guest.visible = false;
   } else if (sceneId === 'vonder-common') {

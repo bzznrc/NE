@@ -109,6 +109,7 @@ export interface ScriptPresentation {
     effects: SceneEffects;
     phoneCall?: boolean;
     tableau?: string;
+    serious?: boolean;
     caption?: string;
     pointing?: boolean;
     passage?: { elapsedMs: number; durationMs: number } & (

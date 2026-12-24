@@ -33,6 +33,10 @@ const studies: Record<string, FloorStudy> = {
     far: { feetY: 570, x: 836, label: 'balcony doors' },
     near: { feetY: 905, adultHeight: 335, x: 1050, label: 'front floor' },
     reference: 'The glass table and chairs establish the foreground scale. The pair arrive farther back, on the clear floor between the balcony doors and the table.',
+    planes: { counter: {
+      far: { feetY: 600, adultHeight: 287 }, near: { feetY: 640, adultHeight: 287 },
+      reference: 'The left worktop fixes the depth. The spoon crosses the pan at y443 with both shoes on the parquet at y618.',
+    } },
   },
   'wembley-olympic-way': {
     far: { feetY: 715, adultHeight: 55, x: 840, label: 'stadium entrance' },

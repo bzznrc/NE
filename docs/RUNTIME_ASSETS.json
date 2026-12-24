@@ -1,7 +1,6 @@
 {
   "lake-garda-2019": "assets/memories/lake-garda-2019.png",
   "windsor-drinks": "assets/memories/windsor-drinks.png",
-  "windsor-call": "assets/memories/windsor-call.png",
   "turin-switch": "assets/memories/turin-switch.png",
   "wembley-stadium": "assets/memories/wembley-stadium.png",
   "vonder-kitchen": "assets/memories/vonder-kitchen.png",
@@ -30,6 +29,7 @@
   "nurFacepalm": "assets/ui/nur-facepalm.webp",
   "couchGaming": "assets/characters/couch-gaming.webp",
   "couchHighFive": "assets/characters/couch-high-five.webp",
+  "quietSeats": "assets/characters/quiet-seats.webp",
   "icecreamHolding": "assets/characters/icecream-holding.webp",
   "enricoReading": "assets/characters/enrico-reading.webp",
   "nur-city": "assets/characters/nur-city.webp",

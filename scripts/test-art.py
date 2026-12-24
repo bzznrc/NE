@@ -200,6 +200,15 @@ compiler.compile_gaming()
 compiler.compile_activities()
 compare(compiler.compile_reading(), 'enrico-reading')
 compare(compiler.compile_icecream(), 'icecream-holding')
+quiet = compiler.quiet_seats()
+compare(quiet, 'quiet-seats')
+for i, who in enumerate(('nur', 'enrico')):
+    seated = compiler.compile_seated(who, 'everyday')
+    w, h = seated.size
+    delta = np.any(np.asarray(quiet)[:, i*w:(i+1)*w] != np.asarray(seated), axis=2)
+    y, x = np.where(delta)
+    check(who+' changes only the mouth on the Concon House steps',
+          len(x) > 40 and x.min() >= 177 and x.max() < 240 and y.min() >= 160 and y.max() < 220)
 compare(compiler.strip(*compiler.turin_stages()), 'enrico-timelapse')
 for who,outfit in compiler.FLOOR:
     grown = outfit == 'turin'

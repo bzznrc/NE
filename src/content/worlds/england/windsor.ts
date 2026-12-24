@@ -4,7 +4,7 @@ const town=baseLocation('windsor-town','england','Windsor','City center','Autumn
 town.walkArea=[{x:130,y:785},{x:470,y:748},{x:665,y:722},{x:755,y:683},{x:855,y:683},{x:991,y:738},{x:1285,y:790},{x:1390,y:846},{x:1360,y:900},{x:170,y:900}];
 town.spawn={x:640,y:844};
 town.interactions=[
- sceneAction('my-door','Call about home','phone',[475,792],[464,448]),
+ sceneAction('my-door','Call about home','phone',[475,792],[464,848]),
 ];
 export const windsor:SceneDefinition={location:town,protagonist:'enrico',companion:false,
  memories:[{id:'windsor-independence',title:'A place of my own',subtitle:'Windsor / Autumn 2019',caption:'Independence, a small office, and a new routine I loved.',asset:'windsorTown',placeholder:true}],
@@ -14,7 +14,7 @@ const walk=baseLocation('windsor-long-walk','england','Windsor','The Long Walk',
 walk.walkArea=[{x:450,y:901},{x:488,y:853},{x:410,y:812},{x:252,y:806},{x:241,y:780},{x:426,y:777},{x:595,y:782},{x:738,y:650},{x:791,y:578},{x:865,y:578},{x:920,y:660},{x:1085,y:791},{x:1260,y:901}];
 walk.obstacles=[{x:190,y:650,w:190,h:122}];walk.spawn={x:864,y:842};
 walk.interactions=[
- {...sceneAction('book','Read','read',[330,795],[272,576]),buttonOnly:true}
+ {...sceneAction('book','Read','read',[330,795],[464,736]),buttonOnly:true}
 ];
 export const longWalk:SceneDefinition={location:walk,protagonist:'enrico',companion:false,memories:[{id:'long-walk-pages',title:'A run. A book. A little time.',subtitle:'Windsor / The Long Walk',caption:'A favourite place to run, to read, and to feel at home.',asset:'longWalk',placeholder:true}],
  observations:{book:true,running:true}

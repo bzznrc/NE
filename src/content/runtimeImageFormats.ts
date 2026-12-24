@@ -10,6 +10,7 @@ export const RUNTIME_IMAGE_FORMATS: Readonly<Record<string, string>> = {
   "assets/characters/enrico-timelapse.png": "assets/characters/enrico-timelapse.webp",
   "assets/characters/enrico-turin-walk.png": "assets/characters/enrico-turin-walk.webp",
   "assets/characters/enrico.png": "assets/characters/enrico.webp",
+  "assets/characters/quiet-seats.png": "assets/characters/quiet-seats.webp",
   "assets/characters/icecream-holding.png": "assets/characters/icecream-holding.webp",
   "assets/characters/meal-enrico.png": "assets/characters/meal-enrico.webp",
   "assets/characters/meal-family-steal.png": "assets/characters/meal-family-steal.webp",

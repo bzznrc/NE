@@ -37,16 +37,16 @@ See [the route](LOCATIONS.md), [review notes](TEST_REPORT.md) and
 | Setting | What changed |
 | --- | --- |
 | Modena | Nur approaches Enrico on entry. The first four lines lead to the seated exchange and beers. Four early dates dissolve back to the table for the Sirmione invitation. The castle memory plays before exploration resumes at Goblet. Only the forward arrow starts `depart`. All seven lines and the final pause play before Windsor. |
-| Windsor | Opening phone call with Nur’s connecting question, one optional home conversation with the silent reaction, then drinks with Kaye and the failed call on forward travel, followed by the Long Walk reflection and optional silent reading. **Read** holds the open book for five active seconds or until movement. The destination survives the close. |
+| Windsor | Opening phone call with Nur’s connecting question, one optional home conversation with the silent reaction, then drinks with Kaye on forward travel, followed by the Long Walk reflection and optional silent reading. **Read** holds the open book for five active seconds or until movement. The destination survives the close. |
 | Spring 2020 | A silent desk illustration, the second broadcast with the congiunti caption, two calls and a direct fade to the Turin square. Vignola stays off-screen. |
-| Turin | Quiet square, two private apartment sections and five hair and beard stages followed by Nur playing on the Switch. Dinner brings Friso and Ale into the room. All four cover their ears for 1.75 seconds as Giulia’s shout finishes appearing. The **Help Friso** pan opens the stove exchange. |
+| Turin | Quiet square, two private apartment sections and five hair and beard stages followed by Nur playing on the Switch. Dinner brings Friso and Ale into the room. All four cover their ears for 1.75 seconds as Giulia’s shout finishes appearing. The **Help Friso** pan opens the stove exchange. Friso’s counter contact places his shoes in front of the bookcase. Both callers smile on Enrico’s reply to Nur’s London announcement. |
 | London | The rotation call leads into the concert walk and the stadium memory. In the first Vonder kitchen Enrico takes a small step toward the air fryer. Nur turns, pauses and responds with 👀. The pointing pose wears his outdoor blazer and stays on the canal. The TV opens the two-player platformer. Both players can use a keyboard or the two sets of touch controls. The cooking memory closes this visit only. |
 | Birthday | Sixteen friends join the two leads. Nur narrates, Enrico plays Prince Charming and Paul enters from the door. Three optional chats follow in any order. Ollie and Sophie play siblings, Paul flirts and Jonathan asks Nur about his instructions. Forward travel starts Candice’s invitation and the group picture. Jonathan’s chat keeps the original `friends` and `party-friends` IDs. |
-| Hanoi | The birthday picture leads to the Concon House steps. After the two silences, Enrico’s relieved smile and Nur’s response use the existing dialogue portraits. Forward travel returns to London at the Castle garden. |
+| Hanoi | The birthday picture leads to the Concon House steps. The seated pair and their portraits stay serious through the pauses. Both switch to closed-mouth smiles on Enrico’s final line. Forward travel returns to London at the Castle garden. |
 | Castle | Alessia belays Yingruo, Namrata belays Flora and Enrico belays Nur during the optional climb. The climbing picture closes the hall and leads into the Barilla return. |
 | Vonder return | The May interview, June phone check, July rejection and renewed applications use the same apartment and sofa. The return has no kitchen opening or TV action. |
-| Japan and Tenerife | Osaka plays on entry, preserving one physical translation phone and the theft. The forward arrow starts the three reunions after dinner and dissolves into Lake Toya. Both paddles, the wasp, ice cream and optional water rides remain. The beach conversation keeps the authored shrug emoji. The cast has no matching shrug. |
-| Uniqlo and Amsterdam | Enrico receives the incoming call. Nur joins the frame. Pauses separate the fragments before both reactions. The canal walk focuses on bakeries and coffee. At home Nur sits at the right end of the green sofa. Enrico faces her from the footstool. Enrico smiles and gestures as he interrupts the list of friends on normal dialogue advance. Dissolves separate the height jokes and the kitchen callback. The pair turn back to one another and smile. The room fades into the closing title, “to a happy new life”. A fresh tap or advance returns to the apartment. |
+| Japan and Tenerife | Osaka plays on entry, preserving one physical translation phone and the theft. The forward arrow starts the three reunions after dinner and dissolves into Lake Toya. While crossing, the left paddle controls Nur and the right controls Enrico. Both Lake Hill scoops are white. The beach conversation keeps the authored shrug emoji. The cast has no matching shrug. |
+| Uniqlo and Amsterdam | Enrico receives the incoming call. Nur joins the frame. Pauses separate the fragments before both reactions. The canal walk focuses on bakeries and coffee. At home Nur sits at the right end of the green sofa. Enrico faces her from the footstool. Enrico smiles and gestures as he interrupts the list of friends on normal dialogue advance. Dissolves separate the height jokes and the kitchen callback. The pair turn back to one another and smile. The room fades into “to a happy new life” and a small red heart. A fresh tap or advance returns to the apartment. |
 
 ## Artwork and sources
 
@@ -91,10 +91,10 @@ recorded speech is included.
 ## Illustrated memories
 
 [Photo workflow](PHOTO_WORKFLOW.md) lists all eight sequences and the
-private review process. The eleven pictures advance with the existing
+private review process. The ten pictures advance with the existing
 narrative controls. `weekend` and `party-photo` keep their section IDs.
 No new rewards or album entries are created. The birthday keeps its
-18-person roster. The wider friendship picture includes all 19 people.
+18-person roster. The Vonder group picture shows eighteen friends.
 
 Keep **likeness references** separate. The birthday lineup follows the
 author’s photo key, including Lisa and Alina. The guest in the teal dress

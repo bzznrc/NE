@@ -1,6 +1,6 @@
 # Illustrated memories and privacy
 
-The current local build uses eleven illustrated recreations. The author must
+The current local build uses ten illustrated recreations. The author must
 review the likenesses before any distribution. Keep every original, chat
 screenshot, camera export and side-by-side comparison outside the repository,
 including its ignored folders. The Vite build serves the drawings as separate
@@ -11,27 +11,30 @@ files. Players can keep a copy of any image they receive.
 | When | Illustration |
 | --- | --- |
 | Modena, after the invitation | Sirmione castle, followed by the return to Goblet |
-| Leaving Windsor Town Centre | Drinks with pink-haired Kaye, then the unsuccessful WhatsApp call |
+| Leaving Windsor Town Centre | Drinks with pink-haired Kaye, followed directly by the Long Walk |
 | Turin apartment | Nur with the Switch at the close of the hair and beard time-lapse |
 | Leaving Olympic Way | The masked concert selfie inside Wembley Stadium |
 | Leaving the first Vonder apartment visit | Nur cooking, with the rice cooker and air fryer behind her |
-| Leaving the birthday for Concon House | The wider friendship group after Candice’s invitation |
+| Leaving the birthday for Concon House | The eighteen friends after Candice’s invitation |
 | Leaving the indoor Castle hall for Vonder | Five friends on the rock |
 | Leaving Osaka after dinner | 2024 carrier, 2025 restaurant and 2026 stroller by the daruma |
 
 The Osaka years follow the author’s order and the three visits in the story
 notes. The supplied images carry no capture dates. The last picture omits
-the carousel and profile controls. The WhatsApp illustration uses only Nur’s
-first name. The existing sunset artwork remains exclusive to the login.
+the carousel and profile controls. The existing sunset artwork remains exclusive to the login.
 
 ## Likeness review
+
+The Vonder group revision removes the passer-by at the lower right.
+Only that corner uses the edited artwork. All eighteen friends keep
+their original faces. The prompt is in `groupEdit` in the creation notes.
 
 The Vonder kitchen revision uses the private risotto photo to match Nur’s
 upward glance, smile and nose, keeping her loose bun and the strand across
 her face. Its prompt is in `kitchenLikeness` in the creation notes.
 
-Sirmione anchors the couple’s facial features. The previous review adjusted only
-the interiors of their faces in nine pictures. Wembley keeps its original
+Sirmione anchors the couple’s facial features. Earlier likeness edits
+affected only the face interiors. Wembley keeps its original
 masked expressions. Compare the repeated faces across years as well as against
 each source. At gameplay size the Vonder portrait has the smallest faces.
 
@@ -41,8 +44,8 @@ leave the cast compiler, poses, clothing and every other character intact.
 
 ## Working with the illustrations
 
-1. Use the private source photograph and the existing WhatsApp illustration
-   as the style reference. [Creation notes](../art-source/narrative/memories.json)
+1. Use the private source photograph for the composition and the existing
+   illustrations for style. [Creation notes](../art-source/narrative/memories.json)
    preserve the prompts. Keep full-size lossless illustrations only in
    `public/assets/memories/`. Check faces, expressions, hands, group membership,
    background details and personally identifying text against the source.

@@ -79,6 +79,7 @@ export function grownInTurin(game: Game): boolean {
 appearanceAssets.nurFacepalm = 'assets/ui/nur-facepalm.png';
 appearanceAssets.couchGaming = 'assets/characters/couch-gaming.png';
 appearanceAssets.couchHighFive = 'assets/characters/couch-high-five.png';
+appearanceAssets.quietSeats = 'assets/characters/quiet-seats.png';
 appearanceAssets.icecreamHolding = 'assets/characters/icecream-holding.png';
 appearanceAssets.enricoReading = 'assets/characters/enrico-reading.png';
 for (const who of ['nur', 'enrico'] as const) {
@@ -103,7 +104,10 @@ export interface CharacterDraw {
 export function drawCharacter(c: CanvasRenderingContext2D, assets: Assets, p: CharacterDraw): void {
   const key = p.atlas ?? outfitAsset(p.who, p.outfit), image = assets[key];
   if (!image) throw new Error(`Missing registered character atlas: ${key}`);
-  const source = characterSourceRect(image, p.frame, key === 'enricoTimelapse');
+  // Concon House has two complete seated cells with the same pivots as the floor atlas.
+  const source = key === 'quietSeats'
+    ? { x: p.who === 'nur' ? 0 : image.width / 2, y: 0, width: image.width / 2, height: image.height }
+    : characterSourceRect(image, p.frame, key === 'enricoTimelapse');
   const pivotY = p.contact === 'seat' ? ATLAS_SEAT_PIVOT_Y : ATLAS_FOOT_PIVOT_Y;
   c.save();
   c.translate(Math.round(p.x), Math.round(p.y));

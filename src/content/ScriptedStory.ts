@@ -224,7 +224,8 @@ export class ScriptedStory implements StoryScript {
                 if (beat.entry_only && !state.entering) { state.beatIndex++; continue; }
                 const speaker = setSupportingSpeaker(game.supporting, beat.speaker);
                 this.faceSpeaker(game, beat.speaker, speaker?.position);
-                if (beat.stage?.cue === 'air-fryer') game.scriptPresentation.tableau = 'air-fryer';
+                if (beat.stage?.cue === 'shared-smile') game.scriptPresentation.serious = false;
+                else if (beat.stage?.cue === 'air-fryer') game.scriptPresentation.tableau = 'air-fryer';
                 // No matching whole shrug pose. Keep the authored emoji on screen.
                 else if (beat.stage?.cue && beat.stage.cue !== 'shrug') cueSupporting(game.supporting, beat.stage.cue, beat.stage.actor, beat.stage.duration_ms);
                 if (beat.stage?.meal) this.meal(game, beat.stage.meal, beat.stage.actor ?? beat.speaker.toLowerCase(), beat.stage.duration_ms ?? 1500);
@@ -337,6 +338,10 @@ export class ScriptedStory implements StoryScript {
                     view.tableau = 'date-3';
                     return { status: 'enacted' };
                 }
+                if (state.section?.id === 'night' && !cue) {
+                    view.serious = true;
+                    return { status: 'enacted' };
+                }
                 if (cue === 'hanoi-close') {
                     view.passage = { kind: 'hanoi', elapsedMs: 0, durationMs: 3850 };
                     return wait(view.passage.durationMs);
@@ -427,8 +432,8 @@ export class ScriptedStory implements StoryScript {
                 if (cue === 'eggs-off-heat') {
                     // Leave the cook visible and give Enrico room to back away.
                     cueSupporting(game.supporting, 'carbonara');
-                    this.approach(game, 'nur', { x: 601, y: 698 });
-                    this.approach(game, 'enrico', { x: 430, y: 658 });
+                    this.approach(game, 'nur', { x: 640, y: 698 });
+                    this.approach(game, 'enrico', { x: 468, y: 658 });
                     return { ...supportingCueStatus(game.supporting, cue), pending: { kind: 'motion', actor: 'enrico', companionWalk: true, cueAfter: cue, cueActor: actor } };
                 }
                 if (cue === 'dramatic-entrance') {
@@ -474,7 +479,7 @@ export class ScriptedStory implements StoryScript {
                 return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', reading: true } };
             case 'gesture':
                 if (game.location.id === 'turin-apartment' && beat.action_options?.actor === 'enrico') {
-                    this.approach(game, 'enrico', { x: 469, y: 737 });
+                    this.approach(game, 'enrico', { x: 512, y: 737 });
                     const friso = game.supporting.actors.find(actor => actor.id === 'friso');
                     return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', watch: friso?.position } };
                 }

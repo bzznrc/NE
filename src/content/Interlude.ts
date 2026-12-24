@@ -7,6 +7,7 @@ export class Interlude {
   elapsedMs = 0;
   beatMs = 0;
   finished = false;
+  sharedSmile = false;
   destination: string | null = null;
   constructor(readonly source: ScriptInterlude) { this.seek(); }
   get beat() { return this.source.beats[this.beatIndex]; }
@@ -37,6 +38,7 @@ export class Interlude {
     this.remainingMs = 0;
     if (!this.beat) { this.finished = true; return; }
     if (this.beat.type === 'dialogue') {
+      if (this.beat.stage?.cue === 'shared-smile') this.sharedSmile = true;
       // The first two fragments of the announcement get their own silences.
       this.remainingMs = this.beat.stage?.duration_ms ?? 0;
       return;
@@ -54,7 +56,7 @@ export class Interlude {
     }
   }
   snapshot() { return { id: this.source.id, beatIndex: this.beatIndex, display: this.display, phoneOpacity: this.phoneOpacity,
-    elapsedMs: this.elapsedMs, remainingMs: this.remainingMs, action: this.action, broadcast: this.broadcast,
+    sharedSmile: this.sharedSmile, elapsedMs: this.elapsedMs, remainingMs: this.remainingMs, action: this.action, broadcast: this.broadcast,
     line: this.line ? { speaker: this.line.speaker, text: this.line.text, delivery: this.line.delivery } : undefined,
     finished: this.finished }; }
 }

@@ -907,6 +907,7 @@ export class Game {
             scriptPresentation: { ...this.scriptPresentation,
                 ...(this.scriptPresentation.passage ? { passage: { ...this.scriptPresentation.passage } } : {}),
                 ...(this.scriptPresentation.photo ? { photo: { ...this.scriptPresentation.photo } } : {}),
+                serious: !!this.scriptPresentation.serious,
                 ...(this.scriptPresentation.canoe ? { canoe: { ...this.scriptPresentation.canoe, strokes: { ...this.scriptPresentation.canoe.strokes } } } : {}),
                 meal: { ...this.scriptPresentation.meal },
                 effects: { ...this.scriptPresentation.effects },

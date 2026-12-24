@@ -140,7 +140,7 @@ test('Each illustrated memory is centred and uncropped with the Osaka year below
     if (!file.startsWith('assets/memories/')) continue;
     const image = imageInfo('public/' + file), c = context();
     const year = id.startsWith('osaka-') ? id.slice(-4) : undefined;
-    const count = year ? 3 : id.startsWith('windsor-') ? 2 : 1;
+    const count = year ? 3 : 1;
     drawPassage(c, { [id]: image }, { scriptPresentation: { photo: { id, year, count, index: 0 } } });
     assert.equal(c.arcs.length, count > 1 ? count : 0);
     assert.equal(c.images.length, 1, id);
@@ -156,7 +156,7 @@ test('Each illustrated memory is centred and uncropped with the Osaka year below
   }
 });
 
-test('Windsor holds each memory for one input, pauses and continues on the exact image', () => {
+test('Windsor restores drinks and one fresh advance goes straight to the Long Walk', () => {
   const data = new Map();
   const store = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
   const game = new Game(store);
@@ -174,16 +174,14 @@ test('Windsor holds each memory for one input, pauses and continues on the exact
   game.keyDown('e'); game.keyUp('e'); // input during the first dissolve
   for (let i = 0; i < 5; i++) settle(game);
   assert.equal(game.scriptPresentation.photo.id, 'windsor-drinks');
-  game.keyDown('e');
-  InputController.prototype.click.call({ game }, { x: 836, y: 460 }); // rapid duplicate
-  settle(game); game.keyDown('e', true); game.keyUp('e'); settle(game);
-  assert.equal(game.scriptPresentation.photo.id, 'windsor-call');
-  assert.equal(game.scriptPresentation.photo.index, 1);
+  assert.equal(game.scriptPresentation.photo.count, 1);
   game.persist();
   const resumed = new Game(store, false, 'title');
   resumed.continueGame(); settle(resumed);
-  assert.equal(resumed.scriptPresentation.photo.id, 'windsor-call');
-  InputController.prototype.click.call({ game: resumed }, { x: 836, y: 460 });
+  assert.equal(resumed.scriptPresentation.photo.id, 'windsor-drinks');
+  resumed.keyDown('e');
+  InputController.prototype.click.call({ game: resumed }, { x: 836, y: 460 }); // rapid duplicate
+  resumed.keyUp('e');
   settle(resumed);
   assert.equal(resumed.location.id, 'windsor-long-walk');
   assert.equal(resumed.scriptPresentation.photo, undefined);

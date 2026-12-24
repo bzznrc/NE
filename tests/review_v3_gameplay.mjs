@@ -606,7 +606,7 @@ try{
   }
   const expectedMemories=[
    ['lake-garda-2019',0],
-   ['windsor-drinks',1],['windsor-call',1],['turin-switch',5],['wembley-stadium',7],
+   ['windsor-drinks',1],['turin-switch',5],['wembley-stadium',7],
    ['vonder-kitchen',8],['vonder-group',9],['castle-friends',12],
    ['osaka-2024',14],['osaka-2025',14],['osaka-2026',14],
   ];

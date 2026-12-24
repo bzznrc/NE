@@ -176,7 +176,7 @@ async function play(page,scene,section,replay=false){
  }
  if(scene.runtime_id==='toya-lake'&&target){
   await page.waitForFunction(label=>window.__v3Paint.includes(label),target.label);
-  check('The complete paddle action and both key labels are visible',target.label.includes('A / L'));
+  check('The paddle action has a plain label',target.label==='Paddle');
  }
  const memory=section.beats.find(beat=>beat.action==='memory-photo');
  const hidden=['wip','tbd'].includes(section.review_status);

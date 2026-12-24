@@ -29,7 +29,7 @@ export async function playMemories(page, beat, capture) {
     assert.equal(s.interactions.length, 0, 'No hidden room or travel buttons during a memory');
     assert.ok(!s.script.currentLine, 'A direction cannot speak over the photograph');
     await capture(page, id, s);
-    if (id === 'windsor-drinks') {
+    if (id === 'osaka-2025') {
       await page.keyboard.down('e');
       await waitForMemory(page, ids[index + 1]);
       await page.keyboard.down('e'); // OS key repeat

@@ -157,9 +157,9 @@ export class SceneRenderer {
     }
     this.ui.markers();
     this.ui.hud();
-    this.activity.hud();
     if (g.scriptPresentation.phoneCall) drawCall(c, this.assets, g);
     if (state.mode === 'dialogue') this.ui.dialogue();
+    this.activity.hud();
     if (state.mode === 'journey') this.ui.journey();
     if (state.mode !== 'journey') drawPassage(c, this.assets, g);
     if (state.debug && climb === null) this.debug();
@@ -229,7 +229,8 @@ export class SceneRenderer {
     if (drawIcecreamCharacter(this.ctx, this.assets, this.game, actor)) return;
     drawCharacter(this.ctx, this.assets, {
       who: actor.id as Protagonist,
-      atlas: actor.id === 'enrico' && grownInTurin(this.game) ? 'enricoTurin' : undefined,
+      atlas: actor.pose === 'sit' && this.game.scriptPresentation.serious ? 'quietSeats'
+        : actor.id === 'enrico' && grownInTurin(this.game) ? 'enricoTurin' : undefined,
       outfit: outfitForScene(this.game.location.id),
       frame: spriteFrame(actor).col,
       x: actor.x, y: actor.y,

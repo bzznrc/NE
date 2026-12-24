@@ -10,8 +10,8 @@ const home=baseLocation('turin-apartment','turin','Turin','Via XX Settembre','20
 home.walkArea=[{x:165,y:902},{x:218,y:762},{x:365,y:659},{x:523,y:604},{x:574,y:581},{x:625,y:600},{x:748,y:598},{x:889,y:582},{x:935,y:614},{x:1035,y:655},{x:1070,y:744},{x:1335,y:807},{x:1395,y:902}];
 home.obstacles=[{x:1085,y:390,w:587,h:344},{x:622,y:460,w:99,h:114},{x:977,y:395,w:114,h:185}];home.spawn={x:680,y:656};home.companionSpawn={x:900,y:656};
 home.interactions=[
- sceneAction('dinner','Dinner with friends','dinner',[690,700],[1360,320]),
- sceneAction('stove','Help Friso','pan',[370,721],[144,320])
+ sceneAction('dinner','Dinner with friends','dinner',[690,700],[1392,848]),
+ sceneAction('stove','Help Friso','pan',[370,721],[144,848])
 ];
 export const turinHome:SceneDefinition={location:home,protagonist:'nur',companion:true,memories:[{id:'turin-dinners',title:'There is room around the table',subtitle:'Turin / The apartment',caption:'Dinners with the graduate group; later, everyday life together.',asset:'turinHome',placeholder:true}],
  observations:{balcony:true,kitchen:true,dinner:true,together:true}

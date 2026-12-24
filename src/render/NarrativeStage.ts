@@ -47,8 +47,8 @@ export function drawCall(c: Context, assets: Assets, g: Game) {
       const shake = incoming ? Math.sin(call.beatMs * .072) * 3 : 0;
       const progress = answer ? unit(call.beatMs / 550) : incoming ? 0 : 1;
       const moment = call.beatIndex - (call.remainingMs > 0 ? 1 : 0);
-      if (progress) portrait(0, centre - 134, 517, 240, progress, release && moment >= 5);
-      portrait(1, centre + 134 * progress + shake, 517, 240, 1, release && moment >= 6);
+      if (progress) portrait(0, centre - 134, 517, 240, progress, call.sharedSmile || (release && moment >= 5));
+      portrait(1, centre + 134 * progress + shake, 517, 240, 1, call.sharedSmile || (release && moment >= 6));
       if (line) {
         uiText(c, [line.speaker, line.delivery].filter(Boolean).join('   ·   '), centre, 588, 22, theme.accent, 'center');
         const size = release && call.beatIndex >= 5 ? 34 : 30;
@@ -62,6 +62,13 @@ export function drawCall(c: Context, assets: Assets, g: Game) {
     const fade = c.createLinearGradient(0, 445, 0, 815);
     fade.addColorStop(0, 'rgba(23,16,24,0)'); fade.addColorStop(1, 'rgba(23,16,24,.82)');
     c.fillStyle = fade; c.fillRect(0, 445, 1672, 495);
+    // Shade the busy shop windows locally, keeping the rest of the street visible.
+    c.save(); c.translate(273, 648); c.scale(1.48, 1);
+    const shade = c.createRadialGradient(0, 0, 78, 0, 0, 217);
+    shade.addColorStop(0, 'rgba(24,16,24,.82)');
+    shade.addColorStop(.52, 'rgba(24,16,24,.64)');
+    shade.addColorStop(1, 'rgba(24,16,24,0)');
+    c.fillStyle = shade; c.fillRect(-217, -217, 434, 434); c.restore();
     if (g.scriptPresentation.reactionPortrait) c.drawImage(assets.nurFacepalm, 106, 562, 158, 158);
     else portrait(0, 185, 720, 167, 1, false);
     portrait(1, 362, 720, 167, 1, false);
@@ -71,7 +78,7 @@ export function drawCall(c: Context, assets: Assets, g: Game) {
   function portrait(index: number, x: number, base: number, size: number, opacity: number, smile: boolean) {
     const active = !line || line.speaker === (index ? 'Enrico' : 'Nur');
     c.save();
-    c.globalAlpha *= opacity * (active ? 1 : .68);
+    c.globalAlpha *= opacity * (active ? 1 : call ? .68 : .93);
     c.drawImage(assets.cutaways, (index + (smile ? 2 : 0)) * 256, 0, 256, 256,
       Math.round(x - size / 2), base - size - (active ? 4 : 0), size, size);
     c.restore();
@@ -129,6 +136,14 @@ export function drawPassage(c: Context, assets: Assets, g: Game) {
     if (elapsed > 1400) {
       c.globalAlpha = ease(unit((elapsed - 1400) / 1000));
       uiText(c, passage.title, centre, 490, 72, theme.ink, 'center', true, true);
+      c.globalAlpha = ease(unit((elapsed - 1740) / 660));
+      c.translate(centre, 550);
+      c.beginPath(); c.moveTo(0, 15);
+      c.bezierCurveTo(-3, 12, -18, 3, -18, -6);
+      c.bezierCurveTo(-18, -17, -5, -20, 0, -10);
+      c.bezierCurveTo(5, -20, 18, -17, 18, -6);
+      c.bezierCurveTo(18, 3, 3, 12, 0, 15);
+      c.fillStyle = '#e85259'; c.fill();
     }
   } else if (passage?.kind === 'hanoi') {
     const out = 880;

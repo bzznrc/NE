@@ -115,7 +115,8 @@ Optional activities never gate travel, conversations or existing memories.
 - In **Turin**, join dinner to meet Friso and Ale. Select **Help Friso** by the stove for the extra exchange.
 - At **Castle**, choose **Climb** to watch Nur ascend the wall while Enrico belays.
   The camera stays in the hall.
-- On **Lake Toya**, press A for Enrico's paddle stroke or L for Nur's as you read.
+- On **Lake Toya**, select **Paddle**. Tap the left paddle for Nur or the
+  right paddle for Enrico as you read. Keyboard players can use L for Nur or A for Enrico.
   Either person can paddle alone. E advances dialogue. The canoe glides to shore
   after the wasp exchange even if you only read.
 - On **Tenerife**, choose Nur's surf ride or Enrico's windsurf ride at the beach.
@@ -142,7 +143,7 @@ review statuses, gameplay briefs, `story_flow` and `interludes` drive the game.
 After Paul arrives at the birthday, three optional conversations appear
 above the guests. Hover to see who is there. The forward arrow starts
 Candice’s invitation and the group picture. Use normal dialogue controls
-to advance each of the eleven illustrated memories at your own pace.
+to advance each of the ten illustrated memories at your own pace.
 After the dinner exchange and shared smile, the screen fades to “to a happy new life”.
 Tap or press E to return to the apartment for Journey or Replay.
 
@@ -164,7 +165,7 @@ Namrata belays Flora and Enrico belays Nur. The birthday cast comprises the two 
 and [sixteen guests](docs/gameplay/v3/party/lineup.png) drawn from the group
 reference. The subtitles use the guests’ own names. Keep original photographs
 outside the repository. See [photos and privacy](docs/PHOTO_WORKFLOW.md) for
-the eleven illustrations and release checks.
+the ten illustrations and release checks.
 
 The game saves progress under `ne.v06`. Continue restores the current visit,
 including the exact illustration if you paused during a memory. The route

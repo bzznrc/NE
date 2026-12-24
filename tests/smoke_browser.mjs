@@ -127,11 +127,9 @@ try {
   assert.equal((await state(tab)).mode, 'journey');
   await tab.keyboard.press('Escape');
   await waitForMemory(tab, 'windsor-drinks');
-  await tab.keyboard.press('e');
-  await waitForMemory(tab, 'windsor-call');
-  assert.equal((await save(tab)).currentVisit.photo, 'windsor-call');
+  assert.equal((await save(tab)).currentVisit.photo, 'windsor-drinks');
   await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');
-  await waitForMemory(tab, 'windsor-call');
+  await waitForMemory(tab, 'windsor-drinks');
   assert.ok((await state(tab)).memories.includes('future-smoke-memory'));
   await tab.keyboard.press('Space');
   await tab.waitForFunction(() => {
@@ -139,7 +137,7 @@ try {
     return s.scene === 'windsor-long-walk' && !s.transitioning;
   });
   assert.equal((await save(tab)).currentVisit?.photo, undefined);
-  console.log('PASS Journey resumes the same memory and Continue restores the second Windsor image before the Long Walk');
+  console.log('PASS Journey resumes the same memory and Continue restores the drinks photo before the Long Walk');
 
   await visitJourney(tab, 'vonder-apartment', 13);
   await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');

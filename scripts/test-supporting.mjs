@@ -207,7 +207,7 @@ test('Friso keeps both soles on the parquet across all three kitchen poses', () 
       const worldY = cook.position.y + localY * worldScale;
       // The bookcase toe kick meets the parquet at (250,598) and (330,562).
       const floorEdgeY = 598 - (worldX - 250) * 36 / 80;
-      assert.ok(worldX >= 250 && worldY > floorEdgeY + 2, pose + ' shoe clears the painted cabinet');
+      assert.ok(worldX >= 250 && worldY > floorEdgeY + 24, pose + ' shoe clears the painted cabinet');
       const sole = baseline[index] ??= { x: worldX, y: worldY };
       assert.ok(Math.hypot(worldX - sole.x, worldY - sole.y) < 1, pose + ' keeps the planted shoe in place');
     }

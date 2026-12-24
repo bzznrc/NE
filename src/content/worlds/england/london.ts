@@ -20,7 +20,7 @@ home.walkArea=[{x:240,y:905},{x:244,y:805},{x:274,y:749},{x:341,y:669},{x:550,y:
 home.obstacles=[{x:688,y:490,w:620,h:260},{x:846,y:722,w:320,h:220}];
 home.spawn={x:395,y:675};home.companionSpawn={x:563,y:675};
 home.interactions=[
- sceneAction('games','Play together','gamepad',[604,822],[1520,336])
+ sceneAction('games','Play together','gamepad',[604,822],[1488,848])
 ];
 export const vonderHome=study(home);
 vonderHome.memories=[{id:'vonder-game-nights',title:'One more game?',subtitle:'London / Home at Vonder',caption:'Our blue sofa, the 55-inch television, and worlds we discovered together.',asset:'vonderHome',placeholder:true}];

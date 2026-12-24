@@ -11,6 +11,25 @@ export const touchPlatformer = typeof matchMedia !== 'undefined'
 export const playerColors = { nur: '#ffcb91', enrico: '#a5d9e3' } as const;
 
 const size = 108, padY = 941 - size - 26;
+// Outside the dialogue portrait and the longest caption. Each stroke belongs
+// to the person on that side of the illustrated canoe.
+const paddleRect = (x: number) => ({ x, y: padY - 38, w: size, h: size + 38 });
+export const paddlePads = [
+  { who: 'nur', name: 'Nur', icon: 'stroke-left', rect: paddleRect(chromeEdge) },
+  { who: 'enrico', name: 'Enrico', icon: 'stroke-right', rect: paddleRect(1672 - chromeEdge - size) },
+] as const;
+
+function activeCanoe(game: Game) {
+  return game.state.mode === 'dialogue' && !game.isTransitioning ? game.scriptPresentation.canoe : undefined;
+}
+
+export function paddleAt(game: Game, point: Point) {
+  const canoe = activeCanoe(game);
+  if (!canoe) return;
+  const pad = paddlePads.find(item => inRect(point, item.rect));
+  if (pad) return { canoe, who: pad.who };
+}
+
 const groupWidth = size * 3 + chromeGap * 4;
 const groupX = [chromeEdge, 1672 - chromeEdge - groupWidth];
 
@@ -51,6 +70,15 @@ export function activityActionAt(game: Game, point: Point): ActivityAction | nul
 }
 
 export function drawActivityInterface(c: CanvasRenderingContext2D, game: Game): void {
+  const canoe = activeCanoe(game);
+  if (canoe) {
+    for (const { who, name, icon, rect } of paddlePads) {
+      const pressed = canoe.elapsed - canoe.strokes[who] < .24;
+      uiIconButton(c, rect, icon, true, pressed ? 'activity' : 'scene');
+      uiText(c, name, rect.x + size / 2, rect.y + rect.h - 18, 21, playerColors[who], 'center', true, true);
+    }
+    return;
+  }
   const visible = visibleActions(game);
   if (touchPlatformer && visible.length) {
     vonderControls.forEach(({ name, id }, index) => {

@@ -5,7 +5,7 @@ export const chromeEdge = 32;
 export const chromeGap = 12;
 
 type ButtonVariant = 'quiet' | 'primary' | 'scene' | 'activity' | 'selected' | 'disabled';
-type Icon = ActionIcon | 'jump' | 'move-left' | 'move-right' | 'book' | 'replay' | 'previous' | 'next' | 'music' | 'music-muted';
+type Icon = ActionIcon | 'stroke-left' | 'stroke-right' | 'jump' | 'move-left' | 'move-right' | 'book' | 'replay' | 'previous' | 'next' | 'music' | 'music-muted';
 
 const fills: Record<ButtonVariant, string> = {
   quiet: theme.surface,
@@ -103,6 +103,17 @@ export function uiIconButton(c: CanvasRenderingContext2D, rect: Rect, icon: Icon
     c.moveTo(-14, 10); c.lineTo(-2, -12); c.lineTo(10, 10); c.lineTo(-14, 10);
     c.moveTo(-7, -2); c.lineTo(-3, 1); c.lineTo(2, -4);
     c.moveTo(5, 0); c.lineTo(9, -5); c.lineTo(15, 10); c.lineTo(10, 10);
+  } else if (icon === 'stroke-left' || icon === 'stroke-right') {
+    // A broad blade, T-grip and waterline. The two blades point outwards.
+    c.translate(0, -21 / scale);
+    if (icon === 'stroke-right') c.scale(-1, 1);
+    c.moveTo(9, -18); c.lineTo(15, -12);
+    c.moveTo(12, -15); c.lineTo(-2, -1);
+    c.lineTo(-7, 0); c.lineTo(-15, 8); c.lineTo(-9, 14);
+    c.lineTo(-1, 6); c.lineTo(-2, -1);
+    c.moveTo(-17, 18); c.quadraticCurveTo(-13, 15, -9, 18);
+    c.quadraticCurveTo(-5, 21, -1, 18); c.quadraticCurveTo(3, 15, 7, 18);
+    c.quadraticCurveTo(11, 21, 15, 18);
   } else if (icon === 'paddle') {
     c.moveTo(-14, 1); c.quadraticCurveTo(0, 5, 14, 1);
     c.quadraticCurveTo(12, 10, 6, 10); c.lineTo(-6, 10); c.quadraticCurveTo(-12, 10, -14, 1);

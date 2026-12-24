@@ -25,6 +25,10 @@ def poses(compiler, data):
         for outfit in compiler.RUNTIME_OUTFITS:
             key = who if outfit == 'everyday' else who + '-' + outfit
             yield from atlas(compiler, key, height * compiler.D)
+    w, h = compiler.CELL
+    for i, who in enumerate(('nur', 'enrico')):
+        cell = sheet('quiet-seats').crop((i*w, 0, (i+1)*w, h))
+        yield who+' Concon House', 'quiet-seats', cell, compiler.HEIGHT[who] * compiler.D, 'seat'
     for name in ['enrico-turin-walk', 'enrico-timelapse']:
         assert sheet(name).width == data['stages'] * compiler.W * compiler.D
         yield from atlas(compiler, name, compiler.HEIGHT['enrico'] * compiler.D)

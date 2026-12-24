@@ -9,7 +9,7 @@ export interface ScaleAnchor {
   x?: number;
   label?: string;
 }
-export type ContactPlane = 'floor' | 'chair' | 'boat' | 'board' | 'wall';
+export type ContactPlane = 'floor' | 'counter' | 'chair' | 'boat' | 'board' | 'wall';
 export interface ContactCalibration {
   far: ScaleAnchor;
   near: ScaleAnchor;

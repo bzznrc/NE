@@ -1,5 +1,28 @@
 # Gameplay and visual verification
 
+## Final scene and touch review, 24 December 2026
+
+The development and offline playthroughs covered all 18 visits in both
+directions. All ten illustrations appeared in order. Continue
+restored the Windsor drinks picture and advanced directly to the Long Walk.
+Friso’s warning was the only spoken line changed in V4.
+
+- Reviewed the Windsor calls, the London reaction, Friso’s stance and reach,
+  the Vonder group, the Concon House expressions and the closing heart.
+  The two seated drawings change only at the mouths. The smiles begin on
+  Enrico’s last line.
+- At 768 and 1180 pixels wide, checked the positions of Read, Dinner with
+  friends and the other room actions. Both paddle buttons moved the canoe
+  independently and kept the dialogue in place. The offline touch run also
+  completed the two-player platformer.
+- Playwright WebKit 26.0 showed two white ice creams and accepted both
+  paddle taps at 1180 × 820. Device testing of touch and audio on iPad
+  Safari remains outstanding.
+- `npm run check`, all four local builds, 139 delivery checks, production
+  smoke tests and `npm run test:publish` passed. The cast rebuild passed
+  `npm run test:art`. Captures and logs are in `tests/results/finish/`.
+  Distribution still awaits the author’s review of the ten illustrations.
+
 ## Amsterdam seating, 24 December 2026
 
 Nur takes the right end of the green sofa with both legs visible. Enrico

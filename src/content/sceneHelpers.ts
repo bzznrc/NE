@@ -5,7 +5,7 @@ export function baseLocation(id:string,worldId:string,title:string,subtitle:stri
  companionSpawn:{x:1000,y:820},seats:{nur:{x:800,y:800},enrico:{x:1000,y:800}},
  stand:{nur:{x:800,y:800},enrico:{x:1000,y:800}},exit:{x:1300,y:840}};
 }
-/** The button stays over its subject even after a neighbouring choice disappears.
+/** The button stays near its subject even after a neighbouring choice disappears.
  * The separate floor destination is where the character walks on selection. */
 export function sceneAction(id: string, label: string, icon: ActionIcon,
   [x, y]: [number, number], [mx, my]: [number, number]): Interactable {

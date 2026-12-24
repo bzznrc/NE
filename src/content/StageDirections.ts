@@ -15,7 +15,7 @@ export function startCrossing(game: Game): void {
         strokes: { nur: -10, enrico: -10 }, frantic: false,
     };
     game.state.player.direction = 'right';
-    game.notice('Enrico paddles with A. Nur paddles with L.');
+    game.notice('Tap the left paddle for Nur or the right paddle for Enrico.');
 }
 
 /** Paddle keys are independent of dialogue advance. Either seat can carry the crossing. */
@@ -24,11 +24,13 @@ export function paddleCanoe(game: Game, key: string, repeat: boolean): boolean {
     if (!repeat && game.state.mode === 'world' && game.story.enabled(game, 'view')) game.activate('view');
     const crossing = game.scriptPresentation.canoe;
     if (!crossing || game.state.mode !== 'dialogue') return false;
-    if (!repeat) {
-        crossing.strokes[key === 'a' ? 'enrico' : 'nur'] = crossing.elapsed;
-        crossing.target = Math.min(1, crossing.target + (crossing.frantic ? .085 : .052));
-    }
+    if (!repeat) strokeCanoe(crossing, key === 'a' ? 'enrico' : 'nur');
     return true;
+}
+
+export function strokeCanoe(crossing: CanoeCrossing, who: keyof CanoeCrossing['strokes']): void {
+    crossing.strokes[who] = crossing.elapsed;
+    crossing.target = Math.min(1, crossing.target + (crossing.frantic ? .085 : .052));
 }
 
 export function advanceCrossing(game: Game, dt: number, leaving: boolean): boolean {

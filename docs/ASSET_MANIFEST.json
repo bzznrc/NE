@@ -71,7 +71,11 @@
     },
     {
       "file": "art-source/characters/study/prompts.json",
-      "sha256": "e84f6541d5754c1d502b61c04d6bcbf3f5ab0f746e04bf0e932d7b9ccac8ac34"
+      "sha256": "35f1607c2829d969fdf8a32a5550655820f57fc3a389ee3dd2db955400f79582"
+    },
+    {
+      "file": "art-source/characters/study/quiet-seats.png",
+      "sha256": "13f51c0c38b57c0f60aa420f734950a47a088de0eba4906234d906e3c4e04df8"
     },
     {
       "file": "art-source/characters/study/restaurant.png",
@@ -90,6 +94,10 @@
       "sha256": "fef158e5e39f9f086ef8eb470626d7cc5fb0ee5fefe96eddd490fa8bfbce3456"
     },
     {
+      "file": "art-source/characters/study/vanilla.png",
+      "sha256": "eac3a8a5893755391c064474a524691daea877bdbe8be1bd8170207f7b9696e7"
+    },
+    {
       "file": "art-source/characters/study/wardrobe.png",
       "sha256": "92bc864c07be90d8f5c6b9f11124249c6a15bb717e80c19ce81f4513b213c414"
     },
@@ -105,8 +113,8 @@
   "assets": [
     {
       "file": "public/assets/characters/atlas.json",
-      "bytes": 1399,
-      "sha256": "0718d04df003e995c120ee02180cbf6de5a7960f6b280cfad1141c7339de947e"
+      "bytes": 1308,
+      "sha256": "3cd7a1feaa809628fd4f66887928f49281ffb615ea7347c485078ef14f0c6af3"
     },
     {
       "file": "public/assets/characters/couch-gaming.webp",
@@ -150,8 +158,8 @@
     },
     {
       "file": "public/assets/characters/icecream-holding.webp",
-      "bytes": 179982,
-      "sha256": "df231dbb875d31bc0968f435a60f4f384d028b6c0d106f885e1e4326c1cb88e4"
+      "bytes": 180512,
+      "sha256": "c7c3446ec27d8e4175f8dc3741c8c336c7c1c1a65292259c70a9205538b029d2"
     },
     {
       "file": "public/assets/characters/meal-enrico.webp",
@@ -195,8 +203,13 @@
     },
     {
       "file": "public/assets/characters/outfits.json",
-      "bytes": 390,
-      "sha256": "9f672be045b55b08426abb4c3b454cb07bae1b113778c645b27d5e33634d96de"
+      "bytes": 370,
+      "sha256": "015708d841b94817c81d54120fe9ba72817a92dca5166988229ab429996ac8b4"
+    },
+    {
+      "file": "public/assets/characters/quiet-seats.webp",
+      "bytes": 145876,
+      "sha256": "c36be73d344ac772a25ca95997708a383b2404ab56b8ccb09dc69e93178b91fd"
     },
     {
       "file": "public/assets/characters/story-poses.webp",
@@ -315,23 +328,18 @@
     },
     {
       "file": "public/assets/memories/vonder-group.png",
-      "bytes": 2066319,
-      "sha256": "7437e7b79c14407d28adf8334131b91c0ad043f44304fcbad2d31b228daae4ab"
+      "bytes": 2041157,
+      "sha256": "0a71e857c57ccc0efe63ed7f9889a0e0ddc6eb593aab2c0acf4bdc4699114474"
     },
     {
       "file": "public/assets/memories/vonder-kitchen.png",
-      "bytes": 2143760,
-      "sha256": "936c7487505476cc2001cbbae319f429190cf4816a13a86f4ff4c88f26f2c368"
+      "bytes": 2091423,
+      "sha256": "e0f52818924dddb2606a56a3efb6d15a74019673c400c4804b7d0da2cac37041"
     },
     {
       "file": "public/assets/memories/wembley-stadium.png",
       "bytes": 2166705,
       "sha256": "17ce8ed48fa8a96f56c6b511c6f8b294ce7167d64a89a4a031d969f37dcb9a38"
-    },
-    {
-      "file": "public/assets/memories/windsor-call.png",
-      "bytes": 1296269,
-      "sha256": "62778161fa0cf8a1fda9a8d504d3af4eb19b5b24206530d635c9fa903830eb7f"
     },
     {
       "file": "public/assets/memories/windsor-drinks.png",

@@ -171,7 +171,7 @@ test('Turin cooking, drinks and ear-covering poses keep the same actor and floor
    new SupportingStage(c,assets,{supporting}).actor(person);
    assert.equal(c.draws.length,1);
    const y=person.position.y;
-   const h=supportingCharacters[person.id].adultHeight*activityContactScale('turin-apartment','floor',y);
+   const h=supportingCharacters[person.id].adultHeight*activityContactScale('turin-apartment',person.plane,y);
    projected(c.draws[0],400,h,y);
   }
  }

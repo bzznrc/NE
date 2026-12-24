@@ -249,7 +249,7 @@ export class SupportingStage {
     const scale = supportingActorScale(state, actor), c = this.c;
     const origin = frame.pins[actor.contact];
     if (!origin) return;
-    if (actor.plane === 'floor' && actor.contact === 'feet') {
+    if (actor.contact === 'feet' && (actor.plane === 'floor' || actor.plane === 'counter')) {
       drawContactShadow(c, actor.position.x, actor.position.y + 1, 34 * scale, 9 * scale, .40);
     }
     if (state.lastCue === 'cover-ears') {

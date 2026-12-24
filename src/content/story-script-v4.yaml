@@ -7,7 +7,7 @@ title: NE
 script: Dialogue Script — V4 (final editorial version)
 description: 'Nur & Enrico (NE): 17 existing settings, 18 scene visits, and three non-explorable interludes. Complete
   narrative from Modena to Amsterdam; one cooperative platformer, light canoe interaction and scripted activities.
-  Eleven illustrated memories accompany the existing story.'
+  Ten illustrated memories accompany the existing story.'
 source_note: Final V4 editorial review of the author-uploaded current V3. Modena wording updated following author feedback;
   Sirmione follows the invitation as an illustrated memory. Hanoi wording and closing reaction revised with the author;
   Vonder friends conversation replaced with the approved option C. Long Walk thought changed to English;
@@ -19,7 +19,9 @@ source_note: Final V4 editorial review of the author-uploaded current V3. Modena
   reading to five seconds, added paired touch controls to the TV game and supplied the closing title.
   The kitchen memory keeps Nur’s hair and follows her expression in the original photograph. In Amsterdam,
   Nur takes the open end of the green sofa and Enrico sits on the matching footstool facing her.
-  Do not use legacy dialogue as fallback.
+  Windsor closes with drinks alone. Friso’s warning, the London smiles, the birthday group, the timing
+  of the Concon House smiles, the paddles, matching ice creams and the closing heart reflect the author’s
+  final 24 December notes. Do not use legacy dialogue as fallback.
 fields:
   act: Major narrative grouping, not a separate playable setting.
   scene: One of the 17 existing playable settings. Map scene.id to the latest repository scene ID rather than
@@ -254,7 +256,7 @@ acts:
             memory_ids: []
             review_status: approved
           - id: windsor-photos
-            title: Drinks and the missed call
+            title: Drinks with friends
             trigger: exit
             optional: false
             interactions: []
@@ -263,7 +265,7 @@ acts:
             beats:
               - type: direction
                 text: Close Windsor with Enrico having drinks with Kaye and a friend. Keep Kaye’s pink hair.
-                  Dissolve to the failed WhatsApp video call, then continue to the Long Walk.
+                  Dissolve directly into the Long Walk.
                 action: memory-photo
                 action_options: { cue: windsor }
         runtime_id: windsor-town
@@ -450,7 +452,7 @@ acts:
                   cue: eggs-off-heat
               - type: dialogue
                 speaker: Friso
-                text: COSÌ CUOCI LE UOVAAAHHH!
+                text: AARRGGHH non cuocere le uova!
               - type: direction
                 text: Enrico backs away.
                 action: gesture
@@ -833,8 +835,8 @@ acts:
                 speaker: Candice
                 text: Group photo before everyone gets too drunk?
               - type: direction
-                text: Dissolve to the wider Vonder friendship group. Keep everyone in the photograph and
-                  their original clothes, even where they differ from the birthday scene.
+                text: Dissolve to the wider Vonder friendship group. Keep all eighteen friends and their original
+                  clothes. Omit the passer-by with headphones at the bottom right.
                 action: memory-photo
                 action_options: { cue: vonder-friends }
             gameplay_note: Candice invites everyone on departure. The group picture dissolves into Concon House in Hanoi.
@@ -851,7 +853,7 @@ acts:
                 text: Nur and Enrico sit on the steps outside Concon House in Hanoi in the evening. A difficult
                   discussion at dinner has already brought unspoken concerns into the open. Do not depict or specify
                   the original disagreement. Begin in the quiet aftermath; Enrico is still processing the conversation.
-                  Reuse the existing scene and seated poses.
+                  Both sit with serious expressions and flat mouths until Enrico’s final line.
                 action: scenery
               - type: direction
                 text: Let the two sit quietly for a moment before Enrico speaks.
@@ -876,8 +878,9 @@ acts:
               - type: dialogue
                 speaker: Enrico
                 text: Comunque già solo ad avertelo detto mi sento molto più leggero.
+                stage: { cue: shared-smile }
               - type: direction
-                text: Enrico gives a small, relieved smile; Nur smiles back. Hold this quiet shared moment before
+                text: Both keep the small, closed-mouth smiles that began on Enrico’s last line. Hold before
                   fading out. No claim that every problem has been resolved; the relief comes from finally having
                   been able to talk. Keep the expression subtle and use existing poses or expression assets if available.
                 action: scenery
@@ -1192,8 +1195,8 @@ acts:
             gameplay:
               status: approved
               kind: shared-canoe-crossing
-              player_1: 'Enrico: A'
-              player_2: 'Nur: L'
+              player_1: 'Enrico: right paddle button or A'
+              player_2: 'Nur: left paddle button or L'
               rules: Each press moves its own paddle and carries both people to the right. Either key works alone,
                 including during dialogue.
               presentation: The wasp quickens their strokes. After their last exchange the canoe glides to the
@@ -1216,7 +1219,7 @@ acts:
                 speaker: Enrico
                 text: Yup.
               - type: direction
-                text: 'After they finish:'
+                text: Both have white ice cream. They finish their cones before asking for another.
                 action: icecream
               - type: dialogue
                 speaker: Nur
@@ -1413,7 +1416,7 @@ acts:
               - type: direction
                 text: They smile. Hold on the two of them at home for a few seconds. Let the existing music and
                   warm apartment composition carry the ending. Fade to a dark page and bring up the closing
-                  title in the centre. Leave it there until a fresh tap or advance returns to the apartment.
+                  title in the centre with a small red heart beneath it. Leave it there until a fresh tap or advance returns to the apartment.
                 action: pause
                 action_options:
                   duration_ms: 1800
@@ -1557,7 +1560,7 @@ interludes:
     beats:
       - type: direction
         text: Fade out of Turin. Use the existing phone or dialogue presentation for a short exchange, without
-          a dramatic ringing sequence or a new background.
+          a dramatic ringing sequence or a new background. Both smile after Nur announces London.
         action: phone
       - type: dialogue
         speaker: Nur
@@ -1565,6 +1568,7 @@ interludes:
       - type: dialogue
         speaker: Enrico
         text: Ma guarda che coincidenza.
+        stage: { cue: shared-smile }
       - type: dialogue
         speaker: Nur
         text: Eh, proprio a caso.

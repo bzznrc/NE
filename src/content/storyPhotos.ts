@@ -2,7 +2,7 @@
 export const PHOTO_DISSOLVE_MS = 650;
 export const photoGroups = {
   sirmione: ['lake-garda-2019'],
-  windsor: ['windsor-drinks', 'windsor-call'],
+  windsor: ['windsor-drinks'],
   turin: ['turin-switch'],
   wembley: ['wembley-stadium'],
   'vonder-kitchen': ['vonder-kitchen'],

@@ -2,7 +2,8 @@
 import { PLAYER_TITLE } from '../core/identity';
 import { inRect, type Point } from '../core/types';
 import { LIVE_UI, JOURNEY_UI, journeyRows, clampJourneyScroll, interactionAt, type MusicControls } from '../ui/Interface';
-import { activityActionAt, platformPadAt } from '../ui/ActivityInterface';
+import { strokeCanoe } from '../content/StageDirections';
+import { activityActionAt, paddleAt, platformPadAt } from '../ui/ActivityInterface';
 
 /** One explicit input context. A platformer key stays on the television, and all
  * listeners are released with their host. Pointer coordinates stay in world units. */
@@ -146,7 +147,9 @@ export class InputController {
       return;
     }
     if (state.mode === 'dialogue') {
-      if (inRect(point, LIVE_UI.dialogue)) g.action();
+      const paddler = paddleAt(g, point);
+      if (paddler) strokeCanoe(paddler.canoe, paddler.who);
+      else if (inRect(point, LIVE_UI.dialogue)) g.action();
       return;
     }
     const activityAction = activityActionAt(g, point);

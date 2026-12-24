@@ -62,6 +62,25 @@ try {
     await visitJourney(page,scene);
     await finishScript(page,{timeoutMs:60000});
     const first=await capture(scene);
+    if(scene==='toya-lake'){
+      assert.equal(first.label,'Paddle');
+      await marker(first);
+      await page.waitForFunction(()=>window.__NE__.snapshot().scriptPresentation.canoe && window.__NE__.snapshot().script.currentLine);
+      const {paddlePads}=vm.runInNewContext(bundle('src/ui/ActivityInterface.ts'));
+      const original=(await state()).script.currentLine;
+      for(const [width,height] of [[768,1024],[1180,820]]){
+        await page.setViewportSize({width,height});
+        for(const {who,rect} of paddlePads){
+          const before=(await state()).scriptPresentation.canoe;
+          await marker({marker:{x:rect.x+rect.w/2,y:rect.y+rect.h/2}});
+          const current=await state(), canoe=current.scriptPresentation.canoe;
+          assert.ok(canoe.strokes[who]>before.strokes[who] && canoe.target>before.target);
+          assert.deepEqual(current.script.currentLine,original);
+        }
+        await canvas.screenshot({path:output+'/paddling-'+width+'.png'});
+      }
+      console.log('PASS Both paddle buttons move their own seats without advancing dialogue');
+    }
     if(scene==='turin-apartment'||scene==='vonder-common'){
       await marker(first);
       await page.waitForFunction(seq=>window.__NE__.snapshot().script.currentSectionId===seq,first.sequence);
