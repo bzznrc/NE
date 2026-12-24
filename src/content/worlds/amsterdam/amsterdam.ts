@@ -1,5 +1,5 @@
 import type {SceneDefinition} from '../../../core/types';
-import {baseLocation,observe} from '../../sceneHelpers';
+import {baseLocation} from '../../sceneHelpers';
 
 const street=baseLocation('amsterdam-canal','amsterdam','Amsterdam','City center','Our next beginning','amsterdamCanal');
 // The clear foreground paving is a promenade, not a single-file corridor.
@@ -10,9 +10,6 @@ street.walkArea=[{x:474,y:936},{x:474,y:860},{x:498,y:817},{x:515,y:780},
  {x:738,y:890},{x:780,y:903},{x:780,y:936}];
 street.obstacles=[];
 street.spawn={x:487,y:900};street.companionSpawn={x:612,y:900};
-street.interactions=[
- {...observe('canal','Find the bakery',535,845),marker:{x:504,y:638}}
-];
 // Canal rail and bicycles are scenery, outside the reachable paving.
 export const amsterdamCanal:SceneDefinition={location:street,protagonist:'nur',companion:true,
  memories:[{id:'amsterdam-first-walk',title:'One more beginning',subtitle:'Amsterdam / A first walk',caption:'A setting for what comes next. Illustration placeholder; not a claim about an event that has already happened.',asset:'amsterdamCanal',placeholder:true}],
@@ -24,9 +21,6 @@ const home=baseLocation('amsterdam-apartment','amsterdam','Amsterdam','Our apart
 home.walkArea=[{x:782,y:916},{x:791,y:804},{x:671,y:728},{x:674,y:667},{x:793,y:652},{x:1028,y:611},{x:1128,y:619},{x:1187,y:701},{x:1345,y:775},{x:1473,y:824},{x:1495,y:916}];
 // Keep the familiar appliances framed between the two silhouettes.
 home.obstacles=[];home.spawn={x:803,y:682};home.companionSpawn={x:1046,y:682};
-home.interactions=[
- {...observe('home','Talk by the green sofa',720,740),marker:{x:645,y:675}}
-];
 export const amsterdamHome:SceneDefinition={location:home,protagonist:'nur',companion:true,
  memories:[{id:'amsterdam-home-memory',title:'Room for what comes next',subtitle:'Amsterdam / Our apartment',caption:'Green leather seating, a matching footstool and familiar things in a new home.',asset:'amsterdamHome',placeholder:true}],
  observations:{sofa:true,kitchen:true,home:true}};

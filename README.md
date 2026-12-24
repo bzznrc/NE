@@ -83,11 +83,14 @@ The title opens over Piazza della Pomposa. **New Game** starts with the Modena
 arrival and asks before replacing an existing game. **Continue** resumes the
 saved visit. **Journey** opens the place list, including the later Vonder visit.
 
-WASD/arrows or click to walk. Choose an action from the bottom center of the
-screen, or press E/Space/Enter nearby. Click the dialogue or press E to advance.
+Use WASD, the arrow keys or a tap to walk. On arrival, finish the opening
+with a tap on the dialogue or E. Explore and choose an icon near its subject.
+Hover for a label, or see labels above the buttons on touchscreens.
+Activities have an amber rim. E, Space or Enter also work near most actions.
+The forward arrow plays the closing sequence once the current action ends.
 Illustrated memories play within the story. Click or use the dialogue controls
 to move on once the image has faded in. Each picture waits for you.
-Completed actions leave the row for the current visit. Returning to a place
+Completed actions disappear for the current visit. Returning to a place
 brings back its choices. The replay icon restarts the current stop from its
 arrival while keeping saved progress and memories.
 The fixed edge chevrons follow the authored route. In Modena, finish the greeting,
@@ -96,17 +99,20 @@ the last evening together. Finish that conversation to travel to Windsor.
 First arrivals with an opening sequence start automatically. The book icon opens
 Journey, which is also available with J/M/Escape. Journey visits any place freely
 and contains a session-only Test toggle. The route has 17 maps,
-18 visits and three illustrated interludes. Vonder’s May–July return sits between
-Hanoi and Osaka. The Uniqlo call leads from Tenerife into Amsterdam.
+18 visits and three illustrated interludes. The Vonder birthday leads to Concon House in Hanoi, then the Castle garden and hall.
+The May–July return to Vonder leads to Osaka. The Uniqlo call leads from Tenerife into Amsterdam.
 Optional activities never gate travel, conversations or existing memories.
 
 - In the **Vonder** game, Nur uses A/D to move and W to jump. Enrico uses
-  left/right to move and up to jump.
+  left/right to move and up to jump. On iPad, Nur uses the bottom left corner
+  and Enrico the bottom right. Each player can hold a direction while tapping
+  their own up arrow to jump.
   Stand on one another to reach the switch, raise the lift and reach the exit together.
   Get both players onto the ledge to establish a checkpoint before the final jump.
   After the shared exit, Nur and Enrico high-five and get up from the sofa.
   Start with Enter or a movement key. R restarts the level and X returns to the room.
-- At **The Long Walk**, Enrico reflects on his new life. Choose **Read** to sit on the bench. Click a destination or use a movement key to close the book, stand and walk.
+- At **The Long Walk**, Enrico reflects on his new life. Choose **Read** to sit on the bench. He closes the book and stands after five seconds. Tap a destination or start walking to leave sooner.
+- In **Turin**, join dinner to meet Friso and Ale. Select **Help Friso** by the stove for the extra exchange.
 - At **Castle**, choose **Climb** to watch Nur ascend the wall while Enrico belays.
   The camera stays in the hall.
 - On **Lake Toya**, press A for Enrico's paddle stroke or L for Nur's as you read.
@@ -121,10 +127,12 @@ Journey and focus loss pause each sequence.
 
 Italy introduces the eight-bar piano theme. The UK, Vietnam, Japan, Tenerife
 and Amsterdam play the same tune with their own rhythm, harmony and instruments.
-Music starts on a click or keypress, fades with scene travel and keeps its
+Music starts on a tap, click or keypress, fades with scene travel and keeps its
 place across scenes in the same region. The music note beside Replay and Journey
 toggles the score. Press V to toggle it from anywhere, including Journey.
-The game remembers that choice independently of progress.
+The game remembers that choice independently of progress. On iPad, the
+game requests the playback audio session where supported. Muting the game
+or switching away releases that request. A tap can resume interrupted playback.
 
 ## Content and architecture
 
@@ -135,7 +143,8 @@ After Paul arrives at the birthday, three optional conversations appear
 above the guests. Hover to see who is there. The forward arrow starts
 Candice’s invitation and the group picture. Use normal dialogue controls
 to advance each of the eleven illustrated memories at your own pace.
-The Amsterdam apartment ending closes on dinner.
+After the dinner exchange and shared smile, the screen fades to “to a happy new life”.
+Tap or press E to return to the apartment for Journey or Replay.
 
 `scripts/script-source.mjs` strictly parses and validates YAML at build time for
 Vite and portable export. No parser, generated dialogue cache, translation table
@@ -186,5 +195,6 @@ Run `npm run test:browser:smoke` with the game served locally for a quick check
 of Modena startup, travel, shared saves and browser Back. The smoke check also
 accepts a `file:` URL for the portable build through `NE_URL`.
 
+`npm run test:browser:touch` checks tablet labels in both orientations and completes the TV game using simultaneous touches.
 `npm run test:browser:score` follows the route through the six arrangements and
 checks the audible output, quiet interlude, focus recovery and mute preference.

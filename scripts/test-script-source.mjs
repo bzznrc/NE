@@ -69,9 +69,10 @@ test('WIP/TBD remains directional and optional activities never become story req
 test('Story flow revisits Vonder before Japan then places the call between Tenerife and Amsterdam', () => {
   const flow = document.story_flow;
   const visits = flow.filter(step => step.runtime_id === 'vonder-apartment');
-  assert.equal(visits.length, 2); assert.deepEqual(visits[0].sections, ['home-routine', 'games']); assert.deepEqual(visits[1].sections, ['barilla']);
+  assert.equal(visits.length, 2); assert.deepEqual(visits[0].sections, ['home-routine', 'games', 'kitchen-photo']); assert.deepEqual(visits[1].sections, ['barilla']);
   const later = flow.indexOf(visits[1]);
-  assert.equal(flow[later - 1].runtime_id, 'tokyo-night'); assert.equal(flow[later + 1].runtime_id, 'osaka-sushi');
+  assert.deepEqual(flow.slice(later-4,later+2).map(step=>step.runtime_id),
+    ['vonder-common','tokyo-night','castle-garden','castle-top-rope','vonder-apartment','osaka-sushi']);
   assert.equal(flow[later + 5].id, 'uniqlo-call'); assert.equal(flow[later + 6].runtime_id, 'amsterdam-canal');
   assert.equal(document.interludes.length, 3); assert.equal(document.interludes[0].kind, 'non_explorable');
   assert.deepEqual(document.interludes[2].beats.filter(beat => beat.type === 'dialogue').map(beat => beat.text),
@@ -82,22 +83,23 @@ test('Eight illustration cues follow the dialogue, visits and dates of the V4 ro
     .map(beat => [section.id, beat.action_options]));
   assert.deepEqual(cues, [
     ['weekend', { cue: 'sirmione' }],
-    ['phone', { cue: 'windsor', on_exit: true }],
+    ['windsor-photos', { cue: 'windsor' }],
     ['visit', { cue: 'turin' }],
-    ['concert', { cue: 'wembley', on_exit: true }],
-    ['home-routine', { cue: 'vonder-kitchen', on_exit: true }],
+    ['stadium-photo', { cue: 'wembley' }],
+    ['kitchen-photo', { cue: 'vonder-kitchen' }],
     ['party-photo', { cue: 'vonder-friends' }],
-    ['yingruo', { cue: 'castle', on_exit: true }],
-    ['sushi', { cue: 'osaka', captions: ['2024', '2025', '2026'] }],
+    ['castle-photo', { cue: 'castle' }],
+    ['reunions', { cue: 'osaka', captions: ['2024', '2025', '2026'] }],
   ]);
   const byId = id => sections.find(section => section.id === id);
   assert.deepEqual(document.story_flow[0].sections, ['greet', 'weekend', 'depart']);
   assert.equal(byId('weekend').trigger, 'entry');
-  assert.equal(byId('party-photo').onward, true);
+  assert.deepEqual(sections.filter(item => item.trigger === 'exit').map(item => item.id),
+    ['depart', 'windsor-photos', 'stadium-photo', 'kitchen-photo', 'party-photo', 'castle-photo', 'reunions']);
   for (const id of ['weekend', 'party-photo']) assert.deepEqual(byId(id).interactions, []);
   assert.equal(byId('visit').beats.at(-2).action, 'timelapse');
   assert.equal(byId('party-photo').beats.at(-2).speaker, 'Candice');
-  assert.equal(byId('sushi').beats.at(-2).action, 'care');
+  assert.equal(byId('sushi').beats.at(-1).action, 'care');
   assert.equal(document.interludes.some(scene => scene.beats.some(beat => beat.action === 'memory-photo')), false);
 });
 test('The strict build boundary rejects duplicate keys, malformed speech, missing scenes and broken flow', () => {
@@ -112,10 +114,14 @@ test('The strict build boundary rejects duplicate keys, malformed speech, missin
     data => section(data, 'weekend').interactions = ['weekend'],
     data => section(data, 'party-photo').interactions = ['photo'],
     data => section(data, 'party-photo').beats.at(-1).action_options.on_exit = true,
-    data => section(data, 'phone').beats.at(-1).action_options.cue = 'unknown-photo',
-    data => section(data, 'sushi').beats.at(-1).action_options.captions.reverse(),
+    data => section(data, 'windsor-photos').beats.at(-1).action_options.cue = 'unknown-photo',
+    data => section(data, 'reunions').beats.at(-1).action_options.captions.reverse(),
     data => data.acts[0].scenes[0].sections[2].interactions = ['exit'],
-    data => data.acts[0].scenes[0].sections[2].trigger = 'entry',
+    data => data.story_flow[0].sections.reverse(),
+    data => data.story_flow[1].sections.reverse(),
+    data => section(data, 'phone').interactions = ['phone'],
+    data => delete section(data, 'home').trigger,
+    data => section(data, 'book').beats[0].action_options.duration_ms = 0,
     data => data.revision = 'v3',
     data => data.acts[0].scenes[0].sections[0].beats[1].entry_only = true,
     data => data.interludes[0].beats[3].speaker = '',
@@ -140,9 +146,12 @@ test('The spring call cuts straight to Turin and Amsterdam closes on the dinner 
 test('Silent reading, five timelapse frames and the quiet ending are preserved', () => {
   const reading = sourceScenes.find(scene => scene.runtime_id === 'windsor-long-walk').sections.find(section => section.id === 'book');
   assert.ok(reading.beats.every(beat => beat.type === 'direction')); assert.equal(reading.beats[0].action_options.silent, true);
+  assert.equal(reading.beats[0].action_options.duration_ms, 5000);
   const lapse = sourceScenes.find(scene => scene.runtime_id === 'turin-apartment').sections.flatMap(section => section.beats).find(beat => beat.action === 'timelapse');
   assert.equal(lapse.action_options.frames, 5);
-  assert.equal(sourceScenes.find(scene => scene.runtime_id === 'amsterdam-apartment').sections[0].beats.at(-1).action, 'pause');
+  const final = sourceScenes.find(scene => scene.runtime_id === 'amsterdam-apartment').sections[0].beats.at(-1);
+  assert.equal(final.action, 'pause');
+  assert.equal(final.action_options.display, 'to a happy new life');
 });
 fs.mkdirSync('tests/results/v4', { recursive: true });
 const report = { total: results.length, passed: results.filter(result => result.pass).length, sourceHash: loaded.sourceHash,

@@ -7,15 +7,19 @@ import { advanceCrossing, advanceRide, startCrossing, startWaterRide } from './S
 import { PHOTO_DISSOLVE_MS, photoGroups, type PhotoGroup } from './storyPhotos';
 import { holdEffect, releaseEffect } from '../systems/SceneEffects';
 
-type PhotoSequence = { kind: 'photos'; ids: readonly string[]; captions?: readonly string[]; onExit: boolean };
+type PhotoSequence = { kind: 'photos'; ids: readonly string[]; captions?: readonly string[] };
 type PendingDirection =
     | PhotoSequence
     | { kind: 'pause'; remainingMs: number }
     | { kind: 'timelapse'; elapsedMs: number }
     | { kind: 'reading'; elapsedMs: number }
-    | { kind: 'canoe-away' | 'water-ride' }
+    | { kind: 'canoe-away' | 'water-ride' | 'cover-ears' }
     | { kind: 'seating' }
     | { kind: 'motion'; actor: Actor['id']; resumeSameBeat?: boolean; reading?: boolean; companionWalk?: boolean; holdMs?: number; watch?: Point; cueAfter?: string; cueActor?: string };
+
+function directionDuration(beat: ScriptDirectionBeat): number {
+    return Math.max(100, Math.min(3000, Number(beat.action_options?.duration_ms ?? 600)));
+}
 
 interface Playback {
     section: ScriptSection | null;
@@ -66,10 +70,16 @@ export class ScriptedStory implements StoryScript {
             if (game.location.id === 'turin-apartment') actor.visible = game.scriptSectionCompleted('dinner');
             if (actor.id === 'paul') actor.visible = game.scriptSectionCompleted('birthday');
         }
-        if (photoId && this.exitMemory(game, photoId)) return;
+        if (photoId && this.restorePhoto(game, photoId)) return;
         const intro = game.activeScriptSections.map(id => this.source.sections.find(section => section.id === id))
             .find(section => section?.trigger === 'entry' && !this.completed(game, section));
         if (intro) this.play(game, intro, true);
+    }
+
+    leave(game: Game): void {
+        const exit = this.source.sections.find(section => section.trigger === 'exit' && game.scriptSectionAvailable(section.id));
+        if (exit && !this.completed(game, exit)) this.play(game, exit, false);
+        else game.followRoute(1);
     }
 
     private completed(game: Game, section: ScriptSection): boolean {
@@ -90,12 +100,7 @@ export class ScriptedStory implements StoryScript {
 
     enabled(game: Game, id: string): boolean {
         if (game.state.mode !== 'world' || this.state(game).section) return false;
-        const interaction = game.location.interactions.find(item => item.id === id);
-        if (!interaction) return false;
-        if (game.content.activity === 'coast') {
-            if (game.coast.phase !== 'beach') return false;
-        }
-        if (interaction.action === 'travel') return true;
+        if (game.coast.phase !== 'beach') return false;
         return this.source.sections.some(section => section.interactions.includes(id) && this.available(game, section)
             && !(['wip', 'tbd'].includes(section.review_status ?? '') && section.beats.every(beat => beat.type === 'direction'))
            );
@@ -103,18 +108,12 @@ export class ScriptedStory implements StoryScript {
 
     interact(game: Game, id: string): void {
         if (!this.enabled(game, id)) return;
-        const interaction = game.location.interactions.find(item => item.id === id)!;
-        if (interaction.action === 'travel' && interaction.target) { game.travel(interaction.target); return; }
-        const section = this.source.sections.find(item => item.interactions.includes(id));
-        if (section) this.begin(game, section.id);
+        this.begin(game, id);
     }
 
-    begin(game: Game, id: string, via?: 'onward'): void {
+    begin(game: Game, id: string): void {
         const section = this.source.sections.find(item => item.id === id || item.interactions.includes(id));
-        if (!section) return;
-        if (section.onward) {
-            if (via !== 'onward' || !game.forwardReady || this.completed(game, section)) return;
-        } else if (!this.available(game, section)) return;
+        if (!section || !this.available(game, section)) return;
         this.play(game, section, false);
     }
 
@@ -136,8 +135,7 @@ export class ScriptedStory implements StoryScript {
     }
 
     private play(game: Game, section: ScriptSection, entering: boolean): void {
-        // Taking the arrow can leave an optional chat without completing it.
-        if (!section.onward && (game.state.mode !== 'world' || this.state(game).section)) return;
+        if (game.state.mode !== 'world' || this.state(game).section) return;
         const state = this.startSection(game, section, entering);
         if (entering && game.state.stage === 'arrive') {
             this.approach(game, 'nur', {x: game.state.companion.x - 164, y: game.state.companion.y});
@@ -147,7 +145,7 @@ export class ScriptedStory implements StoryScript {
         }
         // Both people walk straight to the open aisle. Keep their left/right
         // order so choosing another guest never makes them swap through each other.
-        const chat = game.location.interactions.find(item => item.markerKind === 'chat' && item.sequence === section.id);
+        const chat = game.location.interactions.find(item => item.partnerPosition && item.sequence === section.id);
         if (chat?.partnerPosition) {
             const [left, right] = [chat.position, chat.partnerPosition].sort((a, b) => a.x - b.x);
             const [first, second] = [...game.actors].sort((a, b) => a.x - b.x);
@@ -157,7 +155,9 @@ export class ScriptedStory implements StoryScript {
             game.markScriptChanged();
             return;
         }
-        if (!(game.location.id === 'vonder-apartment' && section.id === 'games') && game.prepareConversationSpace()) {
+        const first = section.beats[0];
+        const photo = first.type === 'direction' && first.action === 'memory-photo';
+        if (!photo && section.id !== 'games' && game.prepareConversationSpace()) {
             state.pending = { kind: 'motion', actor: game.state.companion.id, resumeSameBeat: true };
             game.markScriptChanged();
             return;
@@ -179,10 +179,9 @@ export class ScriptedStory implements StoryScript {
             if (!photo || photo.elapsedMs < PHOTO_DISSOLVE_MS) return;
             const next = photo.index + 1;
             if (next < state.pending.ids.length) this.showPhoto(game, state.pending, next);
-            else if (state.pending.onExit) game.followRoute(1);
             else {
-                // Leave the last party picture under the travel fade until loadScene.
-                if (!state.section.onward) delete game.scriptPresentation.photo;
+                // Keep closing pictures in frame until the destination replaces them.
+                if (state.section.trigger !== 'exit') delete game.scriptPresentation.photo;
                 state.pending = null;
                 state.beatIndex++;
                 this.seek(game);
@@ -193,9 +192,24 @@ export class ScriptedStory implements StoryScript {
         const line = this.currentLine(game);
         if (!line) return;
         const length = Array.from(line.text).length;
-        if (game.state.revealed < length) { game.state.revealed = length; return; }
+        if (game.state.revealed < length) {
+            game.state.revealed = length;
+            this.reactToShout(game, state);
+            return;
+        }
         state.beatIndex++;
         this.seek(game);
+    }
+
+    /** Let the reaction overlap the fully revealed shout. Advancing early
+     * waits only for the remaining gesture, and reading slowly never replays it. */
+    private reactToShout(game: Game, state: Playback): void {
+        if (state.pending || game.supporting.coverEarsMs !== undefined) return;
+        const next = state.section?.beats[state.beatIndex + 1];
+        if (next?.type !== 'direction' || next.action_options?.cue !== 'cover-ears') return;
+        const line = this.currentLine(game);
+        if (line && game.state.revealed >= Array.from(line.text).length)
+            cueSupporting(game.supporting, 'cover-ears', undefined, directionDuration(next));
     }
 
     private seek(game: Game): void {
@@ -270,28 +284,25 @@ export class ScriptedStory implements StoryScript {
     }
 
     private photos(beat: ScriptDirectionBeat): PhotoSequence {
-        const { cue, captions, on_exit } = beat.action_options!;
-        return { kind: 'photos', ids: photoGroups[cue as PhotoGroup], captions: captions as string[] | undefined, onExit: on_exit === true };
+        const { cue, captions } = beat.action_options!;
+        return { kind: 'photos', ids: photoGroups[cue as PhotoGroup], captions: captions as string[] | undefined };
     }
 
     private showPhoto(game: Game, pending: PhotoSequence, index: number) {
-        game.scriptPresentation.photo = { id: pending.ids[index], index, year: pending.captions?.[index], elapsedMs: 0 };
+        game.scriptPresentation.photo = { id: pending.ids[index], index, count: pending.ids.length, year: pending.captions?.[index], elapsedMs: 0 };
         game.markScriptChanged();
         game.persist();
     }
 
-    // Forward travel plays only the closing cue for this visit. Continue may
-    // also restore an inline picture without replaying the preceding dialogue.
-    exitMemory(game: Game, restoreId?: string): boolean {
+    private restorePhoto(game: Game, restoreId: string): boolean {
         for (const section of this.source.sections) {
             if (!game.scriptSectionAvailable(section.id)) continue;
             const beatIndex = section.beats.findIndex(beat => beat.type === 'direction' && beat.action === 'memory-photo');
             if (beatIndex < 0) continue;
             const pending = this.photos(section.beats[beatIndex] as ScriptDirectionBeat);
-            if (!restoreId && !pending.onExit) continue;
-            const index = restoreId ? pending.ids.indexOf(restoreId) : 0;
+            const index = pending.ids.indexOf(restoreId);
             if (index < 0) continue;
-            const state = this.startSection(game, section, !pending.onExit && section.trigger === 'entry');
+            const state = this.startSection(game, section, section.trigger === 'entry');
             state.beatIndex = beatIndex;
             if (restoreId && section.id === 'weekend') {
                 // A position checkpoint alone cannot restore the two seated poses.
@@ -312,7 +323,7 @@ export class ScriptedStory implements StoryScript {
 
     private direction(game: Game, beat: ScriptDirectionBeat): { status: DirectionRecord['status']; detail?: string; pending?: PendingDirection } {
         const state = this.state(game);
-        const milliseconds = Math.max(100, Math.min(3000, Number(beat.action_options?.duration_ms ?? 600)));
+        const milliseconds = directionDuration(beat);
         const view = game.scriptPresentation;
         const cue = String(beat.action_options?.cue ?? '');
         const wait = (ms: number) => ({ status: 'enacted' as const, pending: { kind: 'pause' as const, remainingMs: ms } });
@@ -358,7 +369,6 @@ export class ScriptedStory implements StoryScript {
             case 'story-pause': return { status: 'enacted', pending: { kind: 'pause', remainingMs: 900 } };
             case 'memory-photo': {
                 const pending = this.photos(beat);
-                if (pending.onExit) return { status: 'enacted', detail: 'Queued for forward travel' };
                 this.showPhoto(game, pending, 0);
                 return { status: 'enacted', pending };
             }
@@ -377,7 +387,8 @@ export class ScriptedStory implements StoryScript {
                 if (cue === 'ending') {
                     face(game.state.player, game.state.companion);
                     face(game.state.companion, game.state.player);
-                    view.passage = { kind: 'ending', elapsedMs: 0, durationMs: milliseconds + 2150 };
+                    view.passage = { kind: 'ending', title: String(beat.action_options!.display),
+                        elapsedMs: 0, holdMs: milliseconds, durationMs: milliseconds + 2400 };
                     return wait(view.passage.durationMs);
                 }
                 return wait(milliseconds);
@@ -408,10 +419,16 @@ export class ScriptedStory implements StoryScript {
             case 'supporting': {
                 const cue = String(beat.action_options?.cue ?? '');
                 const actor = typeof beat.action_options?.actor === 'string' ? beat.action_options.actor : undefined;
+                if (cue === 'cover-ears') {
+                    if (game.supporting.coverEarsMs === undefined) cueSupporting(game.supporting, cue, actor, milliseconds);
+                    return { ...supportingCueStatus(game.supporting, cue),
+                        pending: game.supporting.coverEarsMs ? { kind: 'cover-ears' } : undefined };
+                }
                 if (cue === 'eggs-off-heat') {
                     // Leave the cook visible and give Enrico room to back away.
+                    cueSupporting(game.supporting, 'carbonara');
                     this.approach(game, 'nur', { x: 601, y: 698 });
-                    this.approach(game, 'enrico', { x: 397, y: 658 });
+                    this.approach(game, 'enrico', { x: 430, y: 658 });
                     return { ...supportingCueStatus(game.supporting, cue), pending: { kind: 'motion', actor: 'enrico', companionWalk: true, cueAfter: cue, cueActor: actor } };
                 }
                 if (cue === 'dramatic-entrance') {
@@ -452,11 +469,12 @@ export class ScriptedStory implements StoryScript {
                 return { status: 'enacted', pending: { kind: 'pause', remainingMs: 800 } };
             case 'bench-read':
                 if (game.location.id !== 'windsor-long-walk') break;
+                view.readingDurationMs = Number(beat.action_options!.duration_ms);
                 this.approach(game, 'enrico', READING_BENCH.approach);
                 return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', reading: true } };
             case 'gesture':
                 if (game.location.id === 'turin-apartment' && beat.action_options?.actor === 'enrico') {
-                    this.approach(game, 'enrico', { x: 436, y: 737 });
+                    this.approach(game, 'enrico', { x: 469, y: 737 });
                     const friso = game.supporting.actors.find(actor => actor.id === 'friso');
                     return { status: 'enacted', pending: { kind: 'motion', actor: 'enrico', watch: friso?.position } };
                 }
@@ -503,14 +521,12 @@ export class ScriptedStory implements StoryScript {
             delete game.scriptPresentation.tableau;
             delete game.scriptPresentation.caption;
         }
-        if (section.onward) game.followRoute(1);
+        if (section.trigger === 'exit') game.followRoute(1);
         else if (state.startPlatformer) game.startPlatformer();
         else if (wasEntry) this.enter(game);
         game.markScriptChanged();
         game.refreshNearest();
     }
-
-    dialogueEnded(_game: Game, _sequence: string): void { /* Completion is driven by the ordered beat cursor. */ }
 
     action(game: Game): boolean {
         if (this.state(game).section) return true;
@@ -524,7 +540,7 @@ export class ScriptedStory implements StoryScript {
     }
 
     navigate(game: Game, _point: Point, id?: string): boolean {
-        const chat = id && game.location.interactions.some(item => item.id === id && item.markerKind === 'chat');
+        const chat = id && game.location.interactions.some(item => item.id === id && item.partnerPosition);
         if (chat || game.content.fixedSeating || game.content.activity === 'canoe' || game.content.activity === 'coast' && game.coast.phase !== 'beach') {
             if (id) this.interact(game, id);
             return true;
@@ -536,6 +552,7 @@ export class ScriptedStory implements StoryScript {
         const state = this.state(game);
         const deltaMs = Math.max(0, game.currentTimeMs - state.lastClockMs);
         state.lastClockMs = game.currentTimeMs;
+        this.reactToShout(game, state);
         const effects = game.scriptPresentation.effects;
         const meal = game.scriptPresentation.meal;
         if (meal.phase !== 'idle') meal.elapsedMs = Math.min(meal.durationMs, meal.elapsedMs + deltaMs);
@@ -552,7 +569,7 @@ export class ScriptedStory implements StoryScript {
         }
         const passage = game.scriptPresentation.passage;
         if (passage) {
-            passage.elapsedMs += deltaMs;
+            passage.elapsedMs = Math.min(passage.durationMs, passage.elapsedMs + deltaMs);
             if (passage.kind === 'montage') {
                 const frame = Math.min(4, Math.floor(passage.elapsedMs / 1200));
                 if (game.scriptPresentation.tableau !== 'date-' + frame) {
@@ -573,6 +590,8 @@ export class ScriptedStory implements StoryScript {
             delete game.scriptPresentation.canoe;
             releaseEffect(effects, 'wasp');
             state.pending = null; state.beatIndex++; this.seek(game);
+        } else if (state.pending?.kind === 'cover-ears' && !game.supporting.coverEarsMs) {
+            state.pending = null; state.beatIndex++; this.seek(game);
         } else if (state.pending?.kind === 'water-ride' && advanceRide(game, dt)) {
             state.pending = null; state.beatIndex++; this.seek(game);
         } else if (state.pending?.kind === 'timelapse') {
@@ -588,15 +607,18 @@ export class ScriptedStory implements StoryScript {
             state.pending.elapsedMs += deltaMs;
             game.scriptPresentation.readingElapsedMs = state.pending.elapsedMs;
             if (state.pending.elapsedMs >= 700) {
-                // Return control with the book open. Only a walk request ends the pose.
+                // Start the hold after the opening pose. Walking may end it early.
                 game.scriptPresentation.readingPhase = 'reading';
+                game.scriptPresentation.readingElapsedMs = 0;
                 holdEffect(effects, 'motes');
                 state.pending = null; state.beatIndex++; this.seek(game);
             }
         } else if (state.pending?.kind === 'pause') {
             state.pending.remainingMs -= deltaMs;
             if (state.pending.remainingMs <= 0) {
-                delete game.scriptPresentation.passage;
+                // Save the completed story with the final title still on screen.
+                if (passage?.kind === 'ending') game.onAnnounce(passage.title);
+                else delete game.scriptPresentation.passage;
                 delete game.scriptPresentation.pointing;
                 state.pending = null;
                 state.beatIndex++;

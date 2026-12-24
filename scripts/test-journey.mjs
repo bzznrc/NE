@@ -8,16 +8,18 @@ import { finishSection } from './test-story-helpers.mjs';
 const { journeyStops, journeyUnlocked, journeyStop } = vm.runInNewContext(bundle('src/content/journey.ts'));
 const { Game } = vm.runInNewContext(bundle('src/core/Game.ts'));
 const { setUiViewport, uiSize, uiFont, uiLines, interfaceTokens } = vm.runInNewContext(bundle('src/ui/tokens.ts'));
-const { Interface, JOURNEY_UI, LIVE_UI, journeyRows, clampJourneyScroll, interactionAt, interactionMarkerKind,
-  visibleInteractions, TRAVEL_MARKERS, ACTION_ROW } = vm.runInNewContext(bundle('src/ui/Interface.ts'));
+const uiBundle = bundle('src/ui/Interface.ts');
+const { Interface, JOURNEY_UI, LIVE_UI, journeyRows, clampJourneyScroll, interactionAt,
+  visibleInteractions, TRAVEL_MARKERS } = vm.runInNewContext(uiBundle);
+const { Interface: TouchInterface } = vm.runInNewContext(uiBundle, { matchMedia: () => ({ matches: true }) });
 const { InputController } = vm.runInNewContext(bundle('src/input/InputController.ts'));
 const { ActivityStage } = vm.runInNewContext(bundle('src/render/ActivityStage.ts'));
 const { activityActionAt } = vm.runInNewContext(bundle('src/ui/ActivityInterface.ts'));
 const { sceneList, assets } = vm.runInNewContext(bundle('src/content/scenes.ts'));
 const { drawPassage } = vm.runInNewContext(bundle('src/render/NarrativeStage.ts'));
 const expectedRoute = ['modena-2019','windsor-town','windsor-long-walk','turin-square','turin-apartment',
-  'wembley-olympic-way','vonder-apartment','vonder-common','castle-garden','castle-top-rope',
-  'tokyo-night','vonder-apartment','osaka-sushi','toya-lake','toya-farm','tenerife-coast','amsterdam-canal','amsterdam-apartment'];
+  'wembley-olympic-way','vonder-apartment','vonder-common','tokyo-night','castle-garden','castle-top-rope',
+  'vonder-apartment','osaka-sushi','toya-lake','toya-farm','tenerife-coast','amsterdam-canal','amsterdam-apartment'];
 const results = [];
 function test(name, run) {
   try { run(); results.push({ name, pass: true }); console.log('PASS', name); }
@@ -40,6 +42,7 @@ function context() {
     stroke() { this.strokes.push({ color: this.strokeStyle, width: this.lineWidth }); },
     roundRect(x, y, w, h, radius) { this.surfaces.push({ x, y, w, h, radius }); },
     createLinearGradient() { return { addColorStop() {} }; },
+    createRadialGradient() { return { addColorStop() {} }; },
     arc(x, y, radius) { this.arcs.push({ x, y, radius }); }, fill() { this.fills++; },
     fillText(text, x, y) { this.labels.push({ text, x, y, color: this.fillStyle }); },
     drawImage(...args) { this.images.push(args); },
@@ -47,7 +50,7 @@ function context() {
   };
 }
 
-test('V4 flow keeps 17 settings with Vonder after Hanoi and Tenerife after Japan', () => {
+test('V4 flow keeps 17 settings with Hanoi between the party and Castle and Tenerife after Japan', () => {
   assert.deepEqual(copy(journeyStops.map(stop => stop.sceneId)), expectedRoute);
   assert.deepEqual([...new Set(journeyStops.map(stop => stop.sceneId))].sort(), [...sceneList.map(scene => scene.location.id)].sort());
   for (const [index, stop] of journeyStops.entries()) {
@@ -76,9 +79,9 @@ test('Every setting renders exactly two fixed arrows, with disabled boundaries a
     assert.deepEqual(copy(arrows.map(action => action.marker)), [
       { x: TRAVEL_MARKERS.left, y: TRAVEL_MARKERS.y }, { x: TRAVEL_MARKERS.right, y: TRAVEL_MARKERS.y }]);
     assert.deepEqual(copy(arrows.map(action => action.target ?? null)), [expectedRoute[index - 1] ?? null, expectedRoute[index + 1] ?? null]);
-    assert.deepEqual(copy(arrows.map(action => action.enabled)), [index > 0, index > 0 && index < expectedRoute.length - 1]);
+    assert.deepEqual(copy(arrows.map(action => action.enabled)), [index > 0, !game.state.sequence && index < expectedRoute.length - 1]);
     const c = context(); new Interface(c, {}, game).markers();
-    assert.deepEqual(c.strokes.map(stroke => stroke.color), Array.from(arrows, arrow => arrow.enabled ? interfaceTokens.ink : interfaceTokens.disabled), id);
+    assert.deepEqual(c.strokes.slice(0, 2).map(stroke => stroke.color), Array.from(arrows, arrow => arrow.enabled ? interfaceTokens.ink : interfaceTokens.disabled), id);
     for (const action of actions) assert.equal(interactionAt(game, action.marker)?.id, action.id, id + '/' + action.id);
   }
 });
@@ -87,6 +90,10 @@ test('Disabled arrows consume their pointer hit without walking, travelling or w
   const game = new Game();
   for (const [scene, arrow] of [['modena-2019', '@previous'], ['amsterdam-apartment', '@next']]) {
     visit(game, scene);finishSection(game);
+    if (scene === 'amsterdam-apartment') {
+      assert.equal(visibleInteractions(game).length, 0);
+      InputController.prototype.click.call({ game }, { x: 836, y: 470 });
+    }
     const action = visibleInteractions(game).find(action => action.id === arrow);
     const before = copy(game.state.player);
     assert.equal(action.enabled, false);
@@ -102,11 +109,12 @@ test('Actual arrow pointer dispatch traverses the complete route both ways in or
   const legacy = JSON.stringify(game.progress.memories);
   const exits = new Map([
     ['windsor-town', 'windsor-drinks'], ['wembley-olympic-way', 'wembley-stadium'],
-    ['vonder-apartment', 'vonder-kitchen'], ['castle-top-rope', 'castle-friends'],
+    ['vonder-apartment', 'vonder-kitchen'], ['castle-top-rope', 'castle-friends'], ['osaka-sushi', 'osaka-2024'],
   ]);
-  finishSection(game);
   for (const id of expectedRoute.slice(1)) {
+    finishSection(game);
     const arrow = visibleInteractions(game).find(action => action.id === '@next');
+    assert.ok(arrow.enabled, 'exploration opens the route to ' + id);
     const expected = game.scriptSectionAvailable('barilla') ? undefined : exits.get(game.location.id);
     InputController.prototype.click.call({ game }, arrow.marker);
     assert.equal(game.scriptPresentation.photo?.id, expected, 'closing image before ' + id);
@@ -132,7 +140,9 @@ test('Each illustrated memory is centred and uncropped with the Osaka year below
     if (!file.startsWith('assets/memories/')) continue;
     const image = imageInfo('public/' + file), c = context();
     const year = id.startsWith('osaka-') ? id.slice(-4) : undefined;
-    drawPassage(c, { [id]: image }, { scriptPresentation: { photo: { id, year } } });
+    const count = year ? 3 : id.startsWith('windsor-') ? 2 : 1;
+    drawPassage(c, { [id]: image }, { scriptPresentation: { photo: { id, year, count, index: 0 } } });
+    assert.equal(c.arcs.length, count > 1 ? count : 0);
     assert.equal(c.images.length, 1, id);
     assert.equal(c.images[0].length, 5, 'full source rectangle for ' + id);
     const [, x, y, w, h] = c.images[0];
@@ -142,7 +152,7 @@ test('Each illustrated memory is centred and uncropped with the Osaka year below
     assert.equal(x + w / 2, 836, id);
     assert.deepEqual(c.labels.map(label => label.text), year ? [year] : []);
     if (year) assert.ok(c.labels[0].y > y + h && c.labels[0].y < 941);
-    else assert.equal(y + h / 2, 470.5, id);
+    else assert.equal(y + h / 2, 459, id);
   }
 });
 
@@ -186,22 +196,26 @@ test('Windsor holds each memory for one input, pauses and continues on the exact
   assert.deepEqual(copy(resumed.progress.memories), []);
 });
 
-test('Edge arrows interrupt entry dialogue without completing it, and returning retries the same source',()=>{
+test('Forward waits for the opening. Back leaves an interrupted entry available for a return',()=>{
   const game=new Game();visit(game,'windsor-long-walk');
   assert.equal(game.state.mode,'dialogue');assert.equal(game.snapshot().script.currentSectionId,'running');
   const arrows=visibleInteractions(game);assert.deepEqual(copy(arrows.map(action=>action.id)),['@previous','@next']);
   const c=context();new Interface(c,{},game).markers();assert.equal(c.strokes.length,2);assert.equal(c.labels.length,0);
   const sectionState=()=>game.progress.scenes['windsor-long-walk']?.scriptSections??[];
   assert.ok(!sectionState().includes('running'));
-  InputController.prototype.click.call({game},arrows.find(action=>action.id==='@next').marker);settleRoute(game);
-  assert.equal(game.location.id,'turin-square');assert.ok(!sectionState().includes('running'));
-  InputController.prototype.click.call({game},visibleInteractions(game).find(action=>action.id==='@previous').marker);settleRoute(game);
+  const next=arrows.find(action=>action.id==='@next');
+  assert.equal(next.enabled,false);
+  InputController.prototype.click.call({game},next.marker);settleRoute(game);
+  assert.equal(game.location.id,'windsor-long-walk');assert.ok(!sectionState().includes('running'));
+  InputController.prototype.click.call({game},arrows.find(action=>action.id==='@previous').marker);settleRoute(game);
+  assert.equal(game.location.id,'windsor-town');assert.ok(!sectionState().includes('running'));
+  visit(game,'windsor-long-walk');
   assert.equal(game.location.id,'windsor-long-walk');assert.equal(game.state.mode,'dialogue');
   assert.equal(game.snapshot().script.currentSectionId,'running');assert.ok(!sectionState().includes('running'));
   finishSection(game);assert.ok(sectionState().includes('running'));
 });
 
-test('Each outcome has one live target in the centered row or at a party guest', () => {
+test('Each outcome has one aligned icon with matching bounds, hover and touch labels', () => {
   const audit = [];
   for (const scene of sceneList) {
     for (let prefix = 0; prefix <= scene.script.sections.length; prefix++) {
@@ -213,42 +227,35 @@ test('Each outcome has one live target in the centered row or at a party guest',
       const expected = new Set((game.state.mode==='world'?game.activeInteractions:[]).filter(action => action.action !== 'travel').map(action => action.sequence ?? action.id));
       assert.deepEqual([...new Set(ordinary.map(action => action.sequence ?? action.id))].sort(), [...expected].sort(),
         scene.location.id + ': every distinct enabled outcome has a visible choice');
-      const chats = ordinary.filter(action => action.markerKind === 'chat');
-      const row = ordinary.filter(action => action.markerKind !== 'chat');
-      if (row.length) {
-        const first = row[0].hit, last = row.at(-1).hit;
-        assert.equal((first.x + last.x + last.w) / 2, ACTION_ROW.centerX, 'the group stays horizontally centered');
-      }
+      const c=context();new Interface(c,{},game).markers();
+      assert.equal(c.labels.length, 0, 'desktop labels wait for hover');
+      const touch=context();new TouchInterface(touch,{},game).markers();
+      assert.deepEqual(touch.labels.map(label=>label.text),copy(ordinary.map(action=>action.label)));
+      assert.equal(c.strokes.filter(stroke=>stroke.color===interfaceTokens.accent).length,
+        ordinary.filter(action=>action.markerKind==='activity').length, 'only activities have the warm rim');
+      assert.ok(c.surfaces.every(surface=>surface.radius===interfaceTokens.radius),'all button backgrounds share a corner radius');
+      assert.equal(interactionAt(game, {x: 836, y: 870}), undefined, 'no hit remains in the retired bottom strip');
       for (const action of ordinary) {
         const original = game.activeInteractions.find(candidate => candidate.id === action.id);
         assert.ok(original && original.action !== 'travel');
         assert.deepEqual(copy(action.position), copy(original.position), 'choosing still uses the authored world approach');
-        if (action.markerKind === 'chat') {
-          assert.equal(scene.location.id, 'vonder-common');
-          assert.deepEqual(copy(action.marker), copy(original.marker));
-          assert.equal(interactionAt(game, action.marker)?.id, action.id);
-          assert.equal(interactionAt(game, { x: ACTION_ROW.centerX, y: ACTION_ROW.y + 20 }), undefined);
-          assert.ok(action.label && action.hit.w >= 60 && action.hit.h >= 60);
-          continue;
-        }
-        assert.equal(action.hit.y, ACTION_ROW.y);
-        assert.equal(action.hit.h, ACTION_ROW.height);
-        assert.ok(action.label.length > 0);
+        assert.deepEqual(copy(action.marker), copy(original.marker));
+        assert.ok(action.icon && action.label && action.hit.w >= 80 && action.hit.h === action.hit.w);
+        assert.equal(action.marker.y,ordinary[0].marker.y,'a shared baseline across neighbouring actions');
+        assert.equal(action.hit.x + action.hit.w / 2,action.marker.x);
+        assert.equal(action.hit.y + action.hit.h / 2,action.marker.y);
+        assert.ok(c.surfaces.some(s=>s.x===action.hit.x&&s.y===action.hit.y&&s.w===action.hit.w&&s.h===action.hit.h));
         assert.equal(interactionAt(game, action.marker)?.id, action.id);
         assert.equal(interactionAt(game, { x: action.hit.x + 8, y: action.hit.y + 8 })?.id, action.id,
           'the full visible button is clickable');
-        if (original.marker && original.marker.y < ACTION_ROW.y) {
-          assert.equal(interactionAt(game, original.marker)?.id === action.id, false, 'no hit remains at the old dot');
-        }
+        game.state.hoveredAction = action.id;
+        const hovered=context();new Interface(hovered,{},game).markers();
+        assert.deepEqual(hovered.labels.map(l=>l.text), [action.icon==='chat' ? 'Talk to ' + action.label : action.label]);
+        assert.ok(hovered.labels[0].y < action.hit.y && hovered.labels[0].y > LIVE_UI.journey.y + LIVE_UI.journey.h);
       }
-      const c=context();new Interface(c,{},game).markers();
-      assert.deepEqual(c.labels.map(label=>label.text),copy(row.map(action=>action.label)),'one visible label per row button');
-      assert.equal(c.strokes.length,game.scriptPresentation.photo ? 0 : 2+chats.length,
-        'the two arrows and speech bubbles stay off the cinematic image');
-      assert.ok(c.surfaces.every(surface=>surface.radius===interfaceTokens.radius),'all button backgrounds share a corner radius');
       for (let a = 0; a < ordinary.length; a++) for (let b = a + 1; b < ordinary.length; b++) {
         const one = ordinary[a], two = ordinary[b];
-        assert.ok(one.hit.x + one.hit.w < two.hit.x, scene.location.id + ': separate button targets');
+        assert.ok(Math.abs(one.marker.x-two.marker.x) >= one.hit.w + 32, scene.location.id + ': separate button targets');
       }
       audit.push({ scene: scene.location.id, completedSectionPrefix: prefix,
         points: ordinary.map(action => ({ id: action.id, sequence: action.sequence, marker: action.marker })) });
@@ -256,6 +263,44 @@ test('Each outcome has one live target in the centered row or at a party guest',
   }
   fs.mkdirSync('tests/results', { recursive: true });
   fs.writeFileSync('tests/results/interaction-choice-audit.json', JSON.stringify(audit, null, 2));
+});
+
+test('Dinner reveals a pan beside Friso with a live tooltip and a separate floor approach', () => {
+  const game = new Game();
+  visit(game, 'turin-apartment');
+  finishSection(game);
+  const buttons = () => visibleInteractions(game).filter(item => item.action !== 'travel');
+  const activate = button => {
+    InputController.prototype.click.call({ game }, button.marker);
+    for (let frame = 0; frame < 300 && !game.state.sequence; frame++) game.tick(20);
+    assert.equal(game.state.sequence, button.sequence);
+    assert.equal(game.forwardReady, false);
+    assert.equal(buttons().length, 0);
+    finishSection(game);
+  };
+  assert.deepEqual(copy(buttons().map(item => item.id)), ['dinner']);
+  activate(buttons()[0]);
+  const [pan] = buttons();
+  assert.equal(pan.id, 'stove');
+  assert.equal(pan.icon, 'pan');
+  assert.notDeepEqual(copy(pan.marker), copy(pan.position));
+  const listeners = {};
+  const canvas = {
+    addEventListener(name, fn) { listeners[name] = fn; },
+    removeEventListener() {}, setAttribute() {}, style: {},
+    getBoundingClientRect() { return { left: 0, top: 0, width: 836, height: 470.5 }; },
+  };
+  const { InputController: Controller } = vm.runInNewContext(bundle('src/input/InputController.ts'), { document: canvas, window: canvas });
+  const input = new Controller(game, canvas);
+  listeners.pointermove({ clientX: pan.marker.x / 2, clientY: pan.marker.y / 2 });
+  const c = context(); new Interface(c, {}, game).markers();
+  assert.deepEqual(c.labels.map(label => label.text), ['Help Friso']);
+  listeners.pointerleave();
+  assert.equal(game.state.hoveredAction, undefined);
+  activate(pan);
+  assert.equal(game.forwardReady, true);
+  assert.equal(buttons().length, 0);
+  input.dispose();
 });
 
 test('Completed saves offer the same choices as fresh arrivals at all 18 route stops', () => {
@@ -274,21 +319,30 @@ test('Completed saves offer the same choices as fresh arrivals at all 18 route s
       if (game.state.mode === 'dialogue') finishSection(game);
     }
     const choices = game => visibleInteractions(game).filter(item => item.action !== 'travel').map(item => item.id);
-    assert.deepEqual(choices(saved), choices(fresh), `${stop.sceneId}/${stop.flowIndex} keeps its full choice row`);
+    assert.deepEqual(choices(saved), choices(fresh), `${stop.sceneId}/${stop.flowIndex} keeps its full set of actions`);
     assert.deepEqual(copy(saved.progress.scenes[stop.sceneId].scriptSections), copy(savedScenes[stop.sceneId].scriptSections));
     assert.deepEqual(copy(saved.progress.scenes[stop.sceneId].completedActions), copy(savedScenes[stop.sceneId].completedActions));
   }
 });
 
-test('Route arrows remain available during an optional activity and leave it safely', () => {
+test('Forward waits during a climb, then opens the Castle memory after the return line', () => {
   const game = new Game(); visit(game, 'castle-top-rope');finishSection(game);game.activate('climb');
   assert.equal(game.climbElapsedMs,0);
   const actions = visibleInteractions(game); assert.equal(actions.length, 2);
+  assert.equal(actions.find(action => action.id === '@next').enabled,false);
+  InputController.prototype.click.call({ game }, actions.find(action => action.id === '@next').marker);
+  assert.equal(game.scriptPresentation.photo, undefined);
+  assert.equal(game.climbElapsedMs,0);
+  for(let i=0;i<30 && !game.line;i++) settle(game);
+  assert.ok(game.line);
+  assert.equal(game.forwardReady,false);
+  finishSection(game);
+  assert.equal(game.forwardReady,true);
   InputController.prototype.click.call({ game }, actions.find(action => action.id === '@next').marker);
   assert.equal(game.scriptPresentation.photo.id, 'castle-friends');
   assert.equal(game.climbElapsedMs, null);
   finishSection(game);
-  settle(game); assert.equal(game.location.id, 'tokyo-night'); assert.equal(game.climbElapsedMs, null);
+  settle(game); assert.equal(game.location.id, 'vonder-apartment'); assert.equal(game.state.sequence, 'barilla'); assert.equal(game.climbElapsedMs, null);
 });
 
 test('Journey is a places-only roster with Go/Resume, Close and the quiet Test control', () => {
@@ -339,8 +393,8 @@ test('Authored activity markers are the only room start controls; active games k
     const c = context(); new ActivityStage(c, {}, game).hud();
     assert.equal(c.labels.length,0);assert.equal(c.arcs.length,0,'no duplicate startup HUD dot');
     assert.equal(activityActionAt(game,{x:836,y:830}),null,'no invisible retired startup HUD hit');
-    const activities=visibleInteractions(game).filter(action=>interactionMarkerKind(game,action)==='activity');assert.equal(activities.length,1,scene);
-    const marker=activities[0];assert.equal(interactionMarkerKind(game,marker),'activity');
+    const activities=visibleInteractions(game).filter(action=>action.markerKind==='activity');assert.equal(activities.length,1,scene);
+    const marker=activities[0];game.state.hoveredAction=marker.id;
     const labels=context();new Interface(labels,{},game).markers();assert.equal(labels.labels.filter(label=>label.text===marker.label).length,1);
     assert.equal(labels.arcs.length, 0, 'activity choices use an inset glow without drawing a ring or dot');
     InputController.prototype.click.call({game},marker.marker);
@@ -359,11 +413,11 @@ test('Vonder gaming and Barilla are separate selectable visits to the same map',
   game.openJourney(); game.selectJourneyScene(stops[1].sceneId, stops[1].flowIndex); game.visitJourneyScene(); settle(game);
   assert.equal(game.location.id, 'vonder-apartment'); assert.equal(game.flowIndex, stops[1].flowIndex);
   assert.equal(game.scriptSectionAvailable('games'), false); assert.equal(game.scriptSectionAvailable('barilla'), true);
-  assert.equal(game.routeStop.previous, 'tokyo-night'); assert.equal(game.routeStop.next, 'osaka-sushi');
+  assert.equal(game.routeStop.previous, 'castle-top-rope'); assert.equal(game.routeStop.next, 'osaka-sushi');
 });
 
 test('Uniqlo plays on black between Tenerife and Amsterdam without sports or new setting IDs', () => {
-  const game = new Game(); visit(game, 'tenerife-coast'); game.activate('@next');
+  const game = new Game(); visit(game, 'tenerife-coast'); finishSection(game); game.activate('@next');
   assert.equal(game.interlude?.source.id, 'uniqlo-call'); assert.equal(game.location.id, 'tenerife-coast');
   const lines = [];
   for (let step = 0; game.interlude && step < 1000; step++) {
@@ -377,7 +431,7 @@ test('Uniqlo plays on black between Tenerife and Amsterdam without sports or new
 });
 
 test('Journey and focus pause the call and restore its current line', () => {
-  const game = new Game(); visit(game, 'tenerife-coast'); game.activate('@next'); game.tick(100);
+  const game = new Game(); visit(game, 'tenerife-coast'); finishSection(game); game.activate('@next'); game.tick(100);
   const before = JSON.stringify(game.interlude.snapshot()); game.openJourney(); settle(game);
   assert.equal(JSON.stringify(game.interlude.snapshot()), before); game.closeJourney();
   game.focusLost(); settle(game); assert.equal(JSON.stringify(game.interlude.snapshot()), before);
@@ -390,7 +444,7 @@ test('Optional schema6 route and interlude fields survive saves without deleting
   visit(game, revisit.sceneId, revisit.flowIndex); game.progress.memories.push('unknown-legacy-memory'); game.persist();
   game = new Game(storage);assert.equal(game.location.id,'modena-2019');assert.equal(game.progress.storyFlowIndex,revisit.flowIndex);
   visit(game,revisit.sceneId,revisit.flowIndex);assert.equal(game.flowIndex, revisit.flowIndex); assert.equal(game.scriptSectionAvailable('barilla'), true);
-  visit(game, 'tenerife-coast'); game.activate('@next');
+  visit(game, 'tenerife-coast'); finishSection(game); game.activate('@next');
   game = new Game(storage);assert.equal(game.location.id,'modena-2019');assert.equal(game.interlude,null);
   visit(game,'tenerife-coast');game.activate('@next');assert.equal(game.interlude.source.id, 'uniqlo-call');
   assert.deepEqual([...game.progress.memories], ['unknown-legacy-memory']); assert.equal(game.progress.version, 6);

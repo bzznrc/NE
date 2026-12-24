@@ -35,6 +35,16 @@ interface Voice {
   duration: number;
 }
 
+// On iPadOS, the default Web Audio route can run silently in Silent Mode.
+// Request the media channel for the score and release it on mute or blur.
+function playbackSession(active: boolean): void {
+  try {
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    const type = active ? 'playback' : 'auto';
+    if (session && session.type !== type) session.type = type;
+  } catch { /* The browser may restrict Audio Session access. Web Audio still works. */ }
+}
+
 function fade(param: AudioParam, next: number, when: number, seconds: number, eased = false): void {
   const level = param.value;
   if (typeof param.cancelAndHoldAtTime === 'function') param.cancelAndHoldAtTime(when);
@@ -96,16 +106,26 @@ export class MusicPlayer {
 
   /** Called directly from a trusted pointer or keyboard event. */
   unlock(): void {
-    if (this.disposed || this.unavailable || !this.foreground || this.muted) return;
+    if (this.disposed || this.unavailable || this.muted || document.hidden) return;
+    // A visible tap can precede Safari's focus event after an interruption.
+    if (!this.foreground) {
+      this.setForeground(true);
+      if (this.context) return;
+    }
     if (!this.context) {
+      playbackSession(true);
       try {
         this.context = new AudioContext();
+        this.context.onstatechange = () => {
+          if (this.context?.state === 'running') this.synchronize();
+        };
         this.volume = this.context.createGain();
         this.sceneVolume = this.context.createGain();
         this.volume.gain.value = 0;
         this.volume.connect(this.sceneVolume).connect(this.context.destination);
         this.updateTransition();
       } catch {
+        playbackSession(false);
         this.unavailable = true;
         return;
       }
@@ -118,20 +138,21 @@ export class MusicPlayer {
     this.applyStoredPreference(this.muted ? null : '1');
     try { this.storage?.setItem(MUSIC_MUTE_KEY, this.muted ? '1' : '0'); }
     catch { /* Continue to honor the preference for this session. */ }
-    if (!this.muted) {
-      this.failedRegion = undefined;
-      this.unlock();
-    }
+    // The input handler unlocks on keydown, click or touchend. A touch
+    // pointerdown that changes the preference may lack user activation.
+    if (!this.muted) this.failedRegion = undefined;
   }
 
   applyStoredPreference(value: string | null): void {
     this.isMuted = value === '1';
+    if (this.context) playbackSession(this.foreground && !this.muted);
     this.synchronize();
   }
 
   setForeground(active: boolean): void {
     if (this.disposed || active === this.foreground) return;
     this.foreground = active;
+    if (this.context) playbackSession(active && !this.muted);
     if (active) this.resume();
     else {
       this.updateVolume(0);
@@ -143,6 +164,10 @@ export class MusicPlayer {
     if (this.disposed) return;
     this.disposed = true;
     this.buffers.clear();
+    if (this.context) {
+      this.context.onstatechange = null;
+      playbackSession(false);
+    }
     if (this.voice) this.retire(this.voice, 0);
     this.voice = undefined;
     void this.context?.close().catch(() => undefined);

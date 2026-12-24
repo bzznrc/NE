@@ -101,9 +101,6 @@ const foreground: Readonly<Record<string, ForegroundCutout>> = {
     // The close dining table and pale chair interrupt the far-left floor
     // approach. Paint their existing contours back over the live cast.
     outlines: [
-      // The near arm and throw sit in front of the seated pair.
-      [[156, 620], [189, 612], [233, 603], [271, 600], [288, 607], [311, 607],
-        [333, 612], [341, 622], [341, 712], [303, 754], [184, 754]],
       [[484, 768], [567, 770], [648, 777], [703, 778], [713, 783], [713, 805],
         [686, 822], [658, 841], [640, 902], [620, 941], [545, 941], [548, 881]],
       [[769, 941], [728, 941], [642, 941], [652, 883], [665, 832], [670, 821],

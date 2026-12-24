@@ -51,8 +51,7 @@ export interface ScriptSection {
     id: string;
     title: string;
     optional: boolean;
-    trigger?: 'entry';
-    onward?: boolean;
+    trigger: 'entry' | 'action' | 'exit';
     interactions: string[];
     memory_ids: string[];
     beats: ScriptBeat[];
@@ -112,11 +111,13 @@ export interface ScriptPresentation {
     tableau?: string;
     caption?: string;
     pointing?: boolean;
-    passage?: { elapsedMs: number; durationMs: number; kind: 'montage' | 'ending' | 'hanoi' };
-    photo?: { id: string; index: number; year?: string; elapsedMs: number };
+    passage?: { elapsedMs: number; durationMs: number } & (
+        { kind: 'montage' | 'hanoi' } | { kind: 'ending'; title: string; holdMs: number });
+    photo?: { id: string; index: number; count: number; year?: string; elapsedMs: number };
     reactionPortrait?: 'nurFacepalm';
     readingPhase?: 'opening' | 'reading' | 'closing';
     readingElapsedMs?: number;
+    readingDurationMs?: number;
     sushiSteal?: { elapsedMs: number; durationMs: number };
     timelapse?: { frame: number; elapsedMs: number; durationMs: number; active: boolean };
     canoe?: import('../content/StageDirections').CanoeCrossing;
@@ -129,6 +130,7 @@ export interface DialogueSequence {
     beats: ScriptBeat[];
     lines: DialogueLine[];
 }
+export type ActionIcon = 'chat' | 'phone' | 'read' | 'dinner' | 'pan' | 'gamepad' | 'climb' | 'paddle' | 'surf' | 'windsurf';
 export interface Interactable {
     id: string;
     label: string;
@@ -139,8 +141,9 @@ export interface Interactable {
     target?: string;
     sequence?: string;
     memoryId?: string;
-    marker?: Point;
-    markerKind?: 'activity' | 'chat';
+    marker: Point;
+    icon: ActionIcon | 'previous' | 'next';
+    markerKind: 'choice' | 'activity' | 'chat' | '<' | '>';
     partnerPosition?: Point;
     buttonOnly?: boolean;
 }
@@ -215,9 +218,9 @@ export interface SaveData {
 export interface StoryScript {
     load?(g: import('./Game').Game): void;
     enter?(g: import('./Game').Game, photoId?: string): void;
-    exitMemory?(g: import('./Game').Game): boolean;
     currentLine?(g: import('./Game').Game): DialogueLine | undefined;
-    begin?(g: import('./Game').Game, id: string, via?: 'onward'): void;
+    begin?(g: import('./Game').Game, id: string): void;
+    leave(g: import('./Game').Game): void;
     advance?(g: import('./Game').Game): void;
     snapshot?(g: import('./Game').Game): unknown;
     synchronizeClock?(g: import('./Game').Game): void;
@@ -226,7 +229,6 @@ export interface StoryScript {
     action?(g: import('./Game').Game): boolean;
     enabled(g: import('./Game').Game, id: string): boolean;
     interact(g: import('./Game').Game, id: string): void;
-    dialogueEnded(g: import('./Game').Game, sequence: string): void;
 }
 export interface SceneContent {
     script: RuntimeScript;
@@ -261,6 +263,7 @@ export interface GameState {
     lineIndex: number;
     revealed: number;
     nearest: Interactable | null;
+    hoveredAction?: string;
     target: Point | null;
     observations: Set<string>;
     debug: boolean;

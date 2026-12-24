@@ -17,6 +17,16 @@ function tap(c, key) { c.pressKey(key, c.snapshot().elapsedMs); c.releaseKey(key
 function visit(id, storage) { const g = new Game(storage, true); g.travel(id); for (let i=0;i<50;i++)g.tick(20); return g; }
 function gameTick(g, seconds) { for(let i=0;i<seconds*50;i++)g.tick(20); }
 
+test('Tablet controls follow the available pointer, independent of reported touch count',()=>{
+  const ui = bundle('src/ui/ActivityInterface.ts');
+  for (const [maxTouchPoints,coarse] of [[0,true],[1,true],[10,false],[0,false]]) {
+    const {touchPlatformer,platformPads} = vm.runInNewContext(ui,{
+      navigator:{maxTouchPoints},matchMedia:query=>({matches:coarse && query.includes('any-pointer: coarse')}),
+    });
+    assert.equal(touchPlatformer,coarse);
+    assert.equal(new Set(platformPads.map(pad=>pad.key)).size,6);
+  }
+});
 test('the television waits in practice until a player starts', () => {
   const session = new PlatformSession();
   session.update(10000);
@@ -32,6 +42,24 @@ test('WASD and arrow keys control two independent platformer players simultaneou
   assert.ok(players[0].x>start[0].x);assert.ok(players[1].x<start[1].x);
   tap(c,'w');assert.ok(c.snapshot().players[0].vy<0);
   assert.equal(c.snapshot().players[1].vy,0);
+});
+test('Corner controls support four fingers, separate releases, slide, pause and mixed keys', () => {
+  const c = new PlatformSession();
+  ['d','arrowleft','w','arrowup'].forEach((key, id) => c.setPointer(id, key, 0));
+  tick(c, .12);
+  const [nur, enrico] = c.snapshot().players;
+  assert.ok(nur.vx > 0 && enrico.vx < 0 && nur.vy < 0 && enrico.vy < 0);
+  c.setPointer(4, 'd', 120);
+  c.setPointer(0, null, 120);
+  assert.ok(c.isDown('d') && c.isDown('arrowleft'));
+  c.setPointer(4, '', 120); assert.ok(!c.isDown('d'));
+  c.setPointer(4, 'a', 120); assert.ok(c.isDown('a'));
+  c.pressKey('a',120); c.setPointer(4, null, 120);
+  assert.ok(c.isDown('a'));
+  c.releaseKey('a'); assert.ok(!c.isDown('a'));
+  c.setPaused(true, 130); c.setPaused(false, 230);
+  assert.ok(!c.isDown('arrowleft') && !c.isDown('w'));
+  assert.equal(c.pointerKey(2), undefined);
 });
 test('a solo platformer jump cannot reach the first raised ledge', () => {
   const c=create();tap(c,'w');

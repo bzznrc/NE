@@ -5,11 +5,10 @@ import { scenes } from '../content/scenes';
 import { journeyStops } from '../content/journey';
 import { scaleReviewActors } from '../platform/scaleReview';
 import { chromeEdge, chromeGap, uiButton, uiIconButton, uiSurface } from './chrome';
-import { interfaceTokens as theme, uiText, uiFade, uiImage, uiEllipsis, uiSize, uiFont, uiLineLayout, type MarkerKind, type UiScrim } from './tokens';
+import { interfaceTokens as theme, uiText, uiFade, uiImage, uiEllipsis, uiSize, uiFont, uiLineLayout, type UiScrim } from './tokens';
 
 const controlSize = 62;
 const rightControl = 1672 - chromeEdge - controlSize;
-const actionY = 838;
 const titleScrim: UiScrim = { y: 0, height: 154, top: .45, bottom: 0 };
 const dialogueWidth = 1192;
 
@@ -52,7 +51,6 @@ const contentHeight = journeyRows(0).at(-1)!.rect.y + 82 - JOURNEY_UI.roster.y;
 export const clampJourneyScroll = (scroll: number) => Math.max(0, Math.min(contentHeight - JOURNEY_UI.roster.h, scroll));
 
 export const TRAVEL_MARKERS = { left: 64, right: 1608, y: 500, hitRadius: 44 } as const;
-export const ACTION_ROW = { centerX: 836, y: actionY, buttonWidth: 336, height: controlSize, gap: chromeGap, maxWidth: 1400 } as const;
 export type VisibleInteraction = Interactable & { enabled: boolean };
 
 /** One previous/next mark per setting, including disabled route boundaries. */
@@ -63,53 +61,23 @@ export function routeInteractions(game: Game): VisibleInteraction[] {
     const marker = { x: direction === 'previous' ? TRAVEL_MARKERS.left : TRAVEL_MARKERS.right, y: TRAVEL_MARKERS.y };
     const radius = TRAVEL_MARKERS.hitRadius;
     return { id: '@' + direction, label: direction === 'previous' ? 'Previous place' : 'Next place',
-      action: 'travel', target, position: { ...marker }, marker, radius: 0, enabled: !!target && (direction !== 'next' || game.forwardReady),
+      action: 'travel', target, position: { ...marker }, marker, radius: 0, icon: direction,
+      markerKind: direction === 'previous' ? '<' : '>', enabled: !!target && (direction !== 'next' || game.forwardReady),
       hit: { x: marker.x - radius, y: marker.y - radius, w: radius * 2, h: radius * 2 } };
   });
 }
 
-/** The choice group stays centered at the bottom. Its screen hit areas and
- * the authored world approaches are independent. */
+/** Only exploration has scene buttons. Dialogue keeps the route controls. */
 export function visibleInteractions(game: Game): VisibleInteraction[] {
-  if (game.interlude || game.scriptPresentation.photo || game.atOpening || game.state.mode === 'journey' || scaleReviewActors(game)) return [];
+  if (game.closing || game.interlude || game.scriptPresentation.photo || game.atOpening || game.state.mode === 'journey' || scaleReviewActors(game)) return [];
   const route = routeInteractions(game);
-  if (game.state.mode !== 'world' || game.platformer || game.climbElapsedMs !== null || ['seating', 'leaving'].includes(game.state.stage)) return route;
-  const actions = [];
-  for (const action of game.activeInteractions) {
-    if (action.markerKind === 'chat' && action.marker) {
-      const { x, y } = action.marker;
-      route.push({ ...action, enabled: true,
-        hit: { x: x - controlSize / 2, y: y - controlSize / 2, w: controlSize, h: controlSize } });
-    } else actions.push(action);
-  }
-  if (!actions.length) return route;
-  const { centerX, y, buttonWidth, height, gap, maxWidth } = ACTION_ROW;
-  const spacing = (actions.length - 1) * gap;
-  const width = Math.min(buttonWidth, (maxWidth - spacing) / actions.length);
-  const left = centerX - (actions.length * width + spacing) / 2;
-  return [...route, ...actions.map((action, index) => {
-    const x = left + index * (width + gap);
-    return { ...action, enabled: true, marker: { x: x + width / 2, y: y + height / 2 },
-      hit: { x, y, w: width, h: height } };
-  })];
+  if (game.isTransitioning || game.state.mode !== 'world' || ['seating', 'leaving'].includes(game.state.stage)) return route;
+  return [...route, ...game.activeInteractions.map(action => ({ ...action, enabled: true }))];
 }
 
-export function interactionMarkerKind(_game: Game, action: Interactable): MarkerKind {
-  if (action.id === '@previous') return '<';
-  if (action.id === '@next') return '>';
-  return action.markerKind ?? 'choice';
-}
 export function interactionAt(game: Game, point: Point): VisibleInteraction | undefined {
-  let closest: VisibleInteraction | undefined, closestDistance = Infinity;
-  for (const action of visibleInteractions(game)) {
-    const markerDistance = distance(point, action.marker!);
-    const kind = interactionMarkerKind(game, action);
-    const hit = kind === '<' || kind === '>' ? markerDistance <= TRAVEL_MARKERS.hitRadius : inRect(point, action.hit);
-    if (hit && markerDistance < closestDistance) {
-      closest = action; closestDistance = markerDistance;
-    }
-  }
-  return closest;
+  return visibleInteractions(game).find(action => action.action === 'travel'
+    ? distance(point, action.marker) <= TRAVEL_MARKERS.hitRadius : inRect(point, action.hit));
 }
 
 export interface MusicControls {
@@ -121,6 +89,8 @@ export interface MusicControls {
 
 /** One quiet canvas interface for both hosts. The Game owns all selection state. */
 export class Interface {
+  private readonly touchLabels = typeof matchMedia !== 'undefined' && matchMedia('(hover: none)').matches;
+
   constructor(private c: CanvasRenderingContext2D, private assets: Assets, private g: Game,
     private music?: Pick<MusicControls, 'muted'>) {}
 
@@ -147,17 +117,27 @@ export class Interface {
   markers(): void {
     const g = this.g, c = this.c;
     for (const action of visibleInteractions(g)) {
-      const marker = action.marker!, kind = interactionMarkerKind(g, action);
-      if (kind === '<' || kind === '>') {
+      const { marker, icon, hit } = action;
+      if (action.action === 'travel') {
         const side = controlSize / 2;
-        uiIconButton(c, { x: marker.x - side, y: marker.y - side, w: controlSize, h: controlSize },
-          kind === '<' ? 'previous' : 'next', action.enabled);
-      } else if (kind === 'chat') {
-        uiIconButton(c, action.hit, 'chat');
-      } else {
-        uiButton(c, action.hit, action.label, kind === 'activity' ? 'activity' : 'quiet', 21);
+        uiIconButton(c, { x: marker.x - side, y: marker.y - side, w: controlSize, h: controlSize }, icon, action.enabled);
+        continue;
       }
+      uiIconButton(c, hit, icon, true, action.markerKind === 'activity' ? 'activity' : 'scene');
+      if (this.touchLabels || g.state.hoveredAction === action.id) this.tooltip(action);
     }
+  }
+
+  private tooltip(action: Interactable): void {
+    const c = this.c, size = 19;
+    const label = action.icon === 'chat' && !this.touchLabels ? 'Talk to ' + action.label : action.label;
+    c.save(); c.font = uiFont(size);
+    const w = Math.ceil(c.measureText(label).width) + 2 * chromeGap, h = uiSize(size) + 18;
+    const x = Math.max(chromeGap, Math.min(action.marker.x - w / 2, 1672 - chromeGap - w));
+    const y = action.hit.y - chromeGap - h;
+    uiSurface(c, { x, y, w, h }, theme.panel);
+    uiText(c, label, x + w / 2, y + h / 2 + uiSize(size) * .33, size, theme.ink, 'center');
+    c.restore();
   }
 
   dialogue(): void {

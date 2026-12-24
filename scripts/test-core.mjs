@@ -23,7 +23,7 @@ function play(g,sectionId){
   }
   assert.ok(g.scriptSectionCompleted(section.id));return;
  }
- if(section.onward){g.activate('@next');finish(g);return;}
+ if(section.trigger==='exit'){g.activate('@next');finish(g);return;}
  const action=entry(g,section.id);g.activate(action.id);finish(g);return action;
 }
 function completeTable(g){play(g,'greet');assert.ok(g.progress.scenes['modena-2019'].scriptSections.includes('greet'));if(g.state.mode!=='journey')g.openJourney();}
@@ -359,7 +359,7 @@ test('Read-only diagnostics cannot change V4 staging, route data or interlude so
  g.scriptPresentation.sushiSteal={elapsedMs:250,durationMs:2400};const snap=g.snapshot(),next=g.routeStop.next;
  snap.scriptPresentation.timelapse.frame=99;snap.scriptPresentation.sushiSteal.elapsedMs=99999;snap.route.next='unknown';
  assert.equal(g.scriptPresentation.timelapse.frame,2);assert.equal(g.scriptPresentation.sushiSteal.elapsedMs,250);assert.equal(g.routeStop.next,next);
- g.travel('tenerife-coast');tick(g,1);g.activate('@next');tick(g,3.5);
+ g.travel('tenerife-coast');tick(g,1);finish(g);g.activate('@next');tick(g,3.5);
  const call=g.snapshot();assert.equal(g.line.text,'Enrico...');call.interlude.line.text='changed';
  assert.equal(g.line.text,'Enrico...');
 });

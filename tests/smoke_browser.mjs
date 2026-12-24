@@ -145,6 +145,7 @@ try {
   await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');
   assert.equal((await state(tab)).storyFlowIndex, 13);
   await visitJourney(tab, 'tenerife-coast');
+  await finishScript(tab);
   await clickAction(tab, '@next');
   await tab.waitForFunction(() => !!window.__NE__.snapshot().interlude);
   await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');

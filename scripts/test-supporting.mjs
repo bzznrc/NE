@@ -174,9 +174,12 @@ test('Friso stirs from his fixed position and reacts without seating the couple'
   assert.equal(state.stove, 'stirring');
   const cook = state.actors.find(actor => actor.id === 'friso');
   const tool = pin(state, cook, 'tool'), feet = plain(pin(state, cook, 'feet'));
-  assert.ok(((tool.x - pan.x) / 25) ** 2 + ((tool.y - pan.y) / 9) ** 2 <= 1);
+  assert.ok(((tool.x - pan.x) / 24) ** 2 + ((tool.y - pan.y) / 5) ** 2 <= 1,'spoon enters the sauce');
+  assert.ok(pan.x+24<=246 && pan.y+13>=452 && pan.y+13<=456,'base rests on the painted counter');
+  const position=plain(snapshot(state).pan);
   cue(state, 'eggs-off-heat');
   assert.equal(state.stove, 'off-heat');
+  assert.deepEqual(plain(snapshot(state).pan),position,'switching off the heat leaves the pan in place');
   assert.deepEqual(plain(pin(state, cook, 'feet')), feet);
   for (let step = 0; step < 20; step++) update(state, .1);
   assert.equal(cook.pose, 'idle');

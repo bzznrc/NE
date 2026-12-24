@@ -123,8 +123,8 @@ async function captureMemory(page,id,s){
  assert.equal(draw?.id,id);
  assert.deepEqual(draw.source,[0,0,draw.width,draw.height]);
  const [x,y,w,h]=draw.destination;
- check(id+': the whole drawing fits centrally on black at the source aspect ratio',
-  x>0&&y>0&&x+w<1672&&y+h<941&&Math.abs(x+w/2-836)<=1&&Math.abs(w/h-draw.width/draw.height)<.004&&Math.max(...corners)<24);
+ check(id+': the whole drawing fits centrally over the dimmed scene at the source aspect ratio',
+  x>0&&y>0&&x+w<1672&&y+h<941&&Math.abs(x+w/2-836)<=1&&Math.abs(w/h-draw.width/draw.height)<.004&&Math.max(...corners)<36);
  check(id+': only Osaka paints its year',year===(id.startsWith('osaka-')?id.slice(-4):undefined));
  memories.push({id,scene:s.scene,flowIndex:s.storyFlowIndex,year,draw});
 }
@@ -394,7 +394,7 @@ try{
  if(scope.includes('party')){
   const page=await pageFor('vonder-common');
   const [birthday,...guests]=sceneList.find(s=>s.location.id==='vonder-common').script.sections;
-  const chats=guests.filter(section=>!section.onward),group=guests.find(section=>section.onward);
+  const chats=guests.filter(section=>section.trigger!=='exit'),group=guests.find(section=>section.trigger==='exit');
   const ids=birthday.beats[0].action_options.guests;
   const ensemble=s=>s.supporting.actors.filter(a=>a.visible).map(a=>a.id).sort();
   const first=await state(page);
@@ -440,7 +440,7 @@ try{
    await capture(page,section.id+'-room');
   }
   if(phase==='developer')await recordEnd(page,'party');
-  await visitJourney(page,'castle-garden');await visitJourney(page,'vonder-common');
+  await visitJourney(page,'tokyo-night');await visitJourney(page,'vonder-common');
   const back=await state(page);
   check('Return visit keeps Paul and skips the introduction',!back.script.entering&&ensemble(back).join()===[...ids].sort().join());
   check('Returning restores all three choices, without a dedicated photo button',
@@ -454,14 +454,15 @@ try{
   await page.waitForFunction(()=>window.__NE__.snapshot().script.currentLine?.speaker==='Sophie');
   check('The siblings can be approached first in a smaller window',(await state(page)).sequence==='party-siblings');
   await clickMarker(back.interactions.find(p=>p.id==='@next').marker);
+  check('A premature departure cannot interrupt the current chat',(await state(page)).sequence==='party-siblings');
+  await finishScript(page);
+  await clickMarker(back.interactions.find(p=>p.id==='@next').marker);
   await page.waitForFunction(()=>window.__NE__.snapshot().script.currentLine?.speaker==='Candice');
-  check('Leaving mid-chat starts Candice without consuming a partial conversation',
-   (await state(page)).sequence===group.id&&!(await state(page)).script.completedSectionIds.includes('party-siblings'));
   await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return s.revealed>=s.script.currentLine.text.length;});
   await page.keyboard.press('e');
   await playMemories(page,group.beats.find(beat=>beat.action==='memory-photo'),captureMemory);
-  await page.waitForFunction(()=>window.__NE__.snapshot().scene==='castle-garden');
-  check('The group picture leads to the Castle',(await state(page)).scene==='castle-garden');
+  await page.waitForFunction(()=>window.__NE__.snapshot().scene==='tokyo-night');
+  check('The group picture leads to Concon House',(await state(page)).scene==='tokyo-night');
   await collectAssetTrace(page);await page.close();
  }
  // The complete authored route includes Vonder twice and three mapless interludes.
@@ -474,36 +475,53 @@ try{
    check(`route ${index+1}: ${stop.sceneId} uses its exact authored visit`,s.scene===stop.sceneId&&s.script.sourceHash===sourceHash&&!s.reviewMode);
    await capture(page,`route-${String(index+1).padStart(2,'0')}-${stop.sceneId}`);
    const scene=sceneList.find(scene=>scene.location.id===stop.sceneId),flow=master.story_flow[stop.flowIndex];
-   let closing;
    for(const sectionId of flow.sections){
     const section=scene.script.sections.find(section=>section.id===sectionId);
-    const before=await state(page),point=before.interactions.find(p=>p.enabled&&(section.onward?p.id==='@next':p.sequence===sectionId));
+    if(section.trigger==='exit'&&scene.script.activity_completion?.kind==='climb'){
+     const marker=(await state(page)).interactions.find(action=>action.id==='climb');
+     assert.ok(marker?.enabled);
+     await page.mouse.click(marker.marker.x,marker.marker.y);
+     await page.waitForFunction(()=>!!window.__NE__.snapshot().activityDialogue);
+     const line=(await state(page)).activityDialogue;
+     assert.equal(line.text,scene.script.activity_completion.dialogue.text);
+     assert.equal(line.speaker,scene.script.activity_completion.dialogue.speaker);
+     speech.push({scene:stop.sceneId,activity:'climb',...line});
+     await finishScript(page);
+    }
+    const before=await state(page),point=before.interactions.find(p=>p.enabled&&(section.trigger==='exit'?p.id==='@next':p.sequence===sectionId));
     const entering=section.trigger==='entry';
     const memory=section.beats.find(b=>b.action==='memory-photo');
-    if(memory?.action_options.on_exit)closing=memory;
-    if(section.onward)check(`${stop.sceneId}: only forward travel starts ${sectionId}`,
-     before.mode==='world'&&point&&before.interactions.every(p=>p.id.startsWith('@')));
+    if(section.trigger==='exit')check(`${stop.sceneId}: only forward travel starts ${sectionId}`,
+     before.mode==='world'&&point&&!before.interactions.some(p=>p.sequence===sectionId));
     if(entering){
      check(`${stop.sceneId}/${sectionId}: entry advances the scene without a trigger button`,before.script.entering&&before.script.currentSectionId===sectionId&&before.interactions.every(p=>p.id.startsWith("@")));
     }else if(!point){
      check(`${stop.sceneId}/${sectionId}: pending writing has no fallback interaction`,section.beats.every(b=>b.type==='direction')
       &&['wip','tbd'].includes(section.review_status));continue;
     }
-    const movie=phase==='developer'&&['greet','weekend','depart','phone','running','home','visit','dinner','home-routine','birthday','party-friends','party-photo','sushi','night','barilla','water-intro','canal','unpack'].includes(sectionId);
+    const movie=phase==='developer'&&(section.trigger==='exit'||['greet','weekend','phone','running','book','home','visit','dinner','home-routine','birthday','party-friends','sushi','night','barilla','water-intro','canal','unpack'].includes(sectionId));
     if(movie)await recordStart(page);
     if(!entering)await page.mouse.click(point.marker.x,point.marker.y);
     await page.waitForFunction(id=>{const s=window.__NE__.snapshot();return s.script.currentSectionId===id||s.script.completedSectionIds.includes(id);},sectionId,{timeout:30000});
     const heard=new Map(),eventFrames=new Set(),deadline=Date.now()+45000;
     while(Date.now()<deadline){
      const now=await state(page);
-     if(now.script.currentSectionId!==sectionId&&now.script.completedSectionIds.includes(sectionId)){
+     // A short exit can already be drawing the destination when Playwright
+     // gets its next frame. Confirm the outgoing section in its saved visit.
+     const departed=now.storyFlowIndex!==stop.flowIndex;
+     if(departed){
+      assert.equal(section.trigger,'exit');
+      assert.equal(now.storyFlowIndex,stop.flowIndex+1);
+      assert.ok(await page.evaluate(([scene,id])=>JSON.parse(localStorage.getItem('ne.v06')).scenes[scene].scriptSections.includes(id),[stop.sceneId,sectionId]));
+     }
+     if(departed||now.script.currentSectionId!==sectionId&&now.script.completedSectionIds.includes(sectionId)){
       const expected=section.beats.filter(b=>b.type==='dialogue');
       check(`${stop.sceneId}/${sectionId}: all exact ordered V4 lines played`,heard.size===expected.length);
-      check(`${stop.sceneId}/${sectionId}: section completes without gating the route`,now.script.completedSectionIds.includes(sectionId));break;
+      check(`${stop.sceneId}/${sectionId}: section completes without gating the route`,departed||now.script.completedSectionIds.includes(sectionId));break;
      }
      const p=now.scriptPresentation;
      if(p.photo){
-      assert.ok(memory&&!memory.action_options.on_exit,'Closing memories wait for the forward arrow');
+      assert.ok(memory,'Closing memories wait for the forward arrow');
       await playMemories(page,memory,captureMemory);
       continue;
      }
@@ -517,7 +535,7 @@ try{
      if(stop.sceneId==='toya-lake') await page.keyboard.press(heard.size % 2 ? 'a' : 'l');
      const actual=now.script.currentLine;
      if(actual){
-      if(section.onward)assert.ok(!now.interactions.some(item=>item.id==='@next'&&item.enabled));
+      assert.ok(!now.interactions.some(item=>item.id==='@next'&&item.enabled));
       const beat=section.beats[now.script.currentBeatIndex];assert.equal(beat.type,'dialogue');assert.equal(actual.text,beat.text);assert.equal(actual.speaker,beat.speaker);assert.equal(actual.delivery,beat.delivery);
       if (!heard.has(now.script.currentBeatIndex)) {
        heard.set(now.script.currentBeatIndex,actual);
@@ -544,21 +562,17 @@ try{
      await page.keyboard.press('x');
      await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return !s.platformer && !s.transitioning;});
     }
+    if(sectionId==='book'){
+     await page.waitForFunction(()=>window.__NE__.snapshot().scriptPresentation.readingPhase==='closing');
+     await capture(page,'long-walk-book-closing');
+     await page.waitForFunction(()=>window.__NE__.snapshot().interactions.some(item=>item.id==='@next'&&item.enabled));
+     check('Enrico stands after reading without needing another tap',(await state(page)).player.pose==='idle');
+    }
+    if(movie&&section.trigger==='exit')await page.waitForFunction(()=>!window.__NE__.snapshot().transitioning);
     if(movie)await recordEnd(page,`story-${stop.sceneId}-${sectionId}`);
    }
-   if(scene.script.activity_completion?.kind==='climb'){
-    const marker=(await state(page)).interactions.find(action=>action.id==='climb');
-    assert.ok(marker?.enabled);
-    await page.mouse.click(marker.marker.x,marker.marker.y);
-    await page.waitForFunction(()=>!!window.__NE__.snapshot().activityDialogue);
-    const line=(await state(page)).activityDialogue;
-    assert.equal(line.text,scene.script.activity_completion.dialogue.text);
-    assert.equal(line.speaker,scene.script.activity_completion.dialogue.speaker);
-    speech.push({scene:stop.sceneId,activity:'climb',...line});
-    await finishScript(page);
-   }
    if(index===journeyStops.length-1)break;
-   if(scene.script.sections.some(section=>flow.sections.includes(section.id)&&section.onward))continue;
+   if(scene.script.sections.some(section=>flow.sections.includes(section.id)&&section.trigger==='exit'))continue;
    const next=master.story_flow[stop.flowIndex+1];
    if(next.type==='interlude'){
     const film=phase==='developer';
@@ -588,20 +602,12 @@ try{
     }
     check(next.id+' plays all authored lines',heard.size===interlude.beats.filter(b=>b.type==='dialogue').length);
     if(film)await recordEnd(page,'story-'+next.id);
-   }else if(closing){
-    if(phase==='developer')await recordStart(page);
-    await page.mouse.click(1608,500);
-    await playMemories(page,closing,captureMemory);
-    if(phase==='developer'){
-     await page.waitForFunction(id=>{const s=window.__NE__.snapshot();return s.scene===id&&!s.transitioning;},next.runtime_id);
-     await recordEnd(page,'story-'+stop.sceneId+'-exit');
-    }
    }else await page.mouse.click(1608,500);
   }
   const expectedMemories=[
    ['lake-garda-2019',0],
    ['windsor-drinks',1],['windsor-call',1],['turin-switch',5],['wembley-stadium',7],
-   ['vonder-kitchen',8],['vonder-group',9],['castle-friends',11],
+   ['vonder-kitchen',8],['vonder-group',9],['castle-friends',12],
    ['osaka-2024',14],['osaka-2025',14],['osaka-2026',14],
   ];
   assert.deepEqual(memories.slice(firstMemory).map(m=>[m.id,m.flowIndex]),expectedMemories);
@@ -621,6 +627,11 @@ try{
   check('route never grants or replaces saved personal memories',(await state(page)).memories.join(',')==='');
   const completed=await page.evaluate(()=>JSON.parse(localStorage.getItem('ne.v06')).scenes['amsterdam-apartment']);
   check('The ending saves completion after the fade',completed.completedConversation&&completed.scriptSections.includes('unpack'));
+  const card=await state(page);
+  check('The closing title holds alone after the shared smile',card.scriptPresentation.passage?.title==='to a happy new life' && !card.interactions.length);
+  await capture(page,'closing-title');
+  await page.mouse.click(836,470);
+  await page.waitForFunction(()=>!window.__NE__.snapshot().scriptPresentation.passage);
   for(const stop of journeyStops.slice(0,-1).reverse()){
    await page.mouse.click(64,500);
    await page.waitForFunction(index=>{

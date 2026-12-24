@@ -33,7 +33,7 @@ existing game artwork as references. That earlier refined-sheet pass used no
 personal photograph or paid external API. source.json records its provenance. Original masters
 and the pre-pass assets are preserved; sources are never overwritten by the build.
 
-Run python scripts/build-cast.py (npm run art:characters or art:outfits). It
+Run `npm run art:characters` to invoke `scripts/build-cast.py`. It
 extracts subjects, removes transparent-edge matte speckles, registers them and
 builds all eight outfits, intact walking legs, complete seated/rear climbing frames,
 portraits, guests, canoe and board poses.

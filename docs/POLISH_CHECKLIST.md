@@ -16,7 +16,16 @@ another click cannot skip the exchange.
   exact caption, gesture and the first input after a line or action finishes.
 - Watch both sides of each travel or activity fade. Check the Turin montage,
   Wembley and both Vonder visits, then Tenerife through the call to Amsterdam.
-- Check the title, dialogue and action row at desktop and small window sizes.
+  Check the party photo opens Hanoi and the climbing photo returns to Vonder.
+  In Amsterdam check that both of Nur’s legs are visible from the sofa and
+  Enrico faces her from the footstool without shifting as he gestures.
+  Check the shared smile fades to the centred title and one fresh tap
+  restores the apartment.
+- On a tablet hold movement on both corners and tap both jump arrows.
+  Test a slide between directions, release, Journey, app switching, the lift
+  and a shared exit. Check the layout in portrait and landscape.
+- Check the title, dialogue, scene icons and hover labels at desktop and small window sizes.
+  Check that tablet labels clear faces and neighbouring actions in both orientations.
   Reload, Continue, cancel a New Game and use Journey and both route arrows.
 
 ## Checking a new character drawing
@@ -94,6 +103,7 @@ npm run test:browser:smoke
 Open the full-size images where the sheet suggests a contact or overlap problem.
 Watch the TV head boost, lift and both players reaching the exit. On return, check that their palms
 meet on the sofa, both stand, and walking resumes on clear floor. Check the Long Walk call ends in exploration and reading waits for the button.
+Wait five seconds for Enrico to close the book and stand. Verify that walking ends the hold early.
 Watch Nur climb from the mat toward the top of the Castle wall. Both side walls
 and Enrico should remain in view throughout.
 At Toya, press A and L separately during a line. Each blade disappears beneath

@@ -1,5 +1,5 @@
 import type {SceneDefinition,LocationDefinition} from '../../../core/types';
-import {baseLocation,observe} from '../../sceneHelpers';
+import {baseLocation,sceneAction} from '../../sceneHelpers';
 
 /** Layout and memory catalog only. Story beats come from the master script. */
 const study=(location:LocationDefinition):SceneDefinition=>({
@@ -9,9 +9,6 @@ const sushi=baseLocation('osaka-sushi','japan','Osaka','Harukoma','Reunions / 20
 // The dinner is intentionally a seated vignette. No walking through furniture.
 sushi.walkArea=[{x:450,y:830},{x:450,y:905},{x:1300,y:905},{x:1300,y:830}];
 sushi.spawn={x:775,y:860};sushi.companionSpawn={x:950,y:860};
-sushi.interactions=[
- {...observe('sushi','Talk over sushi',775,860),marker:{x:1120,y:690}}
-];
 export const osakaSushi=study(sushi);
 osakaSushi.activity='seated-meal';
 osakaSushi.observations={sushi:true,translate:true,naru:true};
@@ -22,7 +19,7 @@ const lake=baseLocation('toya-lake','japan','Toya','Lake Toya','Hokkaido / Augus
 lake.walkArea=[{x:450,y:810},{x:428,y:717},{x:502,y:621},{x:664,y:568},{x:1100,y:568},{x:1325,y:631},{x:1350,y:760},{x:1190,y:818},{x:600,y:835}];
 lake.spawn={x:657,y:775};lake.companionSpawn={x:792,y:775};
 lake.interactions=[
- {...observe('view','Paddle · A / L',945,666),marker:{x:945,y:640},markerKind:'activity'}
+ sceneAction('view','Paddle · A / L','paddle',[945,666],[992,624])
 ];
 export const toyaLake=study(lake);
 toyaLake.activity='canoe';
@@ -32,9 +29,6 @@ toyaLake.memories=[{id:'toya-water-memory',title:'Perfectly calm. Almost.',subti
 const farm=baseLocation('toya-farm','japan','Toya','Lake Hill Farm','Hokkaido / August 2026','toyaFarm');
 farm.walkArea=[{x:553,y:899},{x:528,y:830},{x:475,y:770},{x:717,y:723},{x:904,y:671},{x:1071,y:677},{x:1126,y:732},{x:1276,y:799},{x:1394,y:899}];
 farm.spawn={x:727,y:842};farm.companionSpawn={x:926,y:842};
-farm.interactions=[
- {...observe('icecream','Get ice cream',608,774),marker:{x:584,y:652}}
-];
 export const toyaFarm=study(farm);
 toyaFarm.observations={icecream:true,festival:true,flowers:true};
 toyaFarm.memories=[{id:'toya-icecream-memory',title:'Another scoop?',subtitle:'Toya / the ice-cream park',caption:'The shop, flower garden and festival grounds are based on your references, not a surveyed site plan.',asset:'toyaFarm',placeholder:true}];

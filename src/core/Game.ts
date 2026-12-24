@@ -24,7 +24,7 @@ export interface SceneTransition {
     destinationWorld: string;
 }
 
-type Transfer = { time: number; loaded: boolean } & (
+type Transfer = { time: number; loaded: boolean; fromPhoto?: boolean } & (
     { kind: 'travel' | 'replay' | 'resume'; id: string; flowIndex: number; interludeIndex?: number } |
     { kind: 'activity-return'; dialogue?: DialogueLine }
 );
@@ -113,19 +113,24 @@ export class Game {
     get story() { return this.content.story; }
     get actors() { return this.content.companion ? [this.state.player, this.state.companion] : [this.state.player]; }
     get isTransitioning(): boolean { return this.transfer !== null; }
+    // On the last still, let the next scene develop under the picture.
+    // The full transfer lasts as long as an ordinary two-part scene fade.
+    get leavingPhoto(): boolean { return !!this.transfer?.fromPhoto; }
+    private get switchTime(): number { return this.leavingPhoto ? .12 : FADE_HALF; }
     /** The scene fade alone, measured on the same clock as its visual transition. */
     get sceneTransition(): SceneTransition | undefined {
         const transfer = this.transfer;
         if (!transfer || transfer.time < 0) return undefined;
         return {
             arriving: transfer.loaded,
-            secondsRemaining: Math.max(0, FADE_HALF * (transfer.loaded ? 2 : 1) - transfer.time),
+            secondsRemaining: Math.max(0, (transfer.loaded ? FADE_HALF * 2 : this.switchTime) - transfer.time),
             destinationWorld: transfer.kind === 'travel' || transfer.kind === 'resume' ? scenes[transfer.id].location.worldId : this.location.worldId,
         };
     }
     get fade(): number {
         if (!this.transfer) return 0;
-        const alpha = Math.max(0, 1 - Math.abs(this.transfer.time / FADE_HALF - 1));
+        const { time, loaded } = this.transfer;
+        const alpha = loaded ? (FADE_HALF * 2 - time) / (FADE_HALF * 2 - this.switchTime) : Math.max(0, time / this.switchTime);
         return alpha * alpha * (3 - 2 * alpha);
     }
     get activityReturning(): boolean { return this.transfer?.kind === 'activity-return'; }
@@ -190,24 +195,26 @@ export class Game {
         this.coast = { phase: 'beach', position: { ...l.spawn }, elapsed: 0 };
         const s = this.state, stored = this.progress.scenes[id];
         s.observations = new Set(stored?.observations ?? []);
-        // Choices are usable once per visit. Saved completion only suppresses
-        // automatic openings on ordinary returns. Replay starts those again.
-        if (restoreArrival) {
+        // Continue restores this visit, even if an earlier playthrough finished
+        // the scene. Ordinary returns keep only previously seen openings.
+        if (continuing) {
+            const visit = this.progress.currentVisit;
+            for (const section of visit?.sections ?? stored?.scriptSections ?? []) this.sectionsThisVisit.add(section);
+            for (const action of visit?.actions ?? stored?.completedActions ?? []) this.actionsThisVisit.add(action);
+        } else if (restoreArrival) {
             for (const section of content.script.sections) {
                 if (section.trigger === 'entry' && this.scriptSectionAvailable(section.id)
                     && stored?.scriptSections?.includes(section.id)) this.sectionsThisVisit.add(section.id);
             }
         }
-        const firstSection = this.content.script.sections[0];
-        if (restoreArrival && l.id === 'modena-2019' && (stored?.completedConversation
-            || firstSection && stored?.scriptSections?.includes(firstSection.id))) {
+        if (l.id === 'modena-2019' && this.scriptSectionCompleted('greet')) {
             s.stage = 'together';
             Object.assign(s.player, l.stand.nur);
             Object.assign(s.companion, l.stand.enrico);
         }
         // A fresh lake visit begins at the left shore. Continue keeps the canoe
         // at its landing when the current visit has already crossed.
-        const landed = continuing && (this.progress.currentVisit?.sections ?? stored?.scriptSections)?.includes('view');
+        const landed = continuing && this.scriptSectionCompleted('view');
         const p = restoreArrival && (content.activity !== 'canoe' || landed) ? stored?.player : undefined;
         if (p && Number.isFinite(p.x) && Number.isFinite(p.y) && this.nav.walkable(p))
             Object.assign(s.player, p);
@@ -246,7 +253,8 @@ export class Game {
         this.story.synchronizeClock?.(this);
         this.persist();
         this.stop();
-        this.transfer = { kind, id, time: 0, loaded: false, flowIndex };
+        this.transfer = { kind, id, time: 0, loaded: false, flowIndex,
+            fromPhoto: !!this.scriptPresentation.photo && this.state.mode !== 'journey' };
     }
     private startInterlude(flowIndex: number): void {
         const step = storyFlow[flowIndex];
@@ -272,21 +280,13 @@ export class Game {
         // with the canal beneath the fully opaque frame.
         this.travel(interlude.destination, nextIndex);
     }
-    // Let each forward-only sequence finish before travelling.
+    get closing(): boolean { return this.scriptPresentation.passage?.kind === 'ending'; }
+    // Both the arrow and its input handler use the same exploration boundary.
+    // Seating is world-mode movement inside a section, not free exploration.
     get forwardReady(): boolean {
-        if (this.scriptPresentation.photo || this.state.sequence === 'party-photo') return false;
-        return this.location.id !== 'modena-2019' || (this.state.mode === 'world' && this.state.stage === 'together');
-    }
-    private travelForward(): void {
-        if (!this.forwardReady) return;
-        const departure = this.content.script.sections.find(section => section.onward && this.scriptSectionAvailable(section.id));
-        if (departure && !this.scriptSectionCompleted(departure.id)) {
-            this.story.begin?.(this, departure.id, 'onward');
-        } else if (this.story.exitMemory?.(this)) {
-            this.clearActivity();
-            this.activityLine = undefined;
-            this.couchReturnMs = null;
-        } else this.followRoute(1);
+        return !!this.routeStop?.next && !this.transfer && this.state.mode === 'world'
+            && !this.state.sequence && this.state.stage !== 'leaving' && !this.scriptPresentation.readingPhase
+            && !this.platformer && this.climbElapsedMs === null && this.couchReturnMs === null;
     }
     // A closing memory stays on screen under the ordinary outbound fade.
     followRoute(direction: -1 | 1): void {
@@ -346,11 +346,10 @@ export class Game {
     }
     get activeInteractions(): Interactable[] {
         const s = this.state;
-        if (this.platformer || this.climbElapsedMs !== null || this.couchReturnMs !== null) return [];
+        if (s.mode !== 'world' || s.sequence || this.platformer || this.climbElapsedMs !== null || this.couchReturnMs !== null) return [];
         return this.location.interactions.filter(h => h.action === 'activity'
-            ? h.id === 'climb' && !this.activityCompleted('climb') && s.mode === 'world'
-            : h.action !== 'travel' && this.story.enabled(this, h.id))
-            .map(h => h.id === 'enrico' ? { ...h, position: { x: s.companion.x, y: s.companion.y } } : h);
+            ? h.id === 'climb' && !this.activityCompleted('climb')
+            : this.story.enabled(this, h.id));
     }
     notice(text: string): void { this.onAnnounce(text); }
     stop(): void {
@@ -376,6 +375,7 @@ export class Game {
         releaseEffect(effects, 'motes');
         presentation.readingPhase = undefined;
         presentation.readingElapsedMs = undefined;
+        presentation.readingDurationMs = undefined;
         const reader = this.actors.find(actor => actor.id === 'enrico');
         if (reader?.pose === 'sit') reader.pose = 'idle';
         this.markScriptChanged();
@@ -426,9 +426,9 @@ export class Game {
     activate(id: string): void {
         if (this.isTransitioning) return;
         if (id === '@previous' || id === '@next') {
-            if (this.interlude || this.scriptPresentation.photo || this.state.mode === 'journey') return;
+            if (this.closing || this.interlude || this.scriptPresentation.photo || this.state.mode === 'journey') return;
             if (id === '@previous') this.followRoute(-1);
-            else this.travelForward();
+            else if (this.forwardReady) this.story.leave(this);
             return;
         }
         if (this.activeInteractions.some(interaction => interaction.id === id && interaction.action === 'activity')) {
@@ -467,6 +467,13 @@ export class Game {
     action(): void {
         if (this.isTransitioning)
             return;
+        if (this.closing) {
+            if (this.state.mode === 'world') {
+                delete this.scriptPresentation.passage;
+                this.markScriptChanged();
+            }
+            return;
+        }
         if (this.state.mode === 'dialogue') {
             if (this.scriptPresentation.photo) { this.advance(); return; }
             const line = this.line;
@@ -508,19 +515,15 @@ export class Game {
     private updateTransfer(dt: number): void {
         const transfer = this.transfer!;
         transfer.time += dt;
-        if (!transfer.loaded && transfer.time >= FADE_HALF) {
+        if (!transfer.loaded && transfer.time >= this.switchTime) {
             transfer.loaded = true;
-            transfer.time = FADE_HALF;
+            transfer.time = this.switchTime;
             if (transfer.kind !== 'activity-return') {
                 const replay = transfer.kind === 'replay';
                 const resume = transfer.kind === 'resume';
                 this.loadScene(transfer.id, !resume, transfer.flowIndex, !replay, resume);
                 const visit = resume ? this.progress.currentVisit : undefined;
                 if (resume) {
-                    // Continuing the current visit keeps its completed choices consumed.
-                    const saved = this.progress.scenes[transfer.id];
-                    for (const id of visit?.sections ?? saved?.scriptSections ?? []) this.sectionsThisVisit.add(id);
-                    for (const id of visit?.actions ?? saved?.completedActions ?? []) this.actionsThisVisit.add(id);
                     if (transfer.interludeIndex !== undefined) this.startInterlude(transfer.interludeIndex);
                     else {
                         if (visit?.pendingReturnLine)
@@ -592,7 +595,6 @@ export class Game {
         this.pending = h?.id ?? null;
         s.target = s.player.path.at(-1) ?? null;
     }
-    returnToSquare(): void { this.stop(); this.state.mode = 'world'; this.state.stage = 'together'; this.persist(); }
     keyDown(key: string, repeat = false, timestampMs = this.clockMs): void {
         this.inputTimestamp(timestampMs);
         key = key.toLowerCase();
@@ -609,6 +611,10 @@ export class Game {
             }
             else if (key === 'pageup' || key === 'pagedown') this.journeyMove(key === 'pageup' ? -5 : 5);
             else if (key === 'enter' || key === 'e' || key === ' ') this.visitJourneyScene();
+            return;
+        }
+        if (this.closing) {
+            if (key === 'e' || key === ' ' || key === 'enter') this.action();
             return;
         }
         if (key === 'p') this.onScreenshot();
@@ -766,7 +772,7 @@ export class Game {
             return;
         }
         const s = this.state;
-        if (s.mode === 'journey' || s.mode === 'title')
+        if (s.mode === 'journey' || s.mode === 'title' || this.closing && s.mode === 'world')
             return;
         s.elapsed += dt;
         for (const actor of this.actors) actor.settleTime = Math.max(0, actor.settleTime - dt);
@@ -850,7 +856,8 @@ export class Game {
                 const step = this.nav.slide(p, dx * 12, dy * 12);
                 if (distance(step, p) > .01) p.path = [{ x: step.x, y: step.y }];
             }
-            if (!p.path.some(point => distance(p, point) > .01)) return;
+            reading.readingElapsedMs = (reading.readingElapsedMs ?? 0) + dt * 1000;
+            if (reading.readingElapsedMs < reading.readingDurationMs! && !p.path.some(point => distance(p, point) > .01)) return;
             reading.readingPhase = 'closing';
             reading.readingElapsedMs = 0;
             releaseEffect(reading.effects, 'motes');
@@ -875,7 +882,7 @@ export class Game {
             s.target = null;
         if (this.pending) {
             const h = this.activeInteractions.find(x => x.id === this.pending);
-            if (h && distance(p, h.position) < Math.min(h.radius - 5, h.id === 'enrico' ? 110 : 58)) {
+            if (h && distance(p, h.position) < Math.min(h.radius - 5, 58)) {
                 this.pending = null;
                 this.activate(h.id);
                 return;

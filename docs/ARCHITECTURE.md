@@ -23,7 +23,9 @@ remain nonspoken; unsupported artwork is recorded in the direction ledger.
 `Game.flowIndex` distinguishes Vonder gaming from the later Barilla visit.
 `Interlude.ts` times the COVID, London and Uniqlo beats. `NarrativeStage.ts`
 draws the shared calls, broadcast still, lighting, photos and cooking effects.
-V4’s `memory-photo` directions run inline or on forward travel (`on_exit`).
+Each section has an explicit `entry`, `action` or `exit` trigger. The build
+checks that order per visit. Only the forward arrow starts an exit.
+Illustrated memories close an entry or exit using the regular story player.
 `storyPhotos.ts` registers the ordered illustrations. The scene dissolve
 guards each advance. Optional `currentVisit.photo` in schema 6 lets Continue
 resume the displayed image. Existing memory rewards and IDs are unchanged.
@@ -32,9 +34,13 @@ Journey remains freely navigable and its Test toggle is session-only.
 
 ## Gameplay and rendering
 
-`PlatformSession` routes held keys and buffered jumps to `VonderPlatformer`.
+`PlatformSession` tracks held keys and individual touch pointers independently.
+Both feed the same movement and buffered jumps in `VonderPlatformer`. Each
+corner uses the hit boxes drawn by `ActivityInterface`. Losing capture releases
+one pointer. Pausing, falling or leaving the level clears all holds.
 The level simulates both players, their shared lift and exit. `VonderStage`
-draws the TV using the floor-atlas cast. Its controls appear only inside the TV.
+draws the TV using the floor-atlas cast. Touch controls sit below the TV,
+leaving the landing and lift visible.
 
 `StageDirections` advances the canoe and the two optional beach rides inside
 the ordinary script timeline. `JapanStage` and `CoastStage` place complete
@@ -44,9 +50,10 @@ strands pass behind the climber and the guide hand, device, brake hand and
 slack sit on the belayer’s plane. Only unused routes retain painted ropes.
 Opening Journey or suspending the game freezes these presentations.
 
-`Interface` and `tokens` own dialogue, Journey, replay, the centered action row
-and route arrows. In the Vonder common room each guest chat instead uses
-a speech bubble at its authored marker. Drawing and pointer input share
+`Interface` and `tokens` own dialogue, Journey, replay, scene buttons
+and route arrows. Fixed markers stay aligned as choices disappear. Touch
+labels and mouse tooltips share the button text. In Vonder each guest chat
+uses a speech bubble at its authored marker. Drawing and pointer input share
 the same bounds. The two approach points stay in the open aisle and the
 actors keep their left-to-right order as they walk. Navigation endpoints
 contain only x/y. Both hosts center the complete painting at its native aspect
@@ -94,6 +101,9 @@ and back up during arrival using the visual transition's timing. It prepares
 a new regional loop during departure and fades it in when ready. Music sits
 lower during dialogue and Journey, and the Uniqlo interlude is silent.
 Both hosts use the same playback and persist mute separately from schema 6.
+On supporting browsers the player requests the playback audio session
+before creating its first context. Mute and focus loss release the request.
+Trusted touch-end events can resume the same clock even without a click.
 
 ## Save continuity
 

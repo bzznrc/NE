@@ -46,8 +46,7 @@ export class SceneRenderer {
     this.ui = new Interface(ctx, assets, game, music);
   }
 
-  /** A brief visual handoff, independent of input and physics. The outgoing
-   * frame is copied only when entering/leaving an activity or cutting to the call. */
+  /** Scene time pauses the dissolve when Journey opens or the game loses focus. */
   get dissolveOpacity(): number {
     if (this.dissolveStart === undefined) return 0;
     const duration = this.photoDissolve ? PHOTO_DISSOLVE_MS / 1000 : this.game.scriptPresentation.tableau ? .62 : .24;
@@ -55,22 +54,32 @@ export class SceneRenderer {
     return 1 - t * t * (3 - 2 * t);
   }
 
+  private keepFrame(): void {
+    const source = this.ctx.canvas;
+    if (!this.outgoingFrame) {
+      this.outgoingFrame = document.createElement('canvas');
+      this.outgoingFrame.width = source.width;
+      this.outgoingFrame.height = source.height;
+    }
+    this.outgoingFrame.getContext('2d')!.drawImage(source, 0, 0);
+  }
+
   private updateDissolve(): void {
     const g = this.game;
-    const view = g.scriptPresentation.photo ? 'photo:' + g.scriptPresentation.photo.id
+    const view = g.closing ? 'closing' : g.scriptPresentation.photo ? 'photo:' + g.scriptPresentation.photo.id
       : g.interlude ? 'call' : g.platformer ? 'platformer'
       : g.climbElapsedMs !== null ? 'climb' : g.scriptPresentation.tableau ?? g.coast.phase;
-    if (g.state !== this.lastScene || g.isTransitioning || g.state.mode === 'journey' || g.atOpening) {
+    if (g.state !== this.lastScene || g.isTransitioning || g.atOpening) {
+      if (g.leavingPhoto && g.state !== this.lastScene) this.keepFrame();
+      this.dissolveStart = undefined;
+    } else if (g.state.mode === 'journey') {
+      return;
+    } else if (view === 'closing') {
+      // The scripted final fade owns the full frame until a fresh advance.
       this.dissolveStart = undefined;
     } else if (view !== this.lastView) {
-      this.photoDissolve = view.startsWith('photo:') || !!this.lastView?.startsWith('photo:');
-      const source = this.ctx.canvas;
-      if (!this.outgoingFrame) {
-        this.outgoingFrame = document.createElement('canvas');
-        this.outgoingFrame.width = source.width;
-        this.outgoingFrame.height = source.height;
-      }
-      this.outgoingFrame.getContext('2d')!.drawImage(source, 0, 0);
+      this.photoDissolve = this.lastView === 'closing' || view.startsWith('photo:') || !!this.lastView?.startsWith('photo:');
+      this.keepFrame();
       this.dissolveStart = g.state.elapsed;
     } else if (this.dissolveOpacity === 0) this.dissolveStart = undefined;
     this.lastScene = g.state;
@@ -90,9 +99,8 @@ export class SceneRenderer {
       this.transition();
       return;
     }
-    if (g.interlude || g.scriptPresentation.photo) {
-      if (g.interlude) drawCall(c, this.assets, g);
-      else drawPassage(c, this.assets, g);
+    if (g.interlude) {
+      drawCall(c, this.assets, g);
       this.ui.hud();
       if (state.mode === 'journey') this.ui.journey();
       this.transition();
@@ -140,6 +148,13 @@ export class SceneRenderer {
     this.lighting();
     drawAtmosphere(c, g);
     c.restore();
+    if (g.scriptPresentation.photo) {
+      drawPassage(c, this.assets, g);
+      this.ui.hud();
+      if (state.mode === 'journey') this.ui.journey();
+      this.transition();
+      return;
+    }
     this.ui.markers();
     this.ui.hud();
     this.activity.hud();
@@ -154,14 +169,26 @@ export class SceneRenderer {
   }
 
   private transition(): void {
+    if (this.game.state.mode === 'journey' && !this.game.isTransitioning) return;
     const remaining = this.dissolveOpacity;
+    if (this.game.leavingPhoto || this.photoDissolve && remaining > 0) {
+      // One continuous dissolve from the setting to the still, between stills
+      // and directly into the next setting. No black frame or old-room flash.
+      if (this.outgoingFrame && (!this.game.leavingPhoto || this.game.sceneTransition?.arriving)) {
+        this.ctx.save();
+        this.ctx.globalAlpha = this.game.leavingPhoto ? this.game.fade : remaining;
+        this.ctx.drawImage(this.outgoingFrame, 0, 0);
+        this.ctx.restore();
+      }
+      return;
+    }
     if (this.outgoingFrame && remaining > 0) {
       // Separate views at the middle of the dip so the two HUDs and casts
       // never appear superimposed when the camera or equipment changes.
       if (remaining > .5) this.ctx.drawImage(this.outgoingFrame, 0, 0);
       this.ctx.save();
       this.ctx.globalAlpha = 1 - Math.abs(2 * remaining - 1);
-      this.ctx.fillStyle = this.game.interlude || this.photoDissolve ? '#08090b' : '#20171e';
+      this.ctx.fillStyle = this.game.interlude ? '#08090b' : '#20171e';
       this.ctx.fillRect(0, 0, this.game.location.width, this.game.location.height);
       this.ctx.restore();
     }

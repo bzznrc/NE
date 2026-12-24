@@ -102,7 +102,7 @@ function poseDrawContext(){
   rotate(angle){const sin=Math.sin(angle),cos=Math.cos(angle);multiply([cos,sin,-sin,cos,0,0]);},
   drawImage(image,...args){draws.push({image,args,matrix:[...matrix],alpha:this.globalAlpha});},
   createRadialGradient(){shadows.push({x:matrix[4],y:matrix[5]});return {addColorStop(){}};},
-  beginPath(){},closePath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},bezierCurveTo(){},clip(){},fill(){},stroke(){},fillRect(){},arc(){},ellipse(){},fillText(){},
+  beginPath(){},closePath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},bezierCurveTo(){},clip(){},fill(){},stroke(){},rect(){},fillRect(){},arc(){},ellipse(){},fillText(){},
  };
 }
 function close(a,b,message){assert.ok(Math.abs(a-b)<1e-8,`${message}: ${a} != ${b}`);}
@@ -192,14 +192,17 @@ test('Sofa contacts and scale stay fixed across interview, rejection and applica
  }
 });
 
-test('Amsterdam keeps both seated feet at the same depth through the interruption',()=>{
+test('Amsterdam seats Nur at the open sofa end and Enrico facing her on the footstool',()=>{
  const id='amsterdam-apartment';
  for(const delivery of [undefined,'smiling']){
   const c=poseDrawContext();
   new SupportingStage(c,{storyPoses:{}},{location:{id},scriptPresentation:{tableau:'sofa'},line:{delivery}}).conversation();
   assert.equal(c.draws.length,2);
   for(const [i,who] of ['nur','enrico'].entries()){
-   const hip=i?606:607;
+   const [scaleX,,,,x,hip]=c.draws[i].matrix;
+   assert.equal(Math.sign(scaleX),i?-1:1,who+' faces the other seat');
+   assert.ok(i ? x>=520&&x<=545 : x>=380&&x<=395,who+' sits clear of the sofa arm');
+   assert.equal(hip,i?630:606,who+' stays on the seat through the gesture');
    const h=PROTAGONIST_HEIGHT[who]*activityContactScale(id,'floor',hip+100);
    projected(c.draws[i],400,h,hip+134*h/400);
   }

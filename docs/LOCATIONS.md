@@ -8,8 +8,8 @@ Every known place remains freely accessible; optional activities never gate trav
 
 Journey gives **London · The Castle** its own chapter heading, containing the
 garden and top-rope hall, alongside the separate Vietnam · Hanoi and Japan · Osaka
-chapters. Hanoi visits Concon House at the same route position and stable scene ID
-that earlier saves used for Tokyo.
+chapters. Concon House follows the birthday and leads to the Castle garden.
+It retains the existing save ID `tokyo-night`.
 
 | Visit | Existing setting | Stable scene ID |
 | --- | --- | --- |
@@ -23,9 +23,9 @@ that earlier saves used for Tokyo.
 | 6 | Wembley / Olympic Way | wembley-olympic-way |
 | 7 | Wembley / Our apartment | vonder-apartment |
 | 8 | Wembley / Vonder | vonder-common |
-| 9 | Castle garden | castle-garden |
-| 10 | Castle top-rope hall | castle-top-rope |
-| 11 | Hanoi / Concon House | tokyo-night |
+| 9 | Hanoi / Concon House | tokyo-night |
+| 10 | Castle garden | castle-garden |
+| 11 | Castle top-rope hall | castle-top-rope |
 | 12 | Wembley / Our apartment · May–July 2026 | vonder-apartment |
 | 13 | Osaka / Harukoma | osaka-sushi |
 | 14 | Toya / Lake Toya | toya-lake |
@@ -36,7 +36,7 @@ that earlier saves used for Tokyo.
 | 18 | Amsterdam / Our apartment | amsterdam-apartment |
 
 The first Vonder visit opens with cooking and offers the TV game. The second
-follows Hanoi and covers the Barilla interview, wait, rejection and new
+follows the Castle and covers the Barilla interview, wait, rejection and new
 applications in May–July 2026. August in Japan follows that visit.
 
 Journey lists both Vonder stops and skips the interludes. Forward travel

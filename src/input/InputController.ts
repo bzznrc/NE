@@ -2,7 +2,7 @@
 import { PLAYER_TITLE } from '../core/identity';
 import { inRect, type Point } from '../core/types';
 import { LIVE_UI, JOURNEY_UI, journeyRows, clampJourneyScroll, interactionAt, type MusicControls } from '../ui/Interface';
-import { activityActionAt } from '../ui/ActivityInterface';
+import { activityActionAt, platformPadAt } from '../ui/ActivityInterface';
 
 /** One explicit input context. A platformer key stays on the television, and all
  * listeners are released with their host. Pointer coordinates stay in world units. */
@@ -13,8 +13,9 @@ export class InputController {
   constructor(readonly game: Game, readonly canvas: HTMLCanvasElement, private music?: MusicControls) {
     canvas.tabIndex = 0;
     const musicHint = music ? ' Press V to toggle music.' : '';
-    canvas.setAttribute('aria-label', `${PLAYER_TITLE}. Arrows or WASD to walk, E to interact nearby, or choose an action at the bottom of the screen. The left and right edge arrows visit the previous and next place. J, M or Escape opens Journey. In Journey use up/down to select a place and Enter to visit. Page Up/Down moves five places. T toggles the session Test control.${musicHint}`);
+    canvas.setAttribute('aria-label', `${PLAYER_TITLE}. Arrows or WASD to walk, E to interact nearby, or choose an icon in the scene. The left and right edge arrows visit the previous and next place. J, M or Escape opens Journey. In Journey use up/down to select a place and Enter to visit. Page Up/Down moves five places. T toggles the session Test control.${musicHint}`);
     this.on(window, 'keydown', (event: KeyboardEvent) => {
+      game.state.hoveredAction = undefined;
       if (game.state.mode === 'title' && event.key.toLowerCase() !== 'v') return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'F3', 'F4', 'Tab', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) event.preventDefault();
       if (music && event.isTrusted && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
@@ -27,6 +28,7 @@ export class InputController {
     });
     this.on(window, 'keyup', (event: KeyboardEvent) => game.keyUp(event.key));
     this.on(window, 'blur', () => {
+      game.state.hoveredAction = undefined;
       game.focusLost(performance.now());
       music?.setForeground?.(false);
     });
@@ -40,16 +42,46 @@ export class InputController {
       music?.setForeground?.(!document.hidden && document.hasFocus());
     });
     this.on(canvas, 'pointerdown', (event: PointerEvent) => {
+      game.state.hoveredAction = undefined;
       game.inputTimestamp(event.timeStamp);
       canvas.focus({ preventScroll: true });
-      this.withFocus(() => this.click(this.point(event)));
+      const point = this.point(event);
+      const pad = platformPadAt(game, point);
+      if (pad && game.platformer) {
+        canvas.setPointerCapture(event.pointerId);
+        game.platformer.setPointer(event.pointerId, pad, game.currentTimeMs);
+        return;
+      }
+      this.withFocus(() => this.click(point));
     });
-    if (music) this.on(canvas, 'click', (event: MouseEvent) => {
-      if (event.isTrusted) music.unlock();
-    });
+    const releasePad = (event: PointerEvent) => {
+      const session = game.platformer;
+      if (session?.pointerKey(event.pointerId) === undefined) return;
+      game.inputTimestamp(event.timeStamp);
+      session.setPointer(event.pointerId, null, game.currentTimeMs);
+    };
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) this.on(canvas, event, releasePad);
+    if (music) {
+      const unlock = (event: Event) => { if (event.isTrusted) music.unlock(); };
+      // Touch input can finish without a synthesized click on the game canvas.
+      this.on(canvas, 'touchend', unlock, { passive: true });
+      this.on(canvas, 'click', unlock);
+    }
+    this.on(canvas, 'pointerleave', () => { game.state.hoveredAction = undefined; });
     this.on(canvas, 'pointermove', (event: PointerEvent) => {
       const point = this.point(event);
+      const session = game.platformer;
+      if (session?.pointerKey(event.pointerId) !== undefined) {
+        game.inputTimestamp(event.timeStamp);
+        session.setPointer(event.pointerId, platformPadAt(game, point) ?? '', game.currentTimeMs);
+        return;
+      }
       const menu = game.state.mode === 'journey';
+      if (!menu && game.closing) {
+        canvas.title = '';
+        canvas.style.cursor = game.state.mode === 'world' ? 'pointer' : 'default';
+        return;
+      }
       const book = !menu && inRect(point, LIVE_UI.journey);
       const replay = !menu && !game.interlude && !game.scriptPresentation.photo && inRect(point, LIVE_UI.replay);
       const musicHit = !!music && !menu && inRect(point, LIVE_UI.music);
@@ -57,11 +89,11 @@ export class InputController {
         ? [JOURNEY_UI.test, JOURNEY_UI.close, JOURNEY_UI.visit].some(rect => inRect(point, rect))
           || inRect(point, JOURNEY_UI.roster) && journeyRows(game.journey.scrollY).some(row => inRect(point, row.rect))
         : book || replay
-          || (game.state.mode === 'dialogue' && (!!game.scriptPresentation.photo || inRect(point, LIVE_UI.dialogue))) || !!activityActionAt(game, point));
+          || (game.state.mode === 'dialogue' && (!!game.scriptPresentation.photo || inRect(point, LIVE_UI.dialogue))) || !!activityActionAt(game, point) || !!platformPadAt(game, point));
       const hotspot = interactionAt(game, point);
+      game.state.hoveredAction = hotspot?.action !== 'travel' ? hotspot?.id : undefined;
       canvas.title = musicHit ? (music?.muted ? 'Unmute music (V)' : 'Mute music (V)')
-        : replay ? 'Replay this scene' : book ? 'Journey'
-        : hotspot?.markerKind === 'chat' ? 'Talk to ' + hotspot.label : '';
+        : replay ? 'Replay this scene' : book ? 'Journey' : '';
       canvas.style.cursor = musicHit ? 'pointer' : game.isTransitioning ? 'default'
         : (hotspot ? hotspot.enabled : interfaceHit) ? 'pointer' : 'default';
     });
@@ -101,6 +133,7 @@ export class InputController {
 
   click(point: Point): void {
     const g = this.game, state = g.state;
+    if (g.closing && state.mode !== 'journey') { g.action(); return; }
     if (this.music && state.mode !== 'journey' && inRect(point, LIVE_UI.music)) { this.toggleMusic(this.music); return; }
     if (g.isTransitioning) return;
     if (state.mode === 'journey') { this.journeyClick(point); return; }

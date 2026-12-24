@@ -166,6 +166,14 @@ async function play(page,scene,section,replay=false){
   check('Legacy ice-cream observation does not create held cones on arrival',!(await state(page)).scriptPresentation.icecream&&!(await page.evaluate(()=>window.__v3CurrentImageDraws.some(draw=>draw.assetIds.includes('icecreamHolding')))));
  }
  const before=await state(page),target=before.interactions.find(item=>item.sequence===section.id);
+ if(target){
+  const box=await page.locator('canvas').boundingBox();
+  await page.mouse.move(box.x+target.marker.x*box.width/1672,box.y+target.marker.y*box.height/941);
+  if(target.id==='stove'){
+   await page.waitForFunction(()=>window.__v3Paint.includes('Help Friso'));
+   await capture(page,'help-friso-tooltip');
+  }
+ }
  if(scene.runtime_id==='toya-lake'&&target){
   await page.waitForFunction(label=>window.__v3Paint.includes(label),target.label);
   check('The complete paddle action and both key labels are visible',target.label.includes('A / L'));
@@ -175,7 +183,7 @@ async function play(page,scene,section,replay=false){
  if(hidden){check(`${scene.runtime_id}/${section.id}: unapproved/pending content has no interaction marker`,!target);sections.push({sceneId:scene.runtime_id,sectionId:section.id,availability:'pending-no-marker',speech:[]});return;}
  if(section.trigger==='entry'&&!replay){
   check(`${scene.runtime_id}/${section.id}: starts automatically with no action buttons`,before.script.entering&&before.script.currentSectionId===section.id&&before.interactions.every(p=>p.id.startsWith('@')));
- }else if(section.onward){
+ }else if(section.trigger==='exit'){
   const arrow=before.interactions.find(item=>item.id==='@next');
   check(`${scene.runtime_id}/${section.id} has only the regular forward arrow`,!target && arrow?.enabled);
   await click(page,arrow.marker);
@@ -188,12 +196,22 @@ async function play(page,scene,section,replay=false){
   return script?.currentSectionId===id||!replay&&script?.completedSectionIds.includes(id);
  },{id:section.id,replay},{timeout:25000});
  const expected=section.beats.filter(beat=>beat.type==='dialogue'&&(!replay||!beat.entry_only)).map(({speaker,text,delivery})=>({speaker,text,...(delivery?{delivery}:{})}));
- const speech=[],seenBeats=new Set();let until=Date.now()+65000;
+ const speech=[],seenBeats=new Set(),until=Date.now()+65000;
+ let final=before,completed=false;
  while(Date.now()<until){
   const s=await state(page);
-  if(s.script.currentSectionId!==section.id&&s.script.completedSectionIds.includes(section.id))break;
+  // The next room can already be visible after a short photo exit. Its
+  // ledger belongs to a different visit, so keep the outgoing frame.
+  if(s.storyFlowIndex!==before.storyFlowIndex){
+   assert.equal(section.trigger,'exit');
+   assert.equal(s.storyFlowIndex,before.storyFlowIndex+1);
+   completed=await page.evaluate(([scene,id])=>JSON.parse(localStorage.getItem('ne.v06')).scenes[scene].scriptSections.includes(id),[scene.runtime_id,section.id]);
+   break;
+  }
+  final=s;
+  if(s.script.currentSectionId!==section.id&&s.script.completedSectionIds.includes(section.id)){completed=true;break;}
   if(s.scriptPresentation.photo){
-   assert.ok(memory&&!memory.action_options.on_exit,'Closing memories wait for the forward arrow');
+   assert.ok(memory,'Closing memories wait for the forward arrow');
    await playMemories(page,memory,captureMemory);
    continue;
   }
@@ -248,7 +266,7 @@ async function play(page,scene,section,replay=false){
    }else{await page.keyboard.press('e');}
   }else await page.waitForTimeout(45);
  }
- const final=await state(page);check(`${scene.runtime_id}/${section.id}: completes with exact ordered speech`,final.script.completedSectionIds.includes(section.id)&&JSON.stringify(speech)===JSON.stringify(expected));
+ check(`${scene.runtime_id}/${section.id}: completes with exact ordered speech`,completed&&JSON.stringify(speech)===JSON.stringify(expected));
  if(section.id==='running'){
   await page.keyboard.press('e');await page.keyboard.press('Space');await page.keyboard.press('Enter');
   const waiting=await state(page);
@@ -316,9 +334,9 @@ async function play(page,scene,section,replay=false){
  if(section.id==='dinner')check('The four dinner guests cover their ears after the shout',seenBeats.has('ears'));
  if(section.id==='visit'||section.id==='book'){
   if(section.id==='book'){
-   await page.waitForTimeout(5100);
+   await page.waitForTimeout(2100);
    const seated=await state(page);
-   check('The book stays open until a walk request',seated.player.pose==='sit'&&seated.scriptPresentation.readingPhase==='reading');
+   check('Walking before the reading timer ends closes the book',seated.player.pose==='sit'&&seated.scriptPresentation.readingPhase==='reading');
    await capture(page,'long-walk-book-open-and-held');
    await click(page,{x:620,y:790});
    await page.waitForFunction(()=>window.__NE__.snapshot().scriptPresentation.readingPhase==='closing');
@@ -374,23 +392,17 @@ try{
   const arrival=await state(page);
   check(`${step.runtime_id}: both travel arrows are visible on arrival`,arrival.interactions.filter(item=>item.kind==='<'||item.kind==='>').length===2);
   await capture(page,`${String(flowIndex).padStart(2,'0')}-${step.runtime_id}-arrival`);
-  const closing=scene.sections.filter(section=>step.sections.includes(section.id)).flatMap(section=>section.beats).find(beat=>beat.action==='memory-photo'&&beat.action_options.on_exit);
+  const closing=scene.sections.some(section=>step.sections.includes(section.id)&&section.trigger==='exit');
   const focused=!!closing||['modena-2019','turin-apartment','windsor-long-walk','osaka-sushi','vonder-common'].includes(step.runtime_id);
   if(focused)await startMovie(page);
   const actions=`${String(flowIndex).padStart(2,'0')}-${step.runtime_id}-actions`;
   for(const id of step.sections){
    const section=scene.sections.find(section=>section.id===id);
-   if(section.onward)await capture(page,actions);
+   if(section.trigger==='exit')await capture(page,actions);
    await play(page,scene,section);
    if(section.beats.some(beat=>beat.entry_only))await play(page,scene,section,true);
   }
-  if(!scene.sections.some(section=>section.onward))await capture(page,actions);
-  if(closing){
-   const next=(await state(page)).interactions.find(item=>item.id==='@next');
-   assert.ok(next?.enabled);
-   await click(page,next.marker);
-   await playMemories(page,closing,captureMemory);
-  }
+  if(!closing)await capture(page,actions);
   if((await state(page)).transitioning)await page.waitForFunction(()=>!window.__NE__.snapshot().transitioning);
   if(focused)await finishMovie(page,step.runtime_id+'-staged-story');
   await collectDraws(page,step.runtime_id,flowIndex);

@@ -93,17 +93,45 @@ export function drawPassage(c: Context, assets: Assets, g: Game) {
   c.save();
   if (photo) {
     const image = assets[photo.id];
-    c.fillStyle = '#08090b'; c.fillRect(0, 0, 1672, 941);
-    const height = photo.year ? 774 : 836;
+    // Keep a trace of the place where the memory began around the print.
+    const shade = c.createRadialGradient(centre, 430, 280, centre, 430, 940);
+    shade.addColorStop(0, 'rgba(24,18,19,.68)');
+    shade.addColorStop(1, 'rgba(12,10,14,.95)');
+    c.fillStyle = shade; c.fillRect(0, 0, 1672, 941);
+    const height = photo.year ? 768 : 818;
     // Keep the stadium roof below the music control on the widest shot.
     const scale = Math.min(1280 / image.width, height / image.height);
     const w = image.width * scale, h = image.height * scale;
     c.imageSmoothingEnabled = true;
     c.imageSmoothingQuality = 'high';
-    c.drawImage(image, centre - w / 2, (photo.year ? 440 : 470.5) - h / 2, w, h);
-    if (photo.year) uiText(c, photo.year, centre, 882, 26, theme.ink, 'center');
-  } else if (passage && passage.kind !== 'montage') {
-    const out = passage.kind === 'ending' ? 1400 : 880;
+    const x = centre - w / 2, y = (photo.year ? 432 : 459) - h / 2;
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,.58)'; c.shadowBlur = 32; c.shadowOffsetY = 10;
+    c.fillStyle = theme.ink;
+    c.fillRect(x - 6, y - 6, w + 12, h + 12);
+    c.restore();
+    c.drawImage(image, x, y, w, h);
+    if (photo.year) uiText(c, photo.year, centre, 877, 28, theme.ink, 'center', true, true);
+    if (photo.count > 1) {
+      for (let i = 0; i < photo.count; i++) {
+        c.fillStyle = photo.index === i ? theme.accent : 'rgba(255,244,235,.42)';
+        c.beginPath(); c.arc(centre + (i - (photo.count - 1) / 2) * 25, 906, 5, 0, 2 * Math.PI); c.fill();
+      }
+    }
+  } else if (passage?.kind === 'ending') {
+    const elapsed = passage.elapsedMs - passage.holdMs;
+    const ease = (t: number) => t * t * (3 - 2 * t);
+    c.globalAlpha = ease(unit(elapsed / 1400));
+    const shade = c.createRadialGradient(centre, 470, 0, centre, 470, 945);
+    shade.addColorStop(0, '#1f171c');
+    shade.addColorStop(1, '#08070b');
+    c.fillStyle = shade; c.fillRect(0, 0, 1672, 941);
+    if (elapsed > 1400) {
+      c.globalAlpha = ease(unit((elapsed - 1400) / 1000));
+      uiText(c, passage.title, centre, 490, 72, theme.ink, 'center', true, true);
+    }
+  } else if (passage?.kind === 'hanoi') {
+    const out = 880;
     const remaining = passage.durationMs - passage.elapsedMs;
     c.globalAlpha = unit(Math.min((out + 750 - remaining) / out, remaining / 650));
     c.fillStyle = '#060609'; c.fillRect(0, 0, 1672, 941);

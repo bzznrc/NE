@@ -63,7 +63,7 @@ async function checkTransition(page, from, to, sameRegion = false) {
 }
 
 try {
-  const context = await browser.newContext({ viewport: { width: 900, height: 600 } });
+  const context = await browser.newContext({ viewport: { width: 900, height: 600 }, hasTouch: true });
   await context.routeWebSocket('**', socket => socket.onMessage(() => {}));
   await context.route(away.href, route => route.fulfill({ contentType: 'text/html', body: '<title>Another page</title>' }));
   await context.addInitScript(() => {
@@ -190,6 +190,7 @@ try {
 
   await visitJourney(page, 'tenerife-coast');
   const tenerife = await audible(page, 'tenerife');
+  await finishScript(page);
   const next = (await state(page)).interactions.find(action => action.id === '@next');
   assert.ok(next?.enabled);
   await click(page, next.marker.x, next.marker.y);
@@ -250,6 +251,32 @@ try {
   check('Reload observes the separate mute preference while preserving progress',
     (await state(page)).music.muted && (await audio(page)).contexts === 0
     && (await state(page)).memories.includes('future-score-fixture-memory'));
+
+  // Edge has no iPad audio routing. Exercise the session contract separately
+  // from the unmodified browser run above, keeping the real context and output.
+  await page.evaluate(() => {
+    if (!navigator.audioSession) Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } });
+  });
+  const sessionType = () => page.evaluate(() => navigator.audioSession.type);
+  const canvas = page.locator('canvas');
+  const box = await canvas.boundingBox();
+  await canvas.tap({ position: { x: (icon.x + icon.w / 2) * box.width / 1672, y: (icon.y + icon.h / 2) * box.height / 941 } });
+  await page.waitForFunction(() => window.__scoreProbe.read().rms > .0005);
+  check('Touch unmute requests media playback', await sessionType() === 'playback');
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('blur'));
+    // Suppress the synthetic click. Touchend must recover a missed focus event.
+    document.querySelector('canvas').addEventListener('touchend', e => e.preventDefault(), { passive: false, once: true });
+  });
+  await page.waitForFunction(() => window.__NE__.snapshot().music.phase === 'paused');
+  check('Blur releases the playback session', await sessionType() === 'auto');
+  await canvas.tap({ position: { x: 8, y: 8 } });
+  await page.waitForFunction(() => window.__NE__.snapshot().music.phase === 'playing' && window.__scoreProbe.read().rms > .0005);
+  const recovered = await audio(page);
+  check('A tap without a click recovers the original output after interruption',
+    await sessionType() === 'playback' && recovered.contexts === 1 && recovered.loops.length === 1);
+  await page.keyboard.press('v');
+  check('Mute releases the playback session', await sessionType() === 'auto');
   check('Musical score playback has no browser page errors', errors.length === 0);
 } finally {
   await browser.close();

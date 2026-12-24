@@ -11,7 +11,7 @@ import { tenerifeCoast } from './worlds/islands/tenerife';
 const goblet: SceneDefinition = { location: modena, protagonist: 'nur', companion: true,
  memories: [memory], observations };
 export const sceneDefinitions = [goblet, windsor, longWalk, turinSquare, turinHome, olympicWay,
- vonderHome, vonderCommon, castleGarden, castleHall, hanoi, ...japanScenes, ...amsterdamScenes, tenerifeCoast];
+ vonderHome, vonderCommon, hanoi, castleGarden, castleHall, ...japanScenes, ...amsterdamScenes, tenerifeCoast];
 
 export const worlds = [
  {id:'italian-roots',name:'Italian Roots',places:['Modena','Vignola'],optional:false,status:'Modena slice implemented; Vignola family context retained, no extra scene committed'},

@@ -1,5 +1,73 @@
 # Gameplay and visual verification
 
+## Amsterdam seating, 24 December 2026
+
+Nur takes the right end of the green sofa with both legs visible. Enrico
+faces left from the footstool. Reviewed the listening pose and the smiling
+gesture in the offline recording. Production and offline runs continued
+through the next exchange, closing title and return to the apartment.
+`npm run check`, all four local builds and 139 delivery checks passed.
+Captures are in `tests/results/closing/sofa-production/` and
+`tests/results/closing/sofa-offline/`.
+
+## Concon House, two-player touch and the ending, 24 December 2026
+
+The London birthday leads to Concon House, the Castle garden and hall,
+then the Vonder return before Osaka. Enrico reads for five active seconds.
+All 150 spoken beats and the three interludes match the previous script.
+
+- Edge completed all 18 visits forward and back in development and offline.
+  Reviewed Nur’s updated kitchen illustration, her full seated pose beside
+  Enrico in Amsterdam and the fade from their smile to “to a happy new life”.
+  The card waits for fresh input before returning to the room.
+- In the offline build, four simultaneous touch contacts controlled both
+  players independently. The touch run covered sliding, cancellation, retry,
+  the boost, switch, lift, shared exit and sofa return. Reviewed tablet views
+  at 768×1024 and 1180×820. The production keyboard run retained its key
+  guide and completed the level and the celebration.
+- Windows WebKit 26 with an emulated tablet tested both players’ individual
+  jumps, retry and leave. Check simultaneous play and speaker output on a
+  physical iPad before release.
+- `npm run check`, all four local builds, startup and save checks, packaged
+  login and retry, and 139 delivery checks passed. Local captures and logs
+  are in `tests/results/closing/`. The illustrations still await author review.
+  No publication or push.
+
+## Earlier scene flow and playback pass, 24 December 2026
+
+V4 now assigns 37 sections to arrival, exploration or departure. Five
+illustrated exits have their own section. The 32 existing section IDs,
+all 150 spoken beats including delivery and staging, the route and the
+three interludes match the previous source.
+
+- `npm run check` and all four local builds passed. All 139 delivery checks
+  passed across 64 registered assets. The packaged login and retry checks
+  passed. The current [scene guide](SCRIPT_INTEGRATION.md) lists the triggers.
+- Edge played all 18 visits forward and back in development and offline.
+  Each of the 11 illustrations appeared once at the intended point. The
+  three Osaka years now play on departure. Backward travel skipped the
+  pictures, and the second Vonder visit skipped the kitchen sequence.
+  Both runs reached the Amsterdam exchange, smile and saved ending.
+- Startup, Continue, browser Back and save checks passed on both hosts.
+  After the final Continue adjustment, the Modena and Turin regression
+  cases passed. Reloading mid-Replay in Turin resumed the opening on the
+  development server, the local Pages preview and the offline build.
+- Reviewed the 18 visit overview, tablet captures at 768×1024 and 1180×820,
+  and frames from the recorded story and activities. Checks covered the
+  timed book close, Giulia’s 1.75-second reaction, the pan at the worktop,
+  action labels, the TV game and high-five, canoe, climb and both water rides.
+  Movement can end the reading hold early.
+- Live Edge audio tests covered the score, fades, mute, suspension and
+  resumption. Windows WebKit 26 with a tablet viewport exercised real
+  touch events with simulated Web Audio and Audio Session APIs. A canvas
+  tap without a click resumed the interrupted loop. Physical iPad speaker
+  output remains unverified. In Safari, check a fresh start with Silent
+  Mode on, switch apps and return, then mute and unmute in the game.
+
+Local evidence is under `tests/results/polish/` and `tests/results/music/`.
+No publication or push. The [eleven illustrations](PHOTO_WORKFLOW.md)
+still need the author’s approval before distribution.
+
 ## Illustrated memories and facial details, 23 December 2026
 
 The [eight sequences](PHOTO_WORKFLOW.md) use the V4 timeline, the existing

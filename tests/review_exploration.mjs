@@ -1,40 +1,18 @@
-/** Real pointer traversal of the broadened Amsterdam promenade. Fixture saves
- * select source sections before boot; the running game is never mutated. */
+/** Real pointer traversal of the broadened Amsterdam promenade. Journey opens the canal
+ * and the player completes the arrival before walking. */
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
-import { readMasterScriptSource } from '../scripts/script-source.mjs';
+import { finishScript, visitJourney } from './story-driver.mjs';
 
 const output = process.env.NE_EXPLORATION_OUTPUT ?? 'tests/results/art-refinement/exploration/developer';
 const url = new URL(process.env.NE_URL ?? 'http://127.0.0.1:5173/');
-url.searchParams.set('review', '1');
-const source = readMasterScriptSource().document;
-const scripts = source.acts.flatMap(act => act.scenes);
-const fixture = { version: 6, sceneId: 'amsterdam-canal', visited: ['amsterdam-canal'], memories: [],
-  scenes: Object.fromEntries(scripts.map(scene => [scene.runtime_id, { completedConversation: true,
-    observations: [], scriptSections: scene.sections.map(section => section.id) }])) };
 await fs.mkdir(output, { recursive: true });
 const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 1672, height: 941 }, deviceScaleFactor: 1 });
 const page = await context.newPage(), errors = [], checks = [], samples = [];
 page.on('pageerror', error => errors.push(String(error)));
 page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
-await page.addInitScript(fixture => {
-  if (!sessionStorage.getItem('ne-exploration-fixture')) {
-    localStorage.setItem('ne.v06', JSON.stringify(fixture));
-    sessionStorage.setItem('ne-exploration-fixture', '1');
-  }
-  window.__explorationText = [];
-  const clear = CanvasRenderingContext2D.prototype.clearRect, fill = CanvasRenderingContext2D.prototype.fillText;
-  CanvasRenderingContext2D.prototype.clearRect = function(...args) {
-    if (this.canvas.width === 1672) window.__explorationText = [];
-    return clear.apply(this, args);
-  };
-  CanvasRenderingContext2D.prototype.fillText = function(text, x, y, ...args) {
-    if (this.canvas.width === 1672) window.__explorationText.push({ text: String(text), x, y, size: parseFloat(this.font) });
-    return fill.call(this, text, x, y, ...args);
-  };
-}, fixture);
 const state = () => page.evaluate(() => window.__NE__.snapshot());
 async function click(x, y) {
   const rect = await page.locator('canvas').boundingBox();
@@ -44,17 +22,11 @@ async function check(name, run) { await run(); checks.push({ name, pass: true })
 async function shot(name) { await page.screenshot({ path: `${output}/${name}.png` }); }
 try {
   await openGame(page, url.href);
-  await page.waitForFunction(() => window.__NE__?.snapshot().scene === 'amsterdam-canal');
-  await page.waitForTimeout(150);
-  await check('All visible arrows occupy consistent left/right edge lanes and points have no tooltip text', async () => {
-    const snapshot = await state();
-    for (const action of snapshot.interactions) {
-      if (action.kind === '<' || action.kind === '>') assert.equal(action.marker.x, action.kind === '<' ? 64 : 1608);
-    }
-    const texts = await page.evaluate(() => window.__explorationText);
-    assert.ok(texts.some(text => text.text === '>' && text.x === 1608 && text.size >= 64));
-    assert.ok(!texts.some(text => text.text.startsWith('E ·')));
-    assert.ok(!texts.some(text => /A city to get to know|Different streets|Travel preview|Home: our/.test(text.text)));
+  await visitJourney(page, 'amsterdam-canal');
+  await finishScript(page);
+  await check('Both canal arrows stay in their edge lanes', async () => {
+    const arrows = (await state()).interactions;
+    assert.deepEqual(arrows.map(a => [a.kind, a.marker.x, a.enabled]), [['<', 64, true], ['>', 1608, true]]);
   });
   await shot('01-canal-arrival');
   await page.evaluate(() => {
@@ -119,19 +91,16 @@ try {
   });
   await check('640px view keeps arrows visible and blank old hit rectangles remain scenery', async () => {
     await page.setViewportSize({ width: 640, height: 720 }); await page.waitForTimeout(150);
-    const texts = await page.evaluate(() => window.__explorationText);
-    const arrows = texts.filter(text => text.text === '>'); assert.equal(arrows.length, 1);
-    assert.ok(arrows.every(text => text.x === 1608 && text.size >= 64));
+    const arrows = (await state()).interactions.filter(action => action.kind === '>');
+    assert.equal(arrows.length, 1);
+    assert.equal(arrows[0].marker.x, 1608);
     await click(540, 812); await page.waitForTimeout(250);
     assert.equal((await state()).scene, 'amsterdam-canal'); assert.equal((await state()).sequence, '');
     await shot('04-canal-640');
   });
   await check('Toya exposes its enabled Osaka return as a real left-edge arrow', async () => {
     await page.setViewportSize({ width: 1672, height: 941 });
-    await page.keyboard.press('j'); await page.keyboard.press('Home');
-    for (let index = 0; index < 13; index++) await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('Enter');
-    await page.waitForFunction(() => window.__NE__?.snapshot().scene === 'toya-lake' && !window.__NE__.snapshot().transitioning);
+    await visitJourney(page, 'toya-lake');
     const action = (await state()).interactions.find(action => action.id === '@previous');
     assert.ok(action); assert.equal(action.kind, '<');
     assert.equal(action.enabled, true); assert.equal(action.target, 'osaka-sushi');

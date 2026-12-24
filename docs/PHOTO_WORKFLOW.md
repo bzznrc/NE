@@ -15,9 +15,9 @@ files. Players can keep a copy of any image they receive.
 | Turin apartment | Nur with the Switch at the close of the hair and beard time-lapse |
 | Leaving Olympic Way | The masked concert selfie inside Wembley Stadium |
 | Leaving the first Vonder apartment visit | Nur cooking, with the rice cooker and air fryer behind her |
-| Leaving the birthday | The wider friendship group after Candice’s invitation |
-| Leaving the indoor Castle hall | Five friends on the rock |
-| After the Osaka dinner | 2024 carrier, 2025 restaurant and 2026 stroller by the daruma |
+| Leaving the birthday for Concon House | The wider friendship group after Candice’s invitation |
+| Leaving the indoor Castle hall for Vonder | Five friends on the rock |
+| Leaving Osaka after dinner | 2024 carrier, 2025 restaurant and 2026 stroller by the daruma |
 
 The Osaka years follow the author’s order and the three visits in the story
 notes. The supplied images carry no capture dates. The last picture omits
@@ -26,7 +26,11 @@ first name. The existing sunset artwork remains exclusive to the login.
 
 ## Likeness review
 
-Sirmione anchors the couple’s facial features. The last review adjusted only
+The Vonder kitchen revision uses the private risotto photo to match Nur’s
+upward glance, smile and nose, keeping her loose bun and the strand across
+her face. Its prompt is in `kitchenLikeness` in the creation notes.
+
+Sirmione anchors the couple’s facial features. The previous review adjusted only
 the interiors of their faces in nine pictures. Wembley keeps its original
 masked expressions. Compare the repeated faces across years as well as against
 each source. At gameplay size the Vonder portrait has the smallest faces.

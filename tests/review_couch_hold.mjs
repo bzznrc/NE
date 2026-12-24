@@ -1,6 +1,6 @@
 ﻿/** Read-only rendering audit driven through the real couch interaction. */
 import assert from 'node:assert/strict';
-import { visitJourney } from './story-driver.mjs';
+import { finishScript, visitJourney } from './story-driver.mjs';
 import fs from 'node:fs/promises';
 import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { readMasterScriptSource } from '../scripts/script-source.mjs';
@@ -34,6 +34,7 @@ async function capture(page,name){const path=`${output}/${name}.png`;await page.
 try{
  for(const [name,width,height]of[['wide',1672,941],['small',640,400]]){
   const page=await open(gamesIndex);await page.setViewportSize({width,height});
+  await finishScript(page);
   const point=(await state(page)).interactions.find(item=>item.sequence==='games');await click(page,point.marker);
   await page.waitForFunction(()=>window.__NE__?.snapshot().script.currentSectionId==='games'&&window.__couchDraws.length===2);
   await page.waitForTimeout(170);await capture(page,`gaming-${name}`);

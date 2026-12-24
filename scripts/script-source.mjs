@@ -57,19 +57,15 @@ export function parseMasterScript(source, filename = path.basename(MASTER_SCRIPT
           && ['approved', 'provisional', 'wip', 'tbd'].includes(section.gameplay.status) && text(section.gameplay.kind), sectionPath, 'invalid gameplay brief');
         requireValue(text(section.id) && !sectionIds.has(section.id), sectionPath, 'missing or duplicate section ID');
         sectionIds.add(section.id);
-        requireValue(section.trigger === undefined || section.trigger === 'entry', sectionPath, 'invalid section trigger');
-        const onward = scene.runtime_id === 'modena-2019' && section.id === 'depart'
-          || scene.runtime_id === 'vonder-common' && section.id === 'party-photo';
-        requireValue(onward ? section.onward === true && !section.trigger && !section.optional : section.onward === undefined,
-          sectionPath, 'only the Modena departure and Candice’s invitation are onward-only');
-        const weekend = scene.runtime_id === 'modena-2019' && section.id === 'weekend';
-        if (weekend) requireValue(section.trigger === 'entry' && !section.optional, sectionPath, 'Sirmione follows the invitation automatically');
-        const allowsUnboundSection = section.trigger === 'entry' || section.review_status === 'tbd';
-        requireValue(Array.isArray(section.interactions) && section.interactions.every(text)
-          && (onward || weekend ? section.interactions.length === 0 : allowsUnboundSection ? section.interactions.length <= 1 : section.interactions.length === 1),
-          sectionPath, 'expected one action, an automatic entry, onward-only departure or unbound TBD direction');
-        requireValue(Array.isArray(section.memory_ids) && section.memory_ids.length === 0, sectionPath, 'picture collection rewards are retired; expected an empty memory_ids array');
+        requireValue(['entry', 'action', 'exit'].includes(section.trigger) && section.onward === undefined,
+          sectionPath, 'expected an entry, action or exit trigger');
+        requireValue(!section.optional || section.trigger === 'action', sectionPath, 'optional sections need a player action');
         requireValue(Array.isArray(section.beats) && section.beats.length > 0, sectionPath, 'expected ordered beats');
+        const replayable = section.trigger === 'entry' && section.beats.some(beat => beat.entry_only);
+        requireValue(Array.isArray(section.interactions) && section.interactions.every(text)
+          && section.interactions.length === (section.trigger === 'action' || replayable ? 1 : 0),
+          sectionPath, 'only player actions and replayable entries have a button');
+        requireValue(Array.isArray(section.memory_ids) && section.memory_ids.length === 0, sectionPath, 'picture collection rewards are retired; expected an empty memory_ids array');
         if (['wip', 'tbd'].includes(section.review_status)) requireValue(section.beats.every(beat => beat.type === 'direction'), sectionPath, 'WIP/TBD sections cannot supply unapproved speech');
         for (const [index, beat] of section.beats.entries()) {
           const beatPath = `${sectionPath} / beat ${index + 1}`;
@@ -81,12 +77,16 @@ export function parseMasterScript(source, filename = path.basename(MASTER_SCRIPT
           if (beat.optional !== undefined) requireValue(typeof beat.optional === 'boolean', beatPath, 'invalid optional flag');
           if (beat.action !== undefined) requireValue(beat.type === 'direction' && text(beat.action), beatPath, 'action must be a direction action ID');
           if (beat.action_options !== undefined) requireValue(beat.type === 'direction' && object(beat.action_options), beatPath, 'invalid action options');
+          if (beat.action_options?.cue === 'ending') requireValue(beat.action === 'pause' && text(beat.action_options.display)
+            && scene.runtime_id === 'amsterdam-apartment' && index === section.beats.length - 1,
+            beatPath, 'the closing title must end the Amsterdam apartment sequence');
+          if (beat.action === 'bench-read') requireValue(Number.isFinite(beat.action_options?.duration_ms)
+            && beat.action_options.duration_ms > 0, beatPath, 'reading needs a positive duration');
           if (beat.action === 'memory-photo') {
-            const { cue, on_exit, captions } = beat.action_options ?? {};
+            const { cue, captions } = beat.action_options ?? {};
             requireValue(unboundPhotos.delete(cue), beatPath, 'unknown or repeated illustration group');
-            requireValue(!section.optional && (section.trigger === 'entry' || onward), beatPath, 'illustrations require automatic playback');
-            requireValue(on_exit === undefined || on_exit === true && section.trigger === 'entry' && index === section.beats.length - 1,
-              beatPath, 'an exit illustration must close an entry section');
+            requireValue(section.trigger !== 'action' && index === section.beats.length - 1
+              && beat.action_options.on_exit === undefined, beatPath, 'illustrations close an entry or exit section');
             requireValue(cue === 'osaka' ? Array.isArray(captions) && captions.length === photoGroups.osaka.length
               && captions.every((year, i) => text(year) && photoGroups.osaka[i] === 'osaka-' + year) : captions === undefined,
               beatPath, 'only Osaka has year captions, in chronological order');
@@ -137,12 +137,17 @@ export function parseMasterScript(source, filename = path.basename(MASTER_SCRIPT
     requireValue(!visits.has(key), filename, 'duplicate visit ' + key);
     visits.add(key);
     covered.add(step.runtime_id);
+    let phase = 'entry';
     for (const id of step.sections) {
       const identity = step.runtime_id + '/' + id;
       requireValue(!assigned.has(identity), filename, 'duplicate flow binding ' + identity);
+      const section = scene.sections.find(item => item.id === id);
+      requireValue(section, filename, 'unknown story_flow section ' + identity);
+      requireValue(phase !== 'exit' && (phase === 'entry' || section.trigger !== 'entry'),
+        filename, 'visits must run entries, then actions, then one exit at most');
+      phase = section.trigger;
       assigned.add(identity);
     }
-    for (const id of step.sections) requireValue(scene.sections.some(section => section.id === id), filename, `unknown story_flow section ${step.runtime_id}/${id}`);
   }
   requireValue(covered.size === 17, filename, 'story_flow must cover all 17 existing settings');
   requireValue(!interludeIds.size && visits.size === 18

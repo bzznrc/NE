@@ -37,7 +37,7 @@ function assertFades(game, effect) {
 function play(game,id,{observe=()=>{}}={}) {
   const section=game.content.script.sections.find(section=>section.id===id);
   if(game.snapshot().script.currentSectionId!==id){
-    if(section.onward)game.activate('@next');else game.beginDialogue(id);
+    if(section.trigger==='exit')game.activate('@next');else game.beginDialogue(id);
   }
   const lines=[];let lastBeat=-1,guard=0;
   while(game.snapshot().script.currentSectionId===id&&guard++<4000){
@@ -68,7 +68,7 @@ test('Every playable V4 source section plays exactly in authored story-flow orde
       if(game.platformer){game.activityAction('exit');tick(game,800);}
     }
   }
-  assert.equal(visited.size,17);assert.equal(sections,32);assert.equal(dialogue,137);
+  assert.equal(visited.size,17);assert.equal(sections,37);assert.equal(dialogue,137);
   assert.deepEqual(plain(game.progress.memories),[]);assert.equal(game.progress.visited.length,17);
 });
 test('Memories have no interaction markers and Tenerife choices follow the opening',()=>{
@@ -89,6 +89,21 @@ test('A prop can be held, released, reclaimed and released again without extendi
   holdEffect(effects,'sample');updateEffects(effects,10000);assert.equal(effectOpacity(effects,'sample'),1);
   releaseEffect(effects,'sample');updateEffects(effects,3000);
   assert.equal(effects.sample,undefined);
+});
+test('Continue keeps an unfinished Replay separate from lifetime opening history',()=>{
+  for(const [scene,opening,next] of [['modena-2019','greet','weekend'],['turin-apartment','news','visit']]){
+    const store=storage(),game=new Game(store);
+    visit(game,scene);play(game,opening);play(game,next);
+    game.replayScene();tick(game,1000);
+    assert.equal(game.state.sequence,opening);
+    const resumed=new Game(store,false,'title');
+    resumed.continueGame();tick(resumed,1000);
+    assert.equal(resumed.state.sequence,opening);
+    assert.equal(resumed.scriptSectionCompleted(next),false);
+    assert.ok(resumed.progress.scenes[scene].scriptSections.includes(next));
+    if(scene==='modena-2019')assert.equal(resumed.state.stage,'arrive');
+    play(resumed,opening);assert.equal(resumed.state.sequence,next);
+  }
 });
 test('Continuing during Sirmione returns to the seated couple and preserves the departure',()=>{
   const store=storage(),game=new Game(store);
@@ -216,6 +231,33 @@ test('Turin uses all five timelapse frames with no extra dialogue and freezes th
   assert.deepEqual([...frames],[0,1,2,3,4]);assert.ok(froze&&sawSwitch);assert.equal(lines.length,3);assert.equal(game.scriptPresentation.timelapse.active,false);
   assertFades(game,'seasons');
 });
+test("Giulia's shout gets one 1.75 second reaction, with or without a tap during it",()=>{
+  for (const early of [false,true]) {
+    const game=new Game();visit(game,'turin-apartment');play(game,'news');play(game,'visit');
+    game.beginDialogue('dinner');
+    for(let n=0;n<150&&game.line?.speaker!=='Giulia';n++){
+      if(game.line)game.advance();else game.tick(20);
+    }
+    assert.equal(game.line.speaker,'Giulia');
+    if(early)game.advance();
+    else for(let n=0;n<40&&game.supporting.lastCue!=='cover-ears';n++)game.tick(20);
+    assert.equal(game.supporting.lastCue,'cover-ears');
+    assert.equal(game.line.speaker,'Giulia');
+    tick(game,550);
+    if(early)game.advance();
+    game.openJourney();tick(game,3000);game.closeJourney();
+    game.focusLost();tick(game,3000);game.focusGained();
+    tick(game,1199);assert.equal(game.supporting.lastCue,'cover-ears');
+    tick(game,1);assert.notEqual(game.supporting.lastCue,'cover-ears');
+    if(!early){
+      tick(game,3500);
+      assert.equal(game.line.speaker,'Giulia','a slow reader keeps the caption');
+      game.advance();
+    }
+    assert.equal(game.line.speaker,'Friso','the gesture never repeats after a tap');
+    assert.equal(game.supporting.lastCue,'carbonara');
+  }
+});
 test('The stove is a separate carbonara visual gag with Friso exact reaction and Enrico retreat',()=>{
   const game=new Game(undefined,true);visit(game,'turin-apartment');play(game,'news');play(game,'visit');
   assert.ok(game.supporting.actors.every(actor=>!actor.visible));
@@ -226,7 +268,7 @@ test('The stove is a separate carbonara visual gag with Friso exact reaction and
     assert.ok(g.supporting.actors.every(actor=>actor.visible));
     if(g.supporting.lastCue==='cover-ears')reactionMs=Math.max(reactionMs,g.supporting.cueElapsedMs);
   }});
-  assert.ok(reactionMs>=620 && reactionMs<=660);
+  assert.ok(reactionMs>=1730 && reactionMs<=1750,'even immediate double taps keep the full reaction');
   assert.equal(game.story.enabled(game,'stove'),true);
   assert.equal(game.snapshot().supporting.stoveOpacity,1);
   tick(game,1500);
@@ -239,8 +281,13 @@ test('The stove is a separate carbonara visual gag with Friso exact reaction and
   tick(game,20);
   assert.equal(game.supporting.stove,'idle');
   assert.equal(game.snapshot().supporting.stoveOpacity,0);
-  let reaction=false;
-  const lines=play(game,'carbonara-heat',{observe:g=>{if(g.line?.speaker==='Friso')reaction=g.supporting.actors.find(actor=>actor.id==='friso').pose==='gesturing';}});
+  let reaction=false,cooking=false;
+  const lines=play(game,'carbonara-heat',{observe:g=>{
+    const cook=g.supporting.actors.find(actor=>actor.id==='friso');
+    if(cook.pose==='cooking')cooking=true;
+    if(g.line?.speaker==='Friso')reaction=cook.pose==='gesturing';
+  }});
+  assert.ok(cooking,'Friso is cooking again before Enrico arrives');
   assert.ok(reaction,'Friso reacts after Enrico arrives, so the gesture has not expired during his approach');
   assert.deepEqual(lines,[{speaker:'Friso',text:'COSÌ CUOCI LE UOVAAAHHH!'}]);
   assert.equal(game.supporting.stove,'off-heat');assert.equal(game.platformer,null);
@@ -249,6 +296,17 @@ test('The stove is a separate carbonara visual gag with Friso exact reaction and
   assert.equal(game.supporting.stove,'idle');
   assert.equal(game.snapshot().supporting.stoveOpacity,0);
   assert.equal(game.supporting.actors.find(actor=>actor.id==='friso').pose,'idle');
+});
+test('Reading ends on the bench after five active seconds even without a walk request',()=>{
+  const game=new Game();visit(game,'windsor-long-walk');play(game,'running');play(game,'book');
+  const {player}=game.state, start=player.x;
+  tick(game,2800);game.openJourney();tick(game,9000);game.closeJourney();
+  game.focusLost();tick(game,9000);game.focusGained();tick(game,2100);
+  assert.equal(game.scriptPresentation.readingPhase,'reading');assert.equal(game.forwardReady,false);
+  tick(game,150);assert.equal(game.scriptPresentation.readingPhase,'closing');
+  tick(game,600);assert.equal(game.scriptPresentation.readingPhase,undefined);
+  assert.equal(player.pose,'idle');assert.equal(player.x,start);assert.equal(game.forwardReady,true);
+  assert.equal(game.scriptPresentation.effects.book,undefined);
 });
 test('The Long Walk opens quietly and waits for Read, including after Continue',()=>{
   const saved=storage(),arrival=new Game(saved,true);visit(arrival,'windsor-long-walk');const phases=new Set();
@@ -270,7 +328,7 @@ test('The Long Walk opens quietly and waits for Read, including after Continue',
   assert.equal(book.label,'Read'); assert.equal(game.state.nearest,null);
   game.navigate(book.position,book.id);
   const lines=play(game,'book',{observe:g=>{if(g.scriptPresentation.readingPhase)phases.add(g.scriptPresentation.readingPhase);assert.equal(g.line,undefined);}});
-  assert.deepEqual(lines,[]);assert.ok(phases.has('opening'));tick(game,12000);assert.equal(game.scriptPresentation.readingPhase,'reading');
+  assert.deepEqual(lines,[]);assert.ok(phases.has('opening'));tick(game,1700);assert.equal(game.scriptPresentation.readingPhase,'reading');
   assert.equal(game.scriptPresentation.effects.book,'in-use');
   assert.equal(game.scriptPresentation.effects.motes,'in-use');
   const reader=game.state.player;
@@ -292,16 +350,6 @@ test('The Long Walk opens quietly and waits for Read, including after Continue',
 test('Osaka animates one complete mother-child sushi-steal sequence before the exact new dialogue',()=>{
   const game=new Game(undefined,true);visit(game,'osaka-sushi');const frames=new Set(),years=new Map();
   const lines=play(game,'sushi',{observe:g=>{
-    const photo=g.scriptPresentation.photo;
-    if(photo){
-      if(!years.size){
-        assert.equal(g.snapshot().mealPresentation.phone.heldBy,null);
-        assert.equal(g.snapshot().mealPresentation.phone.visible,true,'the released handset is on the table');
-        assertFades(g,'phone');
-      }
-      assert.equal(g.line,undefined);
-      years.set(photo.id,photo.year);
-    }
     const steal=g.scriptPresentation.sushiSteal;if(steal&&steal.elapsedMs<steal.durationMs){
       const meal=g.snapshot().mealPresentation;frames.add(meal.actors.find(actor=>actor.id==='naru').frame);
       assert.equal(meal.actors.find(actor=>actor.id==='natsumi').asset,'mealFamilySteal');assert.equal(meal.phone.heldBy,'natsumi');
@@ -309,6 +357,15 @@ test('Osaka animates one complete mother-child sushi-steal sequence before the e
   }});
   assert.deepEqual([...frames],[0,1,2]);assert.equal(lines[6].text,'Naru!');assert.equal(lines[7].text,'He also wants sushi.');
   assert.equal(lines[8].delivery,'via translator');
+  assert.equal(game.scriptPresentation.photo,undefined);
+  assert.equal(game.snapshot().mealPresentation.phone.heldBy,null);
+  assert.equal(game.snapshot().mealPresentation.phone.visible,true,'the released handset is on the table');
+  assertFades(game,'phone');
+  play(game,'reunions',{observe:g=>{
+    const photo=g.scriptPresentation.photo;
+    assert.equal(g.line,undefined);
+    years.set(photo.id,photo.year);
+  }});
   assert.deepEqual([...years],[['osaka-2024','2024'],['osaka-2025','2025'],['osaka-2026','2026']]);
   assert.equal(game.snapshot().mealPresentation.phone.visible,false);
 });
@@ -316,18 +373,21 @@ test('Continue keeps the Osaka year and Replay starts at dinner',()=>{
   const store=storage(),original=new Game(store);
   visit(original,'osaka-sushi');
   let checkpoint;
-  play(original,'sushi',{observe:g=>{
+  play(original,'sushi');
+  play(original,'reunions',{observe:g=>{
     if(!checkpoint&&g.scriptPresentation.photo?.year==='2025')checkpoint=JSON.parse(store.getItem('ne.v06'));
   }});
   assert.equal(checkpoint.currentVisit.photo,'osaka-2025');
   const game=new Game(storage(checkpoint),false,'title');
   game.continueGame();tick(game,1500);
   assert.equal(game.scriptPresentation.photo.year,'2025');
-  assert.equal(game.line,undefined);assert.equal(game.scriptSectionCompleted('sushi'),false);
+  assert.equal(game.line,undefined);assert.equal(game.scriptSectionCompleted('sushi'),true);
   game.advance();tick(game,800);assert.equal(game.scriptPresentation.photo.year,'2026');
-  assert.deepEqual(play(game,'sushi'),[]);
+  assert.deepEqual(play(game,'reunions'),[]);
+  tick(game,850);assert.equal(game.location.id,'toya-lake');
   assert.equal(game.scriptPresentation.photo,undefined);assert.equal(game.progress.currentVisit.photo,undefined);
   assert.deepEqual([...game.progress.memories],[]);
+  game.activate('@previous');tick(game,800);
   game.replayScene();tick(game,800);
   assert.equal(game.line.text,game.content.dialogues.sushi.lines[0].text);
 });
@@ -384,11 +444,12 @@ test('Vonder keeps the party cast and three independent chats, then Candice invi
   assert.deepEqual(invitation.map(l=>l.speaker),['Candice']);
   assert.equal(photo,'vonder-group');
   assert.ok(game.isTransitioning);
-  visit(game,'castle-garden');visit(game,'vonder-common');
+  tick(game,800);assert.equal(game.location.id,'tokyo-night');visit(game,'vonder-common');
   assert.equal(game.line,undefined);verifyCast();assert.deepEqual(available(),all);
   game.beginDialogue('party-siblings');assert.equal(game.state.sequence,'party-siblings');
-  game.activate('@next');assert.equal(game.state.sequence,'party-photo');
+  game.activate('@next');assert.equal(game.state.sequence,'party-siblings');
   assert.equal(game.scriptSectionCompleted('party-siblings'),false);
+  play(game,'party-siblings');
   assert.deepEqual(play(game,'party-photo'),invitation);
 });
 test('Castle plays Yingruo on entry once, then repeats the rope cue without Trovata',()=>{
@@ -424,6 +485,14 @@ test('Continue keeps the Castle return line through the fade until it is read',(
   const reopened=resume();assert.equal(reopened.line.speaker,'Enrico');
   lineNext(reopened);assert.equal(reopened.state.mode,'world');
   assert.equal(resume().line,undefined);
+});
+test('Continue resolves the moved Hanoi and Castle visits by scene ID',()=>{
+  for(const [sceneId,storyFlowIndex] of [['tokyo-night',12],['castle-garden',10],['castle-top-rope',11]]){
+    const game=new Game(storage({version:6,sceneId,storyFlowIndex,scenes:{},visited:[sceneId],memories:[]}),false,'title');
+    game.continueGame();tick(game,1000);
+    assert.equal(game.location.id,sceneId);
+    assert.equal(game.flowIndex,source.story_flow.findIndex(step=>step.runtime_id===sceneId));
+  }
 });
 test('Continue distinguishes the second Vonder visit and the incoming call',()=>{
   for(const [sceneId,storyFlowIndex] of [['vonder-apartment',13],['tenerife-coast',18]]){
@@ -549,8 +618,12 @@ test('The Windsor reaction is silent and holds under Journey before the exact re
 });
 
 test('The Uniqlo departure stays on black until the canal is staged at full opacity',()=>{
-  const game=new Game();visit(game,'tenerife-coast');game.activate('@next');tick(game,3200);
-  for(let beat=0;beat<4;beat++){while(!game.line) game.tick(20);lineNext(game);}tick(game,420);
+  const game=new Game();visit(game,'tenerife-coast');play(game,'water-intro');game.activate('@next');tick(game,3200);
+  for(let beat=0;beat<4;beat++){
+    for(let i=0;!game.line&&i<300;i++)game.tick(20);
+    lineNext(game);
+  }
+  tick(game,420);
   assert.ok(game.isTransitioning&&game.interlude?.finished);
   tick(game,300);assert.equal(game.interlude?.source.id,'uniqlo-call');
   tick(game,20);assert.equal(game.fade,1);assert.equal(game.location.id,'amsterdam-canal');
@@ -563,7 +636,7 @@ test('Schema6 memories, unknown stable IDs, observations and old records survive
   assert.ok(restored.progress.memories.includes('future-memory'));assert.ok(restored.progress.scenes['modena-2019'].scriptSections.includes('future-section'));
   assert.ok(restored.progress.scenes['modena-2019'].observations.includes('future-observation'));assert.equal(restored.progress.activityBests.climb,12345);
 });
-test('The ending has no extra message and script diagnostics are immutable copies',()=>{
+test('The closing title follows the shared smile and holds until a fresh advance',()=>{
   const game=new Game(undefined,true);visit(game,'amsterdam-apartment');const moments=new Set();
   const lines=play(game,'unpack',{observe:g=>{
     if(g.line)moments.add(g.scriptPresentation.tableau);
@@ -577,6 +650,10 @@ test('The ending has no extra message and script diagnostics are immutable copie
   assert.deepEqual([...moments],['sofa','at-home','kitchen']);
   assert.equal(lines.length,11);assert.equal(game.snapshot().script.directionLedger.at(-1).status,'enacted');assert.ok(game.progress.scenes['amsterdam-apartment'].completedConversation);
   assert.equal(lines.some(line=>line.text.includes('Final personal message')),false);
+  assert.equal(game.scriptPresentation.passage.title,'to a happy new life');
+  tick(game,10000);assert.equal(game.closing,true);
+  game.openJourney();game.closeJourney();assert.equal(game.closing,true);
+  game.keyDown('e');assert.equal(game.closing,false);
   visit(game,'modena-2019');game.beginDialogue('greet');tick(game,3400);const snapshot=game.snapshot().script,original=game.line.text;
   snapshot.currentLine.text='changed';snapshot.directionLedger[0].text='changed';assert.equal(game.line.text,original);
   assert.equal(game.snapshot().script.directionLedger[0].text,game.content.script.sections[0].beats[0].text);

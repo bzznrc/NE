@@ -80,7 +80,8 @@ export const supportingArt: Partial<Record<SupportingCharacterId, SupportingArt>
   ]),
   friso: definePoseSheet('supportingFriso', 'left', 400, [
     { crop:[0,0,256,432], pins:{ feet:[128,416], pelvis:[128,254], tool:[56,241], guideHand:[89,248], head:[125,91] } },
-    { crop:[256,0,512,432], pins:{ feet:[413,416], pelvis:[413,254], tool:[285,226], guideHand:[317,174], head:[412,91] } },
+    // The spoon shaft crosses the sauce at this pin. Its bowl sits inside the pan.
+    { crop:[256,0,512,432], pins:{ feet:[413,416], pelvis:[413,254], tool:[303,198], guideHand:[317,174], head:[412,91] } },
     { crop:[512,0,768,432], facing:'right', pins:{ feet:[640,416], pelvis:[640,254], tool:[572,116], guideHand:[596,179], head:[628,91] } },
   ]),
 };

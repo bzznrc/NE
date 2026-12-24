@@ -10,7 +10,7 @@ import { setUiViewport } from '../ui/tokens';
 import { spriteFrame } from '../actors/Actor';
 import { supportingAnimationActive, supportingFrame } from '../actors/SupportingCharacters';
 import { installScaleReview, scaleReviewActors } from './scaleReview';
-import { visibleInteractions, interactionMarkerKind } from '../ui/Interface';
+import { visibleInteractions } from '../ui/Interface';
 import { TitleScreen } from '../ui/TitleScreen';
 
 export const VIEW = { width: 1672, height: 941 } as const;
@@ -59,7 +59,7 @@ function visualState(game: Game, musicMuted: boolean): string {
     game.flowIndex, game.couchReturnMs, game.interlude?.beatIndex, game.interlude?.elapsedMs,
     ...actors.flatMap(actor => [actor.id, actor.x, actor.y, actor.direction, actor.pose, spriteFrame(actor).col]),
     s.companion.x, s.companion.y, s.companion.direction, s.companion.pose, spriteFrame(s.companion).col,
-    s.target?.x, s.target?.y, s.nearest?.id, s.debug, s.scaleGuide,
+    s.target?.x, s.target?.y, s.nearest?.id, s.hoveredAction, s.debug, s.scaleGuide,
     s.sequence, s.lineIndex, Math.floor(s.revealed), s.observations.size, game.scriptRevision,
     support.revision,
     ...support.actors.flatMap(actor => [actor.id, actor.pose, actor.expression,
@@ -99,7 +99,7 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   const diagnostics = { snapshot: () => ({ ...game.snapshot(),
     interactions: visibleInteractions(game).map(action => ({ id: action.id, sequence: action.sequence,
       action: action.action, label: action.label, target: action.target, enabled: action.enabled, position: { ...action.position },
-      marker: { ...action.marker! }, hit: { ...action.hit }, kind: interactionMarkerKind(game, action) })),
+      marker: { ...action.marker }, hit: { ...action.hit }, kind: action.markerKind, icon: action.icon })),
     rendering: { ...rendering, dissolve: renderer.dissolveOpacity }, music: music.snapshot() }), version };
   let previous = '', disposed = false, suspended = false;
   game.onAnnounce = announce;

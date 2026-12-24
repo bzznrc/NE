@@ -171,6 +171,8 @@ export interface SupportingPresentation {
   ropes: SupportingRope[];
   holds: { id: string; pin: 'leftHand' | 'rightHand' | 'leftFoot' | 'rightFoot'; position: Point; radius: number }[];
   stove: 'idle' | 'stirring' | 'off-heat';
+  /** Zero means the shout has already played while its caption is still up. */
+  coverEarsMs?: number;
   effects: SceneEffects<'pan'>;
   elapsedMs: number;
   cueElapsedMs: number;
@@ -180,10 +182,10 @@ export interface SupportingPresentation {
   revision: number;
 }
 
-// The cabinet ends at x246. Both shoes stand on the parquet beside it while
-// the lowered spoon reaches the front-right end of the kitchen worktop.
-export const TURIN_COOK_FEET = { x: 301, y: 595 };
-export const TURIN_PAN = { x: 204, y: 465 };
+// The front-right edge of the painted worktop sits at y456. Keep the pan
+// base there, with Friso's planted feet just clear of the bookcase.
+export const TURIN_COOK_FEET = { x: 310, y: 585 };
+export const TURIN_PAN = { x: 220, y: 443 };
 
 export function stoveOpacity(state: SupportingPresentation): number {
   return effectOpacity(state.effects, 'pan');
@@ -253,6 +255,13 @@ export function updateSupportingPresentation(state: SupportingPresentation, delt
   const deltaMs = Math.max(0, Math.min(100, deltaSeconds * 1000));
   state.elapsedMs += deltaMs;
   state.cueElapsedMs += deltaMs;
+  if (state.coverEarsMs) {
+    state.coverEarsMs = Math.max(0, state.coverEarsMs - deltaMs);
+    if (!state.coverEarsMs) {
+      state.lastCue = '';
+      state.revision++;
+    }
+  }
   updateEffects(state.effects, deltaMs);
   if (state.stove !== 'idle' && state.effects.pan === undefined) {
     state.stove = 'idle';
@@ -279,6 +288,7 @@ export function supportingAnimationActive(state: SupportingPresentation): boolea
 
 export function cueSupporting(state: SupportingPresentation, cue: string, actorId?: string, durationMs = 1600): void {
   state.lastCue = cue; state.lastActorId = actorId ?? null; state.cueElapsedMs = 0; state.revision++;
+  state.coverEarsMs = cue === 'cover-ears' ? durationMs : undefined;
   const change = (id: string, pose?: SupportingPose, expression?: SupportingExpression, facing?: Direction) => {
     const found = state.actors.find(actor => actor.id === id);
     if (!found) return;

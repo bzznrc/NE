@@ -78,7 +78,7 @@ export class SupportingStage {
     }
     if (state.sceneId === 'turin-apartment') {
       if (effectOpacity(effects, 'seasons') > 0) layers.push({ depth: 900, draw: () => this.timelapse() });
-      if (state.stove !== 'idle') layers.push({ depth: TURIN_COOK_FEET.y + 1, draw: () => this.pan() });
+      if (state.stove !== 'idle') layers.push({ depth: TURIN_COOK_FEET.y - 1, draw: () => this.pan() });
     }
     return layers;
   }
@@ -113,9 +113,10 @@ export class SupportingStage {
     if (!pair) return;
     const home = this.game.location.id === 'amsterdam-apartment';
     const seats = home ? [
-      { who: 'nur', x: 269, y: 607 },
-      // Both whole Enrico poses land on the same cushion and floor contacts.
-      { who: 'enrico', x: pair.enrico === sofaPoses.interview.enrico ? 396 : 387, y: 606 },
+      // Nur sits on the open end of the sofa. Enrico faces her from the footstool.
+      { who: 'nur', x: 387, y: 606 },
+      // The gesture drawing has its hips nine pixels farther left on screen.
+      { who: 'enrico', x: pair.enrico === sofaPoses.interview.enrico ? 542 : 533, y: 630 },
     ] as const : VONDER_COOP_SEATS;
     for (const seat of seats) {
       const floor = activityContactScale(this.game.location.id, 'floor', home ? seat.y + 100 : 790);
@@ -257,7 +258,16 @@ export class SupportingStage {
         actor.facing === pose.facing ? 1 : -1);
       return;
     }
-    if (actor.id === 'paul' && state.lastCue === 'dramatic-entrance') {
+    if (actor.id === 'friso' && actor.pose === 'cooking') {
+      // The near rim and worktop hide the part of the spoon below the sauce.
+      // The full drawing above it keeps the fingers in front of the far rim.
+      const { x, y } = TURIN_PAN;
+      c.save(); c.beginPath(); c.rect(0, 0, 1672, 941);
+      c.moveTo(x - 31, y); c.quadraticCurveTo(x, y + 5, x + 31, y);
+      c.lineTo(x + 31, y + 50); c.lineTo(x - 31, y + 50); c.closePath(); c.clip('evenodd');
+      drawRegisteredPose(c, image, frame, actor.position, origin, scale, supportingMirror(actor));
+      c.restore();
+    } else if (actor.id === 'paul' && state.lastCue === 'dramatic-entrance') {
       c.save(); c.globalAlpha = Math.min(1, state.cueElapsedMs / 380);
       c.translate(0, -30 * (1 - Math.min(1, state.cueElapsedMs / 600)));
       drawRegisteredPose(c, image, frame, actor.position, origin, scale, supportingMirror(actor));
@@ -282,22 +292,22 @@ export class SupportingStage {
 
   private pan(): void {
     const c = this.c, state = this.game.supporting;
-    const offHeat = state.stove === 'off-heat';
-    const x = TURIN_PAN.x - (offHeat ? 44 : 0), y = TURIN_PAN.y - (offHeat ? 5 : 0);
+    // Turning off the heat stops the steam. The pan stays on the counter.
+    const { x, y } = TURIN_PAN;
     c.save(); c.globalAlpha *= stoveOpacity(state);
-    drawContactShadow(c, x, y + 7, 37, 7, .48);
+    drawContactShadow(c, x - 3, y + 11, 34, 6, .76);
     c.lineCap = 'round';
     c.strokeStyle = '#332621'; c.lineWidth = 7; c.beginPath();
-    c.moveTo(x + 27, y + 1); c.lineTo(x + 53, y - 6); c.stroke();
+    c.moveTo(x - 27, y - 1); c.lineTo(x - 53, y - 6); c.stroke();
     c.strokeStyle = '#966d51'; c.lineWidth = 2; c.beginPath();
-    c.moveTo(x + 32, y - 1); c.lineTo(x + 48, y - 6); c.stroke();
+    c.moveTo(x - 32, y - 3); c.lineTo(x - 51, y - 7); c.stroke();
     const metal = c.createLinearGradient(0, y, 0, y + 12);
     metal.addColorStop(0, '#9b6b48'); metal.addColorStop(.63, '#52352c'); metal.addColorStop(1, '#302321');
     c.fillStyle = metal; c.beginPath(); c.moveTo(x - 31, y);
-    c.bezierCurveTo(x - 30, y + 22, x + 24, y + 23, x + 31, y);
+    c.bezierCurveTo(x - 27, y + 17, x + 23, y + 17, x + 31, y);
     c.closePath(); c.fill();
     c.lineWidth = 2; c.strokeStyle = '#785742'; c.fillStyle = '#3e332b';
-    c.beginPath(); c.ellipse(x, y, 31, 8, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(x, y, 31, 6.5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
     c.fillStyle = '#b58d50'; c.beginPath(); c.ellipse(x - 1, y + 1, 24, 5, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#dfb86e';
     for (const [dx, dy, length] of [[-17, 0, 7], [-8, 3, 5], [-4, -2, 8], [5, 1, 9], [13, -1, 6]]) {
