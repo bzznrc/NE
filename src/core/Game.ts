@@ -64,7 +64,7 @@ export class Game {
     onAnnounce: (text: string) => void = () => { };
     onScreenshot: () => void = () => { };
     hasSavedGame = false;
-    constructor(storage?: StorageLike, public reviewMode = false, opening: 'world' | 'title' = 'world') {
+    constructor(storage?: StorageLike, opening: 'world' | 'title' = 'world') {
         this.save = new SaveStore(storage);
         const saved = this.save.load();
         this.hasSavedGame = !!saved;
@@ -295,11 +295,6 @@ export class Game {
         if (step?.type === 'interlude') this.startInterlude(index);
         else if (step?.type === 'scene') this.travel(step.runtime_id, index);
     }
-    /** Session-only testing access. Toggling never grants memories or story completion. */
-    toggleTestMode(): void {
-        this.reviewMode = !this.reviewMode;
-        this.notice(this.reviewMode ? 'Test on.' : 'Test off.');
-    }
     openJourney(): void {
         if (this.isTransitioning)
             return;
@@ -335,12 +330,14 @@ export class Game {
         const next = Math.max(0, Math.min(journeyStops.length - 1, index + delta));
         this.selectJourneyScene(journeyStops[next].sceneId, journeyStops[next].flowIndex);
     }
+    get canResumeJourney(): boolean {
+        return !this.atOpening && this.journey.selectedSceneId === this.location.id
+            && this.journey.selectedFlowIndex === (this.routeStop?.flowIndex ?? this.flowIndex);
+    }
     visitJourneyScene(): void {
-        if (this.atOpening) {
-            this.refreshTitleSave();
-            this.travel(this.journey.selectedSceneId, this.journey.selectedFlowIndex);
-        } else if (this.journey.selectedSceneId === this.location.id && this.journey.selectedFlowIndex === (this.routeStop?.flowIndex ?? this.flowIndex)) this.closeJourney();
-        else this.travel(this.journey.selectedSceneId, this.journey.selectedFlowIndex);
+        if (this.canResumeJourney) return this.closeJourney();
+        if (this.atOpening) this.refreshTitleSave();
+        this.travel(this.journey.selectedSceneId, this.journey.selectedFlowIndex);
     }
     get activeInteractions(): Interactable[] {
         const s = this.state;
@@ -598,11 +595,9 @@ export class Game {
         key = key.toLowerCase();
         if (this.isTransitioning || repeat) return;
 
-        if (key === 'j' || key === 'escape') { this.openJourney(); return; }
-        if (key === 'm') { this.openJourney(); return; }
+        if (key === 'j' || key === 'm' || key === 'escape') return this.openJourney();
         if (this.state.mode === 'journey') {
-            if (key === 't') this.toggleTestMode();
-            else if (key === 'arrowup' || key === 'arrowdown') this.journeyMove(key === 'arrowup' ? -1 : 1);
+            if (key === 'arrowup' || key === 'arrowdown') this.journeyMove(key === 'arrowup' ? -1 : 1);
             else if (key === 'home' || key === 'end') {
                 const stop = key === 'home' ? journeyStops[0] : journeyStops.at(-1)!;
                 this.selectJourneyScene(stop.sceneId, stop.flowIndex);
@@ -918,7 +913,7 @@ export class Game {
             fade: this.fade, activityReturning: this.activityReturning,
             couchReturnMs: this.couchReturnMs,
             activityDialogue: this.activityLine ? { ...this.activityLine } : undefined,
-            journey: { ...this.journey }, reviewMode: this.reviewMode,
+            journey: { ...this.journey },
             coast: { ...this.coast, position: { ...this.coast.position } },
             scene: this.location.id, mode: s.mode, stage: s.stage,
             sequence: s.sequence, line: s.lineIndex, revealed: Math.floor(s.revealed),

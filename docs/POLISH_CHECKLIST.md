@@ -36,7 +36,7 @@ another click cannot skip the exchange.
   Check that tablet labels clear faces and neighbouring actions in both orientations.
   Reload, Continue, cancel a New Game and use Journey and both route arrows.
   Swipe the place list to Amsterdam and back without changing the selection.
-  Check Close, Test and Go stay in reach, then resume a paused conversation.
+  Check Close and Go stay in reach, then resume a paused conversation.
   Tap a label above a room button and check it starts the same action.
 
 ## Checking a new character drawing

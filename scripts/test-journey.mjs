@@ -5,7 +5,7 @@ import { bundle } from './build-portable.mjs';
 import { imageInfo } from './image-info.mjs';
 import { finishSection } from './test-story-helpers.mjs';
 
-const { journeyStops, journeyUnlocked, journeyStop } = vm.runInNewContext(bundle('src/content/journey.ts'));
+const { journeyStops } = vm.runInNewContext(bundle('src/content/journey.ts'));
 const { Game } = vm.runInNewContext(bundle('src/core/Game.ts'));
 const { setUiViewport, uiSize, uiFont, uiLines, interfaceTokens } = vm.runInNewContext(bundle('src/ui/tokens.ts'));
 const uiBundle = bundle('src/ui/Interface.ts');
@@ -62,12 +62,22 @@ test('V4 flow keeps 17 settings with Hanoi between the party and Castle and Tene
   }
 });
 
-test('All known places are available without pictures, source completion, activities or Test mode', () => {
-  for (const progress of [{}, { memories: [], visited: [], scenes: {} },
-    { memories: ['legacy-picture-id'], scenes: { 'modena-2019': { completedConversation: false } } }]) {
-    for (const stop of journeyStops) assert.equal(journeyUnlocked(stop.sceneId, progress, false), true);
+test('All 18 stops can be visited directly from the title without earning memories', () => {
+  for (const stop of journeyStops) {
+    const game = new Game(undefined, 'title');
+    game.openJourney();
+    game.selectJourneyScene(stop.sceneId, stop.flowIndex);
+    assert.equal(game.canResumeJourney, false);
+    game.visitJourneyScene();
+    settle(game);
+    assert.equal(game.flowIndex, stop.flowIndex);
+    assert.equal(game.location.id, stop.sceneId);
+    assert.deepEqual(copy(game.progress.memories), []);
+    game.openJourney();
+    assert.equal(game.canResumeJourney, true);
+    game.visitJourneyScene();
+    assert.equal(game.isTransitioning, false);
   }
-  assert.equal(journeyUnlocked('missing'), false);
 });
 
 test('Every setting renders exactly two fixed arrows, with disabled boundaries and no stacks', () => {
@@ -126,7 +136,7 @@ test('Actual arrow pointer dispatch traverses the complete route both ways in or
       finishSection(game);
     } else if (game.scriptPresentation.photo) finishSection(game);
     settleRoute(game);
-    assert.equal(game.location.id, id); assert.equal(game.reviewMode, false);
+    assert.equal(game.location.id, id);
   }
   for (const id of expectedRoute.slice(0, -1).reverse()) {
     const arrow = visibleInteractions(game).find(action => action.id === '@previous');
@@ -181,7 +191,7 @@ test('Windsor restores drinks and one fresh advance goes straight to the Long Wa
   assert.equal(game.scriptPresentation.photo.id, 'windsor-drinks');
   assert.equal(game.scriptPresentation.photo.count, 1);
   game.persist();
-  const resumed = new Game(store, false, 'title');
+  const resumed = new Game(store, 'title');
   resumed.continueGame(); settle(resumed);
   assert.equal(resumed.scriptPresentation.photo.id, 'windsor-drinks');
   resumed.keyDown('e');
@@ -356,7 +366,7 @@ test('Journey uses a native places list with no collection or canvas scrolling s
   assert.deepEqual(Object.keys(game.journey).sort(), ['selectedFlowIndex', 'selectedSceneId']);
   const menu = fs.readFileSync('index.html','utf8').match(/<dialog id="journey".*?<\/dialog>/s)[0];
   assert.ok(menu.includes('role="listbox"'));
-  assert.deepEqual([...menu.matchAll(/<button .*?value="(.*?)"/g)].map(match=>match[1]), ['close', 'test', 'visit']);
+  assert.deepEqual([...menu.matchAll(/<button .*?value="(.*?)"/g)].map(match=>match[1]), ['close', 'visit']);
   assert.ok(!menu.includes('<img'));
 });
 
@@ -366,15 +376,6 @@ test('Keyboard selection clamps and M opens the same Journey', () => {
   game.journeyMove(-100); assert.equal(game.journey.selectedSceneId, 'modena-2019');
   game.keyDown('pagedown'); assert.equal(game.journey.selectedSceneId, expectedRoute[5]);
   game.keyDown('pageup'); assert.equal(game.journey.selectedSceneId, expectedRoute[0]);
-});
-
-test('The session Test control changes no saved legacy IDs or ordinary route access', () => {
-  const game = new Game(); const before = JSON.stringify(game.progress);
-  game.openJourney(); game.keyDown('t'); assert.equal(game.reviewMode, true);
-  game.keyDown('t'); assert.equal(game.reviewMode, false);
-  assert.equal(JSON.stringify(game.progress), before);
-  for (const stop of journeyStops) assert.equal(journeyUnlocked(stop.sceneId, game.progress, false), true);
-  assert.equal(new Game().reviewMode, false);
 });
 
 test('Responsive type and wrapping use the same measured font', () => {

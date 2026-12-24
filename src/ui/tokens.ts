@@ -1,4 +1,4 @@
-import type { Point, Rect } from '../core/types';
+import type { Rect } from '../core/types';
 
 // A tablet may report zero contacts, and a laptop can have both touch and a mouse.
 export const touchUI = typeof matchMedia !== 'undefined'

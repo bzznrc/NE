@@ -14,7 +14,7 @@ function test(name, run) {
 const create = () => { const c = new PlatformSession(); c.start(0); return c; };
 function tick(c, seconds, step = 10) { for (let t = 0; t < seconds * 1000; t += step) c.update(c.snapshot().elapsedMs + step); }
 function tap(c, key) { c.pressKey(key, c.snapshot().elapsedMs); c.releaseKey(key); }
-function visit(id, storage) { const g = new Game(storage, true); g.travel(id); for (let i=0;i<50;i++)g.tick(20); return g; }
+function visit(id, storage) { const g = new Game(storage); g.travel(id); for (let i=0;i<50;i++)g.tick(20); return g; }
 function gameTick(g, seconds) { for(let i=0;i<seconds*50;i++)g.tick(20); }
 
 test('Tablet controls follow the available pointer, independent of reported touch count',()=>{

@@ -23,21 +23,16 @@ readable silhouettes. Backgrounds, actors, props, equipment and live UI remain
 separate. No screenshot-equality target, baked text, moving scenery rectangles,
 painted protagonist on the water or personal-original redistribution.
 
-The live interface is minimal and unboxed: a large centered title, one subtitle
-and one quiet Journey link. Remove date/objective cards, permanent control legends,
-large bottom prompts/toasts, decorative panels and settings. Ordinary points use open white rings with a dark contrast keyline;
-nearby labels and tooltips are removed. Travel uses larger literal < and > marks
-at fixed left/right screen edges; activities use a circle with a central dot.
-All marks share their actual pointer targets; blank art contains no retired buttons.
+Keep the live interface minimal. Use a centred place title and subtitle,
+fixed travel arrows and small scene buttons with an amber rim for activities.
+On a touchscreen show the label above the button and accept taps on both.
+On desktop show the label on hover.
 
-Journey uses one calm full-screen surface, unboxed grouped rows/thumbnails and a
-selected memory, with one Go/Resume action and Close. No preferences, reduced motion,
-restart or preference picker. One small Test toggle enables all scenes for a session,
-without granting memories or changing ordinary progression. Dialogue uses a faint
-edge gradient for exact source-language text and source delivery notes, with a
-small portrait where available; the TV shows its own controls.
-Shared type/color/drawing primitives are in src/ui/tokens.ts, presentation in
-src/ui/Interface.ts. Prefer restraint and whitespace over adding another widget.
+Journey groups visits by place. Keep Close at the top and Go or Resume
+across the bottom while the list scrolls. All places are available from the
+start. Dialogue uses a faint edge gradient, the exact source-language text
+and delivery notes, and a small portrait where available. The TV has its
+own controls. See `src/ui/Interface.ts` and `src/ui/JourneyMenu.ts`.
 
 ## Character family
 

@@ -4,7 +4,8 @@ import vm from 'node:vm';
 import { bundle } from './build-portable.mjs';
 const { SaveStore, SAVE_KEY, decodeSave } = vm.runInNewContext(bundle('src/systems/SaveStore.ts'));
 const { Game } = vm.runInNewContext(bundle('src/core/Game.ts'));
-const { sceneList, memories } = vm.runInNewContext(bundle('src/content/scenes.ts'));
+const { sceneList } = vm.runInNewContext(bundle('src/content/scenes.ts'));
+const memories = sceneList.flatMap(scene => scene.memories);
 const checks = [];
 function test(name, run) {
   try { run(); checks.push({ name, pass: true }); console.log('PASS', name); }
@@ -217,24 +218,22 @@ test('Repeating an already converged merge emits no new storage write',()=>{
 });
 
 test('Opening the title preserves the slot, Continue resumes the checkpoint and Replay restores the arrival',()=>{
-  for(const review of [false,true]){
-    const data=completeSave();data.storyFlowIndex=20;data.completedInterludes=['uniqlo-call'];
-    data.scenes['modena-2019'].player={x:1100,y:800};
-    const raw=JSON.stringify(data),storage=memoryStorage([[SAVE_KEY,raw]]),game=new Game(storage,review,'title');
-    assert.equal(game.state.mode,'title');
-    assert.equal(game.newGame(),'confirm');
-    game.openJourney();game.closeJourney();game.persist(true);
-    assert.equal(storage.data.get(SAVE_KEY),raw);
-    game.continueGame();for(let i=0;i<50;i++)game.tick(20);
-    assert.equal(game.location.id,'amsterdam-apartment');assert.equal(game.flowIndex,20);
-    assert.deepEqual(plain(game.progress.activityBests),data.activityBests);
-    game.travel('modena-2019');for(let i=0;i<50;i++)game.tick(20);
-    game.replayScene();for(let i=0;i<50;i++)game.tick(20);
-    assert.equal(game.state.sequence,'greet','replay restores the automatic greeting');
-    assert.equal(game.state.stage,'arrive');
-    assert.ok(game.state.player.x>=340&&game.state.player.x<520);assert.equal(game.state.player.y,850);
-    assert.deepEqual(plain(game.progress.memories),data.memories);
-  }
+  const data=completeSave();data.storyFlowIndex=20;data.completedInterludes=['uniqlo-call'];
+  data.scenes['modena-2019'].player={x:1100,y:800};
+  const raw=JSON.stringify(data),storage=memoryStorage([[SAVE_KEY,raw]]),game=new Game(storage,'title');
+  assert.equal(game.state.mode,'title');
+  assert.equal(game.newGame(),'confirm');
+  game.openJourney();game.closeJourney();game.persist(true);
+  assert.equal(storage.data.get(SAVE_KEY),raw);
+  game.continueGame();for(let i=0;i<50;i++)game.tick(20);
+  assert.equal(game.location.id,'amsterdam-apartment');assert.equal(game.flowIndex,20);
+  assert.deepEqual(plain(game.progress.activityBests),data.activityBests);
+  game.travel('modena-2019');for(let i=0;i<50;i++)game.tick(20);
+  game.replayScene();for(let i=0;i<50;i++)game.tick(20);
+  assert.equal(game.state.sequence,'greet','replay restores the automatic greeting');
+  assert.equal(game.state.stage,'arrive');
+  assert.ok(game.state.player.x>=340&&game.state.player.x<520);assert.equal(game.state.player.y,850);
+  assert.deepEqual(plain(game.progress.memories),data.memories);
 });
 
 fs.mkdirSync('tests/results', { recursive: true });

@@ -472,7 +472,7 @@ try{
   for(let index=0;index<journeyStops.length;index++){
    const stop=journeyStops[index];await page.waitForFunction(flowIndex=>{const s=window.__NE__.snapshot();return s.storyFlowIndex===flowIndex&&!s.transitioning;},stop.flowIndex);
    const s=await state(page);visits.push({scene:s.scene,flowIndex:s.storyFlowIndex});
-   check(`route ${index+1}: ${stop.sceneId} uses its exact authored visit`,s.scene===stop.sceneId&&s.script.sourceHash===sourceHash&&!s.reviewMode);
+   check(`route ${index+1}: ${stop.sceneId} uses its exact authored visit`,s.scene===stop.sceneId&&s.script.sourceHash===sourceHash);
    await capture(page,`route-${String(index+1).padStart(2,'0')}-${stop.sceneId}`);
    const scene=sceneList.find(scene=>scene.location.id===stop.sceneId),flow=master.story_flow[stop.flowIndex];
    for(const sectionId of flow.sections){

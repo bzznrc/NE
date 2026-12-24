@@ -10,7 +10,6 @@ export class JourneyMenu {
   private readonly list = this.root.querySelector<HTMLElement>('.journey-places')!;
   private readonly thumb = this.root.querySelector<HTMLElement>('.journey-thumb')!;
   private readonly visit = this.root.querySelector<HTMLButtonElement>('[value=visit]')!;
-  private readonly test = this.root.querySelector<HTMLButtonElement>('[value=test]')!;
   private readonly rows = new Map<number, HTMLElement>();
   private selected?: HTMLElement;
 
@@ -66,11 +65,8 @@ export class JourneyMenu {
 
   private click = (event: MouseEvent) => {
     if (this.game.isTransitioning || !(event.target instanceof HTMLButtonElement)) return;
-    switch (event.target.value) {
-      case 'close': this.game.closeJourney(); break;
-      case 'test': this.game.toggleTestMode(); break;
-      case 'visit': this.game.visitJourneyScene(); break;
-    }
+    if (event.target === this.visit) this.game.visitJourneyScene();
+    else if (event.target.value === 'close') this.game.closeJourney();
   };
 
   update(): void {
@@ -82,20 +78,13 @@ export class JourneyMenu {
     const opening = !this.root.open;
     if (opening) this.root.showModal();
     if (opening || g.isTransitioning) this.root.style.opacity = String(1 - g.fade);
-    const testLabel = g.reviewMode ? 'Test on' : 'Test off';
-    if (this.test.textContent !== testLabel || opening) {
-      this.test.textContent = testLabel;
-      this.test.setAttribute('aria-pressed', String(g.reviewMode));
-    }
     const row = this.rows.get(g.journey.selectedFlowIndex)!;
     if (!opening && row === this.selected) return;
     this.selected?.setAttribute('aria-selected', 'false');
     this.selected = row;
     row.setAttribute('aria-selected', 'true');
     this.list.setAttribute('aria-activedescendant', row.id);
-    const resume = !g.atOpening && g.journey.selectedSceneId === g.location.id
-      && g.journey.selectedFlowIndex === (g.routeStop?.flowIndex ?? g.flowIndex);
-    this.visit.textContent = resume ? 'Resume' : 'Go';
+    this.visit.textContent = g.canResumeJourney ? 'Resume' : 'Go';
     row.scrollIntoView({ block: opening ? 'center' : 'nearest' });
     if (opening && touchUI) this.indicateScroll();
   }

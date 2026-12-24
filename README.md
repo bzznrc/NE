@@ -102,8 +102,8 @@ The fixed edge chevrons follow the authored route. In Modena, finish the greetin
 early dates and Sirmione memory, then explore or use the right arrow. It starts
 the last evening together. Finish that conversation to travel to Windsor.
 First arrivals with an opening sequence start automatically. The book icon opens
-Journey, which is also available with J/M/Escape. Journey visits any place freely
-and contains a session-only Test toggle. The route has 17 maps,
+Journey, which is also available with J/M/Escape. All places are available
+from the start. The route has 17 maps,
 18 visits and three illustrated interludes. The Vonder birthday leads to Concon House in Hanoi, then the Castle garden and hall.
 The May–July return to Vonder leads to Osaka. The Uniqlo call leads from Tenerife into Amsterdam.
 Optional activities never gate travel, conversations or existing memories.

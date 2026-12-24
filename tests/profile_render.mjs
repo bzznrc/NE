@@ -1,21 +1,20 @@
 import fs from 'node:fs/promises';
+import { visitJourney, finishScript } from './story-driver.mjs';
 import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 
 const label = process.env.NE_PROFILE_LABEL ?? 'before';
 const output = `tests/results/minimal/${label}`;
-const url = process.env.NE_URL ?? 'http://127.0.0.1:5173/?review=1';
+const url = process.env.NE_URL ?? 'http://127.0.0.1:5173/';
 await fs.mkdir(output, { recursive: true });
 const browser = await launchBrowser();
 const page = await browser.newPage({ viewport: { width: 1672, height: 941 } });
 const errors = [];
 page.on('pageerror', error => errors.push(String(error)));
 try {
-  await page.addInitScript(() => localStorage.setItem('ne.v06', JSON.stringify({
-    version: 6, sceneId: 'amsterdam-apartment', visited: ['amsterdam-apartment'], memories: [], scenes: {},
-  })));
   await openGame(page, url);
-  await page.waitForFunction(() => window.__NE__?.snapshot().scene === 'amsterdam-apartment');
-  await page.screenshot({ path: `${output}/apartment.png` });
+  await visitJourney(page, 'windsor-town');
+  await finishScript(page);
+  await page.screenshot({ path: `${output}/windsor.png` });
   await page.evaluate(() => {
     window.__renderCounts = { images: 0, text: 0, uploads: 0 };
     for (const [name, counter] of [['drawImage', 'images'], ['fillText', 'text']]) {
@@ -40,8 +39,7 @@ try {
     const a = metrics(before), b = metrics(after);
     return { name, seconds: b.Timestamp - a.Timestamp, counts: await page.evaluate(() => window.__renderCounts), taskMs: (b.TaskDuration - a.TaskDuration) * 1000, scriptMs: (b.ScriptDuration - a.ScriptDuration) * 1000 };
   }
-  // Let the initial notice expire before measuring the stationary scene.
-  await page.waitForTimeout(6200);
+  await page.waitForFunction(() => window.__NE__.snapshot().rendering.dissolve === 0);
   const world = await sample('idle world');
   await page.keyboard.press('j'); await page.waitForTimeout(150);
   await page.screenshot({ path: `${output}/journey.png` });

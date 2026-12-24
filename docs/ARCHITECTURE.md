@@ -16,8 +16,8 @@ parses strict YAML at build time, rejects duplicate keys, validates the 17 runti
 bindings, source beats, flow sections and interlude references, and embeds an
 object plus source hash. There is no runtime parser or second dialogue source.
 
-`masterScript.ts` binds source sections to world interaction IDs and builds
-read-only dialogue views from those same beat objects. `ScriptedStory.ts` owns
+`masterScript.ts` binds world interactions to their original V4 sections.
+Each scene uses the same beats for playback and diagnostics. `ScriptedStory.ts` owns
 ordered source playback, directions and scene staging. WIP/TBD
 sections do not display fabricated text or empty interaction markers. Directions
 remain nonspoken; unsupported artwork is recorded in the direction ledger.
@@ -33,7 +33,6 @@ Illustrated memories close an entry or exit using the regular story player.
 guards each advance. Optional `currentVisit.photo` in schema 6 lets Continue
 resume the displayed image. Existing memory rewards and IDs are unchanged.
 Both kitchens include the appliances in the room painting.
-Journey remains freely navigable and its Test toggle is session-only.
 
 ## Gameplay and rendering
 

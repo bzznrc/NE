@@ -56,7 +56,7 @@ function visualState(game: Game, musicMuted: boolean): string {
     || supportingAnimationActive(support);
   const animatedWorld = s.mode !== 'journey' && (game.content.activity === 'canoe'
     || game.coast.phase !== 'beach' || presentation.effects.motes !== undefined);
-  return [game.reviewMode, musicMuted, innerWidth, innerHeight, game.location.id, s.mode, s.stage, game.fade,
+  return [musicMuted, innerWidth, innerHeight, game.location.id, s.mode, s.stage, game.fade,
     game.flowIndex, game.couchReturnMs, game.interlude?.beatIndex, game.interlude?.elapsedMs,
     ...actors.flatMap(actor => [actor.id, actor.x, actor.y, actor.direction, actor.pose, spriteFrame(actor).col]),
     s.companion.x, s.companion.y, s.companion.direction, s.companion.pose, spriteFrame(s.companion).col,
@@ -85,7 +85,7 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   const context = surface.getContext('2d', { alpha: false });
   if (!context) throw new Error('Canvas 2D is unavailable.');
   const persistence = storage();
-  const game = new Game(persistence, new URLSearchParams(location.search).has('review'), 'title');
+  const game = new Game(persistence, 'title');
   const music = new MusicPlayer(persistence);
   const scoreScene = () => music.setScene(game.location.worldId, game.state.mode,
     storyFlow[game.flowIndex]?.type === 'interlude', game.sceneTransition);

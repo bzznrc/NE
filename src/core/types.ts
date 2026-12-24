@@ -124,13 +124,6 @@ export interface ScriptPresentation {
     canoe?: import('../content/StageDirections').CanoeCrossing;
     meal: { phase: MealPhase; elapsedMs: number; durationMs: number; speaker: string };
 }
-export interface DialogueSequence {
-    id: string;
-    title: string;
-    optional: boolean;
-    beats: ScriptBeat[];
-    lines: DialogueLine[];
-}
 export type ActionIcon = 'chat' | 'phone' | 'read' | 'dinner' | 'pan' | 'gamepad' | 'climb' | 'paddle' | 'surf' | 'windsurf';
 export interface Interactable {
     id: string;
@@ -231,8 +224,7 @@ export interface StoryScript {
     enabled(g: import('./Game').Game, id: string): boolean;
     interact(g: import('./Game').Game, id: string): void;
 }
-export interface SceneContent {
-    script: RuntimeScript;
+export interface SceneDefinition {
     activity?: 'seated-meal' | 'canoe' | 'coast';
     fixedSeating?: boolean;
     coast?: {
@@ -243,17 +235,13 @@ export interface SceneContent {
     location: LocationDefinition;
     protagonist: 'nur' | 'enrico';
     companion: boolean;
-    introduction: string;
-    objective: string;
-    dialogues: Record<string, DialogueSequence>;
     memories: Memory[];
     observations: Record<string, boolean>;
-    story: StoryScript;
-    nextScene?: string;
-    phase: string;
-    previewNote?: string;
 }
-export type SceneDefinition = Omit<SceneContent, 'story' | 'dialogues' | 'script' | 'introduction' | 'objective' | 'phase'>;
+export interface SceneContent extends SceneDefinition {
+    script: RuntimeScript;
+    story: StoryScript;
+}
 export interface GameState {
     mode: Mode;
     stage: Stage;

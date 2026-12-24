@@ -1,22 +1,20 @@
 import document, { sourceHash } from './story-script-v4.yaml';
-import type { SceneContent, SceneDefinition, RuntimeScript, ScriptDocument } from '../core/types';
+import type { SceneContent, SceneDefinition, ScriptDocument } from '../core/types';
 import { ScriptedStory } from './ScriptedStory';
 
-/** Story text and beat order exist only in story-script-v4.yaml. All derived views
- * below point to those parsed beats; none is a hand-maintained dialogue copy. */
-export const masterScript = document as ScriptDocument;
-export const masterScriptHash = sourceHash;
-export const scriptScenes: RuntimeScript[] = masterScript.acts.flatMap(act => act.scenes);
+/** Use the V4 beats directly for both the story player and its diagnostics. */
+const masterScript = document as ScriptDocument;
+const scripts = new Map(masterScript.acts.flatMap(act =>
+  act.scenes.map(scene => [scene.runtime_id, scene] as const)));
 export const storyFlow = masterScript.story_flow;
 export const interludes = masterScript.interludes;
 
 export function attachMasterScript(definition: SceneDefinition): SceneContent {
-  const act = masterScript.acts.find(candidate => candidate.scenes.some(scene => scene.runtime_id === definition.location.id));
-  const script = act?.scenes.find(scene => scene.runtime_id === definition.location.id);
-  if (!act || !script) throw new Error(`Missing master script for ${definition.location.id}`);
-  const interactions = new Set(definition.location.interactions.map(interaction => interaction.id));
+  const script = scripts.get(definition.location.id);
+  if (!script) throw new Error(`Missing master script for ${definition.location.id}`);
+  const interactions = new Map(definition.location.interactions.map(action => [action.id, action]));
   const memories = new Set(definition.memories.map(memory => memory.id));
-  const bound = new Set<string>(), spokenSets = new Set<string>();
+  const spokenSets = new Set<string>();
   for (const section of script.sections) {
     const fingerprint = JSON.stringify(section.beats.filter(beat => beat.type === 'dialogue')
       .map(beat => [beat.speaker, beat.text, beat.delivery]));
@@ -25,28 +23,19 @@ export function attachMasterScript(definition: SceneDefinition): SceneContent {
       spokenSets.add(fingerprint);
     }
     for (const id of section.interactions) {
-      if (bound.has(id)) throw new Error(`${script.runtime_id}/${section.id}: interaction ${id} already owns another section`);
-      bound.add(id);
+      const action = interactions.get(id);
+      if (!action) throw new Error(`${script.runtime_id}/${section.id}: unknown interaction ${id}`);
+      if (action.sequence) throw new Error(`${script.runtime_id}/${section.id}: interaction ${id} already owns another section`);
+      action.sequence = section.id;
     }
-    for (const id of section.interactions) if (!interactions.has(id)) throw new Error(`${script.runtime_id}/${section.id}: unknown interaction ${id}`);
     for (const id of section.memory_ids ?? []) if (!memories.has(id)) throw new Error(`${script.runtime_id}/${section.id}: unknown memory ${id}`);
   }
-  for (const interaction of definition.location.interactions) {
-    if (interaction.action === 'activity') continue;
-    const section = script.sections.find(candidate => candidate.interactions.includes(interaction.id));
-    if (section) interaction.sequence = section.id;
-    else throw new Error(`${script.runtime_id}: retired or unbound interaction ${interaction.id}`);
+  for (const action of interactions.values()) {
+    if (action.action !== 'activity' && !action.sequence) throw new Error(`${script.runtime_id}: unbound interaction ${action.id}`);
   }
   return {
     ...definition,
     script,
-    introduction: script.title,
-    objective: script.sections.find(section => !section.optional)?.title ?? script.title,
-    phase: act.title,
-    dialogues: Object.fromEntries(script.sections.map(section => [section.id, {
-      id: section.id, title: section.title, optional: section.optional, beats: section.beats,
-      lines: section.beats.filter(beat => beat.type === 'dialogue'),
-    }])),
-    story: new ScriptedStory(script, masterScriptHash),
+    story: new ScriptedStory(script, sourceHash),
   };
 }

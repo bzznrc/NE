@@ -1,7 +1,7 @@
 import { storyFlow } from './masterScript';
 
 /** Places and revisits derive from the authored flow, never a second route. */
-export interface JourneyStop {
+interface JourneyStop {
   sceneId: string;
   flowIndex: number;
   place: string;
@@ -24,8 +24,4 @@ export const journeyStops: readonly JourneyStop[] = stops.map((stop, index) => (
 }));
 export function journeyStop(sceneId: string, flowIndex?: number): JourneyStop | undefined {
   return journeyStops.find(stop => stop.sceneId === sceneId && (flowIndex === undefined || stop.flowIndex === flowIndex));
-}
-/** Existing saves and the session Test toggle never gate known destinations. */
-export function journeyUnlocked(sceneId: string, _progress?: unknown, _reviewMode?: boolean): boolean {
-  return !!journeyStop(sceneId);
 }

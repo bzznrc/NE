@@ -187,10 +187,10 @@ activityBests. Never wipe old saves or infer new script completion from old rewa
 - Mark ordinary interactions with clear white rings (10/12 logical px radius).
   Travel uses literal < and >; activities use a ring with a central dot. Visible
   marks, pointer hits and actions share the same data; no invisible retired controls.
-- Journey contains places, Go/Resume, Close and one small Test on/off.
-  All known places are accessible in ordinary play. Test (T in Journey) remains
-  session-only and never changes story completion or legacy saved IDs.
-  ?review=1 and ?review=scale remain developer shortcuts. Do not remove the toggle.
+- Journey contains a scrollable place list, Close and Go/Resume. All visits
+  are accessible from the start. Keep the desktop keyboard controls and
+  native touch scrolling. The separate `?review=scale` fixture is for
+  checking actor scale.
 - Text uses shared responsive measurement/wrapping. Long memory text scrolls;
   exact source-language dialogue and delivery notes must fit smaller windows too.
 

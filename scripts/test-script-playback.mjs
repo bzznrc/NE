@@ -58,7 +58,7 @@ function expected(section){return plain(section.beats.filter(beat=>beat.type==='
 function storage(data){const values=new Map(data?[['ne.v06',JSON.stringify(data)]]:[]);return{getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};}
 
 test('Every playable V4 source section plays exactly in authored story-flow order across 17 settings',()=>{
-  const game=new Game(undefined,true),visited=new Set();let dialogue=0,sections=0;
+  const game=new Game(),visited=new Set();let dialogue=0,sections=0;
   for(const [index,step] of source.story_flow.entries()){
     if(step.type!=='scene')continue;
     visit(game,step.runtime_id,index);visited.add(step.runtime_id);
@@ -72,7 +72,7 @@ test('Every playable V4 source section plays exactly in authored story-flow orde
   assert.deepEqual(plain(game.progress.memories),[]);assert.equal(game.progress.visited.length,17);
 });
 test('Memories have no interaction markers and Tenerife choices follow the opening',()=>{
-  const game=new Game(undefined,true);
+  const game=new Game();
   assert.equal(game.story.enabled(game,'exit'),false);assert.equal(game.story.enabled(game,'weekend'),false);
   assert.ok(!game.location.interactions.some(item=>item.id==='weekend'));
   visit(game,'vonder-common');assert.ok(!game.location.interactions.some(item=>item.id==='photo'));
@@ -96,7 +96,7 @@ test('Continue keeps an unfinished Replay separate from lifetime opening history
     visit(game,scene);play(game,opening);play(game,next);
     game.replayScene();tick(game,1000);
     assert.equal(game.state.sequence,opening);
-    const resumed=new Game(store,false,'title');
+    const resumed=new Game(store, 'title');
     resumed.continueGame();tick(resumed,1000);
     assert.equal(resumed.state.sequence,opening);
     assert.equal(resumed.scriptSectionCompleted(next),false);
@@ -108,7 +108,7 @@ test('Continue keeps an unfinished Replay separate from lifetime opening history
 test('Continuing during Sirmione returns to the seated couple and preserves the departure',()=>{
   const store=storage(),game=new Game(store);
   play(game,'greet');
-  const resumed=new Game(store,false,'title');
+  const resumed=new Game(store, 'title');
   resumed.continueGame();tick(resumed,1500);
   assert.equal(resumed.scriptPresentation.photo?.id,'lake-garda-2019');
   assert.deepEqual(play(resumed,'weekend'),[]);
@@ -157,7 +157,7 @@ test('Modena beers stay for the seated visit and fade for three seconds when the
   assert.equal(effectOpacity(game.scriptPresentation.effects,'beers'),0);
 });
 test('Vonder gaming and Barilla are separate visits, and direct late access never requires platformer completion',()=>{
-  const game=new Game(undefined,true),late=source.story_flow.findIndex(step=>step.visit==='later-revisit');
+  const game=new Game(),late=source.story_flow.findIndex(step=>step.visit==='later-revisit');
   visit(game,'vonder-apartment');play(game,'home-routine');assert.equal(game.story.enabled(game,'games'),true);assert.equal(game.story.enabled(game,'kitchen'),false);
   play(game,'games');assert.ok(game.platformer);game.activityAction('exit');tick(game,800);
   visit(game,'vonder-apartment',late);assert.equal(game.story.enabled(game,'games'),false);assert.equal(game.state.sequence,'barilla');
@@ -165,10 +165,10 @@ test('Vonder gaming and Barilla are separate visits, and direct late access neve
   assert.equal(game.story.enabled(game,'kitchen'),false);
   game.replayScene();tick(game,800);
   assert.equal(game.flowIndex,late);assert.equal(game.state.sequence,'barilla');assert.equal(game.story.enabled(game,'games'),false);
-  const direct=new Game(undefined,true);visit(direct,'vonder-apartment',late);assert.equal(direct.state.sequence,'barilla');
+  const direct=new Game();visit(direct,'vonder-apartment',late);assert.equal(direct.state.sequence,'barilla');
 });
 test('Vonder gaming renders two complete illustrated grips with no controller overlays or moved floor contacts',()=>{
-  const game=new Game(undefined,true);visit(game,'vonder-apartment');play(game,'home-routine');const floor=plain(game.actors.map(({id,x,y})=>({id,x,y})));
+  const game=new Game();visit(game,'vonder-apartment');play(game,'home-routine');const floor=plain(game.actors.map(({id,x,y})=>({id,x,y})));
   game.beginDialogue('games');const draws=[],seats=[],scales=[];let overlays=0,point,projection;
   const couchGaming={width:1190,height:887};
   const context=new Proxy({drawImage:(...args)=>{
@@ -193,7 +193,7 @@ test('Vonder gaming renders two complete illustrated grips with no controller ov
   assertFades(game,'television');assert.equal(stage.layers().length,0);
 });
 test('Vonder victory pauses on the sofa, resumes the authored walk and keeps a safe floor checkpoint',()=>{
-  const store=storage(), game=new Game(store,true);
+  const store=storage(), game=new Game(store);
   visit(game,'vonder-apartment');play(game,'home-routine');play(game,'games');
   game.platformer.phase='complete';tick(game,1650);
   assert.notEqual(game.couchReturnMs,null);
@@ -213,7 +213,7 @@ test('Vonder victory pauses on the sofa, resumes the authored walk and keeps a s
   assert.ok(!game.activeInteractions.some(interaction=>interaction.id==='games'));
 });
 test('Turin uses all five timelapse frames with no extra dialogue and freezes the sequence under Journey/blur',()=>{
-  const game=new Game(undefined,true);visit(game,'turin-apartment');
+  const game=new Game();visit(game,'turin-apartment');
   assert.equal(game.snapshot().script.entering,true);assert.match(play(game,'news')[0].text,/240 metri quadri/);
   const frames=new Set();let froze=false,sawSwitch=false;
   const lines=play(game,'visit',{observe:g=>{
@@ -259,7 +259,7 @@ test("Giulia's shout gets one 1.75 second reaction, with or without a tap during
   }
 });
 test('The stove is a separate carbonara visual gag with Friso exact reaction and Enrico retreat',()=>{
-  const game=new Game(undefined,true);visit(game,'turin-apartment');play(game,'news');play(game,'visit');
+  const game=new Game();visit(game,'turin-apartment');play(game,'news');play(game,'visit');
   assert.ok(game.supporting.actors.every(actor=>!actor.visible));
   assert.equal(game.story.enabled(game,'stove'),false);
   let reactionMs=0;
@@ -309,7 +309,7 @@ test('Reading ends on the bench after five active seconds even without a walk re
   assert.equal(game.scriptPresentation.effects.book,undefined);
 });
 test('The Long Walk opens quietly and waits for Read, including after Continue',()=>{
-  const saved=storage(),arrival=new Game(saved,true);visit(arrival,'windsor-long-walk');const phases=new Set();
+  const saved=storage(),arrival=new Game(saved);visit(arrival,'windsor-long-walk');const phases=new Set();
   assert.equal(arrival.snapshot().script.currentSectionId,'running');
   play(arrival,'running',{observe:g=>{
     assert.equal(g.snapshot().scriptPresentation.reading,false);
@@ -320,7 +320,7 @@ test('The Long Walk opens quietly and waits for Read, including after Continue',
   }});
   assert.equal(arrival.scriptPresentation.effects.book,undefined);
   assert.equal(arrival.state.player.pose,'idle');
-  const game=new Game(saved,false,'title');game.continueGame();tick(game,1200);
+  const game=new Game(saved, 'title');game.continueGame();tick(game,1200);
   assert.equal(game.location.id,'windsor-long-walk');assert.equal(game.state.mode,'world');
   for (const key of ['e',' ','enter']) { game.keyDown(key);game.keyUp(key);tick(game,200); }
   assert.equal(game.snapshot().script.currentSectionId,null);
@@ -348,7 +348,7 @@ test('The Long Walk opens quietly and waits for Read, including after Continue',
   assert.equal(game.story.enabled(game,'running'),false);
 });
 test('Osaka animates one complete mother-child sushi-steal sequence before the exact new dialogue',()=>{
-  const game=new Game(undefined,true);visit(game,'osaka-sushi');const frames=new Set(),years=new Map();
+  const game=new Game();visit(game,'osaka-sushi');const frames=new Set(),years=new Map();
   const lines=play(game,'sushi',{observe:g=>{
     const steal=g.scriptPresentation.sushiSteal;if(steal&&steal.elapsedMs<steal.durationMs){
       const meal=g.snapshot().mealPresentation;frames.add(meal.actors.find(actor=>actor.id==='naru').frame);
@@ -378,7 +378,7 @@ test('Continue keeps the Osaka year and Replay starts at dinner',()=>{
     if(!checkpoint&&g.scriptPresentation.photo?.year==='2025')checkpoint=JSON.parse(store.getItem('ne.v06'));
   }});
   assert.equal(checkpoint.currentVisit.photo,'osaka-2025');
-  const game=new Game(storage(checkpoint),false,'title');
+  const game=new Game(storage(checkpoint), 'title');
   game.continueGame();tick(game,1500);
   assert.equal(game.scriptPresentation.photo.year,'2025');
   assert.equal(game.line,undefined);assert.equal(game.scriptSectionCompleted('sushi'),true);
@@ -389,10 +389,12 @@ test('Continue keeps the Osaka year and Replay starts at dinner',()=>{
   assert.deepEqual([...game.progress.memories],[]);
   game.activate('@previous');tick(game,800);
   game.replayScene();tick(game,800);
-  assert.equal(game.line.text,game.content.dialogues.sushi.lines[0].text);
+  assert.equal(game.state.sequence,'sushi');
+  const dinner = game.content.script.sections.find(section => section.id === 'sushi');
+  assert.equal(game.line.text,dinner.beats.find(beat => beat.type === 'dialogue').text);
 });
 test('Vonder keeps the party cast and three independent chats, then Candice invites everyone on forward travel',()=>{
-  const game=new Game(storage(),true);visit(game,'vonder-common');
+  const game=new Game(storage());visit(game,'vonder-common');
   const ids=['aeneias','candice','lily','lisa','jonathan','paul','alina','mathilde',
     'vasilis','shradha','james','sophie','ollie','alessia','fede','pat'];
   const birthday=game.content.script.sections.find(s=>s.id==='birthday');
@@ -453,15 +455,15 @@ test('Vonder keeps the party cast and three independent chats, then Candice invi
   assert.deepEqual(play(game,'party-photo'),invitation);
 });
 test('Castle plays Yingruo on entry once, then repeats the rope cue without Trovata',()=>{
-  const store=storage(),game=new Game(store,true);visit(game,'castle-top-rope');
+  const store=storage(),game=new Game(store);visit(game,'castle-top-rope');
   assert.equal(game.snapshot().script.entering,true);assert.equal(game.story.enabled(game,'ropes'),false);assert.equal(game.climbElapsedMs,null);
   assert.equal(game.line.text,'TAKE! TAKE! TAKE!');lineNext(game);tick(game,200);const tension=game.supporting.ropes[0].tension;
   game.openJourney();tick(game,10000);assert.equal(game.supporting.ropes[0].tension,tension);game.closeJourney();tick(game,720);
   assert.equal(game.line.text,'Trovata.');lineNext(game);assert.equal(game.story.enabled(game,'ropes'),true);
-  const reloaded=new Game(store,true);visit(reloaded,'castle-top-rope');assert.equal(reloaded.line,undefined);
+  const reloaded=new Game(store);visit(reloaded,'castle-top-rope');assert.equal(reloaded.line,undefined);
   assert.deepEqual(play(reloaded,'yingruo').map(line=>line.text),['TAKE! TAKE! TAKE!']);
   assert.equal(reloaded.story.enabled(reloaded,'ropes'),false);
-  const replay=new Game(store,true);visit(replay,'castle-top-rope');
+  const replay=new Game(store);visit(replay,'castle-top-rope');
   assert.equal(replay.story.enabled(replay,'ropes'),true);
   assert.equal(replay.line,undefined);
   replay.replayScene();tick(replay,800);
@@ -479,7 +481,7 @@ test('Continue keeps the Castle return line through the fade until it is read',(
   while(!game.isTransitioning)game.tick(20);
   assert.equal(game.progress.currentVisit.pendingReturnLine,true);
   function resume(){
-    const next=new Game(store,false,'title');next.continueGame();tick(next,800);return next;
+    const next=new Game(store, 'title');next.continueGame();tick(next,800);return next;
   }
   const inRoom=resume();assert.equal(inRoom.line.text,'Taaac brava!');inRoom.persist(true);
   const reopened=resume();assert.equal(reopened.line.speaker,'Enrico');
@@ -488,7 +490,7 @@ test('Continue keeps the Castle return line through the fade until it is read',(
 });
 test('Continue resolves the moved Hanoi and Castle visits by scene ID',()=>{
   for(const [sceneId,storyFlowIndex] of [['tokyo-night',12],['castle-garden',10],['castle-top-rope',11]]){
-    const game=new Game(storage({version:6,sceneId,storyFlowIndex,scenes:{},visited:[sceneId],memories:[]}),false,'title');
+    const game=new Game(storage({version:6,sceneId,storyFlowIndex,scenes:{},visited:[sceneId],memories:[]}), 'title');
     game.continueGame();tick(game,1000);
     assert.equal(game.location.id,sceneId);
     assert.equal(game.flowIndex,source.story_flow.findIndex(step=>step.runtime_id===sceneId));
@@ -496,7 +498,7 @@ test('Continue resolves the moved Hanoi and Castle visits by scene ID',()=>{
 });
 test('Continue distinguishes the second Vonder visit and the incoming call',()=>{
   for(const [sceneId,storyFlowIndex] of [['vonder-apartment',13],['tenerife-coast',18]]){
-    const game=new Game(storage({version:6,sceneId,storyFlowIndex,scenes:{},visited:[sceneId],memories:[]}),false,'title');
+    const game=new Game(storage({version:6,sceneId,storyFlowIndex,scenes:{},visited:[sceneId],memories:[]}), 'title');
     game.continueGame();tick(game,1000);
     assert.equal(game.flowIndex,storyFlowIndex);
     if(sceneId==='vonder-apartment')assert.equal(game.state.sequence,'barilla');
@@ -524,7 +526,7 @@ test('All ten illustrations have unique registered exports ordered by story cue'
 test('Windsor entry and optional call stay complete until a new visit or replay',()=>{
   const save=storage({version:6,sceneId:'windsor-town',visited:['windsor-town'],memories:[],
     scenes:{'windsor-town':{completedConversation:false,observations:['visits'],scriptSections:['phone','home']}}});
-  const game=new Game(save,false,'title');game.continueGame();tick(game,900);
+  const game=new Game(save, 'title');game.continueGame();tick(game,900);
   assert.deepEqual([...game.progress.scenes['windsor-town'].scriptSections],['phone','home']);
   assert.equal(game.activeInteractions.length,0);
   visit(game,'modena-2019');visit(game,'windsor-town');
@@ -533,14 +535,14 @@ test('Windsor entry and optional call stay complete until a new visit or replay'
   play(game,'phone');play(game,'home');assert.equal(game.activeInteractions.length,0);
 });
 test('Toya plays every wasp line even if one person only reads',()=>{
-  const game=new Game(undefined,true);visit(game,'toya-lake');const lines=play(game,'view');
+  const game=new Game();visit(game,'toya-lake');const lines=play(game,'view');
   assert.equal(lines[1].text,'VESPAAAHHH!');assert.equal(lines.at(-1).text,'STO REMANDO!');
   assert.equal(game.platformer,null);assert.equal(game.state.mode,'world');
   assert.ok(game.scriptSectionCompleted('view'));assert.equal(game.progress.activityBests,undefined);
 });
 test('Whole ice-cream poses keep both cones until actual exploration and legacy observations never restore them',()=>{
   const store=storage({version:6,sceneId:'toya-farm',visited:['toya-farm'],memories:['future-memory'],scenes:{'toya-farm':{completedConversation:false,observations:['icecream']}}});
-  const game=new Game(store,true);visit(game,'toya-farm');const effects=game.scriptPresentation.effects;
+  const game=new Game(store);visit(game,'toya-farm');const effects=game.scriptPresentation.effects;
   assert.equal(effects.icecream,undefined);game.beginDialogue('icecream');
   for(let guard=0;guard<1000&&!effects.icecream;guard++){if(game.line)lineNext(game);else game.tick(20);}
   assert.equal(effects.icecream,'in-use');const draws=[];
@@ -565,7 +567,7 @@ test('Whole ice-cream poses keep both cones until actual exploration and legacy 
   game.navigate({x:x+90,y});tick(game,120);
   assert.notEqual(game.state.player.x,x);assert.equal(effects.icecream,undefined);
   assert.equal(drawIcecreamCharacter(context,{icecreamHolding:image},game,game.state.player),false);
-  game.persist();const restored=new Game(store,true);visit(restored,'toya-farm');assert.equal(restored.scriptPresentation.effects.icecream,undefined);assert.ok(restored.state.observations.has('icecream'));
+  game.persist();const restored=new Game(store);visit(restored,'toya-farm');assert.equal(restored.scriptPresentation.effects.icecream,undefined);assert.ok(restored.state.observations.has('icecream'));
   visit(game,'toya-lake');visit(game,'toya-farm');assert.equal(game.state.mode,'world');game.replayScene();tick(game,800);play(game,'icecream');
   assert.equal(game.scriptPresentation.effects.icecream,'in-use');
   game.replayScene();tick(game,800);
@@ -573,7 +575,7 @@ test('Whole ice-cream poses keep both cones until actual exploration and legacy 
   assert.equal(ICECREAM_ART.asset,'icecreamHolding');assert.deepEqual(plain(restored.progress.memories),['future-memory']);
 });
 test('Tenerife has independent optional surfing and windsurfing source triggers',()=>{
-  const game=new Game(undefined,true);visit(game,'tenerife-coast');
+  const game=new Game();visit(game,'tenerife-coast');
   play(game,'water-intro');for(const kind of ['surf','windsurf']){
     let seen=false;
     assert.deepEqual(play(game,kind,{observe:g=>{if(g.coast.phase===kind)seen=true;}}),[]);
@@ -655,7 +657,7 @@ test('Schema6 memories, unknown stable IDs, observations and old records survive
   assert.ok(restored.progress.scenes['modena-2019'].observations.includes('future-observation'));assert.equal(restored.progress.activityBests.climb,12345);
 });
 test('The closing title follows the shared smile and holds until a fresh advance',()=>{
-  const game=new Game(undefined,true);visit(game,'amsterdam-apartment');const moments=new Set();
+  const game=new Game();visit(game,'amsterdam-apartment');const moments=new Set();
   const lines=play(game,'unpack',{observe:g=>{
     if(g.line)moments.add(g.scriptPresentation.tableau);
     if(g.scriptPresentation.passage?.kind==='ending'){

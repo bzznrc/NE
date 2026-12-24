@@ -2,9 +2,13 @@
 
 ## Journey scrolling and Vonder framing, 24 December 2026
 
+- Journey offers only the place list, Close and a full-width Go or Resume.
+  Verified that all 18 visits open from the title, including the two
+  distinct visits to the Vonder apartment. Selecting the current visit
+  resumes it without a transition.
 - In Edge with touch emulation, swiped from Modena to Amsterdam in portrait
   and landscape. The list moved without selecting a place or moving the
-  page. Close, Test and Go stayed visible. Entered Amsterdam by tapping
+  page. Close and Go stayed visible. Entered Amsterdam by tapping
   the final row and Go, then resumed the same conversation after a swipe.
 - Tested room actions by tapping their labels. The paddle buttons moved
   the canoe independently. The platformer run covered four simultaneous

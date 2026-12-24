@@ -16,7 +16,8 @@ const loaded = readMasterScriptSource(), document = loaded.document;
 const sourceScenes = document.acts.flatMap(act => act.scenes);
 const sections = sourceScenes.flatMap(scene => scene.sections);
 const plain = value => JSON.parse(JSON.stringify(value));
-const { sceneList, memories } = vm.runInNewContext(bundle('src/content/scenes.ts'));
+const { sceneList } = vm.runInNewContext(bundle('src/content/scenes.ts'));
+const memories = sceneList.flatMap(scene => scene.memories);
 
 test('Both hosts compile the V4 YAML as the sole live dialogue source', () => {
   assert.equal(path.basename(MASTER_SCRIPT_PATH), 'story-script-v4.yaml');
@@ -36,12 +37,11 @@ test('All 17 runtime settings bind their exact V4 sections and retain all 18 leg
   for (const scene of sceneList) {
     const source = sourceScenes.find(item => item.runtime_id === scene.location.id);
     assert.deepEqual(plain(scene.script), source);
-    assert.deepEqual(Object.keys(scene.dialogues), source.sections.map(section => section.id));
     for (const section of source.sections) {
-      assert.deepEqual(plain(scene.dialogues[section.id].beats), section.beats);
-      assert.deepEqual(plain(scene.dialogues[section.id].lines), section.beats.filter(beat => beat.type === 'dialogue'));
       assert.deepEqual(section.memory_ids, []);
-      for (const id of section.interactions) assert.ok(scene.location.interactions.some(item => item.id === id));
+      for (const id of section.interactions) {
+        assert.equal(scene.location.interactions.find(item => item.id === id)?.sequence, section.id);
+      }
     }
   }
 });

@@ -159,9 +159,7 @@ canvas {
   cursor: pointer;
   touch-action: manipulation;
 }
-#journey button[value=test] { font-size: .9em; color: #d6c9bd; }
-#journey button[aria-pressed=true] { background: #c5957033; color: #ecc59e; }
-#journey button[value=visit] { min-width: 7em; background: #835b40; }
+#journey button[value=visit] { width: 100%; background: #835b40; }
 #journey button:focus-visible { outline: 2px solid #ecc59e; outline-offset: 2px; }
 #journey button:active { filter: brightness(1.3); }
 

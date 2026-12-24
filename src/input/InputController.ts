@@ -15,7 +15,7 @@ export class InputController {
     private context?: CanvasRenderingContext2D) {
     canvas.tabIndex = 0;
     const musicHint = music ? ' Press V to toggle music.' : '';
-    canvas.setAttribute('aria-label', `${PLAYER_TITLE}. Tap to walk, choose a labelled icon, or advance dialogue. Open the book to scroll through places. Arrows or WASD move. E interacts. The left and right edge arrows visit the previous and next place. J, M or Escape opens Journey. In Journey use up/down to select a place and Enter to visit. Page Up/Down moves five places. T toggles the session Test control.${musicHint}`);
+    canvas.setAttribute('aria-label', `${PLAYER_TITLE}. Tap to walk, choose a labelled icon, or advance dialogue. Open the book to scroll through places. Arrows or WASD move. E interacts. The left and right edge arrows visit the previous and next place. J, M or Escape opens Journey. In Journey use up/down to select a place and Enter to visit. Page Up/Down moves five places.${musicHint}`);
     this.on(window, 'keydown', (event: KeyboardEvent) => {
       game.state.hoveredAction = undefined;
       if (game.state.mode === 'title' && event.key.toLowerCase() !== 'v') return;

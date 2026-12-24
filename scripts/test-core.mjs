@@ -112,7 +112,7 @@ test('Companion follows a real walk after standing instead of remaining in a cha
  assert.ok(g.nav.walkable(g.state.player));assert.ok(g.nav.walkable(g.state.companion));
 });
 test('Navigation endpoints contain coordinates, never the target actor identity',()=>{
- const g=new Game(undefined,true);g.travel('amsterdam-apartment');tick(g,1);
+ const g=new Game();g.travel('amsterdam-apartment');tick(g,1);
  const path=g.nav.path(g.state.companion,g.state.player);
  assert.ok(path.length>0);
  for(const point of path)assert.equal(Object.keys(point).sort().join(','),'x,y');
@@ -126,7 +126,7 @@ test('Following a rich point cannot copy identity, speed or the target path',()=
  assert.equal(follower.x,10);assert.equal(follower.y,10);
 });
 test('A follower settles beside a stopped player in Turin, including the edge of the floor',()=>{
- const g=new Game(undefined,true);g.travel('turin-apartment');tick(g,1);finish(g);
+ const g=new Game();g.travel('turin-apartment');tick(g,1);finish(g);
  for(const target of [{x:730,y:650},{x:720,y:900},{x:220,y:895}]) {
   g.navigate(target);tick(g,8);
   const c=g.state.companion;
@@ -138,7 +138,7 @@ test('A follower settles beside a stopped player in Turin, including the edge of
  }
 });
 test('Amsterdam blank-floor clicks preserve Nur and Enrico through follower turns',()=>{
- const g=new Game(undefined,true);g.travel('amsterdam-apartment');tick(g,1);
+ const g=new Game();g.travel('amsterdam-apartment');tick(g,1);
  // Four ordinary click destinations reproduce the old stale-path identity bug.
  for(const [x,y,steps]of [[704,682,54],[990,638,69],[1210,880,54],[1342,858,49]]){
   g.navigate({x,y});
@@ -148,7 +148,7 @@ test('Amsterdam blank-floor clicks preserve Nur and Enrico through follower turn
  }
 });
 test('A companion steps aside continuously when approached at an interaction',()=>{
- const g=new Game(undefined,true);g.travel('turin-apartment');tick(g,1);finish(g);
+ const g=new Game();g.travel('turin-apartment');tick(g,1);finish(g);
  const point=entry(g,'dinner');g.navigate(point.position,point.id);
  for(let frame=0;frame<200;frame++){
   const before={x:g.state.companion.x,y:g.state.companion.y};g.tick(20);
@@ -160,7 +160,7 @@ test('A companion steps aside continuously when approached at an interaction',()
  assert.ok(g.nav.walkable(g.state.companion));
 });
 test('A companion at the canal boundary yields continuously back into the open promenade',()=>{
- const g=new Game(undefined,true);g.travel('amsterdam-canal');tick(g,1);finish(g);
+ const g=new Game();g.travel('amsterdam-canal');tick(g,1);finish(g);
  for(const point of [{x:500,y:910},{x:744,y:916},{x:530,y:810},{x:535,y:900}]){
   g.navigate(point);
   for(let frame=0;frame<300;frame++){
@@ -184,7 +184,7 @@ test('A foreground companion leaves the smaller walker visible on Olympic Way',(
  assert.equal(companion.x,settled.x);assert.equal(companion.y,settled.y);
 });
 test('Restoring a saved player near the companion establishes free space before rendering',()=>{
- const store=mem(),g=new Game(store,true);g.travel('amsterdam-apartment');tick(g,1);finish(g);
+ const store=mem(),g=new Game(store);g.travel('amsterdam-apartment');tick(g,1);finish(g);
  g.navigate({x:1270,y:717});tick(g,4);g.persist();
  const saved={x:g.state.player.x,y:g.state.player.y};
  const checkSpace=game=>{
@@ -193,7 +193,7 @@ test('Restoring a saved player near the companion establishes free space before 
   assert.ok(Math.hypot(game.state.player.x-game.state.companion.x,game.state.player.y-game.state.companion.y)>80*actorScale(game.state.player));
   assert.ok(game.nav.walkable(game.state.companion));
  };
- const restored=new Game(store,true);assert.equal(restored.location.id,'modena-2019');
+ const restored=new Game(store);assert.equal(restored.location.id,'modena-2019');
  restored.travel('amsterdam-apartment');tick(restored,1);checkSpace(restored);
  g.travel('tenerife-coast');tick(g,1);g.travel('amsterdam-apartment');tick(g,1);checkSpace(g);
 });
@@ -267,13 +267,13 @@ for(const c of sceneList){
  });
 }
 test('Windsor and Turin square retain their solo lead; Turin apartment has Nur and Enrico',()=>{
- const g=new Game(undefined,true);g.travel('windsor-town');tick(g,1);assert.equal(g.state.player.id,'enrico');assert.equal(g.actors.length,1);
+ const g=new Game();g.travel('windsor-town');tick(g,1);assert.equal(g.state.player.id,'enrico');assert.equal(g.actors.length,1);
  g.travel('turin-square');tick(g,1);assert.equal(g.state.player.id,'nur');assert.equal(g.actors.length,1);
  g.travel('turin-apartment');tick(g,1);assert.equal(g.state.player.id,'nur');assert.equal(g.state.companion.id,'enrico');assert.equal(g.actors.length,2);
  assert.ok(g.nav.walkable(g.state.player)&&g.nav.walkable(g.state.companion));
 });
 test('Travel fades and clears held keys rather than moving on arrival',()=>{
- const g=new Game(undefined,true);g.keyDown('d');g.travel('windsor-town');assert.equal(g.isTransitioning,true);tick(g,.2);assert.ok(g.fade>0);tick(g,1);
+ const g=new Game();g.keyDown('d');g.travel('windsor-town');assert.equal(g.isTransitioning,true);tick(g,.2);assert.ok(g.fade>0);tick(g,1);
  assert.equal(g.location.id,'windsor-town');const x=g.state.player.x;tick(g,1);assert.equal(g.state.player.x,x);
 });
 test('Finishing Modena leaves world play and the ordinary next arrow reaches Windsor',()=>{
@@ -316,15 +316,10 @@ test('Escape and J share Journey and restore a paused dialogue',()=>{
  g.keyDown('j');assert.equal(g.state.mode,'dialogue');assert.equal(g.state.sequence,sequence);
  g.keyDown('m');assert.equal(g.state.mode,'journey');g.keyDown('escape');assert.equal(g.state.mode,'dialogue');
 });
-test('Ordinary play can visit every place without enabling the session Test control',()=>{
- const g=new Game();assert.equal(g.reviewMode,false);g.openJourney();g.selectJourneyScene('tokyo-night');g.visitJourneyScene();tick(g,1);assert.equal(g.location.id,'tokyo-night');assert.equal(g.reviewMode,false);assert.deepEqual([...g.progress.memories],[]);
- const review=new Game(undefined,true);review.travel('tokyo-night');tick(review,1);assert.equal(review.location.id,'tokyo-night');assert.deepEqual([...review.progress.memories],[]);
-});
-
 test('Fresh and previously visited saves both allow linear travel while legacy pictures remain inert',()=>{
  const store=mem(),first=new Game(store);first.progress.memories=['modena-evenings','future-stable-picture'];first.travel('tokyo-night');tick(first,1);first.travel('modena-2019');tick(first,1);
  const ordinary=new Game(store);ordinary.openJourney();ordinary.selectJourneyScene('tokyo-night');ordinary.visitJourneyScene();tick(ordinary,1);
- assert.equal(ordinary.location.id,'tokyo-night');assert.ok(ordinary.progress.visited.includes('tokyo-night'));assert.equal(ordinary.reviewMode,false);
+ assert.equal(ordinary.location.id,'tokyo-night');assert.ok(ordinary.progress.visited.includes('tokyo-night'));
  assert.equal(JSON.stringify(ordinary.progress.memories),JSON.stringify(['modena-evenings','future-stable-picture']));
  assert.equal(ordinary.progress.scenes['castle-top-rope'],undefined);
 });
@@ -339,7 +334,7 @@ test('Multi-location saves restore identity, entry completion, observations and 
 
 test('Unknown travel target has no effect',()=>{const g=new Game();g.travel('unknown');assert.equal(g.location.id,'modena-2019');assert.equal(g.isTransitioning,false);});
 test('Turin fountains and apartment furniture are out of bounds',()=>{
- const g=new Game(undefined,true);g.travel('turin-square');tick(g,1);assert.equal(g.nav.walkable({x:380,y:770}),false);
+ const g=new Game();g.travel('turin-square');tick(g,1);assert.equal(g.nav.walkable({x:380,y:770}),false);
  g.travel('turin-apartment');tick(g,1);assert.equal(g.nav.walkable({x:1260,y:560}),false);
 });
 

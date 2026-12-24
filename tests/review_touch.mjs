@@ -139,7 +139,8 @@ async function journeyByTouch() {
     const start = (await state()).journey.selectedFlowIndex;
     const go = await control('Go').boundingBox();
     assert.ok(go.y+go.height <= height && go.x+go.width <= width,'fixed footer fits on screen');
-    for(const button of [control('Close'),control('Test off'),control('Go'),stops.first()]) {
+    assert.equal(await menu.getByRole('button').count(),2);
+    for(const button of [control('Close'),control('Go'),stops.first()]) {
       assert.ok((await button.boundingBox()).height >= 44);
     }
     const thumb=menu.locator('.journey-thumb');
@@ -163,8 +164,6 @@ async function journeyByTouch() {
         const l=document.querySelector('.journey-places');
         return l.scrollTop+l.clientHeight<l.scrollHeight-50;
       });
-      await control('Test off').tap();
-      await control('Test on').tap();
       await control('Close').tap();
       await menu.waitFor({state:'hidden'});
       assert.equal((await state()).mode,'title');
@@ -192,7 +191,7 @@ async function journeyByTouch() {
   await menu.waitFor({state:'hidden'});
   assert.deepEqual((await state()).script.currentLine,before.script.currentLine);
   await client.detach();
-  console.log('PASS Swipe in both directions, select, travel, Test, Close, music and Resume using touch alone.');
+  console.log('PASS Swipe in both directions, select, travel, Close, music and Resume using touch alone.');
 }
 
 // Dispatch real concurrent contacts on the canvas. No stage or player positions
