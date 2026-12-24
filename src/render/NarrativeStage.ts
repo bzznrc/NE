@@ -4,7 +4,7 @@ import { actorScale } from '../actors/Actor';
 import { drawRegisteredPose, storyPose } from '../actors/supportingArt';
 import { PROTAGONIST_HEIGHT } from '../actors/castProportions';
 import { REFERENCE_BODY_HEIGHT } from '../systems/SceneScale';
-import { uiLineLayout, uiText, uiSize, interfaceTokens as theme } from '../ui/tokens';
+import { touchUI, uiLineLayout, uiText, uiSize, interfaceTokens as theme } from '../ui/tokens';
 
 type Context = CanvasRenderingContext2D;
 const centre = 836;
@@ -106,9 +106,12 @@ export function drawPassage(c: Context, assets: Assets, g: Game) {
     shade.addColorStop(1, 'rgba(12,10,14,.95)');
     c.fillStyle = shade; c.fillRect(0, 0, 1672, 941);
     const height = photo.year ? 768 : 818;
-    // Keep the stadium roof below the music control on the widest shot.
-    const scale = Math.min(1280 / image.width, height / image.height);
-    const w = image.width * scale, h = image.height * scale;
+    // The party already reaches the left edge. Leave out just the strip of
+    // empty wall on the right so the friends sit at the centre of the print.
+    const sourceWidth = photo.id === 'vonder-group' ? Math.round(image.width * .965) : image.width;
+    // Keep wide prints below the larger tablet controls.
+    const scale = Math.min((touchUI ? 1160 : 1280) / sourceWidth, height / image.height);
+    const w = sourceWidth * scale, h = image.height * scale;
     c.imageSmoothingEnabled = true;
     c.imageSmoothingQuality = 'high';
     const x = centre - w / 2, y = (photo.year ? 432 : 459) - h / 2;
@@ -117,7 +120,7 @@ export function drawPassage(c: Context, assets: Assets, g: Game) {
     c.fillStyle = theme.ink;
     c.fillRect(x - 6, y - 6, w + 12, h + 12);
     c.restore();
-    c.drawImage(image, x, y, w, h);
+    c.drawImage(image, 0, 0, sourceWidth, image.height, x, y, w, h);
     if (photo.year) uiText(c, photo.year, centre, 877, 28, theme.ink, 'center', true, true);
     if (photo.count > 1) {
       for (let i = 0; i < photo.count; i++) {

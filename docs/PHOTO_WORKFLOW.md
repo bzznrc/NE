@@ -28,6 +28,8 @@ the carousel and profile controls. The existing sunset artwork remains exclusive
 The Vonder group revision removes the passer-by at the lower right.
 Only that corner uses the edited artwork. All eighteen friends keep
 their original faces. The prompt is in `groupEdit` in the creation notes.
+The game trims 3.5% of the empty right edge to centre the friends inside
+the frame. The illustration file keeps its full dimensions.
 
 The Vonder kitchen revision uses the private risotto photo to match Nur’s
 upward glance, smile and nose, keeping her loose bun and the strand across

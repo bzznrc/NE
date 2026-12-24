@@ -1,5 +1,21 @@
 # Gameplay and visual verification
 
+## Journey scrolling and Vonder framing, 24 December 2026
+
+- In Edge with touch emulation, swiped from Modena to Amsterdam in portrait
+  and landscape. The list moved without selecting a place or moving the
+  page. Close, Test and Go stayed visible. Entered Amsterdam by tapping
+  the final row and Go, then resumed the same conversation after a swipe.
+- Tested room actions by tapping their labels. The paddle buttons moved
+  the canoe independently. The platformer run covered four simultaneous
+  touches, sliding, cancellation, retry and the shared exit.
+- In Playwright WebKit, inspected the login and Journey on phone and
+  tablet layouts. Reviewed the centred group at the Vonder birthday,
+  opened Journey over the print and resumed into Concon House.
+  All eighteen friends remain visible. The source picture is unchanged.
+- Captures are in `tests/results/touch-pass/`. Physical iPad Safari
+  testing remains outstanding.
+
 ## Final scene and touch review, 24 December 2026
 
 The development and offline playthroughs covered all 18 visits in both

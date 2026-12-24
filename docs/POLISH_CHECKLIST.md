@@ -16,7 +16,9 @@ another click cannot skip the exchange.
   exact caption, gesture and the first input after a line or action finishes.
 - Watch both sides of each travel or activity fade. Check the Turin montage,
   Wembley and both Vonder visits, then Tenerife through the call to Amsterdam.
-  Check the party photo opens Hanoi and the climbing photo returns to Vonder.
+  Check that all 18 friends fit across the centred birthday print, with the
+  brown coat still visible at the right. The party photo opens Hanoi and
+  the climbing photo returns to Vonder.
   In Amsterdam check that both of Nur’s legs are visible from the sofa and
   Enrico faces her from the footstool without shifting as he gestures.
   Check the shared smile fades to the centred title and one fresh tap
@@ -33,6 +35,9 @@ another click cannot skip the exchange.
 - Check the title, dialogue, scene icons and hover labels at desktop and small window sizes.
   Check that tablet labels clear faces and neighbouring actions in both orientations.
   Reload, Continue, cancel a New Game and use Journey and both route arrows.
+  Swipe the place list to Amsterdam and back without changing the selection.
+  Check Close, Test and Go stay in reach, then resume a paused conversation.
+  Tap a label above a room button and check it starts the same action.
 
 ## Checking a new character drawing
 

@@ -28,6 +28,8 @@ canvas {
   display: block;
   outline: none;
   touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
   image-rendering: auto;
 }
 
@@ -44,7 +46,8 @@ canvas {
   z-index: 2;
   inset: 0;
   display: flex;
-  align-items: flex-end;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   color: #fbf4eb;
   background-image: linear-gradient(0deg, rgba(28, 20, 28, .94), rgba(31, 22, 30, .65) 17%, transparent 51%), var(--title-art);
   background-size: cover;
@@ -54,7 +57,7 @@ canvas {
 
 .title-content {
   width: min(100%, 177.7vh);
-  margin-inline: auto;
+  margin: auto auto 0;
   padding: 0 clamp(24px, 7vw, 140px) max(6vh, 18px);
 }
 
@@ -67,11 +70,14 @@ canvas {
 
 .title-actions {
   display: flex;
-  gap: clamp(18px, 2.4vw, 42px);
+  flex-wrap: wrap;
+  gap: 6px clamp(18px, 2.4vw, 42px);
 }
 
 .title-actions button {
-  min-height: 44px;
+  min-height: 48px;
+  min-width: 48px;
+  touch-action: manipulation;
   padding: 4px 0;
   border: 0;
   background: transparent;
@@ -91,6 +97,135 @@ canvas {
 }
 
 #title-prompt { margin: .75em 0 .1em; font-size: clamp(16px, 1.45vw, 23px); }
+
+/* Keep Journey independent of the landscape canvas so portrait tablets
+   can use the whole screen. Only the list between the controls scrolls. */
+#journey {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(8px, 4dvh, 32px) clamp(10px, 3vw, 32px);
+  border: 0;
+  color: #fbf4eb;
+  background: rgba(20, 17, 20, .72);
+  font: clamp(16px, 2.1dvh, 22px)/1.3 'Segoe UI', Arial, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#journey[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#journey::backdrop { background: transparent; }
+.journey-sheet {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 36em);
+  height: min(100%, 39em);
+  padding-inline: clamp(12px, 3vw, 30px);
+  background: rgba(31, 27, 30, .97);
+  border-radius: 18px;
+  box-shadow: 0 12px 56px #110c1259;
+}
+#journey header, #journey footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: clamp(6px, 2dvh, 20px);
+}
+#journey header { border-bottom: 1px solid #ecd5c029; }
+#journey h2 {
+  margin: 0;
+  font: normal 1.85em Georgia, 'Times New Roman', serif;
+  letter-spacing: -.025em;
+}
+#journey footer { border-top: 1px solid #ecd5c029; }
+#journey button {
+  min-height: 48px;
+  padding: .6em 1.2em;
+  border: 0;
+  border-radius: 12px;
+  color: inherit;
+  background: #ffffff0f;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#journey button[value=test] { font-size: .9em; color: #d6c9bd; }
+#journey button[aria-pressed=true] { background: #c5957033; color: #ecc59e; }
+#journey button[value=visit] { min-width: 7em; background: #835b40; }
+#journey button:focus-visible { outline: 2px solid #ecc59e; outline-offset: 2px; }
+#journey button:active { filter: brightness(1.3); }
+
+.journey-places {
+  grid-area: 2 / 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-color: #b48b69 transparent;
+  scrollbar-width: thin;
+  outline: none;
+  padding: .1em .45em .6em 0;
+  scroll-padding-block: .6em;
+  mask-image: linear-gradient(transparent, black .6em, black calc(100% - .6em), transparent);
+}
+.journey-thumb {
+  grid-area: 2 / 1;
+  place-self: start end;
+  width: 3px;
+  height: 0;
+  background: #ecc59e85;
+  border-radius: 2px;
+  pointer-events: none;
+}
+@media (any-pointer: coarse), (hover: none) {
+  .journey-places { scrollbar-width: none; }
+  .journey-places::-webkit-scrollbar { display: none; }
+}
+.journey-place {
+  margin: 1em 0 .25em .6em;
+  color: #ecc59e;
+  font-size: .85em;
+  font-weight: 600;
+}
+.journey-places [role=option] {
+  display: flex;
+  align-items: center;
+  min-height: max(48px, 2.9em);
+  padding: .5em 1em;
+  border-radius: 12px;
+  color: #e0d4c9;
+  cursor: pointer;
+}
+.journey-place + [role=option] { scroll-margin-top: 2.25em; }
+@media (hover: hover) {
+  .journey-places [role=option]:hover { background: #ffffff0b; }
+  #journey button:hover { filter: brightness(1.15); }
+}
+.journey-places [aria-selected=true] {
+  background: #c5957033;
+  color: #fbf4eb;
+}
+.journey-places [aria-selected=true]::after {
+  content: '';
+  margin-left: auto;
+  flex: none;
+  width: .44em;
+  height: .44em;
+  border-radius: 50%;
+  background: #ecc59e;
+}
+.journey-places:focus-visible [aria-selected=true] {
+  box-shadow: inset 0 0 0 2px #ecc59e;
+}
 
 #announcement {
   position: absolute;

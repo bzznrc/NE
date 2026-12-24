@@ -38,9 +38,8 @@ export class Game {
     state!: GameState;
     progress: SaveData;
     readonly journey = {
-        selectedSceneId: 'modena-2019', scrollY: 0,
+        selectedSceneId: 'modena-2019',
         selectedFlowIndex: 0,
-        revealSelection: true,
     };
     flowIndex = 0;
     interlude: Interlude | null = null;
@@ -330,7 +329,6 @@ export class Game {
         if (!Object.hasOwn(scenes, id)) return;
         this.journey.selectedSceneId = id;
         this.journey.selectedFlowIndex = flowIndex;
-        this.journey.revealSelection = true;
     }
     journeyMove(delta: number): void {
         const index = journeyStops.findIndex(stop => stop.flowIndex === this.journey.selectedFlowIndex);
@@ -604,7 +602,7 @@ export class Game {
         if (key === 'm') { this.openJourney(); return; }
         if (this.state.mode === 'journey') {
             if (key === 't') this.toggleTestMode();
-            else if (key === 'arrowup' || key === 'arrowdown' || key === 'tab') this.journeyMove(key === 'arrowup' ? -1 : 1);
+            else if (key === 'arrowup' || key === 'arrowdown') this.journeyMove(key === 'arrowup' ? -1 : 1);
             else if (key === 'home' || key === 'end') {
                 const stop = key === 'home' ? journeyStops[0] : journeyStops.at(-1)!;
                 this.selectJourneyScene(stop.sceneId, stop.flowIndex);

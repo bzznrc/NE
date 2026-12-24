@@ -58,6 +58,7 @@ try {
   page.on('pageerror',e=>errors.push(e.message));
   await openGame(page,process.env.NE_URL??'http://127.0.0.1:5173/');
   assert.ok(await page.evaluate(()=>matchMedia('(hover: none)').matches));
+  await journeyByTouch();
   for (const scene of scenes) {
     await visitJourney(page,scene);
     await finishScript(page,{timeoutMs:60000});
@@ -82,7 +83,8 @@ try {
       console.log('PASS Both paddle buttons move their own seats without advancing dialogue');
     }
     if(scene==='turin-apartment'||scene==='vonder-common'){
-      await marker(first);
+      const label = await page.evaluate(name => window.sceneLabels.find(item => item.label === name), first.label);
+      await marker({marker: {x:label.x, y:label.y-6}});
       await page.waitForFunction(seq=>window.__NE__.snapshot().script.currentSectionId===seq,first.sequence);
       await finishScript(page,{timeoutMs:60000});
       const after=await capture(scene+'-second');
@@ -100,6 +102,97 @@ try {
   assert.deepEqual(errors,[]);
 } finally {
   await browser.close();
+}
+
+// A native swipe must move the list without selecting the stop under the finger.
+// Exercise the same list from the title and from a running conversation.
+async function journeyByTouch() {
+  const menu = page.getByRole('dialog', {name:'Journey'});
+  const list = menu.getByRole('listbox');
+  const stops = list.getByRole('option');
+  const control = name => menu.getByRole('button', {name,exact:true});
+  const client = await ctx.newCDPSession(page);
+  async function swipe(up) {
+    const {x,y,width,height} = await list.boundingBox();
+    const drag = (type,t) => client.send('Input.dispatchTouchEvent', {type,
+      touchPoints: t === undefined ? [] : [{id:1,x:x+width/2,y:y+height*(up ? .84-.68*t : .16+.68*t)}]});
+    await drag('touchStart',0);
+    for(let i=1;i<=8;i++) await drag('touchMove',i/8);
+    await drag('touchEnd');
+    // Let inertial scrolling finish before the next gesture or a button tap.
+    await list.evaluate(l => new Promise(resolve => {
+      let y=l.scrollTop, stable=0;
+      const frame=()=>{
+        stable=l.scrollTop===y ? stable+1 : 0;
+        y=l.scrollTop;
+        if(stable>=5) resolve(); else requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }));
+  }
+  for(const [width,height] of [[768,1024],[1180,820]]) {
+    await page.setViewportSize({width,height});
+    await page.getByRole('button',{name:'Journey',exact:true}).tap();
+    await menu.waitFor();
+    assert.equal(await stops.count(),18);
+    assert.equal(await menu.locator('img').count(),0);
+    const start = (await state()).journey.selectedFlowIndex;
+    const go = await control('Go').boundingBox();
+    assert.ok(go.y+go.height <= height && go.x+go.width <= width,'fixed footer fits on screen');
+    for(const button of [control('Close'),control('Test off'),control('Go'),stops.first()]) {
+      assert.ok((await button.boundingBox()).height >= 44);
+    }
+    const thumb=menu.locator('.journey-thumb');
+    const top=await thumb.boundingBox();
+    assert.ok(top.height>0);
+    await page.screenshot({path:output+'/journey-top-'+width+'.png'});
+    await swipe(true);
+    await page.waitForFunction(()=>document.querySelector('.journey-places').scrollTop > 50);
+    const fullyVisible = () => stops.last().evaluate(row =>
+      row.getBoundingClientRect().bottom <= row.parentElement.getBoundingClientRect().bottom + 1);
+    for(let n=0;n<6 && !await fullyVisible();n++) await swipe(true);
+    assert.ok(await fullyVisible(), 'the final Amsterdam row is fully reachable by swiping');
+    assert.ok((await thumb.boundingBox()).y>top.y);
+    assert.equal((await state()).journey.selectedFlowIndex,start);
+    assert.deepEqual(await control('Go').boundingBox(),go);
+    assert.equal(await page.evaluate(()=>window.scrollY),0);
+    await page.screenshot({path:output+'/journey-end-'+width+'.png'});
+    if (width===768) {
+      await swipe(false);
+      await page.waitForFunction(()=>{
+        const l=document.querySelector('.journey-places');
+        return l.scrollTop+l.clientHeight<l.scrollHeight-50;
+      });
+      await control('Test off').tap();
+      await control('Test on').tap();
+      await control('Close').tap();
+      await menu.waitFor({state:'hidden'});
+      assert.equal((await state()).mode,'title');
+    } else {
+      await stops.last().tap();
+      assert.equal((await state()).journey.selectedSceneId,'amsterdam-apartment');
+      await control('Go').tap();
+      await page.waitForFunction(()=>{
+        const s=window.__NE__.snapshot();
+        return s.scene==='amsterdam-apartment' && !s.transitioning && s.script.currentLine;
+      });
+    }
+  }
+  const {LIVE_UI} = vm.runInNewContext(bundle('src/ui/Interface.ts'),{matchMedia:()=>({matches:true})});
+  const tap = r => marker({marker:{x:r.x+r.w/2,y:r.y+r.h/2}});
+  const before = await state();
+  await tap(LIVE_UI.music);
+  assert.equal((await state()).music.muted,!before.music.muted);
+  await tap(LIVE_UI.music);
+  await tap(LIVE_UI.journey);
+  await menu.waitFor();
+  assert.equal(await stops.last().getAttribute('aria-selected'),'true');
+  await swipe(false);
+  await control('Resume').tap();
+  await menu.waitFor({state:'hidden'});
+  assert.deepEqual((await state()).script.currentLine,before.script.currentLine);
+  await client.detach();
+  console.log('PASS Swipe in both directions, select, travel, Test, Close, music and Resume using touch alone.');
 }
 
 // Dispatch real concurrent contacts on the canvas. No stage or player positions

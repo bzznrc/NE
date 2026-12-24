@@ -19,11 +19,13 @@ function gameTick(g, seconds) { for(let i=0;i<seconds*50;i++)g.tick(20); }
 
 test('Tablet controls follow the available pointer, independent of reported touch count',()=>{
   const ui = bundle('src/ui/ActivityInterface.ts');
+  const tokens = bundle('src/ui/tokens.ts');
   for (const [maxTouchPoints,coarse] of [[0,true],[1,true],[10,false],[0,false]]) {
-    const {touchPlatformer,platformPads} = vm.runInNewContext(ui,{
+    const context = vm.createContext({
       navigator:{maxTouchPoints},matchMedia:query=>({matches:coarse && query.includes('any-pointer: coarse')}),
     });
-    assert.equal(touchPlatformer,coarse);
+    const {platformPads} = vm.runInContext(ui,context);
+    assert.equal(vm.runInContext(tokens,context).touchUI,coarse);
     assert.equal(new Set(platformPads.map(pad=>pad.key)).size,6);
   }
 });

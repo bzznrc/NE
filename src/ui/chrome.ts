@@ -4,7 +4,7 @@ import { interfaceTokens as theme, uiEllipsis, uiSize, uiText } from './tokens';
 export const chromeEdge = 32;
 export const chromeGap = 12;
 
-type ButtonVariant = 'quiet' | 'primary' | 'scene' | 'activity' | 'selected' | 'disabled';
+type ButtonVariant = 'quiet' | 'primary' | 'scene' | 'activity' | 'disabled';
 type Icon = ActionIcon | 'stroke-left' | 'stroke-right' | 'jump' | 'move-left' | 'move-right' | 'book' | 'replay' | 'previous' | 'next' | 'music' | 'music-muted';
 
 const fills: Record<ButtonVariant, string> = {
@@ -12,7 +12,6 @@ const fills: Record<ButtonVariant, string> = {
   primary: 'rgba(136, 94, 64, .75)',
   scene: theme.overlay,
   activity: theme.overlay,
-  selected: theme.selection,
   disabled: 'rgba(26, 23, 26, .3)',
 };
 

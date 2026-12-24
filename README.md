@@ -83,9 +83,14 @@ The title opens over Piazza della Pomposa. **New Game** starts with the Modena
 arrival and asks before replacing an existing game. **Continue** resumes the
 saved visit. **Journey** opens the place list, including the later Vonder visit.
 
-Use WASD, the arrow keys or a tap to walk. On arrival, finish the opening
-with a tap on the dialogue or E. Explore and choose an icon near its subject.
-Hover for a label, or see labels above the buttons on touchscreens.
+Swipe through **Journey**, tap a place to select it, then tap **Go**.
+Swiping leaves the selection unchanged. **Close** or **Resume** returns to
+the current scene. You can also scroll with a wheel or select with the arrow
+keys and press Enter.
+
+Tap to walk or use WASD or the arrow keys. During dialogue, tap anywhere
+away from the controls to advance. On a touchscreen, both the icon and the
+label above it start the action. With a mouse, hover to see the label.
 Activities have an amber rim. E, Space or Enter also work near most actions.
 The forward arrow plays the closing sequence once the current action ends.
 Illustrated memories play within the story. Click or use the dialogue controls
@@ -110,14 +115,14 @@ Optional activities never gate travel, conversations or existing memories.
   Stand on one another to reach the switch, raise the lift and reach the exit together.
   Get both players onto the ledge to establish a checkpoint before the final jump.
   After the shared exit, Nur and Enrico high-five and get up from the sofa.
-  Start with Enter or a movement key. R restarts the level and X returns to the room.
+  Tap **Start**, **Again** or **Leave**. On a keyboard use Enter, R or X.
 - At **The Long Walk**, Enrico reflects on his new life. Choose **Read** to sit on the bench. He closes the book and stands after five seconds. Tap a destination or start walking to leave sooner.
 - In **Turin**, join dinner to meet Friso and Ale. Select **Help Friso** by the stove for the extra exchange.
 - At **Castle**, choose **Climb** to watch Nur ascend the wall while Enrico belays.
   The camera stays in the hall.
 - On **Lake Toya**, select **Paddle**. Tap the left paddle for Nur or the
   right paddle for Enrico as you read. Keyboard players can use L for Nur or A for Enrico.
-  Either person can paddle alone. E advances dialogue. The canoe glides to shore
+  Either person can paddle alone. Tap between the paddles or press E to advance dialogue. The canoe glides to shore
   after the wasp exchange even if you only read.
 - On **Tenerife**, choose Nur's surf ride or Enrico's windsurf ride at the beach.
   Each comes back to the same spot. Both are optional.
@@ -196,6 +201,6 @@ Run `npm run test:browser:smoke` with the game served locally for a quick check
 of Modena startup, travel, shared saves and browser Back. The smoke check also
 accepts a `file:` URL for the portable build through `NE_URL`.
 
-`npm run test:browser:touch` checks tablet labels in both orientations and completes the TV game using simultaneous touches.
+`npm run test:browser:touch` checks swiping and selecting places, labels and paddles in both tablet orientations. It completes the TV game using simultaneous touches.
 `npm run test:browser:score` follows the route through the six arrangements and
 checks the audible output, quiet interlude, focus recovery and mute preference.

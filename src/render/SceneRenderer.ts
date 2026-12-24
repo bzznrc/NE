@@ -95,14 +95,12 @@ export class SceneRenderer {
     c.clearRect(0, 0, location.width, location.height);
     if (g.atOpening) {
       c.drawImage(this.assets[location.background], 0, 0, location.width, location.height);
-      if (state.mode === 'journey') this.ui.journey();
       this.transition();
       return;
     }
     if (g.interlude) {
       drawCall(c, this.assets, g);
       this.ui.hud();
-      if (state.mode === 'journey') this.ui.journey();
       this.transition();
       return;
     }
@@ -151,7 +149,6 @@ export class SceneRenderer {
     if (g.scriptPresentation.photo) {
       drawPassage(c, this.assets, g);
       this.ui.hud();
-      if (state.mode === 'journey') this.ui.journey();
       this.transition();
       return;
     }
@@ -160,7 +157,6 @@ export class SceneRenderer {
     if (g.scriptPresentation.phoneCall) drawCall(c, this.assets, g);
     if (state.mode === 'dialogue') this.ui.dialogue();
     this.activity.hud();
-    if (state.mode === 'journey') this.ui.journey();
     if (state.mode !== 'journey') drawPassage(c, this.assets, g);
     if (state.debug && climb === null) this.debug();
     if (state.scaleGuide && state.mode === 'world' && !this.coast.active && climb === null) this.scaleStudy();

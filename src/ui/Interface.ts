@@ -1,13 +1,11 @@
 import type { Game } from '../core/Game';
 import type { Assets, Rect, Interactable, Point } from '../core/types';
-import { distance, inRect } from '../core/types';
-import { scenes } from '../content/scenes';
-import { journeyStops } from '../content/journey';
+import { inRect } from '../core/types';
 import { scaleReviewActors } from '../platform/scaleReview';
-import { chromeEdge, chromeGap, uiButton, uiIconButton, uiSurface } from './chrome';
-import { interfaceTokens as theme, uiText, uiFade, uiImage, uiEllipsis, uiSize, uiFont, uiLineLayout, type UiScrim } from './tokens';
+import { chromeEdge, chromeGap, uiIconButton, uiSurface } from './chrome';
+import { interfaceTokens as theme, uiText, uiFade, uiImage, touchUI, uiSize, uiFont, uiLineLayout, type UiScrim } from './tokens';
 
-const controlSize = 62;
+const controlSize = touchUI ? 96 : 62;
 const rightControl = 1672 - chromeEdge - controlSize;
 const titleScrim: UiScrim = { y: 0, height: 154, top: .45, bottom: 0 };
 const dialogueWidth = 1192;
@@ -23,34 +21,13 @@ function dialogueLayout(c: CanvasRenderingContext2D, text: string) {
 
 export const LIVE_UI = {
   journey: { x: rightControl, y: chromeEdge, w: controlSize, h: controlSize },
-  replay: { x: rightControl - controlSize - chromeGap, y: chromeEdge, w: controlSize, h: controlSize },
-  music: { x: rightControl - 2 * (controlSize + chromeGap), y: chromeEdge, w: controlSize, h: controlSize },
+  // Keep the two persistent touch buttons together, clear of the prints.
+  music: { x: rightControl - (touchUI ? 1 : 2) * (controlSize + chromeGap), y: chromeEdge, w: controlSize, h: controlSize },
+  replay: { x: rightControl - (touchUI ? 2 : 1) * (controlSize + chromeGap), y: chromeEdge, w: controlSize, h: controlSize },
   dialogue: { x: 0, y: 400, w: 1672, h: 541 },
 } satisfies Record<string, Rect>;
 
-const journeySheet = { x: 382, y: 37, w: 908, h: 867 };
-export const JOURNEY_UI = {
-  close: { x: 1134, y: 69, w: 124, h: controlSize },
-  test: { x: 414, y: 810, w: 156, h: controlSize },
-  roster: { x: 414, y: 188, w: 844, h: 602 },
-  visit: { x: 1018, y: 810, w: 240, h: controlSize },
-} satisfies Record<string, Rect>;
-
-export function journeyRows(scrollY: number) {
-  let y = JOURNEY_UI.roster.y - scrollY, previousGroup = '';
-  return journeyStops.map(stop => {
-    const groupY = stop.place !== previousGroup ? y : undefined;
-    if (groupY !== undefined) y += 38;
-    previousGroup = stop.place;
-    const rect = { x: 440, y, w: 792, h: 68 };
-    y += 82;
-    return { stop, rect, groupY };
-  });
-}
-const contentHeight = journeyRows(0).at(-1)!.rect.y + 82 - JOURNEY_UI.roster.y;
-export const clampJourneyScroll = (scroll: number) => Math.max(0, Math.min(contentHeight - JOURNEY_UI.roster.h, scroll));
-
-export const TRAVEL_MARKERS = { left: 64, right: 1608, y: 500, hitRadius: 44 } as const;
+export const TRAVEL_MARKERS = { left: 64, right: 1608, y: 500, hitRadius: touchUI ? 48 : 44 } as const;
 export type VisibleInteraction = Interactable & { enabled: boolean };
 
 /** One previous/next mark per setting, including disabled route boundaries. */
@@ -72,12 +49,30 @@ export function visibleInteractions(game: Game): VisibleInteraction[] {
   if (game.closing || game.interlude || game.scriptPresentation.photo || game.atOpening || game.state.mode === 'journey' || scaleReviewActors(game)) return [];
   const route = routeInteractions(game);
   if (game.isTransitioning || game.state.mode !== 'world' || ['seating', 'leaving'].includes(game.state.stage)) return route;
-  return [...route, ...game.activeInteractions.map(action => ({ ...action, enabled: true }))];
+  return [...route, ...game.activeInteractions.map(action => {
+    const { x, y } = action.marker;
+    const hit = touchUI ? { x: x - controlSize / 2, y: y - controlSize / 2, w: controlSize, h: controlSize } : action.hit;
+    return { ...action, hit, enabled: true };
+  })];
 }
 
-export function interactionAt(game: Game, point: Point): VisibleInteraction | undefined {
-  return visibleInteractions(game).find(action => action.action === 'travel'
-    ? distance(point, action.marker) <= TRAVEL_MARKERS.hitRadius : inRect(point, action.hit));
+function tooltipLayout(c: CanvasRenderingContext2D, action: Interactable) {
+  const size = 19;
+  const label = action.icon === 'chat' && !touchUI ? 'Talk to ' + action.label : action.label;
+  c.save(); c.font = uiFont(size);
+  const w = Math.ceil(c.measureText(label).width) + 2 * chromeGap, h = uiSize(size) + 18;
+  const x = Math.max(chromeGap, Math.min(action.marker.x - w / 2, 1672 - chromeGap - w));
+  c.restore();
+  return { label, size, rect: { x, y: action.hit.y - chromeGap - h, w, h } };
+}
+
+export function interactionAt(game: Game, point: Point, context?: CanvasRenderingContext2D): VisibleInteraction | undefined {
+  return visibleInteractions(game).find(action => {
+    if (inRect(point, action.hit)) return true;
+    if (!touchUI || !context || action.action === 'travel') return false;
+    const { rect } = tooltipLayout(context, action);
+    return inRect(point, { ...rect, h: rect.h + chromeGap });
+  });
 }
 
 export interface MusicControls {
@@ -89,8 +84,6 @@ export interface MusicControls {
 
 /** One quiet canvas interface for both hosts. The Game owns all selection state. */
 export class Interface {
-  private readonly touchLabels = typeof matchMedia !== 'undefined' && matchMedia('(hover: none)').matches;
-
   constructor(private c: CanvasRenderingContext2D, private assets: Assets, private g: Game,
     private music?: Pick<MusicControls, 'muted'>) {}
 
@@ -124,20 +117,12 @@ export class Interface {
         continue;
       }
       uiIconButton(c, hit, icon, true, action.markerKind === 'activity' ? 'activity' : 'scene');
-      if (this.touchLabels || g.state.hoveredAction === action.id) this.tooltip(action);
+      if (touchUI || g.state.hoveredAction === action.id) {
+        const { rect, label, size } = tooltipLayout(c, action);
+        uiSurface(c, rect, theme.panel);
+        uiText(c, label, rect.x + rect.w / 2, rect.y + rect.h / 2 + uiSize(size) * .33, size, theme.ink, 'center');
+      }
     }
-  }
-
-  private tooltip(action: Interactable): void {
-    const c = this.c, size = 19;
-    const label = action.icon === 'chat' && !this.touchLabels ? 'Talk to ' + action.label : action.label;
-    c.save(); c.font = uiFont(size);
-    const w = Math.ceil(c.measureText(label).width) + 2 * chromeGap, h = uiSize(size) + 18;
-    const x = Math.max(chromeGap, Math.min(action.marker.x - w / 2, 1672 - chromeGap - w));
-    const y = action.hit.y - chromeGap - h;
-    uiSurface(c, { x, y, w, h }, theme.panel);
-    uiText(c, label, x + w / 2, y + h / 2 + uiSize(size) * .33, size, theme.ink, 'center');
-    c.restore();
   }
 
   dialogue(): void {
@@ -181,54 +166,5 @@ export class Interface {
       if (row.start >= reveal) break;
       uiText(c, Array.from(row.text).slice(0, reveal - row.start).join(''), textX, textY + index * leading, 29);
     }
-  }
-
-  journey(): void {
-    const c = this.c, g = this.g;
-    if (g.journey.revealSelection) {
-      const row = journeyRows(0).find(row => row.stop.flowIndex === g.journey.selectedFlowIndex)
-        ?? journeyRows(0).find(row => row.stop.sceneId === g.journey.selectedSceneId)!;
-      const top = row.groupY ?? row.rect.y, bottom = row.rect.y + row.rect.h;
-      if (top < JOURNEY_UI.roster.y + g.journey.scrollY) g.journey.scrollY = clampJourneyScroll(top - JOURNEY_UI.roster.y);
-      if (bottom > JOURNEY_UI.roster.y + g.journey.scrollY + JOURNEY_UI.roster.h) g.journey.scrollY = clampJourneyScroll(bottom - JOURNEY_UI.roster.y - JOURNEY_UI.roster.h);
-      g.journey.revealSelection = false;
-    }
-    c.save(); c.fillStyle = theme.overlay; c.fillRect(0, 0, 1672, 941);
-    uiSurface(c, journeySheet, theme.panel);
-    uiText(c, 'Journey', JOURNEY_UI.roster.x, 113, 48, theme.ink, 'left', true);
-    c.fillStyle = theme.hairline; c.fillRect(JOURNEY_UI.roster.x, 157, JOURNEY_UI.roster.w, 1);
-    uiButton(c, JOURNEY_UI.close, 'Close', 'quiet', 21);
-    uiButton(c, JOURNEY_UI.test, 'Test ' + (g.reviewMode ? 'on' : 'off'), g.reviewMode ? 'selected' : 'quiet', 19);
-    this.roster();
-    const currentStop = !g.atOpening && g.journey.selectedSceneId === g.location.id
-      && g.journey.selectedFlowIndex === (g.routeStop?.flowIndex ?? g.flowIndex);
-    uiButton(c, JOURNEY_UI.visit, currentStop ? 'Resume' : 'Go', 'primary', 23);
-    c.restore();
-  }
-
-  private roster(): void {
-    const c = this.c, g = this.g, viewport = JOURNEY_UI.roster;
-    c.save(); c.beginPath(); c.rect(viewport.x, viewport.y, viewport.w, viewport.h); c.clip();
-    for (const { stop, rect, groupY } of journeyRows(g.journey.scrollY)) {
-      if (groupY !== undefined) uiText(c, stop.place, 434, groupY + 25, 19, theme.accent);
-      if (rect.y + rect.h < viewport.y || rect.y > viewport.y + viewport.h) continue;
-      const scene = scenes[stop.sceneId], selected = stop.flowIndex === g.journey.selectedFlowIndex;
-      if (selected) uiSurface(c, rect, theme.selection);
-      const label = stop.visit ? scene.location.subtitle + ' · May–July 2026' : scene.location.subtitle;
-      uiText(c, uiEllipsis(c, label, 740, 25), rect.x + 28, rect.y + 43, 25, selected ? theme.ink : theme.muted);
-    }
-    c.restore();
-    const bottom = viewport.y + viewport.h;
-    if (g.journey.scrollY > 0) this.rosterEdge(viewport, viewport.y, viewport.y + 24);
-    if (g.journey.scrollY < contentHeight - viewport.h) this.rosterEdge(viewport, bottom, bottom - 24);
-    const trackHeight = viewport.h, thumbHeight = trackHeight * viewport.h / contentHeight;
-    const thumbY = viewport.y + (trackHeight - thumbHeight) * g.journey.scrollY / (contentHeight - viewport.h);
-    uiSurface(c, { x: viewport.x + viewport.w - 4, y: thumbY, w: 3, h: thumbHeight }, theme.hairline);
-  }
-
-  private rosterEdge(viewport: Rect, edge: number, inner: number): void {
-    const c = this.c, shade = c.createLinearGradient(0, edge, 0, inner);
-    shade.addColorStop(0, theme.panel); shade.addColorStop(1, theme.panelClear);
-    c.fillStyle = shade; c.fillRect(viewport.x, Math.min(edge, inner), viewport.w, Math.abs(edge - inner));
   }
 }

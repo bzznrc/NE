@@ -21,6 +21,20 @@
       </div>
     </div>
   </section>
+  <dialog id="journey" aria-labelledby="journey-title">
+    <div class="journey-sheet">
+      <header>
+        <h2 id="journey-title">Journey</h2>
+        <button type="button" value="close">Close</button>
+      </header>
+      <div class="journey-places" role="listbox" aria-label="Places" tabindex="0" autofocus></div>
+      <span class="journey-thumb" aria-hidden="true"></span>
+      <footer>
+        <button type="button" value="test">Test off</button>
+        <button type="button" value="visit">Go</button>
+      </footer>
+    </div>
+  </dialog>
   <div id="loading">__GAME_NAME__...</div>
   <p id="announcement" aria-live="polite"></p>
   <noscript>JavaScript is needed to play __GAME_NAME__.</noscript>

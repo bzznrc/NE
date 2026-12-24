@@ -5,10 +5,10 @@ import { VonderPlatformer, vonderCharacterScale, vonderControls, type Platformer
   type PlatformPlayer, type PlatformSurface } from '../activities/VonderPlatformer';
 import type { Assets, Rect } from '../core/types';
 import { chromeGap, uiSurface } from '../ui/chrome';
-import { playerColors as castColors, touchPlatformer } from '../ui/ActivityInterface';
-import { interfaceTokens as theme, uiLines, uiSize, uiText } from '../ui/tokens';
+import { playerColors as castColors } from '../ui/ActivityInterface';
+import { interfaceTokens as theme, touchUI, uiLines, uiSize, uiText } from '../ui/tokens';
 
-const television: Rect = touchPlatformer
+const television: Rect = touchUI
   ? { x: 286, y: 140, w: 1100, h: 616 }
   : { x: 216, y: 144, w: 1240, h: 694 };
 export const VONDER_SCREEN = { x: 1433, y: 416, w: 196, h: 170, rightTop: 5, leftBottom: 141 };
@@ -214,7 +214,7 @@ export function drawVonderStage(c: CanvasRenderingContext2D, assets: Assets, out
   objectiveLines.forEach((line, index) => {
     uiText(c, line, 30, 83 + index * uiSize(objectiveSize) * 1.18, objectiveSize, theme.ink);
   });
-  if (touchPlatformer) { c.restore(); return; }
+  if (touchUI) { c.restore(); return; }
   uiText(c, 'Move', 840, 35, 16, theme.muted, 'center');
   uiText(c, 'Jump', 950, 35, 16, theme.muted, 'center');
   vonderControls.forEach(({ id, name, moveLegend, jumpLegend }, index) => {

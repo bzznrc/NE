@@ -372,7 +372,10 @@ test('Cached pagehide pauses a live shared session; pageshow restores input and 
  const store=mem(),win=Object.assign(target(),{location:{search:''},localStorage:store});
  const nodes=new Map(),doc=Object.assign(target(),{hidden:false,getElementById(id){if(!nodes.has(id))nodes.set(id,{});return nodes.get(id);}});
  const title=Object.assign(target(),{style:{setProperty(){}},querySelector:()=>({}),querySelectorAll:()=>[]});
- doc.querySelector=()=>title;
+ const list={append(){},replaceChildren(){}};
+ const dialog=Object.assign(target(),{querySelector:()=>list,close(){}});
+ doc.querySelector=selector=>selector==='#journey'?dialog:title;
+ doc.createElement=()=>Object.assign(target(),{setAttribute(){}});
  const surface=Object.assign(target(),{width:1672,height:941,style:{},setAttribute(){},focus(){}});
  const gradient={addColorStop(){}};
  const context=new Proxy({canvas:surface,measureText:text=>({width:String(text).length*12}),
@@ -388,6 +391,7 @@ test('Cached pagehide pauses a live shared session; pageshow restores input and 
  const session=createSession(surface,images),game=session.game,diagnostics=win.__NE__;
  assert.equal(game.state.mode,'title');assert.equal(game.newGame(),'started');tick(game,1);explore(game);
  now=20;assert.equal(session.update(20,now),true);
+ assert.equal(dialog.count('click'),1);
  const listenerCount=win.count('keydown');assert.equal(listenerCount,1);
  for(let cycle=0;cycle<3;cycle++){
   game.keyDown('d');now+=20;session.update(20,now);const x=game.state.player.x,elapsed=game.state.elapsed;
@@ -411,6 +415,7 @@ test('Cached pagehide pauses a live shared session; pageshow restores input and 
  win.emit('storage',{key:'ne.v06',newValue:null});win.emit('storage',{key:'unrelated',newValue:'{}'});assert.equal(store.getItem('ne.v06'),stable);
  win.emit('pagehide',{persisted:false});assert.equal(win.__NE__,undefined);assert.equal(win.count('keydown'),0);
  assert.equal(win.count('pagehide'),0);assert.equal(win.count('pageshow'),0);assert.equal(win.count('storage'),0);assert.equal(doc.count('visibilitychange'),0);
+ assert.equal(dialog.count('click'),0);assert.equal(dialog.count('cancel'),0);
  assert.equal(session.update(20,now+20),false);
 });
 

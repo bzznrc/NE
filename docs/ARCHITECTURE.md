@@ -4,7 +4,10 @@ One `Game`, `SceneRenderer` and `InputController` serve Phaser/Vite and the port
 host. `platform/shared.ts` owns lifecycle, asset loading, read-only `window.__NE__`
 diagnostics and dirty rendering. `index.html` is the only host template;
 `core/identity.ts` supplies the display title, NE, ne, ne.v06 and ne/dialogue-script/v1.
-The host template's native title buttons are bound by `TitleScreen` in both hosts.
+`TitleScreen` and `JourneyMenu` bind the same native controls in both hosts.
+The Journey dialog uses a scrollable list of places between fixed controls.
+The browser handles swipes, momentum and wheel input. `Game` keeps the
+selected visit and pauses play. Scrolling alone never changes the selection.
 
 ## Story data
 
@@ -50,9 +53,9 @@ strands pass behind the climber and the guide hand, device, brake hand and
 slack sit on the belayer’s plane. Only unused routes retain painted ropes.
 Opening Journey or suspending the game freezes these presentations.
 
-`Interface` and `tokens` own dialogue, Journey, replay, scene buttons
+`Interface` and `tokens` own dialogue, replay, scene buttons
 and route arrows. Fixed markers stay aligned as choices disappear. Touch
-labels and mouse tooltips share the button text. In Vonder each guest chat
+labels and mouse tooltips share the button text. Tapping the label or the icon starts the same action. In Vonder each guest chat
 uses a speech bubble at its authored marker. Drawing and pointer input share
 the same bounds. The two approach points stay in the open aisle and the
 actors keep their left-to-right order as they walk. Navigation endpoints

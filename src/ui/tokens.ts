@@ -1,6 +1,8 @@
 import type { Point, Rect } from '../core/types';
 
-const panelRgb = '31, 27, 30';
+// A tablet may report zero contacts, and a laptop can have both touch and a mouse.
+export const touchUI = typeof matchMedia !== 'undefined'
+  && matchMedia('(any-pointer: coarse), (hover: none)').matches;
 
 /** Shared type, color and drawing primitives in the 1672 × 941 design space. */
 export const interfaceTokens = {
@@ -9,11 +11,8 @@ export const interfaceTokens = {
   accent: '#ecc59e',
   disabled: '#a3978c',
   surface: 'rgba(26, 23, 26, .5)',
-  selection: 'rgba(197, 149, 112, .2)',
-  panel: `rgba(${panelRgb}, .96)`,
-  panelClear: `rgba(${panelRgb}, 0)`,
+  panel: 'rgba(31, 27, 30, .96)',
   overlay: 'rgba(20, 17, 20, .72)',
-  hairline: 'rgba(236, 213, 192, .16)',
   glow: '251, 198, 139',
   font: 'Segoe UI, Arial, sans-serif',
   radius: 14,

@@ -9,14 +9,16 @@ const { journeyStops, journeyUnlocked, journeyStop } = vm.runInNewContext(bundle
 const { Game } = vm.runInNewContext(bundle('src/core/Game.ts'));
 const { setUiViewport, uiSize, uiFont, uiLines, interfaceTokens } = vm.runInNewContext(bundle('src/ui/tokens.ts'));
 const uiBundle = bundle('src/ui/Interface.ts');
-const { Interface, JOURNEY_UI, LIVE_UI, journeyRows, clampJourneyScroll, interactionAt,
+const { Interface, LIVE_UI, interactionAt,
   visibleInteractions, TRAVEL_MARKERS } = vm.runInNewContext(uiBundle);
-const { Interface: TouchInterface } = vm.runInNewContext(uiBundle, { matchMedia: () => ({ matches: true }) });
+const { Interface: TouchInterface, LIVE_UI: touchControls, interactionAt: touchAt } = vm.runInNewContext(uiBundle, { matchMedia: () => ({ matches: true }) });
 const { InputController } = vm.runInNewContext(bundle('src/input/InputController.ts'));
 const { ActivityStage } = vm.runInNewContext(bundle('src/render/ActivityStage.ts'));
 const { activityActionAt } = vm.runInNewContext(bundle('src/ui/ActivityInterface.ts'));
 const { sceneList, assets } = vm.runInNewContext(bundle('src/content/scenes.ts'));
-const { drawPassage } = vm.runInNewContext(bundle('src/render/NarrativeStage.ts'));
+const narration = bundle('src/render/NarrativeStage.ts');
+const { drawPassage } = vm.runInNewContext(narration);
+const { drawPassage: drawTouchPassage } = vm.runInNewContext(narration, { matchMedia: () => ({ matches: true }) });
 const expectedRoute = ['modena-2019','windsor-town','windsor-long-walk','turin-square','turin-apartment',
   'wembley-olympic-way','vonder-apartment','vonder-common','tokyo-night','castle-garden','castle-top-rope',
   'vonder-apartment','osaka-sushi','toya-lake','toya-farm','tenerife-coast','amsterdam-canal','amsterdam-apartment'];
@@ -135,20 +137,23 @@ test('Actual arrow pointer dispatch traverses the complete route both ways in or
   assert.equal(JSON.stringify(game.progress.memories), legacy);
 });
 
-test('Each illustrated memory is centred and uncropped with the Osaka year below the image', () => {
-  for (const [id, file] of Object.entries(assets)) {
+test('Only Vonder trims its right margin. All prints are centred with the Osaka year below', () => {
+  for (const [draw, controls] of [[drawPassage, LIVE_UI], [drawTouchPassage, touchControls]]) for (const [id, file] of Object.entries(assets)) {
     if (!file.startsWith('assets/memories/')) continue;
     const image = imageInfo('public/' + file), c = context();
     const year = id.startsWith('osaka-') ? id.slice(-4) : undefined;
     const count = year ? 3 : 1;
-    drawPassage(c, { [id]: image }, { scriptPresentation: { photo: { id, year, count, index: 0 } } });
+    draw(c, { [id]: image }, { scriptPresentation: { photo: { id, year, count, index: 0 } } });
     assert.equal(c.arcs.length, count > 1 ? count : 0);
     assert.equal(c.images.length, 1, id);
-    assert.equal(c.images[0].length, 5, 'full source rectangle for ' + id);
-    const [, x, y, w, h] = c.images[0];
+    const [, sx, sy, sw, sh, x, y, w, h] = c.images[0];
+    assert.equal(sx, 0); assert.equal(sy, 0); assert.equal(sh, image.height);
+    if (id === 'vonder-group') {
+      assert.ok(sw >= image.width * .96 && sw < image.width * .97, 'keep everyone through the brown coat');
+    } else assert.equal(sw, image.width, 'full width for ' + id);
     assert.ok(x > 0 && y > 0 && x + w < 1672 && y + h < 941, id);
-    assert.ok(x + w <= LIVE_UI.music.x || y >= LIVE_UI.music.y + LIVE_UI.music.h, 'clear of music control: ' + id);
-    assert.ok(Math.abs(w / h - image.width / image.height) < 1e-8, id);
+    assert.ok(x + w <= controls.music.x || y >= controls.music.y + controls.music.h, 'clear of controls: ' + id);
+    assert.ok(Math.abs(w / h - sw / sh) < 1e-8, id);
     assert.equal(x + w / 2, 836, id);
     assert.deepEqual(c.labels.map(label => label.text), year ? [year] : []);
     if (year) assert.ok(c.labels[0].y > y + h && c.labels[0].y < 941);
@@ -229,6 +234,9 @@ test('Each outcome has one aligned icon with matching bounds, hover and touch la
       assert.equal(c.labels.length, 0, 'desktop labels wait for hover');
       const touch=context();new TouchInterface(touch,{},game).markers();
       assert.deepEqual(touch.labels.map(label=>label.text),copy(ordinary.map(action=>action.label)));
+      for (const [i, label] of touch.labels.entries()) {
+        assert.equal(touchAt(game, label, touch)?.id, ordinary[i].id, 'the caption also accepts a tap');
+      }
       assert.equal(c.strokes.filter(stroke=>stroke.color===interfaceTokens.accent).length,
         ordinary.filter(action=>action.markerKind==='activity').length, 'only activities have the warm rim');
       assert.ok(c.surfaces.every(surface=>surface.radius===interfaceTokens.radius),'all button backgrounds share a corner radius');
@@ -343,27 +351,21 @@ test('Forward waits during a climb, then opens the Castle memory after the retur
   settle(game); assert.equal(game.location.id, 'vonder-apartment'); assert.equal(game.state.sequence, 'barilla'); assert.equal(game.climbElapsedMs, null);
 });
 
-test('Journey is a places-only roster with Go/Resume, Close and the quiet Test control', () => {
+test('Journey uses a native places list with no collection or canvas scrolling state', () => {
   const game = new Game(); game.openJourney();
-  assert.deepEqual(Object.keys(JOURNEY_UI).sort(), ['close', 'roster', 'test', 'visit']);
-  assert.equal(game.journey.memoryIndex, undefined); assert.equal(game.journey.memoryScrollY, undefined);
-  let c = context(); new Interface(c, {}, game).journey();
-  let labels = c.labels.map(label => label.text);
-  assert.ok(labels.includes('Journey') && labels.includes('Resume') && labels.includes('Close') && labels.includes('Test off'));
-  assert.equal(c.images.length, 0, 'no photograph gallery or thumbnail collection');
-  assert.ok(!labels.some(label => /\d+\/\d+|Still to discover|Remember|Illustration|Not yet|Optional/.test(label)));
-  game.selectJourneyScene('amsterdam-apartment'); c = context(); new Interface(c, {}, game).journey();
-  labels = c.labels.map(label => label.text); assert.ok(labels.includes('Go'));
+  assert.deepEqual(Object.keys(game.journey).sort(), ['selectedFlowIndex', 'selectedSceneId']);
+  const menu = fs.readFileSync('index.html','utf8').match(/<dialog id="journey".*?<\/dialog>/s)[0];
+  assert.ok(menu.includes('role="listbox"'));
+  assert.deepEqual([...menu.matchAll(/<button .*?value="(.*?)"/g)].map(match=>match[1]), ['close', 'test', 'visit']);
+  assert.ok(!menu.includes('<img'));
 });
 
-test('Place selection clamps, roster scrolls, and M opens the same places-only Journey', () => {
+test('Keyboard selection clamps and M opens the same Journey', () => {
   const game = new Game(); game.keyDown('m'); assert.equal(game.state.mode, 'journey');
   game.journeyMove(100); assert.equal(game.journey.selectedSceneId, 'amsterdam-apartment');
   game.journeyMove(-100); assert.equal(game.journey.selectedSceneId, 'modena-2019');
   game.keyDown('pagedown'); assert.equal(game.journey.selectedSceneId, expectedRoute[5]);
   game.keyDown('pageup'); assert.equal(game.journey.selectedSceneId, expectedRoute[0]);
-  assert.equal(journeyRows(0).length, 18);
-  assert.equal(clampJourneyScroll(-100), 0); assert.ok(clampJourneyScroll(100000) > 0);
 });
 
 test('The session Test control changes no saved legacy IDs or ordinary route access', () => {

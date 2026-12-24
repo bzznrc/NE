@@ -12,6 +12,7 @@ import { supportingAnimationActive, supportingFrame } from '../actors/Supporting
 import { installScaleReview, scaleReviewActors } from './scaleReview';
 import { visibleInteractions } from '../ui/Interface';
 import { TitleScreen } from '../ui/TitleScreen';
+import { JourneyMenu } from '../ui/JourneyMenu';
 
 export const VIEW = { width: 1672, height: 941 } as const;
 
@@ -47,7 +48,7 @@ export function showError(error: unknown): void {
 /** Only values that can change the image. Idle world/menu clocks do not paint.
  * Both hosts use this same test; live strokes, dialogue and travel stay smooth. */
 function visualState(game: Game, musicMuted: boolean): string {
-  const s = game.state, menu = game.journey, platformer = game.platformer;
+  const s = game.state, platformer = game.platformer;
   const actors = scaleReviewActors(game) ?? game.actors;
   const support = game.supporting, presentation = game.scriptPresentation;
   const activeScriptMotion = presentation.meal.phase !== 'idle'
@@ -72,7 +73,6 @@ function visualState(game: Game, musicMuted: boolean): string {
     activeScriptMotion && s.mode !== 'journey' ? support.elapsedMs : 0,
     presentation.meal.elapsedMs,
     game.progress.visited.length,
-    menu.selectedSceneId, menu.scrollY, menu.revealSelection,
     platformer?.phase, platformer?.elapsedMs, platformer?.paused, platformer?.failed, game.climbElapsedMs,
     game.coast.phase, game.coast.position.x, game.coast.position.y,
     animatedWorld || s.sequence === 'home-routine' ? s.elapsed : 0,
@@ -92,8 +92,9 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
   scoreScene();
   music.setForeground(!document.hidden && (document.hasFocus?.() ?? true));
   const renderer = new SceneRenderer(context, images, game, music);
-  const input = new InputController(game, inputCanvas, music);
+  const input = new InputController(game, inputCanvas, music, context);
   const title = new TitleScreen(game, inputCanvas, images[game.location.background], () => music.unlock());
+  const journey = new JourneyMenu(game);
   const removeReview = installScaleReview(game);
   const rendering = { painted: 0, skipped: 0 };
   const diagnostics = { snapshot: () => ({ ...game.snapshot(),
@@ -113,7 +114,7 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
     if (disposed) return;
     disposed = true;
     game.focusLost(performance.now());
-    game.persist(true); title.dispose(); input.dispose(); music.dispose(); removeReview();
+    game.persist(true); journey.dispose(); title.dispose(); input.dispose(); music.dispose(); removeReview();
     window.removeEventListener('pagehide', pageHide);
     window.removeEventListener('pageshow', pageShow);
     window.removeEventListener('storage', storageChanged);
@@ -153,6 +154,7 @@ export function createSession(surface: HTMLCanvasElement, images: Assets,
       if (disposed || suspended) return false;
       setUiViewport(Math.min(innerWidth, innerHeight * VIEW.width / VIEW.height));
       game.tick(deltaMs, timestampMs);
+      journey.update();
       title.update();
       scoreScene();
       const current = visualState(game, music.muted) + '|' + renderer.dissolveOpacity;

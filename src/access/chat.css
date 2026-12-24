@@ -112,6 +112,11 @@
   padding: 0;
   cursor: pointer;
 }
+@media (any-pointer: coarse), (hover: none) {
+  #entry button { min-width: 44px; min-height: 44px; flex-shrink: 0; touch-action: manipulation; }
+  #entry input { font-size: max(16px, .95em); }
+  #entry label { min-height: 44px; }
+}
 #entry button:focus-visible { outline: 3px solid #c97b39; outline-offset: 4px; }
 #entry button:hover { background: #1a8667; }
 #entry button:active { transform: translateY(2px); box-shadow: none; }
@@ -151,6 +156,8 @@
   position: relative;
   background: url('./wallpaper.svg') repeat left top / 17em auto;
   overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   overscroll-behavior: contain;
   flex: 1;
   min-height: 0;
