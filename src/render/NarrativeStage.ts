@@ -4,7 +4,7 @@ import { actorScale } from '../actors/Actor';
 import { drawRegisteredPose, storyPose } from '../actors/supportingArt';
 import { PROTAGONIST_HEIGHT } from '../actors/castProportions';
 import { REFERENCE_BODY_HEIGHT } from '../systems/SceneScale';
-import { touchUI, uiLineLayout, uiText, uiSize, interfaceTokens as theme } from '../ui/tokens';
+import { touchUI, uiLineLayout, uiPortrait, uiText, uiSize, interfaceTokens as theme } from '../ui/tokens';
 
 type Context = CanvasRenderingContext2D;
 const centre = 836;
@@ -95,6 +95,41 @@ export function drawAtmosphere(c: Context, g: Game) {
   if (grade) { c.fillStyle = grade; c.fillRect(0, 0, 1672, 941); }
 }
 
+const heart = [
+  '  rrr   rrr  ',
+  ' rrrrr rrrrr ',
+  'rrhhrrrrrrrrr',
+  'rhrrrrrrrrrrs',
+  'rrrrrrrrrrrrs',
+  ' rrrrrrrrrrs ',
+  '  rrrrrrrrs  ',
+  '   rrrrrss   ',
+  '    rrrss    ',
+  '     rss     ',
+  '      s      ',
+];
+const heartColors: Record<string, string> = { r: '#ee5058', h: '#ffb9ac', s: '#b92d43' };
+
+function drawClosingPortraits(c: Context, assets: Assets) {
+  // Mirror Nur around the heart so the two smiling portraits face each other.
+  c.translate(centre, 524);
+  c.imageSmoothingEnabled = false;
+  uiPortrait(c, assets.enricoPortrait, 1, -220, -91, 2);
+  c.save();
+  c.scale(-1, 1);
+  uiPortrait(c, assets.nurPortrait, 1, -220, -91, 2);
+  c.restore();
+
+  const pixel = 4;
+  heart.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] === ' ') continue;
+      c.fillStyle = heartColors[row[x]];
+      c.fillRect((x - row.length / 2) * pixel, (y - heart.length / 2) * pixel, pixel, pixel);
+    }
+  });
+}
+
 export function drawPassage(c: Context, assets: Assets, g: Game) {
   const { passage, photo } = g.scriptPresentation;
   c.save();
@@ -138,15 +173,9 @@ export function drawPassage(c: Context, assets: Assets, g: Game) {
     c.fillStyle = shade; c.fillRect(0, 0, 1672, 941);
     if (elapsed > 1400) {
       c.globalAlpha = ease(unit((elapsed - 1400) / 1000));
-      uiText(c, passage.title, centre, 490, 72, theme.ink, 'center', true, true);
+      uiText(c, passage.title, centre, 388, 72, theme.ink, 'center', true, true);
       c.globalAlpha = ease(unit((elapsed - 1740) / 660));
-      c.translate(centre, 550);
-      c.beginPath(); c.moveTo(0, 15);
-      c.bezierCurveTo(-3, 12, -18, 3, -18, -6);
-      c.bezierCurveTo(-18, -17, -5, -20, 0, -10);
-      c.bezierCurveTo(5, -20, 18, -17, 18, -6);
-      c.bezierCurveTo(18, 3, 3, 12, 0, 15);
-      c.fillStyle = '#e85259'; c.fill();
+      drawClosingPortraits(c, assets);
     }
   } else if (passage?.kind === 'hanoi') {
     const out = 880;

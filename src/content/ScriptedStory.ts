@@ -65,12 +65,11 @@ export class ScriptedStory implements StoryScript {
 
     synchronizeClock(game: Game): void { this.state(game).lastClockMs = game.currentTimeMs; }
 
-    enter(game: Game, photoId?: string): void {
+    enter(game: Game): void {
         for (const actor of game.supporting.actors) {
             if (game.location.id === 'turin-apartment') actor.visible = game.scriptSectionCompleted('dinner');
             if (actor.id === 'paul') actor.visible = game.scriptSectionCompleted('birthday');
         }
-        if (photoId && this.restorePhoto(game, photoId)) return;
         const intro = game.activeScriptSections.map(id => this.source.sections.find(section => section.id === id))
             .find(section => section?.trigger === 'entry' && !this.completed(game, section));
         if (intro) this.play(game, intro, true);
@@ -117,7 +116,8 @@ export class ScriptedStory implements StoryScript {
         this.play(game, section, false);
     }
 
-    private startSection(game: Game, section: ScriptSection, entering: boolean): Playback {
+    private play(game: Game, section: ScriptSection, entering: boolean): void {
+        if (game.state.mode !== 'world' || this.state(game).section) return;
         const state = this.state(game);
         game.endStationaryUse();
         game.stop();
@@ -131,12 +131,6 @@ export class ScriptedStory implements StoryScript {
         game.state.lineIndex = 0;
         game.state.revealed = 0;
         game.state.mode = 'dialogue';
-        return state;
-    }
-
-    private play(game: Game, section: ScriptSection, entering: boolean): void {
-        if (game.state.mode !== 'world' || this.state(game).section) return;
-        const state = this.startSection(game, section, entering);
         if (entering && game.state.stage === 'arrive') {
             this.approach(game, 'nur', {x: game.state.companion.x - 164, y: game.state.companion.y});
             state.pending = { kind: 'motion', actor: 'nur', resumeSameBeat: true };
@@ -292,34 +286,6 @@ export class ScriptedStory implements StoryScript {
     private showPhoto(game: Game, pending: PhotoSequence, index: number) {
         game.scriptPresentation.photo = { id: pending.ids[index], index, count: pending.ids.length, year: pending.captions?.[index], elapsedMs: 0 };
         game.markScriptChanged();
-        game.persist();
-    }
-
-    private restorePhoto(game: Game, restoreId: string): boolean {
-        for (const section of this.source.sections) {
-            if (!game.scriptSectionAvailable(section.id)) continue;
-            const beatIndex = section.beats.findIndex(beat => beat.type === 'direction' && beat.action === 'memory-photo');
-            if (beatIndex < 0) continue;
-            const pending = this.photos(section.beats[beatIndex] as ScriptDirectionBeat);
-            const index = pending.ids.indexOf(restoreId);
-            if (index < 0) continue;
-            const state = this.startSection(game, section, section.trigger === 'entry');
-            state.beatIndex = beatIndex;
-            if (restoreId && section.id === 'weekend') {
-                // A position checkpoint alone cannot restore the two seated poses.
-                for (const actor of game.actors) {
-                    const seat = game.location.seats[actor.id];
-                    actor.x = seat.x; actor.y = seat.y;
-                    actor.pose = 'sit';
-                    actor.direction = actor.id === 'nur' ? 'right' : 'left';
-                }
-                holdEffect(game.scriptPresentation.effects, 'beers');
-            }
-            state.pending = pending;
-            this.showPhoto(game, pending, index);
-            return true;
-        }
-        return false;
     }
 
     private direction(game: Game, beat: ScriptDirectionBeat): { status: DirectionRecord['status']; detail?: string; pending?: PendingDirection } {
@@ -521,7 +487,6 @@ export class ScriptedStory implements StoryScript {
         if (game.location.id === 'modena-2019') {
             game.state.stage = 'together';
         }
-        game.persist();
         if (section.id === 'barilla' || game.location.id === 'vonder-common') {
             delete game.scriptPresentation.tableau;
             delete game.scriptPresentation.caption;

@@ -39,6 +39,8 @@ The first Vonder visit opens with cooking and offers the TV game. The second
 follows the Castle and covers the Barilla interview, wait, rejection and new
 applications in May–July 2026. August in Japan follows that visit.
 
-Journey lists both Vonder stops and skips the interludes. Forward travel
-plays each intervening cutaway. Backward travel returns to the preceding
-setting directly. Continue restarts an unfinished interlude from its beginning.
+Journey lists both Vonder stops and skips the interludes. Choosing a stop
+and pressing Go or Resume starts its opening again. Close dismisses the
+menu without travelling. Forward travel plays each intervening cutaway.
+Backward travel returns to the preceding setting directly. Continue starts
+the last playable scene, including when you leave during its outgoing call.

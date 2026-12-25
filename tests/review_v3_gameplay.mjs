@@ -121,10 +121,12 @@ async function captureMemory(page,id,s){
    corners:[[3,3],[1668,937]].flatMap(([x,y])=>[...c.getImageData(x,y,1,1).data.slice(0,3)])};
  });
  assert.equal(draw?.id,id);
- assert.deepEqual(draw.source,[0,0,draw.width,draw.height]);
+ // The party print trims the empty wall at the right edge.
+ const width=id==='vonder-group'?Math.round(draw.width*.965):draw.width;
+ assert.deepEqual(draw.source,[0,0,width,draw.height]);
  const [x,y,w,h]=draw.destination;
- check(id+': the whole drawing fits centrally over the dimmed scene at the source aspect ratio',
-  x>0&&y>0&&x+w<1672&&y+h<941&&Math.abs(x+w/2-836)<=1&&Math.abs(w/h-draw.width/draw.height)<.004&&Math.max(...corners)<36);
+ check(id+': the print is centred over the dimmed scene without stretching',
+  x>0&&y>0&&x+w<1672&&y+h<941&&Math.abs(x+w/2-836)<=1&&Math.abs(w/h-width/draw.height)<.004&&Math.max(...corners)<36);
  check(id+': only Osaka paints its year',year===(id.startsWith('osaka-')?id.slice(-4):undefined));
  memories.push({id,scene:s.scene,flowIndex:s.storyFlowIndex,year,draw});
 }
@@ -230,7 +232,8 @@ async function finishPlatformer(page) {
  await page.getByRole('button',{name:'Continue',exact:true}).click();
  await page.waitForFunction(()=>window.__NE__.snapshot().mode!=='title'&&!window.__NE__.snapshot().transitioning);
  const restored=await state(page);
- check('Continue restores the visit and the completed interaction',restored.scene===room.scene&&restored.storyFlowIndex===room.storyFlowIndex&&!restored.interactions.some(item=>item.id==='games'));
+ check('Continue restarts Vonder from the kitchen',restored.scene===room.scene&&restored.storyFlowIndex===room.storyFlowIndex&&restored.sequence==='home-routine');
+ check('The TV game is available again after the opening',(await finishScript(page)).interactions.some(item=>item.id==='games'));
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ne.v06')));
  check('Continue retains both memories and the previous surf record',saved.version===6&&saved.memories.includes('future-stable-id')&&saved.memories.includes('modena-evenings')&&saved.activityBests.surf===13);
  await page.close();
@@ -348,11 +351,11 @@ try{
   await collectAssetTrace(page);
   await openGame(page);
   await page.getByRole('button',{name:'Continue',exact:true}).click();
-  await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return s.activityDialogue && !s.transitioning;});
-  check('Continue restores the unread Castle return line', (await state(page)).activityDialogue.text===ending.dialogue.text);
-  await finishScript(page);
-  check('Castle hall remains explorable after the ascent',
-    !(await state(page)).interactions.some(item => item.id === 'climb') && (await state(page)).mode === 'world');
+  await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return s.sequence==='yingruo' && !s.transitioning;});
+  check('Continue opens the hall with Yingruo', !(await state(page)).activityDialogue);
+  const restarted=await finishScript(page);
+  check('The climb is available again after the opening',
+    restarted.interactions.some(item => item.id === 'climb') && restarted.mode === 'world');
   await page.close();
  }
  // Exercise both the leader and follower on the real floor. Rest must come
@@ -441,8 +444,10 @@ try{
   }
   if(phase==='developer')await recordEnd(page,'party');
   await visitJourney(page,'tokyo-night');await visitJourney(page,'vonder-common');
-  const back=await state(page);
-  check('Return visit keeps Paul and skips the introduction',!back.script.entering&&ensemble(back).join()===[...ids].sort().join());
+  const arrival=await state(page);
+  check('Journey repeats the birthday with Paul behind the door',arrival.script.entering && ensemble(arrival).join()===ensemble(first).join());
+  const back=await finishScript(page);
+  check('Paul rejoins the group after the introduction',ensemble(back).join()===[...ids].sort().join());
   check('Returning restores all three choices, without a dedicated photo button',
    markers(back).length===3&&!markers(back).some(p=>p.id==='photo'||p.sequence===group.id));
   await page.setViewportSize({width:860,height:540});
@@ -628,7 +633,7 @@ try{
   const completed=await page.evaluate(()=>JSON.parse(localStorage.getItem('ne.v06')).scenes['amsterdam-apartment']);
   check('The ending saves completion after the fade',completed.completedConversation&&completed.scriptSections.includes('unpack'));
   const card=await state(page);
-  check('The closing title holds alone after the shared smile',card.scriptPresentation.passage?.title==='to a happy new life' && !card.interactions.length);
+  check('The closing card holds after the shared smile',card.scriptPresentation.passage?.title==='to a happy new life' && !card.interactions.length);
   await capture(page,'closing-title');
   await page.mouse.click(836,470);
   await page.waitForFunction(()=>!window.__NE__.snapshot().scriptPresentation.passage);

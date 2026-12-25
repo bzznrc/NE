@@ -188,7 +188,6 @@ export interface LocationDefinition {
 export interface SceneProgress {
     completedConversation: boolean;
     observations: string[];
-    player?: Point;
     /** Sections completed across all visits to this scene. */
     scriptSections?: string[];
     /** Choices whose completion is separate from the authored section, e.g. game success. */
@@ -205,13 +204,11 @@ export interface SaveData {
     activityBests?: Partial<Record<'platformer' | 'climb' | 'canoe' | 'surf' | 'windsurf', number>>;
     /** Script route position distinguishes two visits to the same Vonder setting. */
     storyFlowIndex?: number;
-    /** Choices used on this particular visit, separate from the lifetime history. */
-    currentVisit?: { sections: string[]; actions: string[]; pendingReturnLine?: true; photo?: string };
     completedInterludes?: string[];
 }
 export interface StoryScript {
     load?(g: import('./Game').Game): void;
-    enter?(g: import('./Game').Game, photoId?: string): void;
+    enter?(g: import('./Game').Game): void;
     currentLine?(g: import('./Game').Game): DialogueLine | undefined;
     begin?(g: import('./Game').Game, id: string): void;
     leave(g: import('./Game').Game): void;

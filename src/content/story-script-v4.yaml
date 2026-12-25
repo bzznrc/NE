@@ -1416,7 +1416,9 @@ acts:
               - type: direction
                 text: They smile. Hold on the two of them at home for a few seconds. Let the existing music and
                   warm apartment composition carry the ending. Fade to a dark page and bring up the closing
-                  title in the centre with a small red heart beneath it. Leave it there until a fresh tap or advance returns to the apartment.
+                  title in the centre. Below it, show Enrico’s smiling portrait on the left, a small red pixel
+                  heart in the middle and Nur’s smiling portrait on the right. Leave the card there until a
+                  fresh tap or advance returns to the apartment.
                 action: pause
                 action_options:
                   duration_ms: 1800
@@ -1424,7 +1426,7 @@ acts:
                   display: to a happy new life
             review_status: approved
             trigger: entry
-            gameplay_note: Play once on entry. Save completion when the closing title has faded in. Keep Journey and Replay available.
+            gameplay_note: Play on each new visit, including through Journey. Save completion when the closing title has faded in. Keep Journey and Replay available.
         runtime_id: amsterdam-apartment
         gameplay_note: Final automatic narrative sequence in the existing apartment, with a quiet ending and normal
           Journey/replay access. No unpacking minigame, new locations, or personal letter in this revision.

@@ -80,13 +80,14 @@ or revocation.
 ## Play
 
 The title opens over Piazza della Pomposa. **New Game** starts with the Modena
-arrival and asks before replacing an existing game. **Continue** resumes the
-saved visit. **Journey** opens the place list, including the later Vonder visit.
+arrival and asks before replacing an existing game. **Continue** starts the
+last scene from its opening. **Journey** lists all places, including the later
+Vonder visit.
 
 Swipe through **Journey**, tap a place to select it, then tap **Go**.
-Swiping leaves the selection unchanged. **Close** or **Resume** returns to
-the current scene. You can also scroll with a wheel or select with the arrow
-keys and press Enter.
+**Resume** restarts the current scene from the beginning. **Close** simply
+dismisses the menu. Swiping leaves the selection unchanged. You can also
+scroll with a wheel or select with the arrow keys and press Enter.
 
 Tap to walk or use WASD or the arrow keys. During dialogue, tap anywhere
 away from the controls to advance. On a touchscreen, both the icon and the
@@ -95,14 +96,13 @@ Activities have an amber rim. E, Space or Enter also work near most actions.
 The forward arrow plays the closing sequence once the current action ends.
 Illustrated memories play within the story. Click or use the dialogue controls
 to move on once the image has faded in. Each picture waits for you.
-Completed actions disappear for the current visit. Returning to a place
-brings back its choices. The replay icon restarts the current stop from its
-arrival while keeping saved progress and memories.
+Each visit starts with its opening sequence and a fresh set of choices.
+Completed actions disappear for that visit. The replay icon restarts the
+current stop while keeping saved progress and memories.
 The fixed edge chevrons follow the authored route. In Modena, finish the greeting,
 early dates and Sirmione memory, then explore or use the right arrow. It starts
 the last evening together. Finish that conversation to travel to Windsor.
-First arrivals with an opening sequence start automatically. The book icon opens
-Journey, which is also available with J/M/Escape. All places are available
+The book icon opens Journey, which is also available with J/M/Escape. All places are available
 from the start. The route has 17 maps,
 18 visits and three illustrated interludes. The Vonder birthday leads to Concon House in Hanoi, then the Castle garden and hall.
 The May–July return to Vonder leads to Osaka. The Uniqlo call leads from Tenerife into Amsterdam.
@@ -150,6 +150,7 @@ above the guests. Hover to see who is there. The forward arrow starts
 Candice’s invitation and the group picture. Use normal dialogue controls
 to advance each of the ten illustrated memories at your own pace.
 After the dinner exchange and shared smile, the screen fades to “to a happy new life”.
+Below the message, Enrico and Nur face one another across a red pixel heart.
 Tap or press E to return to the apartment for Journey or Replay.
 
 `scripts/script-source.mjs` strictly parses and validates YAML at build time for
@@ -172,9 +173,10 @@ reference. The subtitles use the guests’ own names. Keep original photographs
 outside the repository. See [photos and privacy](docs/PHOTO_WORKFLOW.md) for
 the ten illustrations and release checks.
 
-The game saves progress under `ne.v06`. Continue restores the current visit,
-including the exact illustration if you paused during a memory. The route
-position distinguishes the two Vonder apartment visits.
+The game saves the last scene and overall progress under `ne.v06`.
+The route position distinguishes the two Vonder apartment visits.
+If you leave during a photo or an outgoing call, Continue starts the scene
+that led into it.
 
 ## Verify
 

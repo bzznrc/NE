@@ -187,11 +187,31 @@ async function journeyByTouch() {
   await menu.waitFor();
   assert.equal(await stops.last().getAttribute('aria-selected'),'true');
   await swipe(false);
-  await control('Resume').tap();
+  await control('Close').tap();
   await menu.waitFor({state:'hidden'});
   assert.deepEqual((await state()).script.currentLine,before.script.currentLine);
   await client.detach();
-  console.log('PASS Swipe in both directions, select, travel, Close, music and Resume using touch alone.');
+  console.log('PASS Swipe in both directions, select, travel, Close and music using touch alone.');
+
+  // The unmodified Resume selection must also start a fresh visit.
+  for (const [width,height] of [[1180,820],[768,1024]]) {
+    await page.setViewportSize({width,height});
+    if (width===768) {
+      await tap(LIVE_UI.journey);
+      await control('Resume').tap();
+      await page.waitForFunction(()=>{
+        const s=window.__NE__.snapshot();
+        return !s.transitioning && s.mode==='dialogue' && s.script.currentLine;
+      });
+      assert.deepEqual((await state()).script.currentLine,before.script.currentLine);
+    }
+    const ending=await finishScript(page);
+    assert.equal(ending.scriptPresentation.passage?.title,'to a happy new life');
+    await canvas.screenshot({path:output+'/ending-'+width+'.png'});
+    await marker({marker:{x:836,y:470}});
+    await page.waitForFunction(()=>!window.__NE__.snapshot().scriptPresentation.passage);
+  }
+  console.log('PASS Resume plays Amsterdam and the closing card a second time.');
 }
 
 // Dispatch real concurrent contacts on the canvas. No stage or player positions

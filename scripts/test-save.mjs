@@ -11,7 +11,7 @@ function test(name, run) {
   try { run(); checks.push({ name, pass: true }); console.log('PASS', name); }
   catch (error) { checks.push({ name, pass: false, error: String(error) }); console.error('FAIL', name, error); }
 }
-const save = () => ({ version: 6, sceneId: 'tenerife-coast', visited: ['modena-2019', 'tenerife-coast'], memories: ['modena-evenings', 'future-stable-memory'], scenes: { 'tenerife-coast': { completedConversation: true, observations: ['boards'], player: { x: 600, y: 800 } } } });
+const save = () => ({ version: 6, sceneId: 'tenerife-coast', visited: ['modena-2019', 'tenerife-coast'], memories: ['modena-evenings', 'future-stable-memory'], scenes: { 'tenerife-coast': { completedConversation: true, observations: ['boards'] } } });
 const plain = value => JSON.parse(JSON.stringify(value));
 function memoryStorage(entries = []) {
   const data = new Map(entries), reads = [], writes = [], removals = [];
@@ -31,7 +31,6 @@ function completeSave() {
     scenes: Object.fromEntries(sceneList.map(scene => [scene.location.id, {
       completedConversation: true,
       observations: Object.keys(scene.observations),
-      player: scene.location.spawn,
       scriptSections: scene.script.sections.map(section => section.id),
     }])),
     activityBests: { climb: 41000, canoe: 22000, surf: 13000, windsurf: 34000 },
@@ -62,9 +61,13 @@ test('A bad scene cannot erase other valid progress', () => {
   const data = save(); data.scenes.bad = { completedConversation: true, observations: 7 };
   assert.ok(decodeSave(data).scenes['tenerife-coast']); assert.equal(decodeSave(data).scenes.bad, undefined);
 });
-test('Invalid positions are discarded and duplicate IDs normalized', () => {
-  const data = save(); data.scenes['tenerife-coast'].player.x = Infinity; data.memories.push('modena-evenings');
-  const result = decodeSave(data); assert.equal(result.scenes['tenerife-coast'].player, undefined); assert.equal(result.memories.length, 2);
+test('Saves discard positions and in-scene state and normalize duplicate IDs', () => {
+  const data = save();
+  data.scenes['tenerife-coast'].player = { x: 600, y: 800 };
+  data.currentVisit = { sections: ['water-intro'], actions: ['surf'], photo: 'old-photo' };
+  data.memories.push('modena-evenings');
+  const result = decodeSave(data); assert.equal(result.currentVisit, undefined);
+  assert.equal(result.scenes['tenerife-coast'].player, undefined); assert.equal(result.memories.length, 2);
 });
 test('Unavailable storage fails safely', () => {
   const store = new SaveStore();
@@ -176,25 +179,13 @@ test('Interleaved writers retain both sets of stable IDs, completed sections and
   assert.ok(two.memories.includes('future-a'),'the writer also imports the merged progress');
 });
 
-test('A stale scene save cannot replace checkpoints in a different scene',()=>{
-  const value=save();value.scenes['amsterdam-apartment']={completedConversation:false,observations:[],player:{x:700,y:800}};
-  const storage=memoryStorage([[SAVE_KEY,JSON.stringify(value)]]),a=new SaveStore(storage),b=new SaveStore(storage);
-  const one=a.load(),two=b.load();one.sceneId='amsterdam-apartment';one.storyFlowIndex=20;
-  one.scenes['amsterdam-apartment'].player={x:1000,y:800};a.save(one);
-  two.scenes['tenerife-coast'].player={x:640,y:830};b.save(two);
-  const result=b.load();assert.deepEqual(plain(result.scenes['amsterdam-apartment'].player),{x:1000,y:800});
-  assert.deepEqual(plain(result.scenes['tenerife-coast'].player),{x:640,y:830});
-});
-
-test('A stale page-close save merges progress while retaining the latest place, visit and positions',()=>{
+test('A stale page-close save merges progress while retaining the latest visit',()=>{
   const storage=memoryStorage([[SAVE_KEY,JSON.stringify(save())]]),a=new SaveStore(storage),b=new SaveStore(storage);
   const one=a.load(),two=b.load();one.sceneId='vonder-apartment';one.storyFlowIndex=13;
-  one.scenes['vonder-apartment']={completedConversation:false,observations:[],player:{x:420,y:850}};a.save(one);
-  two.memories.push('closed-tab-memory');two.scenes['tenerife-coast'].player={x:900,y:830};
+  one.scenes['vonder-apartment']={completedConversation:false,observations:[]};a.save(one);
+  two.memories.push('closed-tab-memory');
   b.save(two,{preservePlace:true});b.save(two,{preservePlace:true});
   const result=a.load();assert.equal(result.sceneId,'vonder-apartment');assert.equal(result.storyFlowIndex,13);
-  assert.deepEqual(plain(result.scenes['vonder-apartment'].player),{x:420,y:850});
-  assert.deepEqual(plain(result.scenes['tenerife-coast'].player),save().scenes['tenerife-coast'].player);
   assert.ok(result.memories.includes('closed-tab-memory'));
 });
 
@@ -217,9 +208,8 @@ test('Repeating an already converged merge emits no new storage write',()=>{
   assert.equal(storage.writes.length,1);
 });
 
-test('Opening the title preserves the slot, Continue resumes the checkpoint and Replay restores the arrival',()=>{
+test('Opening the title preserves the slot and Continue and Replay both start at the arrival',()=>{
   const data=completeSave();data.storyFlowIndex=20;data.completedInterludes=['uniqlo-call'];
-  data.scenes['modena-2019'].player={x:1100,y:800};
   const raw=JSON.stringify(data),storage=memoryStorage([[SAVE_KEY,raw]]),game=new Game(storage,'title');
   assert.equal(game.state.mode,'title');
   assert.equal(game.newGame(),'confirm');
@@ -228,6 +218,9 @@ test('Opening the title preserves the slot, Continue resumes the checkpoint and 
   game.continueGame();for(let i=0;i<50;i++)game.tick(20);
   assert.equal(game.location.id,'amsterdam-apartment');assert.equal(game.flowIndex,20);
   assert.deepEqual(plain(game.progress.activityBests),data.activityBests);
+  assert.equal(game.state.sequence,'unpack');
+  assert.equal(game.scriptSectionCompleted('unpack'),false);
+  assert.ok(game.progress.scenes['amsterdam-apartment'].scriptSections.includes('unpack'));
   game.travel('modena-2019');for(let i=0;i<50;i++)game.tick(20);
   game.replayScene();for(let i=0;i<50;i++)game.tick(20);
   assert.equal(game.state.sequence,'greet','replay restores the automatic greeting');

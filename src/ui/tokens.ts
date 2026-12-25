@@ -78,6 +78,12 @@ export function uiFade(c: CanvasRenderingContext2D, scrim: UiScrim): void {
   c.fillStyle = fade; c.fillRect(0, scrim.y, 1672, scrim.height);
 }
 
+// Both leads use the same strip of five full portrait expressions.
+export function uiPortrait(c: CanvasRenderingContext2D, image: HTMLImageElement, expression: number,
+  x: number, y: number, scale = 1): void {
+  c.drawImage(image, expression * 82, 0, 82, 91, x, y, 82 * scale, 91 * scale);
+}
+
 export function uiImage(c: CanvasRenderingContext2D, image: HTMLImageElement, rect: Rect): void {
   const scale = Math.min(rect.w / image.width, rect.h / image.height);
   const width = image.width * scale, height = image.height * scale;

@@ -3,7 +3,7 @@ import type { Assets, Rect, Interactable, Point } from '../core/types';
 import { inRect } from '../core/types';
 import { scaleReviewActors } from '../platform/scaleReview';
 import { chromeEdge, chromeGap, uiIconButton, uiSurface } from './chrome';
-import { interfaceTokens as theme, uiText, uiFade, uiImage, touchUI, uiSize, uiFont, uiLineLayout, type UiScrim } from './tokens';
+import { interfaceTokens as theme, uiText, uiFade, uiImage, uiPortrait, touchUI, uiSize, uiFont, uiLineLayout, type UiScrim } from './tokens';
 
 const controlSize = touchUI ? 96 : 62;
 const rightControl = 1672 - chromeEdge - controlSize;
@@ -149,7 +149,7 @@ export class Interface {
           : canoe?.frantic || g.supporting.lastCue === 'cover-ears' ? 4
           : g.scriptPresentation.serious || tableau === 'applications' || line?.delivery === 'thinking' ? 0
           : canoe ? 2 : 1;
-        c.drawImage(portrait, expression * 82, 0, 82, 91, crop.x, crop.y - 5, crop.w, 91);
+        uiPortrait(c, portrait, expression, crop.x, crop.y - 5);
       } else uiImage(c, portrait, { ...crop, y: crop.y - 5, h: 92 });
       c.restore();
     }

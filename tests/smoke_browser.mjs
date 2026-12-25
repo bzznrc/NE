@@ -97,10 +97,12 @@ try {
   await start(olderTab, 'Continue');
   const first = await state(olderTab);
   assert.equal(first.scene, 'amsterdam-apartment');
-  assert.equal(first.player.x, 1014); assert.equal(first.player.y, 814);
+  assert.equal(first.script.currentSectionId, 'unpack');
+  assert.notDeepEqual([first.player.x,first.player.y],[1014,814]);
+  assert.equal((await save(olderTab)).scenes['amsterdam-apartment'].player,undefined);
   assert.ok(first.memories.includes('future-smoke-memory'));
   assert.ok(first.observations.includes('future-observation'));
-  console.log('PASS Title, cancel, Journey close and Continue restore the original save and feet position');
+  console.log('PASS The title preserves progress and Continue starts Amsterdam from the opening');
 
   const tab = await context.newPage();
   await tab.goto(url.href); await enterGroupName(tab);
@@ -109,15 +111,15 @@ try {
   await tab.waitForFunction(() => window.__NE__.snapshot().script.currentSectionId === 'greet');
   await finishScript(tab);
   await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');
+  assert.equal((await state(tab)).script.currentSectionId, 'greet');
+  await finishScript(tab);
   assert.ok(!(await state(tab)).interactions.some(action => action.id === 'enrico'));
   await clickAction(tab, '@next');
   await finishScript(tab);
   await tab.waitForFunction(()=>window.__NE__.snapshot().scene==='windsor-town'&&!window.__NE__.snapshot().transitioning);
   await clickTravel(tab, 'previous', 'modena-2019');
-  assert.equal((await state(tab)).script.currentSectionId, null);
-  await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');
-  assert.equal((await state(tab)).script.currentSectionId, null);
-  console.log('PASS Continue retains the completed automatic greeting on a return visit');
+  assert.equal((await state(tab)).script.currentSectionId, 'greet');
+  console.log('PASS Both Continue and a return to Modena replay the greeting');
 
   await visitJourney(tab, 'windsor-town');
   await finishScript(tab);
@@ -127,8 +129,11 @@ try {
   assert.equal((await state(tab)).mode, 'journey');
   await tab.keyboard.press('Escape');
   await waitForMemory(tab, 'windsor-drinks');
-  assert.equal((await save(tab)).currentVisit.photo, 'windsor-drinks');
+  assert.equal((await save(tab)).currentVisit, undefined);
   await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');
+  assert.equal((await state(tab)).script.currentSectionId, 'phone');
+  await finishScript(tab);
+  await clickAction(tab, '@next');
   await waitForMemory(tab, 'windsor-drinks');
   assert.ok((await state(tab)).memories.includes('future-smoke-memory'));
   await tab.keyboard.press('Space');
@@ -136,8 +141,7 @@ try {
     const s = window.__NE__.snapshot();
     return s.scene === 'windsor-long-walk' && !s.transitioning;
   });
-  assert.equal((await save(tab)).currentVisit?.photo, undefined);
-  console.log('PASS Journey resumes the same memory and Continue restores the drinks photo before the Long Walk');
+  console.log('PASS Close keeps the memory on screen and Continue starts at the Windsor call');
 
   await visitJourney(tab, 'vonder-apartment', 13);
   await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');
@@ -147,8 +151,9 @@ try {
   await clickAction(tab, '@next');
   await tab.waitForFunction(() => !!window.__NE__.snapshot().interlude);
   await tab.reload(); await enterGroupName(tab); await start(tab, 'Continue');
-  assert.equal((await state(tab)).interlude.id, 'uniqlo-call');
-  console.log('PASS Continue distinguishes the Vonder revisit and restarts the authored Uniqlo call');
+  assert.equal((await state(tab)).interlude, null);
+  assert.equal((await state(tab)).script.currentSectionId, 'water-intro');
+  console.log('PASS Continue distinguishes the Vonder revisit and starts Tenerife again during its outbound call');
 
   await visitJourney(tab, 'turin-square');
   await olderTab.goto(away.href);
@@ -168,7 +173,7 @@ try {
   assert.equal((await state(tab)).scene, 'turin-square');
   await tab.keyboard.press('j'); assert.equal((await state(tab)).mode, 'journey');
   await tab.keyboard.press('Escape'); assert.equal((await state(tab)).mode, 'world');
-  console.log('PASS Older tabs retain newer checkpoints and browser Back restores responsive play');
+  console.log('PASS Older tabs retain newer scene selections and browser Back restores responsive play');
 
   await olderTab.goto(url.href); await enterGroupName(olderTab); await start(olderTab, 'Continue');
   await tab.reload(); await enterGroupName(tab);

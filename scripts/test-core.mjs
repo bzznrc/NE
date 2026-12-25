@@ -43,14 +43,14 @@ test('Nur approaches Enrico on the playable Modena arrival',()=>{
 });
 test('Walking changes world-space feet and the distance gait',()=>{const g=explore();g.keyDown('d');tick(g,.3);assert.ok(g.state.player.x>modena.spawn.x);assert.ok(g.state.player.walkDistance>0);assert.ok(spriteFrame(g.state.player).col>0);assert.equal(g.state.player.direction,'right');assert.equal(g.state.player.pose,'walk');});
 
-test('A walk pushes off, stops on key release and checkpoints the planted foot',()=>{
+test('A walk pushes off and stops on key release without saving the planted foot',()=>{
  const store=mem(),game=explore(new Game(store)),player=game.state.player;
  const x=player.x;game.keyDown('d');game.tick(20);const first=player.x-x;
  tick(game,.2);const cruising=player.x;game.tick(20);
  assert.ok(first>0&&first<(player.x-cruising)*.4);
  const stop=player.x;game.keyUp('d');tick(game,.2);
  assert.equal(player.x,stop);assert.equal(spriteFrame(player).col,CHARACTER_ART.idle);
- assert.equal(new SaveStore(store).load().scenes['modena-2019'].player.x,stop);
+ assert.equal(new SaveStore(store).load().scenes['modena-2019'].player,undefined);
 });
 test('A path carries a stride through a corner and brakes onto its exact endpoint',()=>{
  const actor=createActor('nur',{x:0,y:0});actor.path=[{x:24,y:0},{x:24,y:38}];
@@ -183,18 +183,18 @@ test('A foreground companion leaves the smaller walker visible on Olympic Way',(
  const settled={x:companion.x,y:companion.y};tick(game,2);
  assert.equal(companion.x,settled.x);assert.equal(companion.y,settled.y);
 });
-test('Restoring a saved player near the companion establishes free space before rendering',()=>{
+test('Continue and travel both reset the Amsterdam actors to their opening marks',()=>{
  const store=mem(),g=new Game(store);g.travel('amsterdam-apartment');tick(g,1);finish(g);
  g.navigate({x:1270,y:717});tick(g,4);g.persist();
- const saved={x:g.state.player.x,y:g.state.player.y};
+ const spawn=g.location.spawn;
  const checkSpace=game=>{
-  assert.equal(game.state.player.x,saved.x);assert.equal(game.state.player.y,saved.y);
+  assert.equal(game.state.player.x,spawn.x);assert.equal(game.state.player.y,spawn.y);
   assert.equal(game.state.player.id,'nur');assert.equal(game.state.companion.id,'enrico');
   assert.ok(Math.hypot(game.state.player.x-game.state.companion.x,game.state.player.y-game.state.companion.y)>80*actorScale(game.state.player));
   assert.ok(game.nav.walkable(game.state.companion));
  };
- const restored=new Game(store);assert.equal(restored.location.id,'modena-2019');
- restored.travel('amsterdam-apartment');tick(restored,1);checkSpace(restored);
+ const restored=new Game(store,'title');assert.equal(restored.location.id,'modena-2019');
+ restored.continueGame();tick(restored,1);checkSpace(restored);
  g.travel('tenerife-coast');tick(g,1);g.travel('amsterdam-apartment');tick(g,1);checkSpace(g);
 });
 test('The move to Windsor follows the Modena montage and exact departure',()=>{

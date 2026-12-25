@@ -25,7 +25,7 @@ export interface SceneTransition {
 }
 
 type Transfer = { time: number; loaded: boolean; fromPhoto?: boolean } & (
-    { kind: 'travel' | 'replay' | 'resume'; id: string; flowIndex: number; interludeIndex?: number } |
+    { kind: 'travel'; id: string; flowIndex: number } |
     { kind: 'activity-return'; dialogue?: DialogueLine }
 );
 /** Shared simulation for the portable build and Phaser host. All scene-specific
@@ -69,7 +69,7 @@ export class Game {
         const saved = this.save.load();
         this.hasSavedGame = !!saved;
         this.progress = opening === 'title' ? this.emptyProgress() : saved ?? this.emptyProgress();
-        this.loadScene('modena-2019', false, journeyStop('modena-2019')!.flowIndex, false);
+        this.loadScene('modena-2019', journeyStop('modena-2019')!.flowIndex);
         if (opening === 'title') {
             this.state.mode = 'title';
             this.progress = saved ?? this.emptyProgress();
@@ -101,12 +101,12 @@ export class Game {
         if (this.state.mode !== 'title' || this.transfer) return;
         this.refreshTitleSave();
         if (!this.hasSavedGame) return;
+        const stop = this.savedStop;
+        this.travel(stop.sceneId, stop.flowIndex);
+    }
+    private get savedStop() {
         const { sceneId, storyFlowIndex } = this.progress;
-        const stop = journeyStop(sceneId, storyFlowIndex) ?? journeyStop(sceneId) ?? journeyStops[0];
-        const interlude = storyFlowIndex !== undefined && storyFlow[storyFlowIndex]?.type === 'interlude'
-            && storyFlowIndex === stop.flowIndex + 1;
-        this.transfer = { kind: 'resume', id: stop.sceneId, flowIndex: stop.flowIndex,
-            interludeIndex: interlude ? storyFlowIndex : undefined, time: 0, loaded: false };
+        return journeyStop(sceneId, storyFlowIndex) ?? journeyStop(sceneId) ?? journeyStops[0];
     }
     get location(): LocationDefinition { return this.content.location; }
     get story() { return this.content.story; }
@@ -123,7 +123,7 @@ export class Game {
         return {
             arriving: transfer.loaded,
             secondsRemaining: Math.max(0, (transfer.loaded ? FADE_HALF * 2 : this.switchTime) - transfer.time),
-            destinationWorld: transfer.kind === 'travel' || transfer.kind === 'resume' ? scenes[transfer.id].location.worldId : this.location.worldId,
+            destinationWorld: transfer.kind === 'activity-return' ? this.location.worldId : scenes[transfer.id].location.worldId,
         };
     }
     get fade(): number {
@@ -167,16 +167,12 @@ export class Game {
     repeatActionCompleted(id: string): boolean { return this.actionsThisVisit.has(`repeat:${id}`); }
     activityCompleted(kind: 'climb' | 'platformer'): boolean { return this.actionsThisVisit.has(`activity:${kind}`); }
 
-    private loadScene(id: string, save: boolean, flowIndex: number, restoreArrival: boolean, continuing = false): void {
-        if (!Object.hasOwn(scenes, id)) return;
+    private loadScene(id: string, flowIndex: number): void {
         const content = scenes[id];
-        if (!content)
-            return;
         this.keys.clear();
         this.sectionsThisVisit.clear();
         this.actionsThisVisit.clear();
         this.flowIndex = flowIndex;
-        if (restoreArrival) this.progress.storyFlowIndex = flowIndex;
         this.interlude = null;
         this.pending = null;
         this.followerClock = 0;
@@ -192,67 +188,26 @@ export class Game {
         this.nav = new Navigation(l.walkArea, l.obstacles, l.width, l.height);
         this.state = this.initial();
         this.coast = { phase: 'beach', position: { ...l.spawn }, elapsed: 0 };
-        const s = this.state, stored = this.progress.scenes[id];
-        s.observations = new Set(stored?.observations ?? []);
-        // Continue restores this visit, even if an earlier playthrough finished
-        // the scene. Ordinary returns keep only previously seen openings.
-        if (continuing) {
-            const visit = this.progress.currentVisit;
-            for (const section of visit?.sections ?? stored?.scriptSections ?? []) this.sectionsThisVisit.add(section);
-            for (const action of visit?.actions ?? stored?.completedActions ?? []) this.actionsThisVisit.add(action);
-        } else if (restoreArrival) {
-            for (const section of content.script.sections) {
-                if (section.trigger === 'entry' && this.scriptSectionAvailable(section.id)
-                    && stored?.scriptSections?.includes(section.id)) this.sectionsThisVisit.add(section.id);
-            }
-        }
-        if (l.id === 'modena-2019' && this.scriptSectionCompleted('greet')) {
-            s.stage = 'together';
-            Object.assign(s.player, l.stand.nur);
-            Object.assign(s.companion, l.stand.enrico);
-        }
-        // A fresh lake visit begins at the left shore. Continue keeps the canoe
-        // at its landing when the current visit has already crossed.
-        const landed = continuing && this.scriptSectionCompleted('view');
-        const p = restoreArrival && (content.activity !== 'canoe' || landed) ? stored?.player : undefined;
-        if (p && Number.isFinite(p.x) && Number.isFinite(p.y) && this.nav.walkable(p))
-            Object.assign(s.player, p);
-        if (p && content.companion && s.stage === 'together'
-            && content.activity !== 'seated-meal' && content.activity !== 'canoe') {
-            const spacing = 100 * Math.max(actorScale(s.player), actorScale(s.companion));
-            if (distance(s.player, s.companion) < spacing || this.bodiesOverlap()) {
-                // Only the protagonist position is saved. Establish the other
-                // actor's free space before the scene's first visible frame.
-                const point = this.companionSpace(spacing);
-                if (point) { s.companion.x = point.x; s.companion.y = point.y; }
-                face(s.companion, s.player);
-            }
-        }
-        if (restoreArrival) this.progress.sceneId = id;
+        // History accumulates across visits. Each visit starts at the authored spawn.
+        this.state.observations = new Set(this.progress.scenes[id]?.observations ?? []);
         if (!this.progress.visited.includes(id))
             this.progress.visited.push(id);
         this.journeyReturn = 'world';
         this.story.load?.(this);
         this.refreshNearest();
         this.onAnnounce(this.content.script.title);
-        if (save)
-            this.persist();
-    }
-    travel(id: string, flowIndex = journeyStop(id)?.flowIndex ?? 0): void {
-        if (!Object.hasOwn(scenes, id)) return;
-        this.transferScene('travel', id, flowIndex);
     }
     replayScene(): void {
         if (this.interlude || this.state.mode === 'journey') return;
-        this.transferScene('replay', this.location.id, this.flowIndex);
+        this.travel(this.location.id, this.flowIndex);
     }
-    private transferScene(kind: 'travel' | 'replay', id: string, flowIndex: number): void {
-        if (this.transfer) return;
+    travel(id: string, flowIndex = journeyStop(id)?.flowIndex ?? 0): void {
+        if (this.transfer || !Object.hasOwn(scenes, id)) return;
         this.platformer?.setPaused(true, this.clockMs);
         this.story.synchronizeClock?.(this);
         this.persist();
         this.stop();
-        this.transfer = { kind, id, time: 0, loaded: false, flowIndex,
+        this.transfer = { kind: 'travel', id, time: 0, loaded: false, flowIndex,
             fromPhoto: !!this.scriptPresentation.photo && this.state.mode !== 'journey' };
     }
     private startInterlude(flowIndex: number): void {
@@ -307,9 +262,8 @@ export class Game {
         this.platformer?.setPaused(true, this.clockMs);
         this.journeyReturn = s.mode;
         this.story.synchronizeClock?.(this);
-        const saved = s.mode === 'title' && this.hasSavedGame
-            ? journeyStop(this.progress.sceneId, this.progress.storyFlowIndex) ?? journeyStop(this.progress.sceneId) : undefined;
-        this.selectJourneyScene(saved?.sceneId ?? this.location.id, saved?.flowIndex ?? this.routeStop?.flowIndex ?? this.flowIndex);
+        const stop = s.mode === 'title' ? this.savedStop : this.routeStop!;
+        this.selectJourneyScene(stop.sceneId, stop.flowIndex);
         s.mode = 'journey';
     }
     closeJourney(): void {
@@ -331,11 +285,9 @@ export class Game {
         this.selectJourneyScene(journeyStops[next].sceneId, journeyStops[next].flowIndex);
     }
     get canResumeJourney(): boolean {
-        return !this.atOpening && this.journey.selectedSceneId === this.location.id
-            && this.journey.selectedFlowIndex === (this.routeStop?.flowIndex ?? this.flowIndex);
+        return !this.atOpening && this.journey.selectedFlowIndex === this.routeStop?.flowIndex;
     }
     visitJourneyScene(): void {
-        if (this.canResumeJourney) return this.closeJourney();
         if (this.atOpening) this.refreshTitleSave();
         this.travel(this.journey.selectedSceneId, this.journey.selectedFlowIndex);
     }
@@ -401,7 +353,6 @@ export class Game {
             if (this.state.revealed < length) this.state.revealed = length;
             else {
                 this.activityLine = undefined;
-                this.persist();
                 this.state.mode = 'world';
                 this.state.revealed = 0;
                 this.refreshNearest();
@@ -513,20 +464,10 @@ export class Game {
         if (!transfer.loaded && transfer.time >= this.switchTime) {
             transfer.loaded = true;
             transfer.time = this.switchTime;
-            if (transfer.kind !== 'activity-return') {
-                const replay = transfer.kind === 'replay';
-                const resume = transfer.kind === 'resume';
-                this.loadScene(transfer.id, !resume, transfer.flowIndex, !replay, resume);
-                const visit = resume ? this.progress.currentVisit : undefined;
-                if (resume) {
-                    if (transfer.interludeIndex !== undefined) this.startInterlude(transfer.interludeIndex);
-                    else {
-                        if (visit?.pendingReturnLine)
-                            this.showReturnLine(this.content.script.activity_completion?.dialogue);
-                        this.persist();
-                    }
-                }
-                if (!this.interlude && !this.activityLine) this.story.enter?.(this, visit?.photo);
+            if (transfer.kind === 'travel') {
+                this.loadScene(transfer.id, transfer.flowIndex);
+                this.story.enter?.(this);
+                this.persist();
             } else {
                 this.couchReturnMs = this.platformer?.phase === 'complete' ? 0 : null;
                 this.clearActivity();
@@ -637,11 +578,6 @@ export class Game {
     }
     focusLost(timestampMs = this.clockMs): void {
         this.inputTimestamp(timestampMs);
-        if (this.focused && this.state.mode === 'world' && this.state.player.moving && !this.transfer && !this.platformer && this.couchReturnMs === null) {
-            const latest = this.save.load();
-            if (!latest || latest.sceneId === this.location.id && (latest.storyFlowIndex ?? this.flowIndex) === this.flowIndex)
-                this.persist();
-        }
         this.focused = false;
         this.keys.clear();
         this.state.player.moving = false;
@@ -664,27 +600,20 @@ export class Game {
         }
         this.state.nearest = nearest;
     }
-    /** Ordinary saves checkpoint this scene. Exit/cache reconciliation merges
-     * progress while retaining the canonical place and all saved positions. */
+    /** The last playable stop is the whole bookmark, including during its outgoing call. */
     persist(preservePlace = false): void {
         if (this.atOpening) return;
         const s = this.state;
         if (!preservePlace) {
             this.progress.sceneId = this.location.id;
-            this.progress.storyFlowIndex = this.flowIndex;
-            const pendingLine = this.activityLine || this.transfer?.kind === 'activity-return' && this.transfer.dialogue;
-            this.progress.currentVisit = { sections: [...this.sectionsThisVisit], actions: [...this.actionsThisVisit],
-                ...(this.scriptPresentation.photo ? { photo: this.scriptPresentation.photo.id } :
-                    pendingLine ? { pendingReturnLine: true } : {}) };
+            this.progress.storyFlowIndex = this.routeStop!.flowIndex;
         }
         const previous = this.progress.scenes[this.location.id];
         const sectionIds = previous?.scriptSections;
         const required = this.content.script.sections.filter(section => !section.optional);
         const complete = required.every(section => sectionIds?.includes(section.id));
-        this.progress.scenes[this.location.id] = { completedConversation: previous?.completedConversation === true || complete,
-            observations: [...s.observations], scriptSections: sectionIds,
-            ...(previous?.completedActions ? { completedActions: previous.completedActions } : {}),
-            player: this.nav.walkable(s.player) ? { x: s.player.x, y: s.player.y } : this.couchReturnMs !== null ? previous?.player : undefined };
+        this.progress.scenes[this.location.id] = { ...previous, completedConversation: previous?.completedConversation === true || complete,
+            observations: [...s.observations] };
         if (this.save.save(this.progress, { preservePlace }))
             s.observations = new Set(this.progress.scenes[this.location.id]?.observations ?? s.observations);
     }
@@ -799,7 +728,7 @@ export class Game {
                 this.couchReturnMs = null;
                 releaseEffect(this.scriptPresentation.effects, 'television');
                 face(s.player, s.companion); face(s.companion, s.player);
-                this.refreshNearest(); this.persist();
+                this.refreshNearest();
             }
             return;
         }
@@ -830,7 +759,6 @@ export class Game {
                     s.companion.pose = 'idle';
                     releaseEffect(this.scriptPresentation.effects, 'beers');
                     face(s.companion, s.player);
-                    this.persist();
                     const pending = this.afterStanding;
                     this.afterStanding = null;
                     if (pending) this.navigate(pending.point, pending.id);
@@ -840,7 +768,7 @@ export class Game {
         }
         const dx = Number(this.keys.has('d') || this.keys.has('arrowright')) - Number(this.keys.has('a') || this.keys.has('arrowleft'));
         const dy = Number(this.keys.has('s') || this.keys.has('arrowdown')) - Number(this.keys.has('w') || this.keys.has('arrowup'));
-        const p = s.player, before = { x: p.x, y: p.y }, wasMoving = p.moving;
+        const p = s.player, before = { x: p.x, y: p.y };
         const reading = this.scriptPresentation;
         if (reading.readingPhase === 'reading') {
             // Validate movement while still seated. A tap during the close
@@ -868,9 +796,7 @@ export class Game {
         }
         else
             followPath(p, dt, (q, x, y) => this.nav.slide(q, x, y));
-        const travelled = distance(p, before) > .01;
-        if (travelled) this.endStationaryUse();
-        if (!p.moving && (wasMoving || travelled)) this.persist();
+        if (distance(p, before) > .01) this.endStationaryUse();
         if (!p.path.length)
             s.target = null;
         if (this.pending) {

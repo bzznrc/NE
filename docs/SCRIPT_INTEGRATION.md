@@ -17,9 +17,9 @@ See [the route](LOCATIONS.md), [review notes](TEST_REPORT.md) and
   and action IDs. `journey.ts` derives the route, including both Vonder stops.
 - `ScriptedStory` plays `entry` sections, exposes `action` buttons during
   exploration and runs `exit` on forward travel. Empty phases need no tap.
-  The build rejects actions before arrivals and sections after an exit. A completed entry remains
-  quiet on ordinary returns. Replay resets the current visit. A choice is
-  consumed for the visit that played it. The optional Castle rope repeat
+  The build rejects actions before arrivals and sections after an exit.
+  Each new visit, including a Journey selection or Replay, plays its opening
+  again. A choice is consumed for the visit that played it. The optional Castle rope repeat
   excludes its first-entry line. Forward travel waits for exploration throughout the route. Previous and Journey allow leaving an unfinished arrival.
 - `Interlude` times the cutaways. `NarrativeStage` draws their captions and
   calls, reusing the text layout and reveal clock. The same portraits share
@@ -27,10 +27,9 @@ See [the route](LOCATIONS.md), [review notes](TEST_REPORT.md) and
   and job applications stay in their scenes.
 - Schema 6 keeps the existing 18 memory identifiers, accumulated progress,
   observations and activity records. The flow index distinguishes both
-  Vonder visits. Continue restores the current still in a memory or restarts
-  an unfinished interlude. The last apartment
-  section records completion after the hold and fade. Journey remains open
-  to every location.
+  Vonder visits. Continue and Resume start the last scene from its opening,
+  even during a photo, call or activity. The apartment records completion
+  after the hold and fade. Journey remains open to every location.
 
 ## Direction by chapter
 
@@ -46,7 +45,7 @@ See [the route](LOCATIONS.md), [review notes](TEST_REPORT.md) and
 | Castle | Alessia belays Yingruo, Namrata belays Flora and Enrico belays Nur during the optional climb. The climbing picture closes the hall and leads into the Barilla return. |
 | Vonder return | The May interview, June phone check, July rejection and renewed applications use the same apartment and sofa. The return has no kitchen opening or TV action. |
 | Japan and Tenerife | Osaka plays on entry, preserving one physical translation phone and the theft. The forward arrow starts the three reunions after dinner and dissolves into Lake Toya. While crossing, the left paddle controls Nur and the right controls Enrico. Both Lake Hill scoops are white. The beach conversation keeps the authored shrug emoji. The cast has no matching shrug. |
-| Uniqlo and Amsterdam | Enrico receives the incoming call. Nur joins the frame. Pauses separate the fragments before both reactions. The canal walk focuses on bakeries and coffee. At home Nur sits at the right end of the green sofa. Enrico faces her from the footstool. Enrico smiles and gestures as he interrupts the list of friends on normal dialogue advance. Dissolves separate the height jokes and the kitchen callback. The pair turn back to one another and smile. The room fades into “to a happy new life” and a small red heart. A fresh tap or advance returns to the apartment. |
+| Uniqlo and Amsterdam | Enrico receives the incoming call. Nur joins the frame. Pauses separate the fragments before both reactions. The canal walk focuses on bakeries and coffee. At home Nur sits at the right end of the green sofa. Enrico faces her from the footstool. Enrico smiles and gestures as he interrupts the list of friends on normal dialogue advance. Dissolves separate the height jokes and the kitchen callback. The pair turn back to one another and smile. The room fades into “to a happy new life” above Enrico’s portrait, a red pixel heart and Nur’s portrait. A fresh tap or advance returns to the apartment. |
 
 ## Artwork and sources
 

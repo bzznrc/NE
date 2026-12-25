@@ -21,14 +21,16 @@ another click cannot skip the exchange.
   the climbing photo returns to Vonder.
   In Amsterdam check that both of Nur’s legs are visible from the sofa and
   Enrico faces her from the footstool without shifting as he gestures.
-  Check the shared smile fades to the centred title and one fresh tap
-  restores the apartment.
+  Check the shared smile fades to the centred title. Below it, Enrico
+  and Nur face one another across a red pixel heart. One fresh tap
+  restores the apartment. Open Journey and tap Resume
+  to play the ending again.
 - The Windsor exit shows the drinks picture once. Check **Read** beside the
   bench and **Dinner with friends** on the parquet. Friso needs space to
   gesture without touching Enrico. Watch for both smiles after the London
   announcement and on the last Concon House line.
 - Tap both canoe paddles without skipping the current caption. Check for
-  two white scoops at Lake Hill and a small red heart below the closing title.
+  two white scoops at Lake Hill.
 - On a tablet hold movement on both corners and tap both jump arrows.
   Test a slide between directions, release, Journey, app switching, the lift
   and a shared exit. Check the layout in portrait and landscape.
@@ -36,7 +38,8 @@ another click cannot skip the exchange.
   Check that tablet labels clear faces and neighbouring actions in both orientations.
   Reload, Continue, cancel a New Game and use Journey and both route arrows.
   Swipe the place list to Amsterdam and back without changing the selection.
-  Check Close and Go stay in reach, then resume a paused conversation.
+  Check Close and Go stay in reach. Close should preserve the current line.
+  Resume and Continue should both replay the opening.
   Tap a label above a room button and check it starts the same action.
 
 ## Checking a new character drawing

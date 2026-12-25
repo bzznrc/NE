@@ -1,5 +1,23 @@
 # Gameplay and visual verification
 
+## Scene restarts and closing card, 25 December 2026
+
+- Compared Journey, Resume and Continue against fresh arrivals at all 18
+  stops with a completed save. Checked opening poses, available choices
+  and forward exits. The two Vonder visits keep their own openings.
+- The save keeps the last playable stop and accumulated progress. Leaving
+  during an outgoing call returns to the start of the scene that led into
+  it. Close cancels the Journey menu without starting a visit.
+- Verified repeated Amsterdam endings in Edge and Playwright WebKit,
+  including Resume and a reload followed by Continue. Reviewed the fade
+  and the closing portraits of Enrico and Nur facing the red pixel heart.
+- The production and portable builds, `npm run check`, browser smoke,
+  offline touch and visual checks passed. The full offline route ran in
+  both directions before the final change to Resume and Continue. The
+  final build was checked separately for both actions.
+- Local captures are in `tests/results/revisit/`. Touch testing used
+  emulation. Physical iPad Safari remains unverified.
+
 ## Journey scrolling and Vonder framing, 24 December 2026
 
 - Journey offers only the place list, Close and a full-width Go or Resume.

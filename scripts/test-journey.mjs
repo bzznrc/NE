@@ -76,7 +76,9 @@ test('All 18 stops can be visited directly from the title without earning memori
     game.openJourney();
     assert.equal(game.canResumeJourney, true);
     game.visitJourneyScene();
-    assert.equal(game.isTransitioning, false);
+    assert.equal(game.isTransitioning, true);
+    settle(game);
+    assert.equal(game.flowIndex, stop.flowIndex);
   }
 });
 
@@ -171,7 +173,7 @@ test('Only Vonder trims its right margin. All prints are centred with the Osaka 
   }
 });
 
-test('Windsor restores drinks and one fresh advance goes straight to the Long Walk', () => {
+test('Continue from drinks replays Windsor and one fresh advance from the photo leads to the Long Walk', () => {
   const data = new Map();
   const store = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
   const game = new Game(store);
@@ -193,6 +195,11 @@ test('Windsor restores drinks and one fresh advance goes straight to the Long Wa
   game.persist();
   const resumed = new Game(store, 'title');
   resumed.continueGame(); settle(resumed);
+  assert.equal(resumed.scriptPresentation.photo, undefined);
+  assert.equal(resumed.state.sequence, 'phone');
+  finishSection(resumed);
+  resumed.activate('@next');
+  settle(resumed);
   assert.equal(resumed.scriptPresentation.photo.id, 'windsor-drinks');
   resumed.keyDown('e');
   InputController.prototype.click.call({ game: resumed }, { x: 836, y: 460 }); // rapid duplicate
@@ -200,9 +207,10 @@ test('Windsor restores drinks and one fresh advance goes straight to the Long Wa
   settle(resumed);
   assert.equal(resumed.location.id, 'windsor-long-walk');
   assert.equal(resumed.scriptPresentation.photo, undefined);
-  assert.equal(resumed.progress.currentVisit.photo, undefined);
+  assert.equal(resumed.progress.currentVisit, undefined);
   resumed.activate('@previous'); settle(resumed);
   assert.equal(resumed.location.id, 'windsor-town'); assert.equal(resumed.scriptPresentation.photo, undefined);
+  assert.equal(resumed.state.sequence, 'phone'); finishSection(resumed);
   resumed.activate('@next'); assert.equal(resumed.scriptPresentation.photo.id, 'windsor-drinks');
   resumed.openJourney(); resumed.selectJourneyScene('tokyo-night'); resumed.visitJourneyScene(); settle(resumed);
   assert.equal(resumed.location.id, 'tokyo-night'); assert.equal(resumed.scriptPresentation.photo, undefined);
@@ -319,26 +327,76 @@ test('Dinner reveals a pan beside Friso with a live tooltip and a separate floor
   input.dispose();
 });
 
-test('Completed saves offer the same choices as fresh arrivals at all 18 route stops', () => {
+test('Journey, Resume and Continue start all 18 completed stops with fresh actions', () => {
   const completedActions = ['activity:climb', 'activity:platformer', 'activity:canoe', 'activity:surf', 'activity:windsurf'];
   const savedScenes = Object.fromEntries(sceneList.map(scene => [scene.location.id, {
-    completedConversation: true, observations: ['legacy-observation'],
+    completedConversation: true, observations: ['legacy-observation'], player: { x: 1014, y: 814 },
     scriptSections: scene.script.sections.map(section => section.id),
     completedActions: [...completedActions, ...scene.script.sections.map(section => `repeat:${section.id}`)],
   }]));
-  const fixture = JSON.stringify({ version: 6, sceneId: 'amsterdam-apartment',
-    memories: ['legacy-memory'], visited: expectedRoute, scenes: savedScenes });
-  const fresh = new Game(), saved = new Game({ getItem: key => key === 'ne.v06' ? fixture : null, setItem() {} });
+  const data = new Map([['ne.v06', JSON.stringify({ version: 6, sceneId: 'amsterdam-apartment',
+    memories: ['legacy-memory'], visited: expectedRoute, scenes: savedScenes })]]);
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const saved = new Game(storage, 'title');
   for (const stop of journeyStops) {
-    for (const game of [fresh, saved]) {
-      visit(game, stop.sceneId, stop.flowIndex);
-      if (game.state.mode === 'dialogue') finishSection(game);
-    }
+    const fresh = new Game();
+    visit(fresh, stop.sceneId, stop.flowIndex);
+    saved.openJourney();
+    saved.selectJourneyScene(stop.sceneId, stop.flowIndex);
+    saved.visitJourneyScene();
+    const checkArrival = game => {
+      settle(game);
+      assert.equal(game.flowIndex, stop.flowIndex);
+      assert.equal(game.state.sequence, fresh.state.sequence, stop.sceneId + ' opening');
+      assert.deepEqual(copy(game.actors), copy(fresh.actors));
+      assert.deepEqual(copy(game.completedScriptSections), copy(fresh.completedScriptSections));
+    };
+    checkArrival(saved);
+    finishSection(saved);
+    const continued = new Game(storage, 'title');
+    continued.continueGame();
+    checkArrival(continued);
+    saved.openJourney();
+    saved.visitJourneyScene();
+    checkArrival(saved);
+    finishSection(saved);
+    finishSection(fresh);
+    assert.equal(saved.closing, stop.sceneId === 'amsterdam-apartment');
     const choices = game => visibleInteractions(game).filter(item => item.action !== 'travel').map(item => item.id);
     assert.deepEqual(choices(saved), choices(fresh), `${stop.sceneId}/${stop.flowIndex} keeps its full set of actions`);
     assert.deepEqual(copy(saved.progress.scenes[stop.sceneId].scriptSections), copy(savedScenes[stop.sceneId].scriptSections));
     assert.deepEqual(copy(saved.progress.scenes[stop.sceneId].completedActions), copy(savedScenes[stop.sceneId].completedActions));
+    const exit = saved.content.script.sections.find(s => s.trigger === 'exit' && saved.scriptSectionAvailable(s.id));
+    if (exit) {
+      saved.activate('@next');
+      assert.equal(saved.state.sequence, exit.id);
+      finishSection(saved);
+      settle(saved);
+      assert.equal(saved.location.id, stop.next);
+    }
   }
+});
+
+test('Closing Journey keeps the ending on screen and Resume replays all of Amsterdam', () => {
+  const game = new Game();
+  visit(game, 'amsterdam-apartment');
+  finishSection(game);
+  assert.ok(game.closing);
+  game.openJourney();
+  game.closeJourney();
+  assert.ok(game.closing);
+  game.openJourney();
+  assert.equal(game.canResumeJourney, true);
+  game.keyDown('enter');
+  settle(game);
+  assert.equal(game.state.sequence, 'unpack');
+  assert.equal(game.closing, false);
+  finishSection(game);
+  assert.ok(game.closing);
+  const c = context();
+  drawPassage(c, assets, game);
+  assert.deepEqual(c.labels.map(label => label.text), ['to a happy new life']);
+  assert.deepEqual(c.images.map(([image]) => image), [assets.enricoPortrait, assets.nurPortrait]);
 });
 
 test('Forward waits during a climb, then opens the Castle memory after the return line', () => {
@@ -447,7 +505,7 @@ test('Optional schema6 route and interlude fields survive saves without deleting
   visit(game,revisit.sceneId,revisit.flowIndex);assert.equal(game.flowIndex, revisit.flowIndex); assert.equal(game.scriptSectionAvailable('barilla'), true);
   visit(game, 'tenerife-coast'); finishSection(game); game.activate('@next');
   game = new Game(storage);assert.equal(game.location.id,'modena-2019');assert.equal(game.interlude,null);
-  visit(game,'tenerife-coast');game.activate('@next');assert.equal(game.interlude.source.id, 'uniqlo-call');
+  visit(game,'tenerife-coast');finishSection(game);game.activate('@next');assert.equal(game.interlude.source.id, 'uniqlo-call');
   assert.deepEqual([...game.progress.memories], ['unknown-legacy-memory']); assert.equal(game.progress.version, 6);
 });
 

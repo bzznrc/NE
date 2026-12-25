@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { launchBrowser, openGame } from '../scripts/browser-tool.mjs';
 import { readMasterScriptSource } from '../scripts/script-source.mjs';
 import { bundle } from '../scripts/build-portable.mjs';
-import { playMemories, visitJourney } from './story-driver.mjs';
+import { finishScript, playMemories, visitJourney } from './story-driver.mjs';
 
 const base = new URL(process.env.NE_URL ?? 'http://127.0.0.1:5173/');base.searchParams.delete('review');
 const host = process.env.NE_HOST_KIND === 'portable' ? 'portable' : process.env.NE_HOST_KIND ?? (base.port==='4173'?'production':'developer');
@@ -412,10 +412,12 @@ try{
    await page.keyboard.press('d',{delay:300});
    await capture(page,'turin-grown-after-montage');
    await openGame(page);await page.getByRole('button',{name:'Continue',exact:true}).click();
+   await page.waitForFunction(()=>{const s=window.__NE__.snapshot();return s.sequence==='news'&&!s.transitioning;});
+   await drawn('enrico');
+   check('Continue replays the Turin opening', !(await state(page)).script.completedSectionIds.includes('visit'));
+   await finishScript(page,{timeoutMs:60000});
    await drawn('enricoTurin');
-   await page.waitForFunction(()=>!window.__NE__.snapshot().transitioning);
-   check('Continue restores Enrico’s grown Turin appearance', (await state(page)).scene==='turin-apartment');
-   await capture(page,'turin-grown-continued');
+   await capture(page,'turin-grown-after-continue');
    await click(page,{x:1608,y:500});
    await page.waitForFunction(()=>!!window.__NE__.snapshot().interlude);
    while((await state(page)).interlude){

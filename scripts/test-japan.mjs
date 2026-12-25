@@ -16,7 +16,7 @@ const mem=(data)=>{const m=new Map(data?[['ne.v06',JSON.stringify(data)]]:[]);re
 check('Hanoi and three Japan scenes keep the total at 17 settings',()=>{assert.equal(sceneList.length,17);assert.equal(sceneList.filter(s=>s.location.worldId==='japan').length,3);assert.equal(sceneList.filter(s=>s.location.worldId==='vietnam').length,1);});
 check('Every registered art file exists locally',()=>{for(const a of Object.values(assets))assert.ok(fs.existsSync('public/'+a),a);});
 check('Journey keyboard selection reaches Hanoi through the stable scene ID',()=>{const g=new Game();g.openJourney();g.keyDown('home');for(let i=0;i<journeyStops.findIndex(s=>s.sceneId==='tokyo-night');i++)g.keyDown('arrowdown');assert.equal(g.journey.selectedSceneId,'tokyo-night');g.keyDown('enter');tick(g);assert.equal(g.location.id,'tokyo-night');assert.equal(g.location.title,'Hanoi');assert.equal(g.routeStop.place,'Vietnam · Hanoi');});
-check('Hanoi restores the steps over old checkpoints and stays seated while the discussion is pending',()=>{
+check('A fresh Hanoi visit opens the discussion on the steps even if the save has completed it',()=>{
  const g=new Game(mem({version:6,sceneId:'tokyo-night',visited:['tokyo-night'],memories:['tokyo-night-memory'],scenes:{'tokyo-night':{completedConversation:false,player:{x:800,y:830},observations:['lights'],scriptSections:['night']}}}));
  go(g,'tokyo-night');
  g.navigate({x:810,y:815});g.keyDown('d');g.keyDown('w');tick(g);
@@ -24,7 +24,7 @@ check('Hanoi restores the steps over old checkpoints and stays seated while the 
   assert.equal(actor.x,g.location.seats[actor.id].x);assert.equal(actor.y,g.location.seats[actor.id].y);
   assert.equal(actor.pose,'sit');assert.equal(actor.direction,direction);
  }
- assert.equal(g.line,undefined);
+ assert.equal(g.state.sequence,'night');assert.equal(g.line.speaker,'Enrico');
  assert.equal(g.location.interactions.length,0);
  assert.ok(g.progress.memories.includes('tokyo-night-memory'));
  assert.ok(g.state.observations.has('lights'));
@@ -224,11 +224,13 @@ check('Journey and focus loss pause the crossing and the wasp',()=>{
  g.focusLost();tick(g,3);assert.equal(JSON.stringify(g.scriptPresentation.canoe),before);g.focusGained();
  assert.equal(g.scriptPresentation.effects.wasp,'in-use');tick(g,.2);assert.notEqual(JSON.stringify(g.scriptPresentation.canoe),before);
 });
-check('A fresh Toya visit resets the crossing, and Continue preserves the completed landing',()=>{
+check('Every Toya arrival starts at the left shore, including Continue',()=>{
  const store=mem(),g=new Game(store);go(g,'toya-lake');g.activate('view');finish(g);
  const landing=g.state.player.x;g.persist();
  const r=new Game(store, 'title');r.continueGame();tick(r);
- assert.equal(r.location.id,'toya-lake');assert.equal(r.state.player.x,landing);assert.ok(r.scriptSectionCompleted('view'));
+ assert.equal(r.location.id,'toya-lake');assert.notEqual(r.state.player.x,landing);
+ assert.equal(r.state.player.x,r.location.spawn.x);assert.equal(r.scriptSectionCompleted('view'),false);
+ assert.ok(r.activeInteractions.some(action=>action.id==='view'));
  go(g,'toya-farm');go(g,'toya-lake');assert.equal(g.state.player.x,g.location.spawn.x);
  g.activate('view');tick(g,.1);assert.ok(g.state.player.x-g.location.spawn.x<1);
 });

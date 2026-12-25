@@ -1,4 +1,4 @@
-import type { Point, SaveData, SceneProgress, StorageLike } from '../core/types';
+import type { SaveData, SceneProgress, StorageLike } from '../core/types';
 import { SAVE_KEY } from '../core/identity';
 
 export { SAVE_KEY };
@@ -13,12 +13,6 @@ function stringList(value: unknown): string[] | null {
   return [...new Set(value as string[])];
 }
 
-function position(value: unknown): Point | undefined {
-  if (!isRecord(value)) return undefined;
-  if (typeof value.x !== 'number' || typeof value.y !== 'number') return undefined;
-  return Number.isFinite(value.x) && Number.isFinite(value.y) ? { x: value.x, y: value.y } : undefined;
-}
-
 /** Schema stays at 6. Unknown stable IDs survive content revisions. */
 export function decodeSave(value: unknown): SaveData | null {
   if (!isRecord(value) || value.version !== 6 || typeof value.sceneId !== 'string') return null;
@@ -30,7 +24,7 @@ export function decodeSave(value: unknown): SaveData | null {
     if (!isRecord(entry) || typeof entry.completedConversation !== 'boolean') continue;
     const observations = stringList(entry.observations);
     if (!observations) continue;
-    scenes[id] = { completedConversation: entry.completedConversation, observations, player: position(entry.player) };
+    scenes[id] = { completedConversation: entry.completedConversation, observations };
     const scriptSections = stringList(entry.scriptSections);
     if (scriptSections) scenes[id].scriptSections = scriptSections;
     const completedActions = stringList(entry.completedActions);
@@ -41,14 +35,6 @@ export function decodeSave(value: unknown): SaveData | null {
     result.generation = value.generation;
   if (typeof value.storyFlowIndex === 'number' && Number.isSafeInteger(value.storyFlowIndex)
     && value.storyFlowIndex >= 0 && value.storyFlowIndex < 1000) result.storyFlowIndex = value.storyFlowIndex;
-  if (isRecord(value.currentVisit)) {
-    const sections = stringList(value.currentVisit.sections), actions = stringList(value.currentVisit.actions);
-    if (sections && actions) {
-      result.currentVisit = { sections, actions };
-      if (value.currentVisit.pendingReturnLine === true) result.currentVisit.pendingReturnLine = true;
-      if (typeof value.currentVisit.photo === 'string') result.currentVisit.photo = value.currentVisit.photo;
-    }
-  }
   const completedInterludes = stringList(value.completedInterludes);
   if (completedInterludes) result.completedInterludes = completedInterludes;
   // Malformed/unknown score fields cannot discard memories or story visits.
@@ -78,8 +64,7 @@ export interface SaveOptions {
   replace?: boolean;
 }
 
-/** Progress only accumulates. Current-tab navigation owns its own position;
- * positions from other scenes, and all positions on page exit, stay canonical. */
+/** Merge overall progress while keeping the active tab's selected stop. */
 export function mergeSaveProgress(current: SaveData, incoming: SaveData, options: SaveOptions = {}): SaveData {
   const union = (a: string[] = [], b: string[] = []) => [...new Set([...a, ...b])];
   const place = options.preservePlace ? current : incoming;
@@ -88,7 +73,6 @@ export function mergeSaveProgress(current: SaveData, incoming: SaveData, options
     scenes: Object.create(null) };
   if (place.generation !== undefined) result.generation = place.generation;
   if (place.storyFlowIndex !== undefined) result.storyFlowIndex = place.storyFlowIndex;
-  if (place.currentVisit) result.currentVisit = place.currentVisit;
   if (current.completedInterludes || incoming.completedInterludes)
     result.completedInterludes = union(current.completedInterludes, incoming.completedInterludes);
   for (const id of union(Object.keys(current.scenes), Object.keys(incoming.scenes))) {
@@ -97,9 +81,6 @@ export function mergeSaveProgress(current: SaveData, incoming: SaveData, options
       observations: union(before?.observations, after?.observations) };
     if (before?.scriptSections || after?.scriptSections) scene.scriptSections = union(before?.scriptSections, after?.scriptSections);
     if (before?.completedActions || after?.completedActions) scene.completedActions = union(before?.completedActions, after?.completedActions);
-    const point = !options.preservePlace && id === incoming.sceneId
-      ? after?.player ?? before?.player : before?.player ?? after?.player;
-    if (point) scene.player = { x: point.x, y: point.y };
     result.scenes[id] = scene;
   }
   if (current.activityBests || incoming.activityBests) {
@@ -135,7 +116,6 @@ export class SaveStore {
     catch { return false; }
     Object.assign(data, merged);
     if (merged.storyFlowIndex === undefined) delete data.storyFlowIndex;
-    if (!merged.currentVisit) delete data.currentVisit;
     return true;
   }
 }

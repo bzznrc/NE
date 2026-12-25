@@ -30,8 +30,8 @@ Each section has an explicit `entry`, `action` or `exit` trigger. The build
 checks that order per visit. Only the forward arrow starts an exit.
 Illustrated memories close an entry or exit using the regular story player.
 `storyPhotos.ts` registers the ordered illustrations. The scene dissolve
-guards each advance. Optional `currentVisit.photo` in schema 6 lets Continue
-resume the displayed image. Existing memory rewards and IDs are unchanged.
+guards each advance. Images play as part of their scene. Existing memory
+rewards and IDs are unchanged.
 Both kitchens include the appliances in the room painting.
 
 ## Gameplay and rendering
@@ -115,15 +115,16 @@ Unknown stable scene/memory/observation/section IDs survive. Optional
 `completedActions` tolerate missing or malformed fields without discarding
 recoverable progress. `completedActions` records completed optional activities
 and user-selected entry repeats. Every arrival uses its own completion state
-for visible choices. Saved entry completion prevents automatic openings from
-repeating on ordinary travel. Replay begins from the authored spawn and plays
-the opening again. Save merges retain the accumulated progress.
+for visible choices. Journey, Resume, Continue, Replay and both route arrows
+all start at the authored spawn with fresh sections and actions. The saved
+scene ID and route index identify the last playable visit. During an outgoing
+call they still identify the scene that led into it.
 
 Fresh launches open the title. New Game starts at Modena and asks before replacing
-a save. Continue resumes the checkpoint and the current visit's consumed choices.
+a save. Close dismisses Journey without travelling.
 Journey offers all route stops from the title. Ordinary saves merge accumulated
 progress from disk. A confirmed restart changes the save generation so that an
-older open tab cannot repopulate the new game. Lifecycle saves retain checkpoints.
+older open tab cannot repopulate the new game. Lifecycle saves retain the latest visit.
 A browser Back cache restore continues the live session, with input released on
 suspension and the frame loop resumed on return.
 
